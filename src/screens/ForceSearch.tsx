@@ -549,7 +549,7 @@ function RingCheck() {
         <Icon name={tips ? 'expand-less' : 'expand-more'} size={20} color={Brand.Blue} />
       </Pressable>
       {tips ? (
-        <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.72)', borderWidth: 1, borderColor: '#fff', padding: 12, gap: 6 }}>
+        <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', padding: 12, gap: 6 }}>
           <Txt k="bodySmall">Some phones stop apps in the background to save battery, so the ring cannot reach TripArro. In your phone's settings for TripArro:</Txt>
           <Txt k="bodySmall">• <Txt k="bodySmall" bold>Battery</Txt>: choose "No restrictions" / "Unrestricted" (or allow high background power use).</Txt>
           <Txt k="bodySmall">• <Txt k="bodySmall" bold>Autostart / Auto-launch</Txt>: turn it on (Vivo, iQOO, Xiaomi, Redmi, Oppo, Realme, OnePlus).</Txt>

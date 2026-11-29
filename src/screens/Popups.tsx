@@ -105,7 +105,7 @@ export function RewardPopup({ reward, openWallet }: { reward: J | null; openWall
       <BlurView intensity={30} tint="dark" style={{ flex: 1 }}>
         <View style={{ flex: 1, backgroundColor: 'rgba(30,8,10,0.45)', justifyContent: 'center', padding: 22 }}>
           <PopIn>
-            <View style={{ borderRadius: 34, backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1.5, borderColor: '#fff', overflow: 'hidden', shadowColor: '#C8242B', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
+            <View style={{ borderRadius: 34, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#F3E6E1', overflow: 'hidden', shadowColor: '#C8242B', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
               {/* red-to-sun top with falling confetti and the gold coin */}
               <LinearGradient colors={['#C8242B', '#E8474B', '#FF8A3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">

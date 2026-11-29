@@ -156,9 +156,9 @@ function TabBar({ current, unread, bottom }: { current: string; unread: number; 
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 10) + DOCK_GAP, paddingTop: 6, paddingHorizontal: 16 }}>
       {/* frosted glass: the page shows softly through; it floats with clear space under it */}
-      <View style={{ borderRadius: 32, shadowColor: '#D93338', shadowOpacity: 0.22, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14, backgroundColor: 'rgba(255,255,255,0.35)' }}>
+      <View style={{ borderRadius: 32, shadowColor: '#D93338', shadowOpacity: 0.22, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14, backgroundColor: '#FFFFFF' }}>
       <BlurView intensity={45} tint="light" experimentalBlurMethod="dimezisBlurView" style={{ borderRadius: 32, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.62)', borderRadius: 32, padding: 6, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.95)' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 32, padding: 6, borderWidth: 1, borderColor: '#F3E6E1' }}>
         {TABS.map((t) => {
           const [label, icon] = TAB_INFO[t];
           const on = current === t;

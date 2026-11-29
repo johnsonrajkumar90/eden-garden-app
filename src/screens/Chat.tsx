@@ -134,7 +134,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
             const showDay = !m._pending && day && (i === 0 || dayLabel(str(rows[i - 1], 'at')) !== day);
             return (
               <View>
-                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" color={Brand.InkSoft}>{day}</Txt></View></View> : null}
+                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ borderRadius: 10, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" color={Brand.InkSoft}>{day}</Txt></View></View> : null}
                 <Appear><Bubble m={m} mine={text(m, 'from') === me} seenUpTo={seen} sending={!!m._pending} otherName={otherName} /></Appear>
               </View>
             );
@@ -142,7 +142,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       </View>
       {err ? <Notice text={err} tone="bad" style={{ margin: 8 }} /> : null}
       {footer?.(info, take)}
-      <View style={[st.row, { backgroundColor: 'rgba(255,255,255,0.92)', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#fff', elevation: 12, shadowColor: '#C8242B', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+      <View style={[st.row, { backgroundColor: '#FFFFFF', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#F3E6E1', elevation: 12, shadowColor: '#C8242B', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
         <TextInput value={body} onChangeText={setBody} placeholder="Message" placeholderTextColor="#A59C97" multiline cursorColor={Brand.Blue}
           style={{ flex: 1, maxHeight: 120, backgroundColor: '#FBF6F3', borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, elevation: 1 }} accessibilityLabel="Message" />
         <Press onPress={doSend} disabled={!body.trim() || !!pending} style={{ marginLeft: 8, width: 52, height: 52, borderRadius: 26, overflow: 'hidden', elevation: 4 }} accessibilityLabel="Send">

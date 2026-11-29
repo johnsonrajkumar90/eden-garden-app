@@ -31,7 +31,7 @@ import { DOCK_SPACE } from '../ui/dock';
 // light glass (white, red and sun-yellow): frosted white panels over the app's glowing backdrop
 const Frost = '#FDECEC', FrostLine = 'rgba(255,255,255,0.95)', Soft = Brand.InkSoft;
 const niceDay = (iso?: string | null) => { const d = parseIso(iso); return d ? `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}` : ''; };
-const darkGlass = { borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.98)', shadowColor: '#D93338', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4 };
+const darkGlass = { borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#F3E6E1', shadowColor: '#D93338', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4 };
 
 export default function GroupTripScreen() {
   const id = intParam(useParams().id);
@@ -139,7 +139,7 @@ export default function GroupTripScreen() {
           <Gap h={14} />
         </View>
         {tab === 'map' ? <GroupMap g={g} tall /> : (
-          <View style={[darkGlass, { marginHorizontal: 12, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.9)', padding: 16 }]}>
+          <View style={[darkGlass, { marginHorizontal: 12, borderRadius: 30, backgroundColor: '#FFFFFF', padding: 16 }]}>
             {tab === 'fav' ? (
               <>
                 <FavouritesPanel g={g} onAdd={() => setSheet('fav')} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
@@ -563,7 +563,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
         </View>
       ) : null}
       {owner ? (
-        <View style={{ marginTop: 14, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
+        <View style={{ marginTop: 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
           {!editUpi && str(ex, 'upi') ? (
             <View style={st.row}>
               <Icon name="account-balance" color={Brand.Blue} />
@@ -752,7 +752,7 @@ function PeopleSheet({ g, newCode, remove, leave, cancelInvite, end }: { g: J; n
       <Gap />
       {/* anyone can leave (unfollow) the trip; only the person who made it can delete it */}
       {/* join another trip with a code from a friend */}
-      <View style={{ borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
+      <View style={{ borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
         <Txt k="titleSmall">Got a code for another trip?</Txt>
         <View style={[st.row, { marginTop: 8, gap: 8 }]}>
           <Field label="Trip code" value={code} onChange={(v) => setCode(v.replace(/[^A-Za-z0-9]/g, '').slice(0, 8))} placeholder="8 letters and numbers" autoCapitalize="none" style={{ flex: 1 }} />

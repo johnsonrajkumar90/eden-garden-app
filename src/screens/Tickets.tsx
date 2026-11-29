@@ -38,7 +38,7 @@ export function BoardingPass({ t, children }: { t: J; children?: ReactNode }) {
   const dots = (k: string) => <View style={{ flexDirection: 'row', gap: 4 }}>{[0, 1, 2, 3].map((i) => <View key={k + i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: '#6B656080' }} />)}</View>;
   return (
     <Appear style={{ marginBottom: 12 }}>
-      <View style={[st.card, { borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.92)', overflow: 'hidden' }]}>
+      <View style={[st.card, { borderRadius: 22, backgroundColor: '#FFFFFF', overflow: 'hidden' }]}>
         <LinearGradient colors={['#D7192A1F', '#FFC72C08']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 150, paddingHorizontal: 18, paddingVertical: 14 }}>
           <View style={st.row}>
             <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name={kindIcon(kind)} size={17} color="#fff" /></View>

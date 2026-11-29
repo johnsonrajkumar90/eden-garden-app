@@ -553,7 +553,7 @@ export function AddToGroup({ id, done, item }: { id: number; done: (g: J) => voi
           <DateRangeSheet open={dayOpen} single allowPast start={day} end={day} title="Which day?" onClose={() => setDayOpen(false)} onPick={(a) => setDay(a)} onDone={() => setDayOpen(false)} />
           <Gap h={8} />
           {/* a photo (optional) */}
-          <View style={[st.row, { gap: 10, borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#EBCFCB', backgroundColor: 'rgba(255,255,255,0.7)', padding: 10 }]}>
+          <View style={[st.row, { gap: 10, borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#EBCFCB', backgroundColor: '#FFFFFF', padding: 10 }]}>
             {shownPhoto ? (
               <View>
                 <Image source={{ uri: shownPhoto }} style={{ width: 72, height: 72, borderRadius: 14 }} contentFit="cover" />

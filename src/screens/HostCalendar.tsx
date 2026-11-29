@@ -42,7 +42,7 @@ export function MonthTitle({ label, pct, month, onMonth }: { label: string; pct?
 export const DayPills = () => (
   <View style={{ flexDirection: 'row', gap: 4, marginBottom: 6 }}>
     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-      <View key={d} style={{ flex: 1, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.75)', paddingVertical: 6 }}><Txt k="labelMedium" color={Brand.InkSoft} center>{d}</Txt></View>
+      <View key={d} style={{ flex: 1, borderRadius: 10, backgroundColor: '#FFFFFF', paddingVertical: 6 }}><Txt k="labelMedium" color={Brand.InkSoft} center>{d}</Txt></View>
     ))}
   </View>
 );
@@ -206,7 +206,7 @@ export function MonthMeter({ days, color }: { days: NightDay[]; color: string })
   const busy = open.filter((d) => d.state !== 'free').length;
   const pct = open.length ? Math.round((busy / open.length) * 100) : 0;
   return (
-    <View style={{ borderRadius: 18, backgroundColor: '#ffffffd9', padding: 12, marginBottom: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', padding: 12, marginBottom: 12 }}>
       <View style={[st.row, { marginBottom: 8 }]}>
         <Txt k="titleSmall" style={{ flex: 1 }}>🛏️ {busy} booked · {open.length - busy} free{days.length - open.length ? ` · ${days.length - open.length} closed` : ''}</Txt>
         <Txt k="titleSmall" color={Brand.Blue}>{pct}%</Txt>
@@ -219,11 +219,11 @@ export function MonthMeter({ days, color }: { days: NightDay[]; color: string })
 export const NightKey = ({ color }: { color: string }) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
     {[[color, 1, 'Booked'], [color, 0.5, 'Request'], ['#CFC6C2', 1, 'Closed']].map(([c, o, l]) => (
-      <View key={l as string} style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#ffffffd9', paddingHorizontal: 10, paddingVertical: 5 }]}>
+      <View key={l as string} style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}>
         <View style={{ width: 16, height: 8, borderRadius: 4, backgroundColor: c as string, opacity: o as number }} /><Txt k="labelSmall" color={Brand.InkSoft}>{l as string}</Txt>
       </View>
     ))}
-    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#ffffffd9', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: 'rgba(18,140,96,0.12)', borderWidth: 1, borderColor: 'rgba(18,140,96,0.3)' }} /><Txt k="labelSmall" color="#128C60">Free · price a night</Txt></View>
-    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#ffffffd9', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: Brand.Blue }} /><Txt k="labelSmall" color={Brand.InkSoft}>Picked</Txt></View>
+    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: 'rgba(18,140,96,0.12)', borderWidth: 1, borderColor: 'rgba(18,140,96,0.3)' }} /><Txt k="labelSmall" color="#128C60">Free · price a night</Txt></View>
+    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: Brand.Blue }} /><Txt k="labelSmall" color={Brand.InkSoft}>Picked</Txt></View>
   </View>
 );
