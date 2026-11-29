@@ -10,7 +10,7 @@ import { J, arr, bool, int, num, obj, objs, priceLines, str, strings, text } fro
 import { Brand } from '../theme';
 import { Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, Photo, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st, today } from '../ui/kit';
 import { CheckRow, DateRangeField, DateRangeSheet, Field, Segmented, Stepper } from '../ui/inputs';
-import { AmenityGrid, DetailSection, ExpandRow, FactTiles, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, RefundTimeline, TimeTiles, TitleCard } from '../ui/detail';
+import { AmenityGrid, DetailSection, ExpandRow, FlipFacts, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, RefundTimeline, TimeTiles, TitleCard } from '../ui/detail';
 import { RefundTag, isRefundable } from '../ui/cards';
 import { Dialog, ExpandText, Sheet, copyText, openMaps } from '../ui/sheets';
 import { Nav, enc, intParam, useParams } from '../nav';
@@ -29,7 +29,8 @@ export default function PropertyScreen() {
   const photos = objs(p, 'photos').map((x) => text(x, 'url')).filter(Boolean);
   if (!photos.length && str(p, 'image')) photos.push(str(p, 'image')!);
   const badges = obj(p, 'badges') || {};
-  const facts = objs(p, 'facts').map((x) => text(x, 'value'));
+  // key facts as flip cards — beds and bathrooms are shown in "Where you'll sleep", so not here
+  const facts = objs(p, 'facts').filter((x) => !/^(beds|bathrooms)$/i.test(text(x, 'label')));
   const g = obj(p, 'guests');
   const extraPolicy = objs(p, 'policies').find((x) => text(x, 'title').startsWith('Extra guests'));
   const amen = strings(p, 'amenities');
@@ -68,7 +69,11 @@ export default function PropertyScreen() {
               {canc && canc.refundable === false ? <Pill text="🚫 Non-refundable" tone="bad" /> : null}
             </View>
             {text(p, 'booking_mode') === 'request' ? <><Gap h={8} /><Notice text="The host approves each request — you pay only after they accept." tone="warn" /></> : null}
-            {facts.length ? <><Gap h={14} /><FactTiles items={facts.map((f) => [factIcon(f), f])} /></> : null}
+            {facts.length ? <><Gap h={14} /><FlipFacts items={facts.map((f) => {
+              const label = text(f, 'label'), value = text(f, 'value'), l = label.toLowerCase();
+              return { label, value, icon: /type/.test(l) ? 'home' : /bedroom/.test(l) ? 'bed' : /guest/.test(l) ? 'people' : /room/.test(l) ? 'meeting-room' : factIcon(value),
+                note: /type/.test(l) ? `A ${value.toLowerCase()} stay` : /bedroom/.test(l) ? 'Beds in each room below' : /guest/.test(l) ? `${value.replace(/^up to /i, '')} people can stay` : value };
+            })} /></> : null}
           </TitleCard>
         </View>
         <View style={{ marginTop: 6 }}>

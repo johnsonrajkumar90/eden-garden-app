@@ -1,6 +1,6 @@
 // Pieces of a details page (stay, resort, pet host, place): photo gallery, title card, facts, sections, amenities, price bar.
-import React, { ReactNode, useState } from 'react';
-import { FlatList, Pressable, View, useWindowDimensions } from 'react-native';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, FlatList, Pressable, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Brand } from '../theme';
 import { Icon, Photo, Txt, st } from './kit';
@@ -62,6 +62,46 @@ export function FactTiles({ items }: { items: [string, string][] }) {
       ))}
     </View>
   );
+}
+
+/**
+ * Key facts as small cards that flip: each turns in when the page opens (one after another), and a tap turns it over
+ * to say what it means ("Stay type", "Bedrooms", "Guests") — tap again to turn it back.
+ */
+export type FlipFact = { icon: string; value: string; label: string; note?: string };
+function FlipTile({ f, i }: { f: FlipFact; i: number }) {
+  const enter = useRef(new Animated.Value(0)).current;   // 0 → 1: turns in
+  const turn = useRef(new Animated.Value(0)).current;    // 0 front, 1 back
+  const [back, setBack] = useState(false);
+  useEffect(() => {
+    let still = false;
+    AccessibilityInfo.isReduceMotionEnabled().then((r) => { still = r; }).catch(() => {}).finally(() => {
+      if (still) { enter.setValue(1); return; }
+      Animated.timing(enter, { toValue: 1, duration: 650, delay: 120 + i * 140, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+    });
+  }, []);
+  const flip = () => { Animated.spring(turn, { toValue: back ? 0 : 1, useNativeDriver: true, speed: 12, bounciness: 6 }).start(); setBack(!back); };
+  const inY = enter.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '0deg'] });
+  const frontY = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
+  const backY = turn.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
+  const face = { position: 'absolute' as const, left: 0, top: 0, right: 0, bottom: 0, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, padding: 8, backfaceVisibility: 'hidden' as const };
+  return (
+    <Pressable onPress={flip} style={{ flex: 1, height: 86 }} accessibilityRole="button" accessibilityLabel={`${f.label}: ${f.value}`} accessibilityHint="Turns the card over">
+      <Animated.View style={{ flex: 1, opacity: enter, transform: [{ perspective: 800 }, { rotateY: inY }] }}>
+        <Animated.View style={[face, { backgroundColor: '#FFF1EE', borderWidth: 1, borderColor: '#F8DCD6', transform: [{ perspective: 800 }, { rotateY: frontY }] }]}>
+          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}><Icon name={f.icon} size={19} color={Brand.Blue} /></View>
+          <Txt k="titleSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{f.value}</Txt>
+        </Animated.View>
+        <Animated.View style={[face, { backgroundColor: Brand.Blue, transform: [{ perspective: 800 }, { rotateY: backY }] }]}>
+          <Txt k="labelSmall" color="#FFE3E1">{f.label}</Txt>
+          <Txt k="titleSmall" color="#fff" center numberOfLines={2} style={{ marginTop: 2 }}>{f.note || f.value}</Txt>
+        </Animated.View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+export function FlipFacts({ items }: { items: FlipFact[] }) {
+  return <View style={{ flexDirection: 'row', gap: 8 }}>{items.slice(0, 4).map((f, i) => <FlipTile key={f.label + i} f={f} i={i} />)}</View>;
 }
 
 /** A section of a details page: white rounded card with an icon and a title. */
