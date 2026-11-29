@@ -26,6 +26,7 @@ import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource } from './TripExtras';
 import { RestaurantsRow } from './Restaurants';
+import { TripMapPanel } from './TripMap';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -139,7 +140,7 @@ export default function GroupTripScreen() {
           </View>
           <Gap h={14} />
         </View>
-        {tab === 'map' ? <GroupMap g={g} tall /> : (
+        {tab === 'map' ? <TripMapPanel g={g} onAdd={() => setSheet('addmap')} visit={(iid) => act(`trip-groups/${id}/items/${iid}/visit`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} /> : (
           <View style={[darkGlass, { marginHorizontal: 12, borderRadius: 30, backgroundColor: '#FFFFFF', padding: 16 }]}>
             {tab === 'fav' ? (
               <>
@@ -171,6 +172,7 @@ export default function GroupTripScreen() {
         {/* what went wrong shows here, on the sheet — not hidden behind it */}
         {err ? <Notice text={err} tone="bad" style={{ marginBottom: 8 }} /> : null}
         {sheet === 'add' ? <AddToGroup id={id} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
+          : sheet === 'addmap' ? <AddToGroup id={id} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
           : sheet === 'edit' && editing ? <AddToGroup id={id} item={editing} done={(nd) => { setData(nd); setSheet(''); setEditing(null); }} />
           : sheet === 'people' ? <PeopleSheet g={g} newCode={() => act(`trip-groups/${id}/code`)} remove={(uid) => act(`trip-groups/${id}/members/${uid}/remove`)}
             leave={async (how) => { setSheet(''); try { await Api.post(how === 'delete' ? `trip-groups/${id}/delete` : `trip-groups/${id}/leave`); AppState.bump(); Nav.back(); } catch (e) { setErr(errorText(e)); } }}

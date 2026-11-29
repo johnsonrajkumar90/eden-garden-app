@@ -7,6 +7,29 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { J, bool, num, obj, str, text } from './json';
+import { File as FsFile } from 'expo-file-system';
+import * as LegacyFs from 'expo-file-system/legacy';
+
+/**
+ * A file for a multipart upload. The app's fetch (Expo's) builds the body itself and needs the file's bytes — React
+ * Native's { uri } file parts are not supported by it ("Unsupported FormDataPart implementation": every upload failed).
+ */
+function filePart(f: Upload) {
+  const name = f.name || f.uri.split('/').pop() || 'photo.jpg';
+  const type = f.type || 'image/jpeg';
+  return {
+    name, type,
+    bytes: async (): Promise<Uint8Array> => {
+      try { return await new FsFile(f.uri).bytes(); } catch {
+        // older file addresses (content://…): read them the legacy way
+        const b64 = await LegacyFs.readAsStringAsync(f.uri, { encoding: LegacyFs.EncodingType.Base64 });
+        const bin = atob(b64); const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+    },
+  };
+}
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public code?: string | null, public errors: Record<string, string> = {}) {
@@ -103,7 +126,7 @@ class ApiClient {
     return this.withCsrf((t) => {
       const fd = new FormData();
       fields.forEach(([k, v]) => fd.append(k, v));
-      files.forEach((f) => fd.append(f.field, { uri: f.uri, name: f.name || f.uri.split('/').pop() || 'photo.jpg', type: f.type || 'image/jpeg' } as any));
+      files.forEach((f) => fd.append(f.field, filePart(f) as any));
       return this.send(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': t }, body: fd });
     });
   }
