@@ -7,20 +7,19 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           S=https://triparro.com
-          ls -la *.jpg
-          for UA in "TripArro/3.0 (Android; okhttp)" "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"; do
-            echo "===== UA: $UA"
-            rm -f c.txt
-            J=$(curl -s -m 30 -c c.txt -b c.txt -A "$UA" -H 'Accept: application/json' $S/api/session)
-            T=$(echo "$J" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("csrf",""))' 2>/dev/null)
-            echo "csrf len ${#T}"
-            echo "-- JSON post"
-            curl -s -m 120 -b c.txt -c c.txt -A "$UA" -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' -H "X-CSRF-TOKEN: $T" -H 'Content-Type: application/json' -d '{"kind":"note","title":"x"}' -w '\nHTTP %{http_code} time %{time_total}s\n' $S/api/trip-groups/1/items | tail -c 400; echo " rc=$?"
-            for f in ok.jpg big.jpg; do
-              echo "-- multipart $f"
-              curl -sS -m 180 -b c.txt -c c.txt -A "$UA" -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' -H "X-CSRF-TOKEN: $T" -F kind=note -F title=x -F "photo=@$f;type=image/jpeg" -w '\nHTTP %{http_code} time %{time_total}s up %{size_upload}\n' $S/api/trip-groups/1/items 2>&1 | tail -c 600; echo " rc=$?"
-            done
-            echo "-- multipart host form photo"
-            curl -sS -m 180 -b c.txt -c c.txt -A "$UA" -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' -H "X-CSRF-TOKEN: $T" -F id=0 -F "photo=@big.jpg;type=image/jpeg" -w '\nHTTP %{http_code} time %{time_total}s\n' $S/api/hostapp/forms/stay/photo 2>&1 | tail -c 600; echo " rc=$?"
+          UA="TripArro/3.0 (Android; okhttp)"
+          J=$(curl -s -m 30 -c c.txt -b c.txt -A "$UA" -H 'Accept: application/json' $S/api/session)
+          T=$(echo "$J" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("csrf",""))')
+          python3 - <<'PY'
+          b='XBOUNDARYx'
+          img=open('big.jpg','rb').read()
+          body=(f'--{b}\r\nContent-Disposition: form-data; name="kind"\r\n\r\nnote\r\n--{b}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n').encode()+img+f'\r\n--{b}--\r\n'.encode()
+          open('body.bin','wb').write(body)
+          PY
+          H=(-b c.txt -A "$UA" -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' -H "X-CSRF-TOKEN: $T" -H 'Content-Type: multipart/form-data; boundary=XBOUNDARYx')
+          for proto in --http2 --http1.1; do
+            echo "== $proto with length"
+            curl -sS -m 120 $proto "${H[@]}" -X POST --data-binary @body.bin -w '\nHTTP %{http_code} %{http_version} t=%{time_total}\n' $S/api/trip-groups/1/items 2>&1 | tail -c 300; echo " rc=$?"
+            echo "== $proto WITHOUT length (streamed)"
+            cat body.bin | curl -sS -m 120 $proto "${H[@]}" -X POST -T - -w '\nHTTP %{http_code} %{http_version} t=%{time_total}\n' $S/api/trip-groups/1/items 2>&1 | tail -c 300; echo " rc=$?"
           done
-          echo "===== headers"; curl -sI -m 30 $S/ | head -20
