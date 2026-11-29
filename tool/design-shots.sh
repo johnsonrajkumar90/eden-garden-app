@@ -67,4 +67,6 @@ adb shell input tap 892 2252; shot account 5; up; shot account-2 3
 for r in groups login signup become-host hosting notifications messages page/privacy; do link "triparro-app://$r"; shot "${r//\//-}" 6; done
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 3
 link "triparro-app://login"; sleep 4; adb shell input keyevent KEYCODE_BACK
+# upload self-test: sends a photo the ways the app can and logs what came back
+link "triparro-app://selftest-upload"; sleep 45
 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E > screens/logcat.txt

@@ -18,6 +18,7 @@ export function handleIncomingLink(link: string | null | undefined) {
   if (!link || link === lastHandled) return;
   if (!navRef.isReady()) { pending = link; return; }
   lastHandled = link;
+  if (link.startsWith('triparro-app://selftest-upload')) { import('./core/selftest').then((m) => m.runUploadSelfTest()); return; }
   if (link.startsWith('http')) { Api.primeLink(link).finally(() => Nav.openLink(link)); return; }
   if (link.startsWith('triparro-app://auth')) {   // back from Google sign-in in the browser
     const q = query(link);
