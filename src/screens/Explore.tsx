@@ -8,7 +8,7 @@ import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Appear, EmptyBox, ErrorBox, Gap, HeadButton, Icon, Loading, OutlineButton, LivePhoto, Photo, Press, PrimaryButton, SectionTitle, Txt, st, TopBar, GlassSheen } from '../ui/kit';
-import { GlassChip, GlassDates, GlassGuests, WaterGlass } from '../ui/glass';
+import { KindTabs, SearchTicket, TicketDates, TicketGuests, TicketRow, TicketRows } from '../ui/searchcard';
 import { GridRow, PlaceCard, SkeletonGrid, WalletChip, chunk } from '../ui/cards';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -75,57 +75,45 @@ export default function ExploreScreen() {
       <View>
         {/* the logo's arch, faint, behind the greeting */}
         <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 8, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#FFE4E1' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: 112, top: 96, width: 22, height: 22, borderRadius: 11, backgroundColor: Brand.Sun }} />
         <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
           <Appear><Txt k="displaySmall" style={{ maxWidth: 280 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
           <Txt color={Brand.Muted} style={{ marginTop: 6, maxWidth: 300 }}>Verified homestays, villas and resorts — the full price before you pay.</Txt>
           <Gap h={20} />
-          <Appear index={1}><WaterGlass>
-            <View style={[st.row, { marginBottom: 10, paddingHorizontal: 4 }]}>
-              <Icon name="water-drop" size={16} color={Brand.Sun} />
-              <Txt k="labelLarge" color="#fff" style={{ marginLeft: 6, flex: 1 }}>Find your stay</Txt>
-              <Txt k="labelSmall" color="rgba(255,255,255,0.8)">Verified · full price</Txt>
-            </View>
-            <View style={[st.row, { borderRadius: 20, backgroundColor: '#fff', paddingHorizontal: 14, shadowColor: '#7A0A14', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 }]}>
-              <Icon name="search" color={Brand.Blue} />
-              <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
-                placeholder="Where to? Ooty, Munnar, Goa…" placeholderTextColor="#A59C97" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
-                style={{ flex: 1, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, paddingVertical: 14, paddingLeft: 8 }} accessibilityLabel="Where to" />
-              {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
-            </View>
-            {typing && (sugg.places.length || sugg.listings.length) ? (
-              <View style={{ marginTop: 8, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F1E6DF', paddingVertical: 4, elevation: 4, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } }}>
-                {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
-                {sugg.places.map((d, i) => (
-                  <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
-                    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FDECEC', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
-                    <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(d, 'name')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(d, 'location')}</Txt></View>
-                    <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
-                  </Pressable>
-                ))}
-                {sugg.listings.map((x, i) => (
-                  <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
-                    <Photo url={str(x, 'image')} corner={10} style={{ width: 34, height: 34 }} />
-                    <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall" numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(x, 'kind') === 'resort' ? 'Resort' : 'Stay'} · {text(x, 'place')}</Txt></View>
-                    <Icon name="chevron-right" size={18} color={Brand.Muted} />
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-            <Gap h={10} />
-            <GlassDates checkIn={checkIn} checkOut={checkOut} onChange={(a, b) => { setCheckIn(a); setCheckOut(b); }} />
-            <Gap h={10} />
-            <GlassGuests value={adults} onChange={setAdults} min={1} max={30} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12 }}>
-              {[['all', 'All', 'apps'], ['stay', 'Homestays', 'cottage'], ['resort', 'Resorts', 'pool'], ...(hourlyOn ? [['hourly', 'Hourly', 'schedule']] : [])].map(([k, l, ic]) => (
-                <GlassChip key={k} label={l} icon={ic} on={kind === k} onPress={() => setKind(k)} />
-              ))}
-            </View>
-            <Press onPress={() => search()} disabled={loading && page === 1} accessibilityRole="button" accessibilityLabel="Search stays"
-              style={{ minHeight: 54, borderRadius: 27, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', shadowColor: '#7A0A14', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}>
-              {loading && page === 1 ? <ActivityIndicator color={Brand.Blue} /> : <><View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Icon name="search" size={18} color={Brand.Ink} /></View><Txt k="titleMedium" color={Brand.Blue}>Search stays</Txt></>}
-            </Press>
-          </WaterGlass></Appear>
+          <Appear index={1}><SearchTicket>
+            <KindTabs value={kind} onChange={setKind} items={[['all', 'All', 'apps'], ['stay', 'Stays', 'cottage'], ['resort', 'Resorts', 'pool'], ...(hourlyOn ? [['hourly', 'Hourly', 'schedule'] as [string, string, string]] : [])]} />
+            <TicketRows>
+              <TicketRow icon="place" label="Where to">
+                <View style={st.row}>
+                  <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
+                    placeholder="Ooty, Munnar, Goa…" placeholderTextColor="#A59C97" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
+                    style={{ flex: 1, fontFamily: Fonts.bold, fontSize: 15, color: Brand.Ink, paddingVertical: 2 }} accessibilityLabel="Where to" />
+                  {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
+                </View>
+              </TicketRow>
+              {typing && (sugg.places.length || sugg.listings.length) ? (
+                <View style={{ paddingBottom: 4, backgroundColor: '#FFFBFA' }}>
+                  {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
+                  {sugg.places.map((d, i) => (
+                    <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
+                      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FDECEC', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
+                      <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(d, 'name')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(d, 'location')}</Txt></View>
+                      <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
+                    </Pressable>
+                  ))}
+                  {sugg.listings.map((x, i) => (
+                    <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
+                      <Photo url={str(x, 'image')} corner={10} style={{ width: 34, height: 34 }} />
+                      <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall" numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(x, 'kind') === 'resort' ? 'Resort' : 'Stay'} · {text(x, 'place')}</Txt></View>
+                      <Icon name="chevron-right" size={18} color={Brand.Muted} />
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+              <TicketDates checkIn={checkIn} checkOut={checkOut} onChange={(a, b) => { setCheckIn(a); setCheckOut(b); }} />
+              <TicketGuests value={adults} onChange={setAdults} min={1} max={30} />
+            </TicketRows>
+            <PrimaryButton text="Search stays" icon="search" loading={loading && page === 1} onPress={() => search()} style={{ marginTop: 10 }} />
+          </SearchTicket></Appear>
         </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingVertical: 18, gap: 2 }}>
