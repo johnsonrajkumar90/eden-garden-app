@@ -27,6 +27,9 @@ export function appRouteFor(url: string): string | null {
     const q = u.search || '';
     if (seg.length === 2 && ['booking', 'pay', 'resort-booking', 'resort-pay'].includes(seg[0])) return 'booking/' + seg[1] + q;
     if (seg.length === 2 && seg[0] === 'pet-booking') return 'petbooking/' + seg[1] + q;
+    // back from paying TripArro: commission (…/finance?paid=REF) or an ad (…/advertise?ad=REF)
+    if (seg.length === 2 && ['host', 'owner'].includes(seg[0]) && seg[1] === 'finance' && u.searchParams.get('paid')) return 'hostmoney?paid=' + encodeURIComponent(u.searchParams.get('paid')!);
+    if (seg.length === 2 && ['host', 'owner'].includes(seg[0]) && seg[1] === 'advertise' && u.searchParams.get('ad')) return 'hostads?ad=' + encodeURIComponent(u.searchParams.get('ad')!);
   } catch {}
   return null;
 }

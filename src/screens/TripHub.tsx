@@ -8,6 +8,7 @@ import { ActivityIndicator, Animated, FlatList, Linking, Modal, Pressable, Scrol
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
+import { QrCode } from '../ui/qr';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { Api, Upload, errorText } from '../core/api';
@@ -38,7 +39,7 @@ export default function GroupTripScreen() {
   const [data, setData] = useState<J | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
-  const [tab, setTab] = useState('posts');
+  const [tab, setTab] = useState('plan');
   const [sheet, setSheet] = useState('');   // add, docs, expenses, checklist, people, readiness, fav
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -98,7 +99,7 @@ export default function GroupTripScreen() {
         </View>
         <View style={{ paddingHorizontal: 16 }}>
           {err ? <Notice text={err} tone="bad" style={{ marginBottom: 10 }} /> : null}
-          {bool(g, 'ended') ? <Notice text={bool(g, 'owner') ? 'You ended this trip. The plan and expenses are closed; photos, posts and albums stay. Open it again in Who\'s going.' : 'This trip has ended. Photos, posts and albums stay here.'} tone="ok" style={{ marginBottom: 10 }} /> : null}
+          {bool(g, 'ended') ? <Notice text={bool(g, 'owner') ? 'You ended this trip. The plan and expenses are closed. Open it again in Who\'s going.' : 'This trip has ended. The plan and expenses stay for everyone to look back on.'} tone="ok" style={{ marginBottom: 10 }} /> : null}
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <DarkTile onPress={() => Nav.navigate(`groupchat/${id}`)}>
               <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: Frost, alignItems: 'center', justifyContent: 'center' }}><Icon name="chat-bubble" color={Brand.Blue} /></View>
@@ -130,7 +131,7 @@ export default function GroupTripScreen() {
           </View>
           <Gap h={18} />
           <View style={[darkGlass, { flexDirection: 'row', borderRadius: 30, padding: 5 }]}>
-            {[['posts', 'Posts'], ['plan', 'Plan'], ['albums', 'Albums'], ['fav', 'Places'], ['map', 'Map']].map(([v, t]) => (
+            {[['plan', '🗓️ Plan'], ['fav', '📍 Places'], ['map', '🗺️ Map']].map(([v, t]) => (
               <Pressable key={v} onPress={() => setTab(v)} style={{ flex: 1, borderRadius: 26, backgroundColor: tab === v ? Brand.Blue : 'transparent', paddingVertical: 12, alignItems: 'center' }} accessibilityRole="tab" accessibilityState={{ selected: tab === v }}>
                 <Txt k="labelLarge" numberOfLines={1} color={tab === v ? '#fff' : Brand.InkSoft}>{t}</Txt>
               </Pressable>
@@ -152,9 +153,7 @@ export default function GroupTripScreen() {
                     })} /></>
                 ) : null}
               </>
-            ) : tab === 'posts' ? <PostsPanel id={id} g={g} onData={setData} />
-              : tab === 'albums' ? <AlbumsPanel id={id} g={g} onData={setData} />
-              : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
+            ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
           </View>
         )}
       </ScrollView>
@@ -208,9 +207,7 @@ function TopRow({ g, onCamera }: { g: J | null; onCamera: () => void }) {
       {g ? (
         <>
           <HeadButton icon="share" label="Invite" onPress={() => shareLink(text(g, 'share_text'), text(g, 'link'))} />
-          <Press onPress={onCamera} style={[st.row, { height: 44, borderRadius: 22, backgroundColor: Brand.Sun, paddingHorizontal: 14 }]}>
-            <Icon name="photo-camera" size={18} color={Brand.Ink} style={{ marginRight: 6 }} /><Txt k="labelLarge" semi color={Brand.Ink}>Change photo</Txt>
-          </Press>
+
         </>
       ) : null}
     </TopBar>
@@ -549,39 +546,49 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
           ))}
         </>
       ) : null}
-      {/* Pay now: a traveller pays their share to the person who made the trip, by UPI (Google Pay, PhonePe, Paytm…) */}
-      {pay ? (
-        <View style={{ marginTop: 14, borderRadius: 22, backgroundColor: '#FFF6D6', borderWidth: 1, borderColor: '#FFC72C', padding: 14 }}>
-          <Txt k="titleMedium">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
-          <Txt k="bodySmall" color={Brand.InkSoft}>Pay to {text(pay, 'to')}'s UPI: <Txt k="bodySmall" bold>{text(pay, 'upi')}</Txt></Txt>
-          <Gap h={10} />
-          <PrimaryButton text={`Pay now ${money(num(pay, 'amount'))}`} icon="payments" onPress={async () => {
-            try { await Linking.openURL(text(pay, 'link')); setTimeout(() => setPaidAsk('upi'), 1200); } catch { setPaidAsk(null); }
-          }} />
-          <Pressable onPress={() => setPaidAsk('cash')} style={{ alignSelf: 'center', padding: 8, marginTop: 4 }}><Txt k="labelLarge" color={Brand.Blue}>I paid in cash</Txt></Pressable>
-          <Txt k="labelSmall" color={Brand.Muted}>The money goes straight from your UPI app to {text(pay, 'to')} — TripArro never holds it.</Txt>
-        </View>
-      ) : null}
-      {owner ? (
-        <View style={{ marginTop: 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
-          {!editUpi && str(ex, 'upi') ? (
-            <View style={st.row}>
-              <Icon name="account-balance" color={Brand.Blue} />
-              <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">Your UPI for this trip</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{str(ex, 'upi')} — travellers see a Pay now button</Txt></View>
-              <Pressable onPress={() => setEditUpi(true)} style={{ padding: 8 }}><Txt k="labelLarge" color={Brand.Blue}>Change</Txt></Pressable>
-            </View>
-          ) : (
+      {/* UPI: only the person who made the trip collects — everyone else sees their UPI ID and QR code and pays them */}
+      <View style={{ marginTop: 14, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#F3E6E1', backgroundColor: '#FFFFFF' }}>
+        <LinearGradient colors={['#0E9F6E', '#13B07D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+          <Txt k="labelMedium" color="#D9FBEA">Pay the trip organiser by UPI</Txt>
+          <Txt k="titleMedium" color="#fff">{owner ? 'You collect for this trip' : text(ex, 'organiser', 'The organiser')}</Txt>
+        </LinearGradient>
+        <View style={{ padding: 14 }}>
+          {str(ex, 'upi') && !(owner && editUpi) ? (
             <>
-              <Txt k="titleSmall">Collect by UPI</Txt>
-              <Txt k="bodySmall" color={Brand.InkSoft}>Add your UPI ID — everyone who owes gets a Pay now button that pays you directly.</Txt>
+              <View style={{ alignItems: 'center' }}>
+                <View style={{ borderRadius: 18, borderWidth: 1, borderColor: '#EDE5E1', padding: 10, backgroundColor: '#fff' }}>
+                  <QrCode value={pay ? text(pay, 'link') : text(ex, 'upi_link')} size={190} />
+                </View>
+                <Txt k="titleSmall" style={{ marginTop: 8 }} selectable>{str(ex, 'upi')}</Txt>
+                <Txt k="labelSmall" color={Brand.Muted}>{pay ? `Scan to pay ${money(num(pay, 'amount'))} — Google Pay, PhonePe, Paytm, any UPI app` : owner ? 'Travellers scan this to pay you their share' : 'Scan with any UPI app to pay the organiser'}</Txt>
+              </View>
+              {pay ? (
+                <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF6D6', padding: 12 }}>
+                  <Txt k="titleSmall">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
+                  <Gap h={8} />
+                  <PrimaryButton text={`Pay ${money(num(pay, 'amount'))} in a UPI app`} icon="payments" onPress={async () => {
+                    try { await Linking.openURL(text(pay, 'link')); setTimeout(() => setPaidAsk('upi'), 1200); } catch { setPaidAsk(null); }
+                  }} />
+                  <Pressable onPress={() => setPaidAsk('cash')} style={{ alignSelf: 'center', padding: 8, marginTop: 2 }}><Txt k="labelLarge" color={Brand.Blue}>I paid in cash</Txt></Pressable>
+                </View>
+              ) : !owner ? <Txt k="bodySmall" color={Brand.TealDark} center style={{ marginTop: 10 }}>✓ You don't owe anything right now.</Txt> : null}
+              {owner ? <Pressable onPress={() => { setUpi(str(ex, 'upi') || ''); setEditUpi(true); }} style={{ alignSelf: 'center', padding: 8, marginTop: 4 }}><Txt k="labelLarge" color={Brand.Blue}>Change my UPI ID</Txt></Pressable> : null}
+              <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 4 }}>The money goes straight from the UPI app to {owner ? 'you' : text(ex, 'organiser', 'the organiser')} — TripArro never holds it.</Txt>
+            </>
+          ) : owner ? (
+            <>
+              <Txt k="titleSmall">Add your UPI ID</Txt>
+              <Txt k="bodySmall" color={Brand.InkSoft}>Only you (you made the trip) add a UPI ID. Everyone else sees it with a QR code and pays you their share.</Txt>
               <Gap h={8} />
               <Field label="Your UPI ID" value={upi} onChange={(v) => setUpi(v.trim().slice(0, 80))} placeholder="name@okicici" autoCapitalize="none" />
               <Gap h={8} />
               <PrimaryButton text="Save UPI ID" onPress={() => { act(`trip-groups/${id}`, { upi_id: upi }); setEditUpi(false); }} />
             </>
+          ) : (
+            <Txt k="bodySmall" color={Brand.InkSoft}>{text(ex, 'organiser', 'The organiser')} hasn't added a UPI ID yet. When they do, a QR code shows here to pay your share.</Txt>
           )}
         </View>
-      ) : null}
+      </View>
       {settle.length ? (
         <>
           <Gap h={14} />
@@ -773,7 +780,7 @@ function PeopleSheet({ g, newCode, remove, leave, cancelInvite, end }: { g: J; n
         : 'Leaving stops the trip\'s notifications. Only the person who made the trip can delete it.'}</Txt>
       <Dialog open={!!confirm} onClose={() => setConfirm(null)} title={confirm === 'delete' ? 'Delete this trip?' : confirm === 'end' ? 'End this trip?' : 'Leave this trip?'}
         text={confirm === 'delete' ? 'The plan, posts, albums, favourites, expenses and chat are deleted for everyone. Everyone in the trip is told.'
-          : confirm === 'end' ? 'Everyone is told the trip is over. The plan and expenses close; photos, posts and albums stay. You can open it again.'
+          : confirm === 'end' ? 'Everyone is told the trip is over. The plan and expenses close; everyone can still look back on them.'
           : 'You stop getting its updates. You can join again with the invite code.'}
         actions={[['Cancel', () => setConfirm(null), Brand.InkSoft], [confirm === 'delete' ? 'Delete' : confirm === 'end' ? 'End trip' : 'Leave', () => { const c = confirm!; setConfirm(null); if (c === 'end') end(true); else leave(c); }, confirm === 'end' ? Brand.Blue : Brand.Danger]]} />
       <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${text(removing, 'name')} from the trip?`} text="They stop seeing the trip. Bookings and tickets they shared leave with them."

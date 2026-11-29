@@ -141,7 +141,7 @@ export const BAR_GRAD = ['#C8242B', '#D93338', '#EE4F4F'] as const;
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
 export const GLASS_SURFACE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1' } as const;   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
-  return <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
+  return <LinearGradient pointerEvents="none" colors={['rgba(255,240,236,0.9)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
 
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -222,9 +222,12 @@ export function EmptyBox({ title, text, action, icon, onAction }: { title: strin
 }
 
 /** A white card with a hairline edge on the light page. */
+/** The soft white "frost" along the top of a card (white cards, a hint of warmth at the top edge). */
+const CardFrost = () => <LinearGradient pointerEvents="none" colors={['rgba(255,240,236,0.9)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }} />;
+
 export function Card({ children, style, padding = 16, onPress, index = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; padding?: number; onPress?: () => void; index?: number }) {
-  if (onPress) return <Press card index={index} onPress={onPress} scaleTo={0.98} style={[st.card, { padding, overflow: 'hidden' }, style]}>{children}</Press>;
-  return <Appear index={index}><View style={[st.card, { padding }, style]}>{children}</View></Appear>;
+  if (onPress) return <Press card index={index} onPress={onPress} scaleTo={0.98} style={[st.card, { padding, overflow: 'hidden' }, style]}><CardFrost />{children}</Press>;
+  return <Appear index={index}><View style={[st.card, { padding, overflow: 'hidden' }, style]}><CardFrost />{children}</View></Appear>;
 }
 
 export function SectionTitle({ text, sub, action, onAction, style }: { text: string; sub?: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) {

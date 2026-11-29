@@ -34,6 +34,7 @@ import PlaceScreen from './Places';
 import OnlineCheckinScreen from './CheckIn';
 import { PdfScreen, PetReceiptScreen, PhotoScreen, VideoScreen } from './Viewers';
 import { PayScreen, SiteScreen } from './Web';
+import { HostAdsScreen, HostMoneyScreen } from './HostMoney';
 
 const SignUpScreen = () => <AuthScreen startSignUp />;
 
@@ -81,6 +82,8 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'site?path={path}&title={title}': SiteScreen,
   'hostcheckin/{id}': HostCheckinScreen,
   'hostchats': HostChatsScreen,
+  'hostmoney?paid={paid}': HostMoneyScreen,
+  'hostads?ad={ad}': HostAdsScreen,
   'hostchat/{id}': HostChatScreen,
   'messages': MessagesScreen,
   'chatt/{token}': ChatTokenScreen,

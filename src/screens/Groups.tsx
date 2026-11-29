@@ -20,6 +20,7 @@ import { HubTabs, MakeTripCard, TripCard, TripCover } from './GroupsUi';
 import { BoardingPass, TicketsList, kindIcon } from './Tickets';
 import { LiveSpot, PlaceSource } from './TripExtras';
 import { Nav, useParams } from '../nav';
+import { WebMap } from '../ui/webmap';
 import { DOCK_SPACE } from '../ui/dock';
 
 export const openGroupUrl = (u?: string | null) => { if (u) Linking.openURL(u).catch(() => {}); };
@@ -48,6 +49,8 @@ export function GroupTripsList() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
       <MakeTripCard onNew={(idea) => { setNewIdea(idea); setCreating(true); }} onJoin={() => setJoining(true)} />
+      <Gap />
+      <HowGroupTrips />
       <Gap />
       {objs(data, 'invites').map((inv) => (
         <InvitationCard key={int(inv, 'id')} inv={inv} onJoin={() => Nav.navigate(`groupjoin/${text(inv, 'code')}`)}
@@ -83,6 +86,40 @@ export function GroupTripsList() {
       })() : null}
       {joining ? <JoinCodeDialog onClose={() => setJoining(false)} onCode={(c) => { setJoining(false); Nav.navigate(`groupjoin/${c}`); }} /> : null}
     </ScrollView>
+  );
+}
+
+/** How group trips work: five steps, open by default until the person has a trip. */
+const HOW_STEPS: [string, string, string][] = [
+  ['🧳', 'Make a trip', 'Tap an idea or name your trip ("Ooty with family"), add where and when. You are the organiser.'],
+  ['📨', 'Invite family & friends', 'Share the link or the 6-letter code on WhatsApp. They join from the app — no account needed to look.'],
+  ['🗓️', 'Plan together', 'Add stays, tickets, places to visit and to eat, and a checklist. Everyone sees the same plan and the map.'],
+  ['💬', 'Talk in the trip chat', 'One chat for the whole group, so plans don\'t get lost in other groups.'],
+  ['💸', 'Share the costs', 'Add what each person spends. The app works out everyone\'s share; they pay the organiser by UPI (QR code) — TripArro never holds the money.'],
+];
+function HowGroupTrips() {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', overflow: 'hidden' }}>
+      <Pressable onPress={() => setOpen(!open)} style={[st.row, { padding: 14, gap: 10 }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF6D6', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20 }}>💡</Txt></View>
+        <View style={{ flex: 1 }}><Txt k="titleSmall">How group trips work</Txt><Txt k="bodySmall" color={Brand.Muted}>Plan, chat and split costs with your travel group</Txt></View>
+        <Icon name={open ? 'expand-less' : 'expand-more'} color={Brand.Muted} />
+      </Pressable>
+      {open ? (
+        <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
+          {HOW_STEPS.map(([e, t, d], i) => (
+            <View key={t} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F5EEEA' }}>
+              <View style={{ alignItems: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="labelLarge" bold color="#fff">{i + 1}</Txt></View>
+              </View>
+              <View style={{ flex: 1 }}><Txt k="titleSmall">{e} {t}</Txt><Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>{d}</Txt></View>
+            </View>
+          ))}
+          <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>Only the organiser can delete the trip or end it; anyone can leave it.</Txt>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -322,7 +359,7 @@ function mapPins(g: J): J[] {
   return d.length === 2 ? [{ lat: d[0], lng: d[1], label: text(g, 'destination') || text(g, 'title'), kind: 'destination' }] : [];
 }
 const pinColour = (k: string) => (k === 'destination' ? '#D7192A' : k === 'booking' ? '#1F6FEB' : k === 'fav' ? '#E8452F' : '#0E9F6E');
-const hasMapsKey = Platform.OS === 'ios' || !!(Constants.expoConfig?.extra as any)?.hasMapsKey;
+const hasMapsKey = Platform.OS === 'ios';   // Android: the Google map in a web view (the website's Maps key) — the native one needs its own key
 
 /** Google Map of the trip (the destination, places to visit, booked stays) with buttons to open it in Google Maps. */
 export function GroupMap({ g, tall }: { g: J; tall: boolean }) {
@@ -347,10 +384,8 @@ export function GroupMap({ g, tall }: { g: J; tall: boolean }) {
             ))}
           </MapView>
         ) : (
-          <View style={{ flex: 1, backgroundColor: '#F4F1EF', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-            <Icon name="map" size={40} color={Brand.Muted} />
-            <Txt color={Brand.Muted} center>{pins.length} place{pins.length === 1 ? '' : 's'} in this trip — open them in Google Maps below.</Txt>
-          </View>
+          // no Android Maps key in this build: the same Google map, drawn with the website's Maps key
+          <WebMap height={tall ? 420 : 220} pins={pins.map((pp) => ({ lat: num(pp, 'lat')!, lng: num(pp, 'lng')!, label: text(pp, 'label'), color: pinColour(text(pp, 'kind')) }))} />
         )}
       </View>
       <View style={{ padding: 12 }}>

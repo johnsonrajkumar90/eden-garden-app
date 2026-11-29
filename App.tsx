@@ -103,7 +103,7 @@ function Shell() {
   }, [uid]);
 
   const isTab = (TABS as readonly string[]).includes(current);
-  const dockH = 68 + DOCK_GAP + Math.max(insets.bottom, 10);   // the floating tab dock's height (pages leave room for it)
+  const dockH = 82 + DOCK_GAP + Math.max(insets.bottom, 10);   // the floating tab dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force'];   // full-screen pages: no menu bar
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
@@ -153,36 +153,37 @@ function Shell() {
 const DOCK_GAP = 14;
 
 function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
+  // a white bar with a label under every icon; the open tab rises out of the bar as a red bubble
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 10) + DOCK_GAP, paddingTop: 6, paddingHorizontal: 16 }}>
-      {/* frosted glass: the page shows softly through; it floats with clear space under it */}
-      <View style={{ borderRadius: 32, shadowColor: '#D93338', shadowOpacity: 0.22, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14, backgroundColor: '#FFFFFF' }}>
-      <BlurView intensity={45} tint="light" experimentalBlurMethod="dimezisBlurView" style={{ borderRadius: 32, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 32, padding: 6, borderWidth: 1, borderColor: '#F3E6E1' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 10) + DOCK_GAP, paddingTop: 18, paddingHorizontal: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 64, borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1',
+        shadowColor: '#7A2A20', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12, paddingHorizontal: 4 }}>
         {TABS.map((t) => {
           const [label, icon] = TAB_INFO[t];
           const on = current === t;
           return (
-            <Pressable key={t} onPress={() => (t === 'explore' ? Nav.home() : Nav.navigate(t))} style={{ flex: on ? 1.7 : 1, height: 50 }}
+            <Pressable key={t} onPress={() => (t === 'explore' ? Nav.home() : Nav.navigate(t))} style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8 }}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
-              <LinearGradient colors={on ? ['#F0555A', '#D93338'] : ['transparent', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                style={{ flex: 1, flexDirection: 'row', borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, overflow: 'hidden' }}>
-                {on ? <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.16)', h: 0.5, amp: 4, ms: 5200, reverse: true }, { color: 'rgba(130,10,20,0.2)', h: 0.3, amp: 4, ms: 3800 }]} /> : null}
-                <View>
-                  <Icon name={icon} color={on ? Brand.Sun : Brand.InkSoft} size={23} />
-                  {t === 'account' && unread > 0 ? (
-                    <View style={{ position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: on ? Brand.Sun : Brand.Blue, borderWidth: 2, borderColor: on ? '#D93338' : '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
-                      <Txt k="labelSmall" color={on ? Brand.Ink : '#fff'} style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
-                    </View>
-                  ) : null}
+              {on ? (
+                <View style={{ position: 'absolute', top: -20, width: 52, height: 52, borderRadius: 26, borderWidth: 4, borderColor: '#FFFFFF', overflow: 'hidden',
+                  shadowColor: '#D93338', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 8, backgroundColor: '#D93338' }}>
+                  <LinearGradient colors={['#F0555A', '#D93338']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                    <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.18)', h: 0.45, amp: 3, ms: 5200, reverse: true }, { color: 'rgba(130,10,20,0.22)', h: 0.28, amp: 3, ms: 3800 }]} />
+                    <Icon name={icon} color={Brand.Sun} size={22} />
+                  </LinearGradient>
                 </View>
-                {on ? <Txt k="labelMedium" semi color="#fff" numberOfLines={1} style={{ marginLeft: 7 }}>{label}</Txt> : null}
-              </LinearGradient>
+              ) : (
+                <View style={{ marginBottom: 2 }}><Icon name={icon} color="#8C817C" size={23} /></View>
+              )}
+              {t === 'account' && unread > 0 ? (
+                <View style={{ position: 'absolute', top: on ? -22 : 4, right: '22%', minWidth: 18, height: 18, borderRadius: 9, backgroundColor: on ? Brand.Sun : Brand.Blue, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+                  <Txt k="labelSmall" color={on ? Brand.Ink : '#fff'} style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
+                </View>
+              ) : null}
+              <Txt k="labelSmall" numberOfLines={1} color={on ? Brand.Blue : '#8C817C'} style={{ fontSize: 10.5, fontWeight: on ? '700' : '500' }}>{label}</Txt>
             </Pressable>
           );
         })}
-      </View>
-      </BlurView>
       </View>
     </View>
   );

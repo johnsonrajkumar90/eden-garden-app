@@ -158,7 +158,7 @@ class ApiClient {
     const errs: Record<string, string> = {};
     const e = obj(j, 'errors');
     if (e) Object.keys(e).forEach((k) => { errs[k] = Array.isArray(e[k]) ? String(e[k][0]) : String(e[k]); });
-    const msg = str(j, 'message') || ({ 401: 'Please sign in first.', 403: 'This is not available for your account.', 404: 'Not found.', 419: 'Your session expired.', 429: 'Too many tries — please wait a minute.' } as Record<number, string>)[r.status]
+    const msg = str(j, 'message') || str(j, 'error') || ({ 401: 'Please sign in first.', 403: 'This is not available for your account.', 404: 'Not found.', 419: 'Your session expired.', 429: 'Too many tries — please wait a minute.' } as Record<number, string>)[r.status]
       || `Something went wrong (${r.status}). Please try again.`;
     throw new ApiError(r.status, msg, str(j, 'code'), errs);
   }
