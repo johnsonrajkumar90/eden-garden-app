@@ -32,10 +32,16 @@ export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave 
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 10, paddingBottom: 6 }}>
         {!d || l.loading ? [0, 1, 2].map((i) => <Shimmer key={i} style={{ width: 220, height: 250, borderRadius: 22 }} />)
-          : !items.length ? <Txt k="bodySmall" color={Brand.Muted}>{str(d, 'error') || 'Nothing found close by.'}</Txt>
+          : !items.length ? (
+            <View style={{ width: 280, borderRadius: 18, backgroundColor: '#FFF7F5', padding: 14 }}>
+              <Txt k="bodySmall" color={Brand.InkSoft}>{str(d, 'error') || 'Nothing found close by.'}</Txt>
+              {str(d, 'error') ? <Pressable onPress={() => l.reload()} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 8, borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelLarge" color="#fff">Try again</Txt></Pressable> : null}
+            </View>
+          )
           : items.slice(0, 12).map((r, i) => <RestaurantCard key={i} r={r} index={i} onSave={onSave} />)}
       </ScrollView>
-      {items.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>Results, ratings and photos from Google</Txt> : null}
+      {items.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>{str(d, 'source') === 'osm' ? 'Places from OpenStreetMap — open one for photos on Google Maps' : 'Results, ratings and photos from Google'}</Txt> : null}
+      {str(d, 'admin_note') ? <Txt k="labelSmall" color="#9A5B00" style={{ marginTop: 4 }}>{str(d, 'admin_note')}</Txt> : null}
     </View>
   );
 }

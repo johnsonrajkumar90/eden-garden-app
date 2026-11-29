@@ -1,23 +1,60 @@
 // Bottom sheets and dialogs, plus small phone helpers (maps, clipboard, dial, long text).
-import React, { ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
+import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, KeyboardAvoidingView, Linking, Modal, PanResponder, PanResponderGestureState, Platform, Pressable, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brand } from '../theme';
 import { LinkButton, Txt, st } from './kit';
 
-/** A sheet that slides up from the bottom (white, rounded top), scrolls when long. */
+/**
+ * A sheet that slides up from the bottom (white, rounded top), scrolls when long. Swipe it down to close: from the
+ * handle at any time, or anywhere on it when its content is scrolled to the top. Tapping outside closes it too.
+ */
 export function Sheet({ open, onClose, title, children, scroll = true, style }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
+  const y = useRef(new Animated.Value(0)).current;
+  const top = useRef(true);          // the content is scrolled to the top
+  const h = useRef(600);             // the sheet's height, to slide it all the way out
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => { if (open) { y.setValue(0); top.current = true; } }, [open]);
+  const pan = useMemo(() => {
+    const wants = (_: any, g: PanResponderGestureState) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.4 && top.current;
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: wants,
+      onMoveShouldSetPanResponderCapture: wants,
+      onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > Math.min(140, h.current * 0.25) || g.vy > 1.1) {
+          Animated.timing(y, { toValue: h.current + 40, duration: 180, useNativeDriver: true }).start(() => closeRef.current());
+        } else Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+      },
+      onPanResponderTerminate: () => Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(),
+    });
+  }, []);
+  // the handle always drags, even when the content below is scrolled down
+  const handlePan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 4,
+    onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > Math.min(120, h.current * 0.2) || g.vy > 1) Animated.timing(y, { toValue: h.current + 40, duration: 180, useNativeDriver: true }).start(() => closeRef.current());
+      else Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+    },
+  }), []);
+  const dim = y.interpolate({ inputRange: [0, 400], outputRange: [1, 0.2], extrapolate: 'clamp' });
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)' }} onPress={onClose} accessibilityLabel="Close" />
-        <View style={[{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: insets.bottom + 12 }, style]}>
-          <View style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#DAD7D2', marginTop: 10, marginBottom: 6 }} />
+        <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
+        <Animated.View {...pan.panHandlers} onLayout={(e) => { h.current = e.nativeEvent.layout.height; }}
+          style={[{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
+          <View {...handlePan.panHandlers} style={{ paddingTop: 10, paddingBottom: 8, alignItems: 'center' }} accessibilityRole="adjustable" accessibilityLabel="Swipe down to close" accessibilityHint="Closes this panel">
+            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#DAD7D2' }} />
+          </View>
           {title ? <Txt k="titleLarge" style={{ paddingHorizontal: 18, paddingBottom: 8 }}>{title}</Txt> : null}
-          {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}>{children}</ScrollView> : <View style={{ paddingHorizontal: 16, flexShrink: 1 }}>{children}</View>}
-        </View>
+          {scroll ? <ScrollView keyboardShouldPersistTaps="handled" scrollEventThrottle={16} onScroll={(e) => { top.current = e.nativeEvent.contentOffset.y <= 2; }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}>{children}</ScrollView> : <View style={{ paddingHorizontal: 16, flexShrink: 1 }}>{children}</View>}
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
