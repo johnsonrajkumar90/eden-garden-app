@@ -10,6 +10,7 @@ import { J, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, Card, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, shortDate, st, today } from '../ui/kit';
 import { Field } from '../ui/inputs';
+import { Sheet } from '../ui/sheets';
 import { Nav, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -124,6 +125,106 @@ function ReportCard({ email }: { email: string | null }) {
   );
 }
 
+/** Finance statement: month by month or year by year; a month opens its bookings. Same figures as Finance on the website. */
+function Statement() {
+  const l = useLoader(() => Api.get('hostapp/statement'));
+  const d = l.data;
+  const [view, setView] = useState<'months' | 'years'>('months');
+  const [year, setYear] = useState<string | null>(null);
+  const [month, setMonth] = useState<J | null>(null);
+  const m = useLoader(() => (month ? Api.get('hostapp/statement', { month: str(month, 'month') }) : Promise.resolve(null)), [month ? str(month, 'month') : '']);
+  const amounts = (x: J) => (
+    <View style={{ alignItems: 'flex-end' }}>
+      {(num(x, 'owed') || 0) > 0 ? <Txt k="labelMedium" bold color={(num(x, 'owed_unpaid') || 0) > 0 ? Brand.Danger : Brand.InkSoft}>You owe {money(num(x, 'owed'))}</Txt> : null}
+      {(num(x, 'get') || 0) > 0 ? <Txt k="labelMedium" bold color={Brand.TealDark}>We pay you {money(num(x, 'get'))}</Txt> : null}
+      {!(num(x, 'owed') || 0) && !(num(x, 'get') || 0) ? <Txt k="labelSmall" color={Brand.Muted}>{int(x, 'upcoming') ? 'After check-out' : 'Nothing due'}</Txt> : null}
+    </View>
+  );
+  if (!d) return l.loading ? <Loading /> : <ErrorBox message={l.error || 'Could not load the statement.'} onRetry={l.reload} />;
+  const months = objs(d, 'months').filter((x) => !year || str(x, 'year') === year);
+  return (
+    <Card padding={14}>
+      <View style={st.row}>
+        <Txt k="titleMedium" style={{ flex: 1 }}>🧾 Statement</Txt>
+        <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#F6F1EF', padding: 3 }}>
+          {([['months', 'Months'], ['years', 'Years']] as const).map(([k, t]) => (
+            <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? Brand.Blue : 'transparent' }}>
+              <Txt k="labelMedium" color={view === k ? '#fff' : Brand.InkSoft}>{t}</Txt>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      {year && view === 'months' ? (
+        <Pressable onPress={() => setYear(null)} style={[st.row, { alignSelf: 'flex-start', marginTop: 8, borderRadius: 50, backgroundColor: '#FFF1EE', paddingHorizontal: 10, paddingVertical: 4 }]}>
+          <Txt k="labelMedium" color={Brand.Blue}>{year} ✕</Txt>
+        </Pressable>
+      ) : null}
+      <Gap h={6} />
+      {view === 'years' ? (
+        !objs(d, 'years').length ? <Txt color={Brand.Muted}>No bookings yet.</Txt> : objs(d, 'years').map((y, i) => (
+          <Pressable key={str(y, 'year')} onPress={() => { setYear(str(y, 'year')); setView('months'); }} style={({ pressed }) => [st.row, { paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: '#F3E9E5', backgroundColor: pressed ? '#FFF8F6' : 'transparent' }]}>
+            <View style={{ width: 54, height: 40, borderRadius: 12, backgroundColor: '#FFF1EE', alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color={Brand.Blue}>{str(y, 'year')}</Txt></View>
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Txt k="titleSmall">{money(num(y, 'gross') || 0)}</Txt>
+              <Txt k="labelSmall" color={Brand.Muted}>{int(y, 'bookings')} booking{int(y, 'bookings') === 1 ? '' : 's'} · {int(y, 'months')} month{int(y, 'months') === 1 ? '' : 's'} · fees {money((num(y, 'fee') || 0) + (num(y, 'commission') || 0) + (num(y, 'other') || 0))}</Txt>
+            </View>
+            {amounts(y)}
+            <Icon name="chevron-right" size={18} color={Brand.Muted} />
+          </Pressable>
+        ))
+      ) : !months.length ? <Txt color={Brand.Muted}>No bookings yet.</Txt> : months.map((x, i) => (
+        <Pressable key={str(x, 'month')} onPress={() => setMonth(x)} style={({ pressed }) => [st.row, { paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: '#F3E9E5', backgroundColor: pressed ? '#FFF8F6' : 'transparent' }]}>
+          <View style={{ width: 54, alignItems: 'center' }}><Txt k="titleSmall">{text(x, 'label').split(' ')[0]}</Txt><Txt k="labelSmall" color={Brand.Muted}>{str(x, 'year')}</Txt></View>
+          <View style={{ flex: 1, marginLeft: 6 }}>
+            <Txt k="titleSmall">{money(num(x, 'gross') || 0)}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted}>{int(x, 'bookings')} booking{int(x, 'bookings') === 1 ? '' : 's'}{int(x, 'upcoming') ? ` · ${int(x, 'upcoming')} not checked out` : ''}</Txt>
+          </View>
+          {amounts(x)}
+          <Icon name="chevron-right" size={18} color={Brand.Muted} />
+        </Pressable>
+      ))}
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>{text(d, 'note')}</Txt>
+      <Sheet open={!!month} onClose={() => setMonth(null)} title={month ? `Statement · ${text(month, 'label')}` : ''}>
+        {!m.data ? <Loading /> : (
+          <View>
+            {(() => { const sm = obj(m.data, 'sum') || {}; const line = (lb: string, v: number | null | undefined, bold?: boolean, color?: string) => (
+              <View style={[st.row, { paddingVertical: 5 }]}><Txt k="bodyMedium" color={Brand.InkSoft} style={{ flex: 1 }}>{lb}</Txt><Txt k="bodyMedium" bold={bold} color={color}>{money(v || 0)}</Txt></View>
+            ); return (
+              <View style={{ borderRadius: 18, backgroundColor: '#FFF8F6', padding: 12 }}>
+                {line('Booking value', num(sm, 'gross'), true)}
+                {line('Paid online (to TripArro)', num(sm, 'online'))}
+                {line('Collected by you', num(sm, 'you_got'))}
+                {line('Service fee', num(sm, 'fee'))}
+                {line('Commission', num(sm, 'commission'))}
+                {(num(sm, 'other') || 0) > 0 ? line('GST & agent', num(sm, 'other')) : null}
+                {(num(sm, 'owed') || 0) > 0 ? line(`You owe TripArro${(num(sm, 'owed_paid') || 0) > 0 ? ` (paid ${money(num(sm, 'owed_paid'))})` : ''}`, num(sm, 'owed'), true, (num(sm, 'owed_unpaid') || 0) > 0 ? Brand.Danger : undefined) : null}
+                {(num(sm, 'get') || 0) > 0 ? line('TripArro pays you', num(sm, 'get'), true, Brand.TealDark) : null}
+              </View>
+            ); })()}
+            <Gap h={10} />
+            {objs(m.data, 'rows').map((b, i) => (
+              <View key={text(b, 'ref') + i} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: '#F3E9E5' }}>
+                <View style={st.row}>
+                  <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={1}>{text(b, 'guest')}{bool(b, 'cancelled') ? ' · cancelled' : ''}</Txt>
+                  <Txt k="titleSmall">{money(num(b, 'total') || 0)}</Txt>
+                </View>
+                <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(b, 'ref')} · {text(b, 'listing')} · {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Txt>
+                <View style={[st.row, { marginTop: 4, gap: 8, flexWrap: 'wrap' }]}>
+                  <Txt k="labelSmall" color={Brand.InkSoft}>Online {money(num(b, 'online') || 0)} · you got {money(num(b, 'you_got') || 0)} · fees {money((num(b, 'fee') || 0) + (num(b, 'commission') || 0) + (num(b, 'other') || 0))}</Txt>
+                  <View style={{ borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: /overdue|unpaid/i.test(text(b, 'label')) ? '#FDECEA' : /paid|payout/i.test(text(b, 'label')) ? '#E3F5EC' : '#F3EFED' }}>
+                    <Txt k="labelSmall" color={/overdue|unpaid/i.test(text(b, 'label')) ? Brand.Danger : /paid|payout/i.test(text(b, 'label')) ? '#0B6B3A' : Brand.InkSoft}>{text(b, 'label')}</Txt>
+                  </View>
+                </View>
+              </View>
+            ))}
+            {!objs(m.data, 'rows').length ? <Txt color={Brand.Muted}>No bookings this month.</Txt> : null}
+          </View>
+        )}
+      </Sheet>
+    </Card>
+  );
+}
+
 /** The insights at the top of Money (host, resort owner, admin). */
 export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
   const l = useLoader(() => Api.get('hostapp/insights'));
@@ -163,6 +264,7 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
           {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
         </Card>
       ) : null}
+      {['host', 'resort'].includes(role) ? <Statement /> : null}
       <MonthBars months={objs(d, 'months')} />
       <Visitors v={obj(d, 'visitors') || {}} />
       {bool(d, 'can_report') && role !== 'admin' ? <ReportCard email={str(d, 'email')} /> : null}
