@@ -50,6 +50,7 @@ export default function GroupTripScreen() {
   const load = () => { setLoading(true); Api.get(`trip-groups/${id}`).then((j) => { setData(j); setLoadErr(null); }).catch((e) => setLoadErr(errorText(e))).finally(() => setLoading(false)); };
   useEffect(load, [id]);
   const act = async (path: string, body: Record<string, any> = {}) => { try { setData(await Api.post(path, body)); setErr(null); } catch (e) { setErr(errorText(e)); } };
+  const actOk = async (path: string, body: Record<string, any> = {}) => { try { setData(await Api.post(path, body)); setErr(null); return true; } catch (e) { setErr(errorText(e)); return false; } };
   const upload = async (path: string, fields: [string, string][], photo: Picked | null, after?: () => void) => {
     setBusy(true);
     try { const files: Upload[] = photo ? [await uploadOf('photo', photo, 'tg')] : []; setData(await Api.postMultipart(path, fields, files)); setErr(null); after?.(); }
@@ -144,11 +145,11 @@ export default function GroupTripScreen() {
           <View style={[darkGlass, { marginHorizontal: 12, borderRadius: 30, backgroundColor: '#FFFFFF', padding: 16 }]}>
             {tab === 'fav' ? (
               <>
-                <FavouritesPanel g={g} onAdd={() => setSheet('fav')} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
+                <FavouritesPanel g={g} onAdd={() => setSheet('fav')} onEdit={(it) => { setEditing(it); setSheet('favedit'); }} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
                 {dest.length === 2 ? (
                   <><Gap h={16} />
                     {/* good places to eat at the destination (Google): one tap saves it for the whole group */}
-                    <RestaurantsRow lat={dest[0]} lng={dest[1]} title={'Where to eat in ' + (text(g, 'destination') || 'the area')} onSave={(rr) => act(`trip-groups/${id}/items`, {
+                    <RestaurantsRow group={id} lat={dest[0]} lng={dest[1]} title={'Where to eat in ' + (text(g, 'destination') || 'the area')} onSave={(rr) => actOk(`trip-groups/${id}/items`, {
                       kind: 'fav', title: text(rr, 'name'), category: /caf|bakery/i.test(text(rr, 'type')) ? 'cafe' : 'restaurant', place_id: text(rr, 'place_id'), address: text(rr, 'address'),
                       maps_url: text(rr, 'maps_url'), photo_credit: text(rr, 'photo_credit'), google_rating: num(rr, 'rating'), lat: rr.lat, lng: rr.lng, google_photo: str(rr, 'photo'),
                     })} /></>
@@ -194,6 +195,7 @@ export default function GroupTripScreen() {
             </SheetList>
           ) : sheet === 'expenses' ? <ExpensesSheet id={id} g={g} add={(b) => act(`trip-groups/${id}/expenses`, b)} del={(eid) => act(`trip-groups/${id}/expenses/${eid}/delete`)} act={act} />
           : sheet === 'fav' ? <AddFavourite g={g} busy={busy} save={(fields, photo) => upload(`trip-groups/${id}/items`, fields, photo, () => { setSheet(''); setTab('fav'); })} />
+          : sheet === 'favedit' && editing ? <AddFavourite g={g} item={editing} busy={busy} save={(fields, photo) => upload(`trip-groups/${id}/items/${int(editing, 'id')}/edit`, fields, photo, () => { setSheet(''); setEditing(null); setTab('fav'); })} />
           : null}
       </Sheet>
     </View>
@@ -317,7 +319,7 @@ function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () 
 }
 
 /** Favourite places: photo cards (own photo or Google), stars, note, visited tick — the whole group keeps the list. */
-function FavouritesPanel({ g, onAdd, toggle, del }: { g: J; onAdd: () => void; toggle: (id: number) => void; del: (id: number) => void }) {
+function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () => void; onEdit: (it: J) => void; toggle: (id: number) => void; del: (id: number) => void }) {
   const favs = objs(g, 'items').filter((x) => text(x, 'kind') === 'fav');
   const pairs: J[][] = []; favs.forEach((f, i) => { if (i % 2 === 0) pairs.push([f]); else pairs[pairs.length - 1].push(f); });
   return (
@@ -333,7 +335,7 @@ function FavouritesPanel({ g, onAdd, toggle, del }: { g: J; onAdd: () => void; t
       {!favs.length ? <Txt color={Brand.InkSoft}>Found a great restaurant, café or view? Take a photo or find it on Google and save it here for everyone.</Txt> : null}
       {pairs.map((pair, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
-          {pair.map((it) => <FavCard key={int(it, 'id')} item={it} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
+          {pair.map((it) => <FavCard key={int(it, 'id')} item={it} edit={() => onEdit(it)} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
           {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
         </View>
       ))}
@@ -341,7 +343,7 @@ function FavouritesPanel({ g, onAdd, toggle, del }: { g: J; onAdd: () => void; t
   );
 }
 
-function FavCard({ item, toggle, del }: { item: J; toggle: () => void; del: () => void }) {
+function FavCard({ item, toggle, del, edit }: { item: J; toggle: () => void; del: () => void; edit: () => void }) {
   const f = obj(item, 'fav') || {};
   const [confirm, setConfirm] = useState(false);
   const coords = arr<number>(item, 'coords');
@@ -367,6 +369,7 @@ function FavCard({ item, toggle, del }: { item: J; toggle: () => void; del: () =
           {str(item, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={3}>{str(item, 'body')}</Txt> : null}
           <View style={st.row}>
             <Txt k="labelSmall" color={Brand.Muted} style={{ flex: 1 }}>by {text(item, 'by')}</Txt>
+            {bool(item, 'can_edit') ? <Pressable onPress={edit} style={{ padding: 6 }} accessibilityLabel={'Edit ' + text(item, 'title')}><Icon name="edit" size={18} color={Brand.Blue} /></Pressable> : null}
             {bool(item, 'can_delete') ? <Pressable onPress={() => setConfirm(true)} style={{ padding: 6 }} accessibilityLabel="Delete"><Icon name="delete-outline" size={18} color={Brand.Muted} /></Pressable> : null}
           </View>
         </View>
@@ -377,15 +380,16 @@ function FavCard({ item, toggle, del }: { item: J; toggle: () => void; del: () =
 }
 
 /** Save a favourite: find it on Google (photo, rating, map) or type it, add your own photo, stars and a note. */
-function AddFavourite({ g, busy, save }: { g: J; busy: boolean; save: (fields: [string, string][], photo: Picked | null) => void }) {
+function AddFavourite({ g, busy, save, item }: { g: J; busy: boolean; save: (fields: [string, string][], photo: Picked | null) => void; item?: J }) {
+  const ef = item ? obj(item, 'fav') || {} : null;
   const [q, setQ] = useState('');
   const [results, setResults] = useState<J[]>([]);
   const [googleOn, setGoogleOn] = useState(bool(g, 'google_places'));
   const [picked, setPicked] = useState<J | null>(null);
-  const [name, setName] = useState('');
-  const [cat, setCat] = useState('restaurant');
-  const [stars, setStars] = useState(0);
-  const [note, setNote] = useState('');
+  const [name, setName] = useState(item ? text(item, 'title') : '');
+  const [cat, setCat] = useState(ef ? text(ef, 'category', 'restaurant') : 'restaurant');
+  const [stars, setStars] = useState(ef ? int(ef, 'stars') : 0);
+  const [note, setNote] = useState(item ? text(item, 'body') : '');
   const [photo, setPhoto] = useState<Picked | null>(null);
   const [searchNote, setSearchNote] = useState<string | null>(null);
   const [here, setHere] = useState(false);       // "I'm here now": the phone's location, named by Google
@@ -397,7 +401,7 @@ function AddFavourite({ g, busy, save }: { g: J; busy: boolean; save: (fields: [
     let alive = true;
     const t = setTimeout(async () => {
       try {
-        const r = await Api.get('places/search', { q, ...(dest.length === 2 ? { lat: dest[0], lng: dest[1] } : {}) });
+        const r = await Api.get('places/search', { q, group: int(g, 'id'), ...(dest.length === 2 ? { lat: dest[0], lng: dest[1] } : {}) });
         if (!alive) return;
         setGoogleOn(bool(r, 'google')); setResults(objs(r, 'items'));
         setSearchNote(str(r, 'error') || (!objs(r, 'items').length ? 'Nothing found on Google — check the spelling, or type the name below.' : null));
@@ -405,7 +409,34 @@ function AddFavourite({ g, busy, save }: { g: J; busy: boolean; save: (fields: [
     }, 450);
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
-  const shown = photo?.uri || str(picked, 'photo_url');
+  const shown = photo?.uri || str(picked, 'photo_url') || (ef ? str(ef, 'photo') : null);
+  if (item) return (
+    <View>
+      <Txt k="titleLarge">Edit favourite place</Txt>
+      <Gap h={10} />
+      <Field label="Name" value={name} onChange={(v) => setName(v.slice(0, 160))} />
+      <Gap h={8} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {objs(g, 'fav_categories').map((c) => <Pressable key={text(c, 'value')} onPress={() => setCat(text(c, 'value'))} style={{ borderRadius: 50, backgroundColor: cat === text(c, 'value') ? Brand.Blue : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === text(c, 'value') ? '#fff' : Brand.InkSoft}>{text(c, 'label')}</Txt></Pressable>)}
+      </ScrollView>
+      <Gap h={10} />
+      <Txt k="labelMedium">Your stars</Txt>
+      <View style={{ flexDirection: 'row' }}>{[1, 2, 3, 4, 5].map((n) => <Pressable key={n} onPress={() => setStars(stars === n ? 0 : n)} style={{ padding: 8 }} accessibilityLabel={`${n} stars`}><Icon name={n <= stars ? 'star' : 'star-border'} color="#F2B01E" /></Pressable>)}</View>
+      <Field label="Note (what to order, best time…)" value={note} onChange={(v) => setNote(v.slice(0, 600))} lines={2} />
+      <Gap h={10} />
+      <View style={st.row}>
+        <View style={{ width: 84, height: 84, borderRadius: 16, backgroundColor: Brand.Sky, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+          {shown ? <Image source={{ uri: shown }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel="Photo" /> : <Icon name="photo-camera" color={Brand.Blue} />}
+        </View>
+        <View style={{ flex: 1, paddingLeft: 10, gap: 6 }}>
+          <OutlineButton text="Change photo" icon="photo-camera" onPress={async () => { const p = await pickPhoto('camera'); if (p) setPhoto(p); }} />
+          <OutlineButton text="From gallery" icon="add-photo-alternate" onPress={async () => { const p = await pickPhoto('album'); if (p) setPhoto(p); }} />
+        </View>
+      </View>
+      <Gap h={14} />
+      <PrimaryButton text="Save changes" loading={busy} disabled={!name.trim() || busy} onPress={() => save([['title', name], ['category', cat], ['stars', String(stars)], ['body', note]], photo)} />
+    </View>
+  );
   return (
     <View>
       <Txt k="titleLarge">Save a favourite place</Txt>

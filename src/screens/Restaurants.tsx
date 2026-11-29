@@ -15,9 +15,9 @@ import { Shimmer } from '../ui/cards';
 
 const compact = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n));
 
-export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave }: { lat: number; lng: number; title?: string; onSave?: (r: J) => void }) {
+export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave, group }: { lat: number; lng: number; title?: string; onSave?: (r: J) => Promise<boolean> | void; group?: number }) {
   const [kind, setKind] = useState('restaurant');
-  const l = useLoader(() => Api.get('places/restaurants', { lat, lng, kind, radius: 4000 }), [lat, lng, kind]);
+  const l = useLoader(() => Api.get('places/restaurants', { lat, lng, kind, radius: 4000, ...(group ? { group } : {}) }), [lat, lng, kind, group]);
   const d = l.data;
   if (d && !bool(d, 'google') && !l.loading) return null;   // Google isn't set up on this website: nothing to show
   if (!d && !l.loading) return null;                          // signed out, or the website could not answer
@@ -46,23 +46,26 @@ export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave 
   );
 }
 
-function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r: J) => void }) {
-  const [saved, setSaved] = useState(false);
+function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r: J) => Promise<boolean> | void }) {
+  const [state, setState] = useState<'' | 'adding' | 'added'>('');
+  const [photoOk, setPhotoOk] = useState(true);
   const open = r.open_now === undefined || r.open_now === null ? null : bool(r, 'open_now');
+  const add = async () => {
+    if (!onSave || state) return;
+    setState('adding');
+    const ok = await onSave(r);
+    setState(ok === false ? '' : 'added');
+  };
   return (
     <Appear index={index}>
       <Press card onPress={() => { const u = str(r, 'maps_url'); if (u) Linking.openURL(u).catch(() => {}); }} style={{ width: 220, borderRadius: 22, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
         <View style={{ height: 140, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
-          {str(r, 'photo_url') ? <Image source={{ uri: str(r, 'photo_url')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(r, 'name')} /> : <Icon name="restaurant" size={40} color={Brand.Coral} />}
+          {str(r, 'photo_url') && photoOk ? <Image source={{ uri: str(r, 'photo_url')! }} onError={() => setPhotoOk(false)} transition={200} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(r, 'name')} />
+            : <View style={{ alignItems: 'center' }}><Icon name={/caf|coffee|bakery/i.test(text(r, 'type')) ? 'local-cafe' : 'restaurant'} size={40} color={Brand.Coral} /><Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>No photo yet</Txt></View>}
           <LinearGradient colors={['transparent', 'transparent', '#00000088']} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
           {open !== null ? <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 50, backgroundColor: open ? '#008A5AE6' : '#5B5B5BCC', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{open ? 'Open now' : 'Closed now'}</Txt></View> : null}
-          {onSave ? (
-            <Pressable onPress={() => { if (!saved) { setSaved(true); onSave(r); } }} style={{ position: 'absolute', top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: saved ? Brand.Coral : '#FFFFFFE6', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={saved ? 'Saved' : 'Save to favourites'}>
-              <Icon name="favorite" size={18} color={saved ? '#fff' : Brand.Coral} />
-            </Pressable>
-          ) : null}
           {str(r, 'km') ? <Txt k="labelSmall" color="#fff" style={{ position: 'absolute', right: 8, bottom: 8 }}>{str(r, 'km')} km</Txt> : null}
-          {text(r, 'photo_credit') ? <Text numberOfLines={1} style={{ position: 'absolute', left: 8, bottom: 8, width: 130, color: '#FFFFFFCC', fontSize: 9 }}>{text(r, 'photo_credit')}</Text> : null}
+          {text(r, 'photo_credit') && photoOk ? <Text numberOfLines={1} style={{ position: 'absolute', left: 8, bottom: 8, width: 130, color: '#FFFFFFCC', fontSize: 9 }}>{text(r, 'photo_credit')}</Text> : null}
         </View>
         <View style={{ padding: 12 }}>
           <Txt k="titleSmall" numberOfLines={1}>{text(r, 'name')}</Txt>
@@ -71,7 +74,15 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
             {int(r, 'price') > 0 ? <Txt k="labelMedium" color={Brand.InkSoft}>  ·  {'₹'.repeat(int(r, 'price'))}</Txt> : null}
           </View>
           <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{text(r, 'type')}</Txt>
-          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={2}>{text(r, 'address')}</Txt>
+          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={2} style={{ minHeight: 30 }}>{text(r, 'address')}</Txt>
+          {onSave ? (
+            <Pressable onPress={add} disabled={!!state} accessibilityRole="button" accessibilityLabel={state === 'added' ? 'Added to favourites and the map' : 'Add to favourites and the map'}
+              style={({ pressed }) => [st.row, { marginTop: 8, justifyContent: 'center', borderRadius: 50, paddingVertical: 8, backgroundColor: state === 'added' ? '#0E9F6E' : pressed ? Brand.CoralDark : Brand.Blue }]}>
+              <Icon name={state === 'added' ? 'check-circle' : 'add-location-alt'} size={17} color="#fff" />
+              <Txt k="labelLarge" bold color="#fff" style={{ marginLeft: 5 }}>{state === 'added' ? 'Added' : state === 'adding' ? 'Adding…' : 'Add'}</Txt>
+            </Pressable>
+          ) : null}
+          {state === 'added' ? <Txt k="labelSmall" color="#0E9F6E" center style={{ marginTop: 4 }}>In favourites and on the map</Txt> : null}
         </View>
       </Press>
     </Appear>
