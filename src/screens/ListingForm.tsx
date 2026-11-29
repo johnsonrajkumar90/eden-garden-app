@@ -10,6 +10,7 @@ import { Api, ApiError, errorText } from '../core/api';
 import { AppState } from '../core/state';
 import { J, bool, int, obj, objs, str, text } from '../core/json';
 import { pickPhoto, pickPhotos, uploadOf } from '../core/files';
+import { contactMessage, photoContact } from '../core/photoGuard';
 import { Brand } from '../theme';
 import { BackBar, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, plural, st } from '../ui/kit';
 import { CheckRow, Choice, Field, Stepper } from '../ui/inputs';
@@ -124,7 +125,15 @@ export default function ListingFormScreen() {
     setPics((o) => [...o, ...take.map((p, i) => ({ path: '', url: p.uri, busy: true, key: keys[i] } as any))]);
     for (let i = 0; i < take.length; i++) {
       try {
-        const r = await Api.postMultipart(`hostapp/forms/${kind}/photo`, [['id', String(id || 0)]], [await uploadOf('photo', take[i], 'listing', 1800)]);
+        const up = await uploadOf('photo', take[i], 'listing', 1800);
+        // no phone numbers, emails or links on listing photos: read on the phone before it is sent
+        const hit = await photoContact(up.uri);
+        if (hit) {
+          setPics((o) => o.map((p: any) => (p.key === keys[i] ? { ...p, busy: false, failed: 'Shows ' + hit.reason + ' — not uploaded' } : p)));
+          setMsg([contactMessage(hit), 'bad']);
+          continue;
+        }
+        const r = await Api.postMultipart(`hostapp/forms/${kind}/photo`, [['id', String(id || 0)]], [up]);
         const path = str(r, 'path') || str(r, 'url') || '';
         if (!path) throw new Error(text(r, 'error', 'Upload failed'));
         setPics((o) => o.map((p: any) => (p.key === keys[i] ? { path, url: str(r, 'url') && /^https?:/.test(str(r, 'url')!) ? str(r, 'url')! : abs(path) } : p)));

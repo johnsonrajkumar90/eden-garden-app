@@ -8,6 +8,7 @@ import { useAppState, useSession } from '../core/state';
 import { Brand, Fonts } from '../theme';
 import { Appear, Icon, LivePhoto, Photo, Press, Txt, money, st } from './kit';
 import { Nav } from '../nav';
+import { useReduceMotion } from './liquid';
 
 /** The logo's coral arch as a gradient (brand moments only). */
 export const RED_GRAD = ['#D93338', '#E8474B', '#FF5757'] as const;
@@ -39,38 +40,72 @@ function TagChip({ t: t0, compact }: { t: Tag; compact?: boolean }) {
   );
 }
 
+/** A light that glides across a glass panel now and then (the card's "alive" touch); still when reduce motion is on. */
+function Gleam({ delay = 0 }: { delay?: number }) {
+  const still = useReduceMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return;
+    const l = Animated.loop(Animated.sequence([
+      Animated.delay(2600 + (delay % 6) * 450),
+      Animated.timing(v, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
+      Animated.delay(3200),
+    ]));
+    l.start(); return () => l.stop();
+  }, [still]);
+  if (still) return null;
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -20, bottom: -20, width: 70, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-120, 460] }) }, { rotate: '18deg' }] }}>
+      <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+    </Animated.View>
+  );
+}
+
 /**
- * The listing card (stays, resorts, pet hosts): a tall photo with a frosted-glass label floating on it — name, place and
- * the price on a red pill; tags on the photo (verified, refundable, pay at property, offer) and the rating in a glass chip.
+ * The listing card (stays, resorts, pet hosts): the photo sits inset in a white card, and a frosted-glass panel floats
+ * up over its lower edge with the place, the name and the price. Tags (verified, pay at property, by the hour) and the
+ * rating sit on the photo. It pops in, tilts when pressed, and a soft light glides over the glass now and then.
  */
-export function GlassListingCard({ image, title, place, price, unit, was, tags, rating, offer, note, noteTone, onPress, wide }: {
+export function GlassListingCard({ image, title, place, price, unit, was, tags, rating, offer, note, noteTone, onPress, wide, index = 0 }: {
   image?: string | null; title: string; place: string; price: string | null; unit: string; was?: string | null; tags: Tag[]; rating?: number | null;
-  offer?: string | null; note?: string | null; noteTone?: 'ok' | 'warn'; onPress: () => void; wide?: boolean;
+  offer?: string | null; note?: string | null; noteTone?: 'ok' | 'warn'; onPress: () => void; wide?: boolean; index?: number;
 }) {
   return (
-    <Press card onPress={onPress} scaleTo={0.975} style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: Brand.Field, aspectRatio: wide ? 1.2 : 0.7,
-      shadowColor: '#1A1410', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
-      {/* the photo fills the whole card; the words sit on a dark fade at the bottom */}
-      <LivePhoto url={image} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} label={title} />
-      <LinearGradient pointerEvents="none" colors={['#00000055', '#00000000', '#00000000', '#000000D9']} locations={[0, 0.25, 0.45, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-      <View style={{ position: 'absolute', top: 10, left: 10, right: 60, flexDirection: 'row', gap: 4, overflow: 'hidden' }}>{tags.map((t, i) => <TagChip key={i} t={t} compact={!wide} />)}</View>
-      {rating && rating > 0 ? (
-        <View style={[st.row, { position: 'absolute', top: 10, right: 10, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 7, paddingVertical: 3.5 }]}>
-          <Icon name="star" size={13} color={Brand.SunDark} /><Txt k="labelSmall" bold> {rating.toFixed(1)}</Txt>
-        </View>
-      ) : null}
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
-        <Txt k={wide ? 'titleLarge' : 'titleSmall'} color="#fff" numberOfLines={2} style={{ textShadowColor: '#00000080', textShadowRadius: 4 }}>{title}</Txt>
-        <View style={[st.row, { marginTop: 2 }]}><Icon name="place" size={12} color={Brand.Sun} /><Txt k="labelSmall" color="#FFFFFFE6" numberOfLines={1} style={{ flex: 1 }}> {place}</Txt></View>
+    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#fff', padding: 6, borderWidth: 1, borderColor: '#F3E6E1',
+      shadowColor: '#7A1E24', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 4 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
+      <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: Brand.Field, aspectRatio: wide ? 1.55 : 0.95 }}>
+        <LivePhoto url={image} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} label={title} />
+        <LinearGradient pointerEvents="none" colors={['#00000050', '#00000000', '#00000000', '#3A0A1033']} locations={[0, 0.3, 0.7, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+        <View style={{ position: 'absolute', top: 8, left: 8, right: 56, flexDirection: 'row', gap: 4, overflow: 'hidden' }}>{(wide ? tags : tags.slice(0, 3)).map((t, i) => <TagChip key={i} t={t} compact={!wide} />)}</View>
+        {rating && rating > 0 ? (
+          <View style={[st.row, { position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 7, paddingVertical: 3.5 }]}>
+            <Icon name="star" size={13} color={Brand.SunDark} /><Txt k="labelSmall" bold> {rating.toFixed(1)}</Txt>
+          </View>
+        ) : (
+          <View style={{ position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3.5 }}><Txt k="labelSmall" bold color="#4A3400">New</Txt></View>
+        )}
+        {offer ? <View style={{ position: 'absolute', left: 8, bottom: 30, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color={Brand.Ink}>{offer}</Txt></View> : null}
+      </View>
+      {/* the glass panel, floating up over the photo's lower edge */}
+      <View style={{ marginTop: -24, marginHorizontal: wide ? 10 : 4, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.97)', borderWidth: 1, borderColor: 'rgba(255,255,255,1)',
+        shadowColor: '#7A1E24', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: -2 }, elevation: 3, paddingHorizontal: wide ? 12 : 9, paddingTop: wide ? 10 : 8, paddingBottom: wide ? 10 : 8 }}>
+        <LinearGradient pointerEvents="none" colors={['#FFF4F0', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+        <Gleam delay={index} />
+        <View style={st.row}><Icon name="place" size={12} color={Brand.Blue} /><Txt k="labelSmall" bold color={Brand.Blue} numberOfLines={1} style={{ flex: 1 }}> {place}</Txt></View>
+        <Txt k={wide ? 'titleMedium' : 'titleSmall'} color={Brand.Ink} numberOfLines={2} style={{ marginTop: 2, minHeight: wide ? undefined : 36 }}>{title}</Txt>
         {price ? (
-          <View style={[st.row, { marginTop: 8, flexWrap: 'wrap' }]}>
-            <View style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#fff">{price}</Txt></View>
-            <Txt k="labelSmall" color="#FFFFFFD9"> {unit}</Txt>
-            {was ? <Txt k="labelSmall" color="#FFFFFFAA" style={{ textDecorationLine: 'line-through', marginLeft: 4 }}>{was}</Txt> : null}
-            {offer ? <View style={{ marginLeft: 5, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 1.5 }}><Txt k="labelSmall" bold color={Brand.Ink} style={{ fontSize: 9.5 }}>{offer}</Txt></View> : null}
+          <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#F6E9E4' }]}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              {was ? <Txt k="labelSmall" color={Brand.InkSoft} style={{ textDecorationLine: 'line-through' }} numberOfLines={1}>{was}</Txt> : null}
+              <Txt numberOfLines={1}><Txt k={wide ? 'titleMedium' : 'titleSmall'} bold color={Brand.Ink}>{price}</Txt><Txt k="labelSmall" color={Brand.InkSoft}> {unit}</Txt></Txt>
+            </View>
+            <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: wide ? 36 : 30, height: wide ? 36 : 30, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
+              <Icon name="arrow-forward" size={wide ? 19 : 16} color="#fff" />
+            </LinearGradient>
           </View>
         ) : null}
-        {note ? <Txt k="labelSmall" color={noteTone === 'warn' ? '#FFD38A' : '#9DF0C4'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
+        {note ? <Txt k="labelSmall" bold color={noteTone === 'warn' ? '#9A5B00' : '#0B6B3A'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
       </View>
     </Press>
   );
@@ -144,7 +179,7 @@ export const openProperty = (p: J) => Nav.navigate(`property/${text(p, 'kind', '
 export function GridRow({ row, index, open = openProperty }: { row: J[]; index: number; open?: (p: J) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingVertical: 6 }}>
-      {row.map((p, j) => <Appear key={j} index={index * 2 + j} style={{ flex: 1 }}><GridPropertyCard p={p} onPress={() => open(p)} /></Appear>)}
+      {row.map((p, j) => <Appear key={j} index={index * 2 + j} style={{ flex: 1 }}><GridPropertyCard p={p} index={index * 2 + j} onPress={() => open(p)} /></Appear>)}
       {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
     </View>
   );
@@ -152,7 +187,7 @@ export function GridRow({ row, index, open = openProperty }: { row: J[]; index: 
 export const chunk = <T,>(a: T[], n = 2) => { const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 
 /** A stay or resort as a tall grid card (glass label on the photo). */
-export function GridPropertyCard({ p, onPress }: { p: J; onPress: () => void }) {
+export function GridPropertyCard({ p, onPress, index }: { p: J; onPress: () => void; index?: number }) {
   const price = obj(p, 'price') || {};
   const offer = num(price, 'offer_nightly'); const nightly = num(price, 'nightly'); const total = obj(price, 'total');
   return (
@@ -160,7 +195,7 @@ export function GridPropertyCard({ p, onPress }: { p: J; onPress: () => void }) 
       price={total ? money(num(total, 'amount')) : money(offer ?? nightly)} unit={total ? `· ${int(total, 'nights')}n` : '/night'}
       was={!total && offer !== null && nightly !== null && offer < nightly ? money(nightly) : null}
       offer={offer !== null && nightly !== null && offer < nightly ? `${Math.round((1 - offer / nightly) * 100)}% OFF` : null}
-      tags={listingTags(p)} rating={num(p, 'rating')} note={p && p.refundable === true ? '✓ Refundable' : null} noteTone="ok" onPress={onPress} />
+      tags={listingTags(p)} rating={num(p, 'rating')} note={p && p.refundable === true ? '✓ Refundable' : null} noteTone="ok" onPress={onPress} index={index} />
   );
 }
 
