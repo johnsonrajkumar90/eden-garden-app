@@ -9,7 +9,7 @@ import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Gap, Icon, OutlineButton, PrimaryButton, Txt, st } from '../ui/kit';
 import { WebMap } from '../ui/webmap';
-import { openGroupUrl } from './Groups';
+import { SeenLine, TripActivity, markSeen, openGroupUrl } from './Groups';
 
 const GREEN = '#0E9F6E';
 const dayLabel = (d: string | null) => {
@@ -90,6 +90,8 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
             </View>
           </View>
           <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Tap “I've finished” when you're done at a place, so everyone knows where the group is.</Txt>
+          <Gap h={10} />
+          <TripActivity g={g} />
           {groups.map((gr, gi) => (
             <View key={gi}>
               <Txt k="labelLarge" bold color={Brand.Blue} style={{ marginTop: 14, marginBottom: 6 }}>{dayLabel(gr.day)}</Txt>
@@ -101,11 +103,11 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                       <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: mine ? GREEN : Brand.Blue, alignItems: 'center', justifyContent: 'center' }}>
                         {mine ? <Icon name="check" size={17} color="#fff" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
                       </View>
-                      <Pressable onPress={() => openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${num(p, 'lat')},${num(p, 'lng')}`)} style={{ flex: 1, marginLeft: 10 }}>
+                      <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${num(p, 'lat')},${num(p, 'lng')}`); }} style={{ flex: 1, marginLeft: 10 }}>
                         <View style={st.row}><Icon name={kindIcon(text(p, 'kind'))} size={14} color={Brand.Muted} /><Txt k="titleSmall" numberOfLines={1} style={{ flex: 1, marginLeft: 4 }}>{text(p, 'label')}</Txt></View>
                         <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{str(p, 'address') || 'Added by ' + text(p, 'by')}</Txt>
                       </Pressable>
-                      <Pressable onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`)} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')} style={{ padding: 6 }}>
+                      <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`); }} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')} style={{ padding: 6 }}>
                         <Icon name="directions" size={21} color={Brand.Blue} />
                       </Pressable>
                       {bool(p, 'can_delete') ? (
@@ -128,6 +130,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                       </Pressable>
                     </View>
                     {vs.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Last: {text(vs[vs.length - 1], 'name')} · {text(vs[vs.length - 1], 'at')}</Txt> : null}
+                    <SeenLine item={p} members={members} />
                   </View>
                 );
               })}

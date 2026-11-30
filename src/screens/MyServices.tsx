@@ -50,6 +50,14 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           <Stat icon="mail" n={int(s, 'enquiries')} label="enquiries" />
         </View>
         <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>{plural(int(stt, 'views_30'), 'page view')} in 30 days · {int(stt, 'visitors_all')} visitors in all</Txt>
+        {int(stt, 'trips') ? (
+          <View style={[st.row, { marginTop: 8, borderRadius: 14, backgroundColor: '#FFF6F2', padding: 10 }]}>
+            <Icon name="luggage" size={18} color={Brand.Coral} />
+            <Txt k="bodySmall" style={{ marginLeft: 8, flex: 1 }}>
+              In {plural(int(stt, 'trips'), 'group trip')} with {plural(int(stt, 'travellers'), 'traveller')} · {int(stt, 'trip_clickers') ? `${int(stt, 'trip_clickers')} opened it from the trip (${plural(int(stt, 'trip_clicks'), 'tap')})` : 'not opened from the trip yet'}
+            </Txt>
+          </View>
+        ) : null}
         {by.length ? (
           <Pressable onPress={() => setOpen(!open)} style={[st.row, { marginTop: 8 }]} accessibilityRole="button">
             <Icon name={open ? 'expand-less' : 'expand-more'} size={20} color={Brand.Blue} />
@@ -86,6 +94,7 @@ export function MyServicesScreen() {
             <Stat icon="groups" n={int(t, 'trips')} label="group trips saved your services" />
             <Stat icon="mail" n={int(t, 'enquiries')} label="enquiries" />
           </View>
+          {int(t, 'trips') ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 8 }}>{plural(int(t, 'travellers'), 'traveller')} in those trips · {int(t, 'trip_clickers')} opened your services from their trip. You get a notification and an email each time a group trip adds one.</Txt> : null}
           <Gap h={12} />
           <PrimaryButton text="Add a service" icon="add-business" onPress={() => Nav.openSite(text(d, 'add'), 'Add a service')} />
           {int(t, 'enquiries') ? <><Gap h={8} /><OutlineButton text="Enquiries" icon="mail" onPress={() => Nav.openSite(text(d, 'enquiries_page'), 'Enquiries')} /></> : null}

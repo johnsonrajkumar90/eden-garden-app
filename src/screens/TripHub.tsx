@@ -20,7 +20,7 @@ import { Brand, Fonts } from '../theme';
 import { Appear, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { Dialog, Sheet, copyText } from '../ui/sheets';
-import { AddToGroup, GroupItem, GroupMap, InviteCard, ShareTripDialog, openGroupUrl } from './Groups';
+import { AddToGroup, GroupItem, GroupMap, InviteCard, SeenLine, ShareTripDialog, TripActivity, markSeen, openGroupUrl } from './Groups';
 import { TripCover } from './GroupsUi';
 import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
@@ -310,7 +310,7 @@ function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () 
         return (
           <View key={k}>
             <Txt k="titleMedium" style={{ marginTop: 6, marginBottom: 6 }}>{head}</Txt>
-            {list.map((it) => <GroupItem key={int(it, 'id')} item={it} toggle={() => act(`trip-groups/${id}/items/${int(it, 'id')}/toggle`)} del={() => act(`trip-groups/${id}/items/${int(it, 'id')}/delete`)} edit={() => onEdit(it)} />)}
+            {list.map((it) => <GroupItem key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(id, int(it, 'id'))} toggle={() => act(`trip-groups/${id}/items/${int(it, 'id')}/toggle`)} del={() => act(`trip-groups/${id}/items/${int(it, 'id')}/delete`)} edit={() => onEdit(it)} />)}
           </View>
         );
       })}
@@ -332,10 +332,11 @@ function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () =>
         <PrimaryButton text="Add" icon="favorite" onPress={onAdd} style={{ width: 112 }} />
       </View>
       <Gap h={10} />
+      <TripActivity g={g} />
       {!favs.length ? <Txt color={Brand.InkSoft}>Found a great restaurant, café or view? Take a photo or find it on Google and save it here for everyone.</Txt> : null}
       {pairs.map((pair, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
-          {pair.map((it) => <FavCard key={int(it, 'id')} item={it} edit={() => onEdit(it)} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
+          {pair.map((it) => <FavCard key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(int(g, 'id'), int(it, 'id'))} edit={() => onEdit(it)} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
           {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
         </View>
       ))}
@@ -343,14 +344,14 @@ function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () =>
   );
 }
 
-function FavCard({ item, toggle, del, edit }: { item: J; toggle: () => void; del: () => void; edit: () => void }) {
+function FavCard({ item, toggle, del, edit, onOpen, members }: { item: J; toggle: () => void; del: () => void; edit: () => void; onOpen: () => void; members: number }) {
   const f = obj(item, 'fav') || {};
   const [confirm, setConfirm] = useState(false);
   const coords = arr<number>(item, 'coords');
   const visited = bool(f, 'visited');
   return (
     <Appear style={{ flex: 1 }}>
-      <Press onPress={() => { if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
+      <Press onPress={() => { onOpen(); if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
         style={{ borderRadius: 22, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
         <View style={{ aspectRatio: 1.1, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
           {str(f, 'photo') ? <Image source={{ uri: str(f, 'photo')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(item, 'title')} /> : <Icon name="place" size={36} color={Brand.Coral} />}
@@ -367,6 +368,7 @@ function FavCard({ item, toggle, del, edit }: { item: J; toggle: () => void; del
             {num(f, 'google_rating') !== null ? <Txt k="labelSmall" color={Brand.Muted}>  Google {num(f, 'google_rating')}</Txt> : null}
           </View>
           {str(item, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={3}>{str(item, 'body')}</Txt> : null}
+          <SeenLine item={item} members={members} />
           <View style={st.row}>
             <Txt k="labelSmall" color={Brand.Muted} style={{ flex: 1 }}>by {text(item, 'by')}</Txt>
             {bool(item, 'can_edit') ? <Pressable onPress={edit} style={{ padding: 6 }} accessibilityLabel={'Edit ' + text(item, 'title')}><Icon name="edit" size={18} color={Brand.Blue} /></Pressable> : null}

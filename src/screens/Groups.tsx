@@ -404,7 +404,53 @@ export function GroupMap({ g, tall }: { g: J; tall: boolean }) {
   );
 }
 
-export function GroupItem({ item, toggle, del, edit }: { item: J; toggle: () => void; del: () => void; edit?: () => void }) {
+/** A traveller opened a place / booking / favourite of the trip: counted so the group sees who has looked. */
+export const markSeen = (groupId: number, itemId: number) => { if (groupId && itemId) Api.post(`trip-groups/${groupId}/items/${itemId}/seen`, {}).catch(() => {}); };
+
+/** "Opened by 3 of 5 · You, Priya, Arun" under a place. */
+export function SeenLine({ item, members, light }: { item: J; members: number; light?: boolean }) {
+  const vs = objs(item, 'seen');
+  const names = vs.map((x) => (bool(x, 'you') ? 'You' : text(x, 'name').split(' ')[0]));
+  const color = light ? 'rgba(255,255,255,0.85)' : Brand.Muted;
+  return (
+    <View style={[st.row, { marginTop: 4 }]} accessibilityLabel={vs.length ? `Opened by ${vs.length} of ${members} travellers` : 'No one has opened it yet'}>
+      <Icon name="visibility" size={13} color={color} />
+      <Txt k="labelSmall" color={color} numberOfLines={1} style={{ marginLeft: 4, flex: 1 }}>
+        {vs.length ? `Opened by ${vs.length} of ${Math.max(members, vs.length)} · ${names.join(', ')}` : 'No one has opened it yet'}
+      </Txt>
+    </View>
+  );
+}
+
+/** The trip at a glance: who added how many places, and how many travellers have opened them. */
+export function TripActivity({ g }: { g: J }) {
+  const a = obj(g, 'activity'); if (!a) return null;
+  const adders = objs(a, 'adders'); const members = int(a, 'members') || 1; const openers = int(a, 'openers');
+  if (!adders.length) return null;
+  return (
+    <View style={{ borderRadius: 20, backgroundColor: '#FFF6F2', borderWidth: 1, borderColor: '#F6DDD5', padding: 12, marginBottom: 12 }}>
+      <View style={st.row}>
+        <View style={{ flex: 1 }}>
+          <Txt k="titleSmall">{int(a, 'added')} {int(a, 'added') === 1 ? 'place' : 'places'} added by {adders.length} of {members} {members === 1 ? 'traveller' : 'travellers'}</Txt>
+          <Txt k="labelSmall" color={Brand.Muted}>{openers ? `${openers} of ${members} opened them · ${int(a, 'opens')} ${int(a, 'opens') === 1 ? 'tap' : 'taps'}` : 'No one has opened them yet'}</Txt>
+        </View>
+        <Icon name="groups" size={24} color={Brand.Coral} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+        {adders.map((x) => (
+          <View key={int(x, 'id')} style={[st.row, { borderRadius: 50, backgroundColor: '#fff', paddingRight: 10, paddingLeft: 3, paddingVertical: 3, borderWidth: 1, borderColor: '#F3E6E1' }]}>
+            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: bool(x, 'you') ? Brand.Teal : '#FFE1DA', alignItems: 'center', justifyContent: 'center' }}>
+              <Txt k="labelSmall" bold color={bool(x, 'you') ? '#fff' : Brand.Blue}>{text(x, 'initial')}</Txt>
+            </View>
+            <Txt k="labelMedium" style={{ marginLeft: 5 }}>{bool(x, 'you') ? 'You' : text(x, 'name').split(' ')[0]} · {int(x, 'count')}</Txt>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: J; toggle: () => void; del: () => void; edit?: () => void; onOpen?: () => void; members?: number }) {
   const kind = text(item, 'kind');
   if (kind === 'ticket') {   // a member's travel ticket, as a boarding pass
     const t = obj(item, 'ticket'); if (!t) return null;
@@ -419,6 +465,7 @@ export function GroupItem({ item, toggle, del, edit }: { item: J; toggle: () => 
   }
   const b = obj(item, 'booking'); const p = obj(item, 'plan');
   const onPress = () => {
+    if (['booking', 'plan', 'place'].includes(kind)) onOpen?.();
     if (kind === 'booking' && b) Nav.navigate(`property/${text(b, 'kind')}/${int(b, 'listing_id')}`);
     else if (kind === 'plan' && p && bool(p, 'owner')) Nav.navigate(`tripplan/${int(p, 'id')}`);
     else if (kind === 'place') { const c = arr<number>(item, 'coords'); if (c.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${c[0]},${c[1]}`); }
@@ -450,6 +497,7 @@ export function GroupItem({ item, toggle, del, edit }: { item: J; toggle: () => 
           </>
         )}
         <Txt k="labelSmall" color={Brand.Muted}>by {text(item, 'by')}</Txt>
+        {members && ['booking', 'plan', 'place'].includes(kind) ? <SeenLine item={item} members={members} /> : null}
       </View>
       {edit && bool(item, 'can_edit') && ['place', 'note', 'todo'].includes(kind) ? <Pressable onPress={edit} style={{ padding: 8 }} accessibilityLabel="Change"><Icon name="edit" color={Brand.Muted} /></Pressable> : null}
       {bool(item, 'can_delete') ? <Pressable onPress={del} style={{ padding: 8 }} accessibilityLabel="Delete"><Icon name="delete-outline" color={Brand.Muted} /></Pressable> : null}

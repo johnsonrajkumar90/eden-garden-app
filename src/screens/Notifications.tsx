@@ -41,7 +41,7 @@ export default function NotificationsScreen() {
             ListEmptyComponent={<EmptyBox title="No notifications yet" text="When you book, we'll let you know here about confirmations, payments, check-in and Pet Stay Diary updates." icon="notifications-none" />}
             renderItem={({ item: n }) => {
               const unread = !bool(n, 'read');
-              const icon = ({ checkin: 'login', reminder: 'schedule', message: 'chat-bubble-outline', booking: 'calendar-month', nudge: 'auto-awesome', tip: 'tips-and-updates' } as Record<string, string>)[text(n, 'kind')] || 'notifications-none';
+              const icon = ({ checkin: 'login', reminder: 'schedule', message: 'chat-bubble-outline', booking: 'calendar-month', nudge: 'auto-awesome', tip: 'tips-and-updates', wish: 'celebration', service: 'luggage' } as Record<string, string>)[text(n, 'kind')] || 'notifications-none';
               return (
                 <Pressable onPress={() => {
                   if (unread) Api.post('notifications/read', { id: int(n, 'id') }).then((j) => Notifier.setUnread(int(j, 'unread'))).catch(() => {});
