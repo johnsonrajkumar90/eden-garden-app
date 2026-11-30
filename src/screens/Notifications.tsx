@@ -1,9 +1,10 @@
 // Account → Notifications: booking updates from the website, newest first. Tap one to open it.
+import { Image } from 'expo-image';
 import React, { useEffect, useState } from 'react';
 import { AppState as RNAppState, FlatList, Linking, Pressable, View } from 'react-native';
 import { Api } from '../core/api';
 import { useLoader, useSession } from '../core/state';
-import { bool, int, objs, text } from '../core/json';
+import { bool, int, objs, str, text } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
 import { ColorHeader, EmptyBox, ErrorBox, Icon, LinkButton, Loading, Txt, dateTime, st } from '../ui/kit';
@@ -40,7 +41,7 @@ export default function NotificationsScreen() {
             ListEmptyComponent={<EmptyBox title="No notifications yet" text="When you book, we'll let you know here about confirmations, payments, check-in and Pet Stay Diary updates." icon="notifications-none" />}
             renderItem={({ item: n }) => {
               const unread = !bool(n, 'read');
-              const icon = ({ checkin: 'login', reminder: 'schedule', message: 'chat-bubble-outline', booking: 'calendar-month' } as Record<string, string>)[text(n, 'kind')] || 'notifications-none';
+              const icon = ({ checkin: 'login', reminder: 'schedule', message: 'chat-bubble-outline', booking: 'calendar-month', nudge: 'auto-awesome', tip: 'tips-and-updates' } as Record<string, string>)[text(n, 'kind')] || 'notifications-none';
               return (
                 <Pressable onPress={() => {
                   if (unread) Api.post('notifications/read', { id: int(n, 'id') }).then((j) => Notifier.setUnread(int(j, 'unread'))).catch(() => {});
@@ -51,6 +52,7 @@ export default function NotificationsScreen() {
                   <View style={{ flex: 1, paddingLeft: 12 }}>
                     <Txt semi={unread}>{text(n, 'title')}</Txt>
                     {text(n, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(n, 'body')}</Txt> : null}
+                    {str(n, 'image') ? <Image source={{ uri: str(n, 'image')! }} style={{ marginTop: 8, width: '100%', height: 140, borderRadius: 12 }} contentFit="cover" /> : null}
                     <Txt k="labelSmall" color={Brand.Muted}>{dateTime(text(n, 'created_at'))}</Txt>
                   </View>
                   {unread ? <View style={{ marginTop: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: Brand.Coral }} /> : null}
