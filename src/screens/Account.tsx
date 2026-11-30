@@ -15,7 +15,7 @@ import { dial } from '../ui/sheets';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort: 'Resort owner', admin: 'Admin', pethost: 'Pet host', referral: 'TripArro Agent', lister: 'Property TripArro Agent' };
+const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort: 'Resort owner', admin: 'Admin', pethost: 'Pet host', referral: 'TripArro Agent', lister: 'Property TripArro Agent', provider: 'Service provider' };
 
 function Item({ icon, text, sub, danger, onPress }: { icon: string; text: string; sub?: string | null; danger?: boolean; onPress: () => void }) {
   return (
@@ -56,6 +56,13 @@ export default function AccountScreen() {
                 <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" color={Brand.Sun}>{roleNames[u.role] || u.role}</Txt></View>
               </View>
             </View>
+            {u.role === 'provider' ? (
+              <>
+                <Gap />
+                <PrimaryButton icon="storefront" text="Open my services" onPress={() => Nav.navigate('myservices')} />
+                <Txt k="bodySmall" color="#ffffffb3" style={{ marginTop: 8 }}>Your services, how many travellers look at them and which group trips saved them.</Txt>
+              </>
+            ) : null}
             {['host', 'resort', 'pethost', 'referral', 'admin'].includes(u.role) ? (
               <>
                 <Gap />
@@ -84,6 +91,7 @@ export default function AccountScreen() {
             {str(obj(session?.raw, 'links'), 'cohost') ? <><Item icon="handshake" text="Co-hosting" sub="Help run the stays of the hosts who invited you" onPress={() => Nav.openSite('/cohost', 'Co-hosting')} /><Line /></> : null}
             <Item icon="person-outline" text="Profile and password" onPress={() => Nav.navigate('profile')} />
             <Line />
+            {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
             <Item icon="notifications-active" text="Notification settings" sub={u.role === 'guest' ? 'Choose what reaches your phone' : 'Guests arriving today / tomorrow, messages, bookings'} onPress={() => Nav.navigate('notifyprefs')} />
             {u.role === 'guest' ? <><Line /><Item icon="account-balance-wallet" text="My wallet" sub={u.wallet !== null ? `Balance ${money(u.wallet)} — use it on your next booking` : 'Rewards for your bookings'} onPress={() => Nav.navigate('wallet')} /></> : null}
             <Line />

@@ -151,7 +151,7 @@ export default function GroupTripScreen() {
                     {/* good places to eat at the destination (Google): one tap saves it for the whole group */}
                     <RestaurantsRow group={id} lat={dest[0]} lng={dest[1]} title={'Where to eat in ' + (text(g, 'destination') || 'the area')} onSave={(rr) => actOk(`trip-groups/${id}/items`, {
                       kind: 'fav', title: text(rr, 'name'), category: /caf|bakery/i.test(text(rr, 'type')) ? 'cafe' : 'restaurant', place_id: text(rr, 'place_id'), address: text(rr, 'address'),
-                      maps_url: text(rr, 'maps_url'), photo_credit: text(rr, 'photo_credit'), google_rating: num(rr, 'rating'), lat: rr.lat, lng: rr.lng, google_photo: str(rr, 'photo'),
+                      maps_url: text(rr, 'maps_url'), photo_credit: text(rr, 'photo_credit'), google_rating: num(rr, 'rating'), lat: rr.lat, lng: rr.lng, google_photo: str(rr, 'photo'), ...(int(rr, 'service_id') ? { service_id: int(rr, 'service_id') } : {}),
                     })} /></>
                 ) : null}
               </>
