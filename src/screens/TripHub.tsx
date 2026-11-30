@@ -19,7 +19,7 @@ import { readLines, rows as textRows } from '../core/reader';
 import { Brand, Fonts } from '../theme';
 import { Appear, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar } from '../ui/kit';
 import { Field } from '../ui/inputs';
-import { Dialog, Sheet } from '../ui/sheets';
+import { Dialog, Sheet, copyText } from '../ui/sheets';
 import { AddToGroup, GroupItem, GroupMap, InviteCard, ShareTripDialog, openGroupUrl } from './Groups';
 import { TripCover } from './GroupsUi';
 import { PostsPanel } from './TripPosts';
@@ -515,6 +515,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
   const [upi, setUpi] = useState(str(ex, 'upi') || '');
   const [editUpi, setEditUpi] = useState(false);
   const [paidAsk, setPaidAsk] = useState<'upi' | 'cash' | null>(null);
+  const [upiMsg, setUpiMsg] = useState<string | null>(null);
   const [delAsk, setDelAsk] = useState<number | null>(null);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -595,13 +596,35 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
                 <Txt k="titleSmall" style={{ marginTop: 8 }} selectable>{str(ex, 'upi')}</Txt>
                 <Txt k="labelSmall" color={Brand.Muted}>{pay ? `Scan to pay ${money(num(pay, 'amount'))} — Google Pay, PhonePe, Paytm, any UPI app` : owner ? 'Travellers scan this to pay you their share' : 'Scan with any UPI app to pay the organiser'}</Txt>
               </View>
+              {!owner && !pay ? (
+                <View style={{ marginTop: 12 }}>
+                  {/* on this same phone a QR can't be scanned: open the UPI app straight away, with the organiser's UPI ID (and the amount) filled in */}
+                  <PrimaryButton text="Open UPI app" icon="account-balance-wallet" onPress={async () => {
+                    setUpiMsg(null);
+                    try { await Linking.openURL(pay ? text(pay, 'link') : text(ex, 'upi_link')); if (pay) setTimeout(() => setPaidAsk('upi'), 1200); }
+                    catch { setUpiMsg('No UPI app was found on this phone. Install Google Pay, PhonePe, Paytm or your bank\'s UPI app — or copy the UPI ID below.'); }
+                  }} />
+                  <View style={[st.row, { justifyContent: 'center', marginTop: 6 }]}>
+                    <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { padding: 8 }]} accessibilityRole="button">
+                      <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
+                    </Pressable>
+                  </View>
+                  {upiMsg ? <Txt k="labelSmall" color={Brand.InkSoft} center>{upiMsg}</Txt> : null}
+                </View>
+              ) : null}
               {pay ? (
                 <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF6D6', padding: 12 }}>
                   <Txt k="titleSmall">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
                   <Gap h={8} />
-                  <PrimaryButton text={`Pay ${money(num(pay, 'amount'))} in a UPI app`} icon="payments" onPress={async () => {
-                    try { await Linking.openURL(text(pay, 'link')); setTimeout(() => setPaidAsk('upi'), 1200); } catch { setPaidAsk(null); }
+                  <PrimaryButton text={`Open UPI app · pay ${money(num(pay, 'amount'))}`} icon="account-balance-wallet" onPress={async () => {
+                    setUpiMsg(null);
+                    try { await Linking.openURL(text(pay, 'link')); setTimeout(() => setPaidAsk('upi'), 1200); }
+                    catch { setPaidAsk(null); setUpiMsg('No UPI app was found on this phone. Install Google Pay, PhonePe, Paytm or your bank\'s UPI app — or copy the UPI ID.'); }
                   }} />
+                  <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { alignSelf: 'center', padding: 6 }]} accessibilityRole="button">
+                    <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
+                  </Pressable>
+                  {upiMsg ? <Txt k="labelSmall" color={Brand.InkSoft} center>{upiMsg}</Txt> : null}
                   <Pressable onPress={() => setPaidAsk('cash')} style={{ alignSelf: 'center', padding: 8, marginTop: 2 }}><Txt k="labelLarge" color={Brand.Blue}>I paid in cash</Txt></Pressable>
                 </View>
               ) : !owner ? <Txt k="bodySmall" color={Brand.TealDark} center style={{ marginTop: 10 }}>✓ You don't owe anything right now.</Txt> : null}
