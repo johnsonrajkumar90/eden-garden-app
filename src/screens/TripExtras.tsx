@@ -8,12 +8,13 @@ import { ActivityIndicator, Animated, Pressable, ScrollView, View } from 'react-
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
-import { Api } from '../core/api';
+import { Api, errorText } from '../core/api';
 import { useLoader } from '../core/state';
-import { J, bool, int, num, objs, str, text } from '../core/json';
+import { J, arr, bool, int, num, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand } from '../theme';
-import { Icon, Press, Txt, st } from '../ui/kit';
+import { Gap, Icon, Press, Txt, st } from '../ui/kit';
+import { Field } from '../ui/inputs';
 import { TripCover } from './GroupsUi';
 
 /** Names for a spot from the phone's own map data — the street, the area, the town. */
@@ -107,17 +108,93 @@ export function LiveSpot({ onSpot }: { onSpot: (name: string, lat: number, lng: 
 }
 
 /** Where to take the place from: where you are now, or a search. */
-export function PlaceSource({ here, onHere }: { here: boolean; onHere: (v: boolean) => void }) {
+export function PlaceSource({ here, onHere, services, onServices }: { here: boolean; onHere: (v: boolean) => void; services?: boolean; onServices?: (v: boolean) => void }) {
+  const tabs: [string, string, string][] = [['here', "I'm here", 'my-location'], ['search', 'Search a place', 'search'], ...(onServices ? [['svc', 'Services', 'storefront'] as [string, string, string]] : [])];
+  const cur = services ? 'svc' : here ? 'here' : 'search';
   return (
     <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: Brand.Sky, padding: 4 }}>
-      {([[true, "I'm here now", 'my-location'], [false, 'Search a place', 'search']] as [boolean, string, string][]).map(([v, l, ic]) => {
-        const on = v === here;
+      {tabs.map(([v, l, ic]) => {
+        const on = v === cur;
         return (
-          <Pressable key={l} onPress={() => onHere(v)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: on ? '#fff' : 'transparent', paddingVertical: 9 }]}>
-            <Icon name={ic} size={17} color={on ? Brand.Matte : Brand.InkSoft} /><Txt k="labelLarge" semi={on} color={on ? Brand.Matte : Brand.InkSoft}> {l}</Txt>
+          <Pressable key={v} onPress={() => { if (v === 'svc') onServices?.(true); else { onServices?.(false); onHere(v === 'here'); } }} accessibilityRole="tab" accessibilityState={{ selected: on }}
+            style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: on ? '#fff' : 'transparent', paddingVertical: 9, paddingHorizontal: 2 }]}>
+            <Icon name={ic} size={16} color={on ? Brand.Matte : Brand.InkSoft} /><Txt k="labelMedium" semi={on} numberOfLines={1} color={on ? Brand.Matte : Brand.InkSoft}> {l}</Txt>
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/**
+ * TripArro services near the trip (cabs, guides, rentals, experiences…), searched by place; Add puts one in the trip's
+ * favourite places and on its map.
+ */
+export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: number; destName: string; dest: number[]; onAdded: (g: J) => void }) {
+  const [near, setNear] = useState(destName);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('');
+  const [list, setList] = useState<J[] | null>(null);
+  const [cats, setCats] = useState<string[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const [added, setAdded] = useState<Record<number, 'adding' | 'added'>>({});
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(async () => {
+      setErr(null);
+      try {
+        const useDest = dest.length === 2 && near.trim().toLowerCase() === destName.trim().toLowerCase();
+        const r = await Api.get('experiences', { q: q.trim(), category: cat, radius: 60, ...(useDest ? { lat: dest[0], lng: dest[1] } : { near: near.trim() }) });
+        if (!alive) return;
+        setList(objs(r, 'items')); setCats(arr<string>(r, 'categories').map(String));
+      } catch (e) { if (alive) { setList([]); setErr(errorText(e)); } }
+    }, 350);
+    return () => { alive = false; clearTimeout(t); };
+  }, [near, q, cat]);
+  const add = async (s: J) => {
+    const sid = int(s, 'id');
+    setAdded((o) => ({ ...o, [sid]: 'adding' })); setErr(null);
+    const c = arr<number>(s, 'coords');
+    try {
+      const g = await Api.post(`trip-groups/${groupId}/items`, { kind: 'fav', title: text(s, 'title'), category: 'service', service_id: sid, address: str(s, 'address') || text(s, 'location'),
+        ...(c.length === 2 ? { lat: c[0], lng: c[1] } : {}) });
+      setAdded((o) => ({ ...o, [sid]: 'added' })); onAdded(g);
+    } catch (e) { setAdded((o) => { const n = { ...o }; delete n[sid]; return n; }); setErr(errorText(e)); }
+  };
+  return (
+    <View>
+      <Field label="Where" value={near} onChange={(v) => setNear(v.slice(0, 80))} placeholder="Town or area, e.g. Ooty" />
+      <Gap h={8} />
+      <Field label="What do you need? (optional)" value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Cab, guide, bike rental, trekking…" />
+      {cats.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
+          {['', ...cats].map((c) => <Pressable key={c || 'all'} onPress={() => setCat(c)} style={{ borderRadius: 50, backgroundColor: cat === c ? Brand.Blue : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === c ? '#fff' : Brand.InkSoft}>{c || 'All'}</Txt></Pressable>)}
+        </ScrollView>
+      ) : null}
+      {err ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 8 }}>{err}</Txt> : null}
+      <Gap h={10} />
+      {list === null ? <Txt color={Brand.Muted}>Looking for services…</Txt>
+        : !list.length ? <Txt color={Brand.InkSoft}>No TripArro services found around {near || 'here'} yet. Try a nearby town, or search a place instead.</Txt>
+        : list.slice(0, 25).map((s) => {
+          const st8 = added[int(s, 'id')];
+          return (
+            <View key={int(s, 'id')} style={[st.row, { borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#fff', padding: 8, marginBottom: 8 }]}>
+              <View style={{ width: 62, height: 62, borderRadius: 14, backgroundColor: Brand.Sky, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="storefront" color={Brand.Coral} />}
+              </View>
+              <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                <Txt k="titleSmall" numberOfLines={1}>{text(s, 'title')}</Txt>
+                <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{[text(s, 'category'), num(s, 'km') !== null ? `${num(s, 'km')} km` : ''].filter(Boolean).join(' · ')}</Txt>
+                <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>
+              </View>
+              <Pressable onPress={() => add(s)} disabled={!!st8} accessibilityRole="button" accessibilityLabel={st8 === 'added' ? 'Added' : 'Add ' + text(s, 'title')}
+                style={[st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: st8 === 'added' ? '#0E9F6E' : Brand.Blue }]}>
+                <Icon name={st8 === 'added' ? 'check' : 'add'} size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff">{st8 === 'added' ? ' Added' : st8 === 'adding' ? ' …' : ' Add'}</Txt>
+              </Pressable>
+            </View>
+          );
+        })}
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Added services go to Favourite places and the trip map for everyone.</Txt>
     </View>
   );
 }

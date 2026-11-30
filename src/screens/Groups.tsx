@@ -18,7 +18,7 @@ import { DateRangeSheet, Field } from '../ui/inputs';
 import { Dialog, copyText } from '../ui/sheets';
 import { HubTabs, MakeTripCard, TripCard, TripCover } from './GroupsUi';
 import { BoardingPass, TicketsList, kindIcon } from './Tickets';
-import { LiveSpot, PlaceSource } from './TripExtras';
+import { LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
 import { Nav, useParams } from '../nav';
 import { WebMap } from '../ui/webmap';
 import { DOCK_SPACE } from '../ui/dock';
@@ -463,7 +463,8 @@ export function GroupItem({ item, toggle, del, edit }: { item: J; toggle: () => 
  * map), a to-do or a note — each with a day from the calendar and a photo if you like; or share one of your bookings or tickets.
  * Whatever is added is posted to the trip's feed by itself.
  */
-export function AddToGroup({ id, done, item }: { id: number; done: (g: J) => void; item?: J | null }) {
+export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void }) {
+  const [svc, setSvc] = useState(false);   // the Services tab: TripArro services near the trip
   const editing = !!item;
   const [kind, setKind] = useState(item ? text(item, 'kind') : 'place');
   const [title, setTitle] = useState(item ? text(item, 'title') : '');
@@ -565,14 +566,16 @@ export function AddToGroup({ id, done, item }: { id: number; done: (g: J) => voi
               </View>
             ) : (
               <>
-                <PlaceSource here={here} onHere={(v) => { setHere(v); setPlace(null); if (title === autoName) setTitle(''); setAutoName(''); }} />
+                <PlaceSource here={here} onHere={(v) => { setHere(v); setPlace(null); if (title === autoName) setTitle(''); setAutoName(''); }}
+                  services={svc} onServices={!editing && onUpdate ? setSvc : undefined} />
                 <Gap h={10} />
-                {here ? <LiveSpot onSpot={(n, la, ln) => { setPlace({ name: n, lat: la, lng: ln }); setTitle((t) => { if (!t || t === autoName) { setAutoName(n); return n; } return t; }); }} />
+                {svc ? null : here ? <LiveSpot onSpot={(n, la, ln) => { setPlace({ name: n, lat: la, lng: ln }); setTitle((t) => { if (!t || t === autoName) { setAutoName(n); return n; } return t; }); }} />
                   : <PlacePicker label="Find the place on the map" chosen={place} onChoose={(p) => { setPlace(p); if (p && (!title || title === autoName)) { setTitle(text(p, 'name')); setAutoName(text(p, 'name')); } }} />}
                 <Gap h={10} />
               </>
             )
           ) : null}
+          {kind === 'place' && svc ? <ServicesFinder groupId={id} dest={dest} destName={destName} onAdded={(g) => onUpdate?.(g)} /> : <>
           <Field label={kind === 'todo' ? 'What needs doing' : kind === 'place' ? 'Place name' : 'Title'} value={title} onChange={(v) => setTitle(v.slice(0, 160))} placeholder={kind === 'place' ? 'e.g. Doddabetta Peak' : ''} />
           <Gap h={8} />
           {kind !== 'todo' ? <><Field label="Details (optional)" value={body} onChange={(v) => setBody(v.slice(0, 2000))} lines={3} /><Gap h={8} /></> : null}
@@ -601,6 +604,7 @@ export function AddToGroup({ id, done, item }: { id: number; done: (g: J) => voi
           <Gap />
           <PrimaryButton text={editing ? 'Save changes' : 'Add to the plan'} loading={busy} disabled={!title.trim()} onPress={save} />
           {!editing ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>It is posted to the trip for everyone. Only you and the person who made the trip can change or remove it.</Txt> : null}
+          </>}
         </>
       )}
     </View>

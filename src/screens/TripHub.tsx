@@ -172,8 +172,8 @@ export default function GroupTripScreen() {
       <Sheet open={!!sheet} onClose={() => { setSheet(''); setErr(null); }} style={{ backgroundColor: 'rgba(255,251,248,0.98)' }}>
         {/* what went wrong shows here, on the sheet — not hidden behind it */}
         {err ? <Notice text={err} tone="bad" style={{ marginBottom: 8 }} /> : null}
-        {sheet === 'add' ? <AddToGroup id={id} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
-          : sheet === 'addmap' ? <AddToGroup id={id} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
+        {sheet === 'add' ? <AddToGroup id={id} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
+          : sheet === 'addmap' ? <AddToGroup id={id} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
           : sheet === 'edit' && editing ? <AddToGroup id={id} item={editing} done={(nd) => { setData(nd); setSheet(''); setEditing(null); }} />
           : sheet === 'people' ? <PeopleSheet g={g} newCode={() => act(`trip-groups/${id}/code`)} remove={(uid) => act(`trip-groups/${id}/members/${uid}/remove`)}
             leave={async (how) => { setSheet(''); try { await Api.post(how === 'delete' ? `trip-groups/${id}/delete` : `trip-groups/${id}/leave`); AppState.bump(); Nav.back(); } catch (e) { setErr(errorText(e)); } }}
