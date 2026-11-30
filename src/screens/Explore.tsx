@@ -8,6 +8,7 @@ import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Appear, EmptyBox, ErrorBox, Gap, HeadButton, Icon, Loading, OutlineButton, LivePhoto, Photo, Press, PrimaryButton, SectionTitle, Txt, st, TopBar, GlassSheen } from '../ui/kit';
+import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { KindTabs, SearchTicket, TicketDates, TicketGuests, TicketRow, TicketRows } from '../ui/searchcard';
 import { GridRow, PlaceCard, SkeletonGrid, WalletChip, chunk } from '../ui/cards';
 import { Nav } from '../nav';
@@ -32,6 +33,7 @@ export default function ExploreScreen() {
   const sights = useLoader(() => Api.get('explore', { limit: 10 }));
   const list = useRef<FlatList<Row>>(null);
   const session = useSession();
+  const holiday = useHoliday();   // festive look around Indian holidays (from the website)
   const unread = useAppState('unread');
   const first = session?.user?.name?.split(' ')[0];
   const hourlyOn = !!obj(session?.raw, 'features')?.hourly;   // hourly booking is on (Admin → Settings)
@@ -64,6 +66,7 @@ export default function ExploreScreen() {
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
       <TopBar style={[st.row, { paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 8 }]}>
+        {holiday ? <HolidayTint h={holiday} /> : null}
         <Image source={require('../../assets/logo_white.png')} style={{ height: 32, width: 120 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
         <View style={{ flex: 1 }} />
         <WalletChip />
@@ -72,10 +75,13 @@ export default function ExploreScreen() {
           {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color={Brand.Ink} style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
         </View>
       </TopBar>
+      {holiday ? <HolidayStrip h={holiday} /> : null}
       <View>
         {/* the logo's arch, faint, behind the greeting */}
         <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 8, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#FFE4E1' }} />
-        <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
+        {holiday ? <HolidayLayer h={holiday} height={210} /> : null}
+        <View style={{ paddingHorizontal: 16, paddingTop: holiday ? 12 : 18 }}>
+          {holiday ? <HolidayGreeting h={holiday} /> : null}
           <Appear><Txt k="displaySmall" style={{ maxWidth: 280 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
           <Txt color={Brand.Muted} style={{ marginTop: 6, maxWidth: 300 }}>Verified homestays, villas and resorts — the full price before you pay.</Txt>
           <Gap h={20} />
