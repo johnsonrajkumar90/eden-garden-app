@@ -156,7 +156,7 @@ function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; car
 }
 
 /** The dashed route across the top with a small plane flying along it (still when the phone asks for less motion). */
-function RouteLine({ width: w, top, fly, calm }: { width: number; top: number; fly: Animated.Value; calm: boolean }) {
+export function RouteLine({ width: w, top, fly, calm }: { width: number; top: number; fly: Animated.Value; calm: boolean }) {
   const y = (x: number) => 44 - 32 * Math.sin((x / w) * Math.PI);
   let d = `M-10 ${y(-10).toFixed(1)}`;
   for (let i = 0; i <= 30; i++) { const x = (w + 20) * (i / 30) - 10; d += ` L${x.toFixed(1)} ${y(x).toFixed(1)}`; }

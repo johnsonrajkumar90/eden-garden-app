@@ -3,7 +3,8 @@
  * with the emailed confirmation code, and "forgot password". Google sign-in uses the website's Google page.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
@@ -16,6 +17,7 @@ import { Gap, Icon, LinkButton, Notice, OutlineButton, PrimaryButton, Press, Txt
 import { Field } from '../ui/inputs';
 import { Nav, useParams } from '../nav';
 import { handleIncomingLink } from '../links';
+import { RouteLine } from './Welcome';
 
 type Step = 'SignIn' | 'SignUp' | 'Code' | 'AskCode' | 'CheckEmail' | 'Forgot' | 'ForgotSent';
 
@@ -100,29 +102,36 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
     ForgotSent: ['Forgot your password?', "We'll email you a link to choose a new one."],
   } as Record<Step, [string, string]>)[step];
 
+  const tabbed = step === 'SignIn' || step === 'SignUp';
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <TopBar style={[st.row, { paddingHorizontal: 16 }]}>
-          <HeadButton icon="arrow-back" label="Back" onPress={() => (step === 'SignIn' || step === 'SignUp' ? Nav.back() : go('SignIn'))} />
-          <View style={{ flex: 1 }} />
-          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" />
-        </TopBar>
-        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 22 }}>
-          <View pointerEvents="none" style={{ position: 'absolute', right: -36, top: 10, width: 200, height: 160, borderTopLeftRadius: 100, borderTopRightRadius: 100, backgroundColor: '#FFE4E1' }} />
-          <View pointerEvents="none" style={{ position: 'absolute', right: 120, top: 104, width: 20, height: 20, borderRadius: 10, backgroundColor: Brand.Sun }} />
-          <View style={{ paddingTop: 18 }}>
-            <Txt k="displaySmall" style={{ maxWidth: 290 }}>{title}</Txt>
-            <Txt color={Brand.Muted} style={{ marginTop: 6, maxWidth: 300 }}>{sub}</Txt>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#FFF8F5' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+        {/* TripArro red with the dashed route and the little plane, as on the welcome screen */}
+        <LinearGradient colors={['#5E0812', '#B3122A', '#E0182D', '#FF5A3C']} locations={[0, 0.4, 0.75, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }}
+          style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 56, overflow: 'hidden' }}>
+          <AuthRoute />
+          <View style={st.row}>
+            <Pressable onPress={() => (tabbed ? Nav.back() : go('SignIn'))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back"
+              style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="arrow-back" color="#fff" />
+            </Pressable>
+            <View style={{ flex: 1 }} />
+            <Image source={require('../../assets/logo_white.png')} style={{ height: 32, width: 120 }} contentFit="contain" contentPosition="right" accessibilityLabel="TripArro" />
           </View>
-        </View>
-        <View style={[st.card, { marginHorizontal: 16, borderRadius: 28, padding: 20 }]}>
+          <View style={{ paddingTop: 54 }}>
+            <Txt k="displaySmall" color="#fff" style={{ maxWidth: 300 }} accessibilityRole="header">{title}</Txt>
+            <Txt color="rgba(255,255,255,0.88)" style={{ marginTop: 6, maxWidth: 320 }}>{sub}</Txt>
+          </View>
+        </LinearGradient>
+
+        <View style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#FFF8F5', paddingHorizontal: 20, paddingTop: 22 }}>
           {step === 'SignIn' || step === 'SignUp' ? (
             <>
-              <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: Brand.Field, padding: 4 }}>
+              <View style={{ flexDirection: 'row', borderRadius: 18, backgroundColor: '#F6E7E2', padding: 4 }} accessibilityRole="tablist">
                 {([['SignIn', 'Sign in'], ['SignUp', 'Create account']] as [Step, string][]).map(([s, l]) => (
-                  <Pressable key={s} onPress={() => go(s)} style={{ flex: 1, borderRadius: 50, backgroundColor: step === s ? Brand.Blue : 'transparent', paddingVertical: 11 }}>
-                    <Txt k="labelLarge" center color={step === s ? '#fff' : Brand.InkSoft}>{l}</Txt>
+                  <Pressable key={s} onPress={() => go(s)} accessibilityRole="tab" accessibilityState={{ selected: step === s }}
+                    style={[{ flex: 1, borderRadius: 14, backgroundColor: step === s ? '#fff' : 'transparent', paddingVertical: 11 }, step === s ? st.shadow : null]}>
+                    <Txt k="labelLarge" bold={step === s} center color={step === s ? Brand.Blue : Brand.InkSoft}>{l}</Txt>
                   </Pressable>
                 ))}
               </View>
@@ -134,14 +143,14 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
 
           {step === 'SignIn' ? (
             <>
+              <GoogleButton label="Continue with Google" onPress={google} />
+              <OrDivider text="or with your email" />
               <Field label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} />
               <Gap />
               <Field label="Password" value={password} onChange={setPassword} password onSubmit={() => email.includes('@') && password && signIn()} />
               <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" color={Brand.Blue}>Forgot password?</Txt></Pressable>
               <Gap h={8} />
               <PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} />
-              <OrDivider />
-              <GoogleButton label="Continue with Google" onPress={google} />
               <Gap h={10} />
               <OutlineButton text="Sign in with a code instead" icon="password" onPress={() => go('AskCode')} />
               <Gap h={14} />
@@ -165,6 +174,8 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
                   <Txt k="labelSmall" color={Brand.Muted}>List your property →</Txt>
                 </Press>
               </View>
+              <GoogleButton label="Sign up with Google" onPress={google} />
+              <OrDivider text="or with your email" />
               <Field label="Full name" value={name} onChange={setName} autoCapitalize="words" error={fieldErr.name} />
               <Gap />
               <Field label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} />
@@ -174,8 +185,6 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Field label="Password" value={password} onChange={setPassword} password error={fieldErr.password} placeholder="At least 8 characters" onSubmit={signUp} />
               <Gap h={16} />
               <PrimaryButton text="Create account" onPress={signUp} disabled={!name.trim() || !email.includes('@') || password.length < 8} loading={busy} />
-              <OrDivider />
-              <GoogleButton label="Sign up with Google" onPress={google} />
               <Gap />
               <Txt k="bodySmall" color={Brand.Muted} center>By creating an account you agree to TripArro's privacy and cancellation policies.</Txt>
               <View style={[st.row, { justifyContent: 'center' }]}>
@@ -234,18 +243,35 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <PrimaryButton text="Back to sign in" onPress={() => go('SignIn')} />
             </>
           )}
+          <View style={[st.row, { justifyContent: 'center', marginTop: 22, marginBottom: 24, paddingHorizontal: 8 }]}>
+            <Icon name="lock-outline" size={14} color={Brand.Muted} />
+            <Txt k="bodySmall" color={Brand.Muted} center style={{ marginLeft: 4, flexShrink: 1 }}>Guests, hosts, resort owners, pet hosts and partners use the same sign-in.</Txt>
+          </View>
         </View>
-        <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 16, marginBottom: 24, paddingHorizontal: 24 }}>Guests, hosts, resort owners, pet hosts and partners use the same sign-in.</Txt>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-function OrDivider() {
+/** The welcome screen's dashed route and flying plane, behind the red header (still when the phone asks for less motion). */
+function AuthRoute() {
+  const { width } = useWindowDimensions();
+  const fly = useRef(new Animated.Value(0)).current;
+  const [calm, setCalm] = useState(false);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {}); }, []);
+  useEffect(() => {
+    if (calm) return;
+    const l = Animated.loop(Animated.timing(fly, { toValue: 1, duration: 9000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }));
+    l.start(); return () => l.stop();
+  }, [calm]);
+  return <RouteLine width={width} top={58} fly={fly} calm={calm} />;
+}
+
+function OrDivider({ text: label = 'or' }: { text?: string }) {
   return (
     <View style={[st.row, { paddingVertical: 16 }]}>
       <View style={{ flex: 1, height: 1, backgroundColor: Brand.Line }} />
-      <Txt k="bodySmall" color={Brand.Muted}>  or  </Txt>
+      <Txt k="bodySmall" color={Brand.Muted}>  {label}  </Txt>
       <View style={{ flex: 1, height: 1, backgroundColor: Brand.Line }} />
     </View>
   );
