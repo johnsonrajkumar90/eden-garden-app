@@ -145,6 +145,47 @@ export default function ListingFormScreen() {
   const addFromAlbum = async () => { const l = await pickPhotos(20); if (l.length) upload(l); };
   const addFromCamera = async () => { const p = await pickPhoto('camera'); if (p) upload([p]); };
 
+  /* ---------- "Fetch from Google Maps": fill the empty boxes, the map position and Google's photos ---------- */
+  const fromGoogle = (j: J): string => {
+    const filled: string[] = [];
+    const fresh = !id;   // a new listing: the place's own address replaces the profile's
+    const next: V = { ...v };
+    const put = (k: string, val: string | null | undefined, label: string, always = false) => {
+      if (val == null || String(val).trim() === '') return;
+      if (always || !(next[k] || '').trim()) { next[k] = String(val); filled.push(label); }
+    };
+    put('title', str(j, 'name'), 'name');
+    put('description', str(j, 'summary'), 'about text');
+    if (kind === 'pet') {
+      put('address', str(j, 'address'), 'address', fresh); put('area', str(j, 'area'), 'area', fresh); put('city', str(j, 'town'), 'city', fresh);
+      put('state', str(j, 'state'), 'state', fresh); put('pin', str(j, 'pin'), 'PIN code', fresh);
+    } else {
+      put('location', str(j, 'town'), 'town'); put('address', str(j, 'address'), 'address'); put('phone', str(j, 'phone'), 'phone');
+      put('website', str(j, 'website'), 'website'); put('hours', str(j, 'hours'), 'working hours'); put('google_place_id', str(j, 'place_id'), '');
+      const hl = ((j as any).highlights || []) as string[];
+      if (hl.length) put('includes', hl.join(', '), "what's included");
+      // the category closest to what Google calls the place
+      const catField = steps.flatMap((x) => x.fields).find((f) => text(f, 'name') === 'category');
+      if (catField && !(next.category || '').trim()) {
+        let words = ' ' + [str(j, 'type') || '', ...(((j as any).types || []) as string[])].join(' ').toLowerCase().replace(/_/g, ' ') + ' ';
+        ([[/cafe|bakery|food|meal|restaurant|bar\b/, ' restaurant food '], [/taxi|car rental|transit|bus|travel agency|bike/, ' transport cab taxi '], [/spa|massage|yoga|wellness|beauty|ayurved/, ' wellness spa '],
+          [/tour|tourist|guide|trek/, ' tours guide '], [/photo/, ' photography photographer '], [/caterer|catering|chef/, ' chef catering ']] as [RegExp, string][]).forEach(([re, add]) => { if (re.test(words)) words += add; });
+        const norm = (t: string) => t.toLowerCase().replace(/[^a-z ]+/g, ' ').trim();
+        const opt = objs(catField, 'options').find((o) => text(o, 'value') && norm(text(o, 'label')).split(/\s+/).some((w) => w.length > 2 && words.includes(' ' + w.replace(/s$/, ''))));
+        if (opt) { next.category = text(opt, 'value'); filled.push('category'); }
+      }
+    }
+    const lat = (j as any).lat, lng = (j as any).lng;
+    if (lat != null && lng != null) { next.latitude = String(lat); next.longitude = String(lng); filled.push('map position'); }
+    setV(next);
+    // Google's photos of the place join the photos (shown from Google; remove any you don't want on the Photos step)
+    const max = int(form, 'max_photos', 30);
+    const have = new Set(pics.map((p) => p.path));
+    const add = objs(j, 'photos').map((p) => text(p, 'url')).filter((u) => u && !have.has(u)).slice(0, Math.max(0, max - pics.length));
+    if (add.length) setPics((o) => [...o, ...add.map((u) => ({ path: u, url: u }))]);
+    return [text(j, 'message'), filled.filter(Boolean).length ? 'Filled: ' + filled.filter(Boolean).join(', ') + '.' : 'Your own entries were kept.', add.length ? `${add.length} photo${add.length === 1 ? '' : 's'} added to Photos.` : ''].filter(Boolean).join(' ');
+  };
+
   /* ---------- fields ---------- */
   const fieldView = (f: J) => {
     const n = text(f, 'name'), t = text(f, 'type'), label = text(f, 'label') + (bool(f, 'required') ? ' *' : '');
@@ -173,6 +214,8 @@ export default function ListingFormScreen() {
           </View>
         </View>
       );
+    } else if (t === 'gmaps') {
+      input = <GmapsInput label={text(f, 'label')} value={v[n] ?? ''} onChange={(x) => set(n, x)} onFound={fromGoogle} />;
     } else if (t === 'location') {
       input = <LocationInput v={v} set={set} />;
     } else if (t === 'pin') {
@@ -257,6 +300,46 @@ export default function ListingFormScreen() {
 }
 
 const arrOf = (o: J, k: string): string[] => (Array.isArray((o as any)?.[k]) ? (o as any)[k] : []);
+
+/** The Google Maps link with a "Fetch" button: the place's details, position and photos fill the form. */
+function GmapsInput({ label, value, onChange, onFound }: { label: string; value: string; onChange: (x: string) => void; onFound: (j: J) => string }) {
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ ok: boolean; text: string; j?: J } | null>(null);
+  const fetchIt = async (u = value) => {
+    if (!u.trim()) { setRes({ ok: false, text: 'Paste the Google Maps link first (in Google Maps: Share → Copy link).' }); return; }
+    setBusy(true); setRes(null);
+    try { const j = await Api.post('hostapp/forms/gmaps', { url: u.trim() }); setRes({ ok: true, text: onFound(j), j }); }
+    catch (e) { setRes({ ok: false, text: errorText(e) }); }
+    setBusy(false);
+  };
+  const j = res?.j;
+  return (
+    <View style={{ borderRadius: 20, backgroundColor: '#FFF6F2', borderWidth: 1, borderColor: '#F6DCD4', padding: 12 }}>
+      <View style={[st.row, { marginBottom: 8 }]}>
+        <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color="#fff" /></View>
+        <Txt k="titleSmall" style={{ marginLeft: 8, flex: 1 }}>{label}</Txt>
+      </View>
+      <Field label="Google Maps link" value={value} onChange={(x) => { onChange(x); if (/^https:\/\/\S+$/.test(x.trim()) && x.length - value.length > 15) fetchIt(x); }} keyboard={'url' as any} autoCapitalize="none" placeholder="https://maps.app.goo.gl/…" />
+      <Gap h={8} />
+      <PrimaryButton text={busy ? 'Reading Google Maps…' : 'Fetch details & photos'} icon="travel-explore" onPress={() => fetchIt()} loading={busy} disabled={busy} />
+      {res ? <Txt k="bodySmall" color={res.ok ? Brand.TealDark : Brand.Danger} style={{ marginTop: 8 }}>{res.text}</Txt> : null}
+      {j && ((j as any).lat != null || str(j, 'name')) ? (
+        <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E2DC', padding: 10 }}>
+          {str(j, 'name') ? <Txt k="titleSmall">{str(j, 'name')}{str(j, 'type') ? '  ·  ' + str(j, 'type') : ''}</Txt> : null}
+          {(j as any).rating ? <Txt k="bodySmall" color={Brand.InkSoft}>★ {(j as any).rating}{(j as any).rating_count ? ` (${(j as any).rating_count} on Google)` : ''}</Txt> : null}
+          {str(j, 'closed') ? <Txt k="bodySmall" bold color={Brand.Danger}>Google lists this place as {str(j, 'closed') === 'CLOSED_PERMANENTLY' ? 'permanently' : 'temporarily'} closed.</Txt> : null}
+          {(j as any).lat != null ? <Txt k="bodySmall" color={Brand.InkSoft}>📍 {Number((j as any).lat).toFixed(6)}, {Number((j as any).lng).toFixed(6)}</Txt> : null}
+          {objs(j, 'photos').length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }} contentContainerStyle={{ gap: 6 }}>
+              {objs(j, 'photos').map((p, i) => <Photo key={i} url={text(p, 'url')} corner={10} style={{ width: 84, height: 64 }} />)}
+            </ScrollView>
+          ) : null}
+        </View>
+      ) : null}
+      <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 6 }}>Only empty boxes are filled — check everything before saving.</Txt>
+    </View>
+  );
+}
 
 /** Country / state / city / place, and the map position from the phone's GPS. */
 function LocationInput({ v, set }: { v: V; set: (k: string, x: string) => void }) {
