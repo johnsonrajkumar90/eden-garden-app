@@ -89,6 +89,8 @@ export default function AccountScreen() {
             <Item icon="chat-bubble-outline" text="Messages" sub="Your chats with hosts" onPress={() => Nav.navigate('messages')} />
             <Line />
             {str(obj(session?.raw, 'links'), 'cohost') ? <><Item icon="handshake" text="Co-hosting" sub="Help run the stays of the hosts who invited you" onPress={() => Nav.openSite('/cohost', 'Co-hosting')} /><Line /></> : null}
+            <Item icon="room-service" text="Find services" sub="Cabs, guides, restaurants and more — search or near you" onPress={() => Nav.navigate('services')} />
+            <Line />
             <Item icon="person-outline" text="Profile and password" onPress={() => Nav.navigate('profile')} />
             <Line />
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}

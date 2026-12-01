@@ -8,6 +8,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api } from '../core/api';
 import { Nav } from '../nav';
+import { OrderBadge } from './Service';
 import { useLoader } from '../core/state';
 import { J, bool, int, num, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
@@ -66,6 +67,7 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
             : <View style={{ alignItems: 'center' }}><Icon name={/caf|coffee|bakery/i.test(text(r, 'type')) ? 'local-cafe' : 'restaurant'} size={40} color={Brand.Coral} /><Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>No photo yet</Txt></View>}
           <LinearGradient colors={['transparent', 'transparent', '#00000088']} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
           {bool(r, 'triparro') ? <View style={{ position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#4A3400">On TripArro</Txt></View> : null}
+          {str(r, 'order_url') ? <View style={{ position: 'absolute', left: 8, bottom: 8 }}><OrderBadge solid /></View> : null}
           {open !== null ? <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 50, backgroundColor: open ? '#008A5AE6' : '#5B5B5BCC', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{open ? 'Open now' : 'Closed now'}</Txt></View> : null}
           {str(r, 'km') ? <Txt k="labelSmall" color="#fff" style={{ position: 'absolute', right: 8, bottom: 8 }}>{str(r, 'km')} km</Txt> : null}
           {text(r, 'photo_credit') && photoOk ? <Text numberOfLines={1} style={{ position: 'absolute', left: 8, bottom: 8, width: 130, color: '#FFFFFFCC', fontSize: 9 }}>{text(r, 'photo_credit')}</Text> : null}

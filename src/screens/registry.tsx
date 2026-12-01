@@ -21,7 +21,7 @@ import { MyPetsScreen, PetFormScreen, ProfileScreen, SavedPetsScreen } from './P
 import NotificationsScreen from './Notifications';
 import ReserveScreen from './Reserve';
 import PropertyScreen from './Property';
-import ServiceScreen from './Service';
+import ServiceScreen, { ServicesScreen } from './Service';
 import PetListingScreen from './PetListing';
 import PetBookingScreen from './PetBooking';
 import { DeleteAccountScreen, PageScreen } from './Pages';
@@ -92,6 +92,7 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'chatt/{token}': ChatTokenScreen,
   'place/{id}': PlaceScreen,
   'service/{id}': ServiceScreen,
+  'services': ServicesScreen,
   'checkin?url={url}': OnlineCheckinScreen,
   'chat/{kind}/{id}': ChatScreen,
   'pdf?url={url}&title={title}': PdfScreen,

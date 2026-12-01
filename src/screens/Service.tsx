@@ -5,20 +5,21 @@
  * guest sends a call-back request from here. More services and stays nearby follow.
  */
 import React, { useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, Txt, money, shareLink, st } from '../ui/kit';
+import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
 import { openMaps } from '../ui/sheets';
 import { WebMap } from '../ui/webmap';
 import { Nav, intParam, useParams } from '../nav';
+import * as Loc from '../core/location';
 import { DOCK_SPACE } from '../ui/dock';
 
 const waLink = (n: string) => { const d = n.replace(/\D/g, ''); return 'https://wa.me/' + (d.length === 10 ? '91' + d : d); };
@@ -60,6 +61,7 @@ export default function ServiceScreen() {
         <Appear><View style={[st.row, { gap: 8 }]}>
           <View style={{ borderRadius: 50, backgroundColor: '#FFF1EE', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color={Brand.Blue}>{text(s, 'category')}</Txt></View>
           {num(s, 'rating') !== null ? <Stars rating={num(s, 'rating')} /> : null}
+          {str(s, 'order_url') ? <OrderBadge /> : null}
         </View></Appear>
         <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 6 }}>{text(s, 'title')}</Txt></Appear>
         <Appear index={2} style={[st.row, { marginTop: 4 }]}>
@@ -67,6 +69,19 @@ export default function ServiceScreen() {
         </Appear>
         {num(s, 'from_price') !== null ? <Appear index={3}><Txt k="titleMedium" color={Brand.Blue} style={{ marginTop: 8 }}>From {money(num(s, 'from_price'))}</Txt></Appear> : null}
 
+        {str(s, 'order_url') ? (
+          <Appear index={4} style={{ marginTop: 14 }}>
+            <Press onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} accessibilityRole="link" accessibilityLabel="Order online"
+              style={[st.row, { borderRadius: 22, backgroundColor: '#0B7A44', paddingVertical: 14, paddingHorizontal: 16, overflow: 'hidden' }]}>
+              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Txt k="titleMedium" bold color="#fff">Order online</Txt>
+                <Txt k="labelSmall" color="#D7F5E4">Opens their ordering page</Txt>
+              </View>
+              <Icon name="open-in-new" size={20} color="#fff" />
+            </Press>
+          </Appear>
+        ) : null}
         {/* reach the provider */}
         <Gap h={14} />
         <Appear index={4}>{contact ? <ContactCard c={contact} title={text(s, 'title')} /> : <EnquiryCard id={id} provider={str(s, 'provider')} />}</Appear>
@@ -142,6 +157,7 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
     <Press card index={index} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ width, borderRadius: 22, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
       <View style={{ height: 120, backgroundColor: Brand.Sky }}>
         {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={34} color={Brand.Coral} /></View>}
+        {str(s, 'order_url') ? <View style={{ position: 'absolute', left: 8, bottom: 8 }}><OrderBadge solid /></View> : null}
       </View>
       <View style={{ padding: 10 }}>
         <Txt k="labelSmall" color={Brand.Blue}>{text(s, 'category')}</Txt>
@@ -154,9 +170,9 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
 
 function ContactCard({ c, title }: { c: Record<string, string>; title: string }) {
   const btn = (icon: string, label: string, onPress: () => void, color: string) => (
-    <Press key={label} onPress={onPress} style={{ flexBasis: '47%', flexGrow: 1, borderRadius: 18, backgroundColor: color, paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' }}>
+    <View key={label} style={{ flexBasis: '47%', flexGrow: 1 }}><Press onPress={onPress} style={{ borderRadius: 18, backgroundColor: color, paddingVertical: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' }}>
       <Icon name={icon} size={18} color="#fff" /><Txt k="labelLarge" bold color="#fff" style={{ marginLeft: 6 }}>{label}</Txt>
-    </Press>
+    </Press></View>
   );
   return (
     <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E6E1', padding: 14 }}>
@@ -195,5 +211,136 @@ function EnquiryCard({ id, provider }: { id: number; provider: string | null }) 
       {err ? <Txt k="labelSmall" color={Brand.Matte} style={{ marginBottom: 6 }}>{err}</Txt> : null}
       <PrimaryButton text="Request a call back" icon="phone-callback" loading={busy} onPress={send} />
     </View>
+  );
+}
+
+/**
+ * Services directory in the app (menu → Services): search by words (cab, guide, chef…) or by a town, or "Near me"
+ * with the phone's GPS — nearest first, by category. Each opens the service page in the app. No prices here: each
+ * provider decides whether their own page shows a price list.
+ */
+export function ServicesScreen() {
+  const [q, setQ] = useState(''); const [near, setNear] = useState(''); const [cat, setCat] = useState('');
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const [locMsg, setLocMsg] = useState<string | null>(null); const [locating, setLocating] = useState(false);
+  const [applied, setApplied] = useState({ q: '', near: '' });
+  const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null }), [applied.q, applied.near, here?.lat, here?.lng, cat]);
+  const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
+  const nearMe = async () => {
+    setLocating(true); setLocMsg(null);
+    const r = await Loc.current(15000, true);
+    setLocating(false);
+    if (r.kind === 'found') { setHere({ lat: r.lat, lng: r.lng }); setNear(''); setApplied((a) => ({ ...a, near: '' })); }
+    else setLocMsg(Loc.locMessage(r));
+  };
+  const go = () => { setHere(null); setApplied({ q: q.trim(), near: near.trim() }); };
+  const where = here ? 'near you' : applied.near ? 'in ' + applied.near : 'everywhere';
+  return (
+    <View style={{ flex: 1 }}>
+      <ServicesHeader q={q} setQ={setQ} near={near} setNear={setNear} go={go} nearMe={nearMe} locating={locating} here={!!here} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }} keyboardShouldPersistTaps="handled">
+        {locMsg ? <Notice tone="warn" text={locMsg} style={{ marginBottom: 10 }} /> : null}
+        {around.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
+            {[{ category: '', count: int(d, 'total') }, ...around].map((c) => {
+              const on = cat === text(c, 'category');
+              return (
+                <Press key={text(c, 'category') || 'all'} onPress={() => setCat(on && text(c, 'category') ? '' : text(c, 'category'))} style={{ borderRadius: 50, backgroundColor: on ? Brand.Blue : '#fff', borderWidth: 1, borderColor: on ? Brand.Blue : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}>
+                  <Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{text(c, 'category') || 'All'}{text(c, 'category') ? ` · ${int(c, 'count')}` : ''}</Txt>
+                </Press>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+        <Txt k="labelMedium" color={Brand.Muted} style={{ marginBottom: 8 }}>{l.loading && !d ? 'Looking for services…' : `${int(d, 'total')} ${int(d, 'total') === 1 ? 'service' : 'services'} ${where}${applied.q ? ` for “${applied.q}”` : ''}`}</Txt>
+        {l.loading && !d ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : !items.length ? (
+          <View style={{ alignItems: 'center', padding: 24 }}>
+            <Icon name="travel-explore" size={44} color={Brand.Muted} />
+            <Txt center color={Brand.InkSoft} style={{ marginTop: 8 }}>No services {where} yet. Try another word, a nearby town, or "Near me".</Txt>
+          </View>
+        ) : items.map((s, i) => <ServiceRow key={int(s, 'id')} s={s} index={i} />)}
+      </ScrollView>
+    </View>
+  );
+}
+
+function ServicesHeader({ q, setQ, near, setNear, go, nearMe, locating, here }: { q: string; setQ: (v: string) => void; near: string; setNear: (v: string) => void; go: () => void; nearMe: () => void; locating: boolean; here: boolean }) {
+  const box = (icon: string, value: string, set: (v: string) => void, ph: string) => (
+    <View style={[st.row, { backgroundColor: '#fff', borderRadius: 16, paddingHorizontal: 12, height: 48, marginTop: 8 }]}>
+      <Icon name={icon} size={20} color={Brand.Coral} />
+      <TextInput value={value} onChangeText={set} onSubmitEditing={go} returnKeyType="search" placeholder={ph} placeholderTextColor="#9A8F8B" style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink }} />
+      {value ? <Press onPress={() => set('')} style={{ padding: 4 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Press> : null}
+    </View>
+  );
+  return (
+    <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 16, borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
+      <View style={st.row}>
+        <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+        <View style={{ marginLeft: 10, flex: 1 }}>
+          <Txt k="headlineSmall" color="#fff">Services</Txt>
+          <Txt k="labelMedium" color="#FFE3E1">Cabs, guides, restaurants, chefs, photographers…</Txt>
+        </View>
+      </View>
+      {box('search', q, setQ, 'What do you need? e.g. cab, guide')}
+      {box('place', near, setNear, here ? 'Using your location' : 'Town or area, e.g. Ooty')}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        <View style={{ flex: 1 }}><Press onPress={go} style={[st.row, { justifyContent: 'center', height: 46, borderRadius: 16, backgroundColor: Brand.Sun }]}>
+          <Icon name="search" size={19} color={Brand.SunInk} /><Txt k="labelLarge" bold color={Brand.SunInk} style={{ marginLeft: 6 }}>Search</Txt>
+        </Press></View>
+        <View style={{ flex: 1 }}><Press onPress={nearMe} disabled={locating} style={[st.row, { justifyContent: 'center', height: 46, borderRadius: 16, backgroundColor: here ? '#fff' : 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }]}>
+          <Icon name={locating ? 'gps-not-fixed' : 'my-location'} size={19} color={here ? Brand.Blue : '#fff'} /><Txt k="labelLarge" bold color={here ? Brand.Blue : '#fff'} style={{ marginLeft: 6 }}>{locating ? 'Finding you…' : 'Near me'}</Txt>
+        </Press></View>
+      </View>
+    </TopBar>
+  );
+}
+
+/** One service in the directory: photo, name, category, distance, place, rating — and quick Call / WhatsApp / Directions. */
+function ServiceRow({ s, index }: { s: J; index: number }) {
+  const phone = str(s, 'phone'); const wa = str(s, 'whatsapp');
+  return (
+    <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E6E1', marginBottom: 12, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', padding: 10 }}>
+        <View style={{ width: 96, height: 96, borderRadius: 18, overflow: 'hidden', backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
+          {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <Icon name="room-service" size={34} color={Brand.Coral} />}
+          {bool(s, 'featured') ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 1 }}><Txt k="labelSmall" bold color={Brand.SunInk}>Top</Txt></View> : null}
+          {str(s, 'order_url') ? <View style={{ position: 'absolute', right: 6, bottom: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: '#0B7A44', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' }}><Icon name="delivery-dining" size={16} color="#fff" /></View> : null}
+        </View>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <View style={st.row}>
+            <Txt k="labelSmall" bold color={Brand.Blue} style={{ flex: 1 }} numberOfLines={1}>{text(s, 'category')}</Txt>
+            {num(s, 'rating') !== null ? <View style={st.row}><Icon name="star" size={14} color="#F2B01E" /><Txt k="labelSmall" bold> {num(s, 'rating')}</Txt></View> : null}
+          </View>
+          <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
+          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[num(s, 'km') !== null ? `${num(s, 'km')} km` : '', str(s, 'address') || text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
+          {str(s, 'hours') ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>🕑 {str(s, 'hours')}</Txt> : null}
+          {str(s, 'order_url') ? <View style={{ marginTop: 4, alignSelf: 'flex-start' }}><OrderBadge /></View> : null}
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#F6EEEA' }}>
+        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#0B7A44" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
+        {phone ? <Quick icon="call" label="Call" onPress={() => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})} /> : null}
+        {wa ? <Quick icon="chat" label="WhatsApp" color="#1FA855" onPress={() => Linking.openURL(waLink(wa)).catch(() => {})} /> : null}
+        {str(s, 'directions') ? <Quick icon="directions" label="Directions" onPress={() => Linking.openURL(str(s, 'directions')!).catch(() => {})} /> : null}
+        <Quick icon="chevron-right" label="Details" onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} />
+      </View>
+    </Press>
+  );
+}
+
+/** "Order online" mark: the business takes orders online (Swiggy, Zomato, its own ordering page). */
+export function OrderBadge({ solid }: { solid?: boolean }) {
+  return (
+    <View style={[st.row, { borderRadius: 50, backgroundColor: solid ? '#0B7A44' : '#E8F8EF', borderWidth: solid ? 0 : 1, borderColor: '#BFE8D0', paddingHorizontal: 8, paddingVertical: 3 }]} accessibilityLabel="Order online available">
+      <Icon name="delivery-dining" size={14} color={solid ? '#fff' : '#0B7A44'} /><Txt k="labelSmall" bold color={solid ? '#fff' : '#0B7A44'} style={{ marginLeft: 3 }}>Order online</Txt>
+    </View>
+  );
+}
+
+function Quick({ icon, label, onPress, color = Brand.Blue }: { icon: string; label: string; onPress: () => void; color?: string }) {
+  return (
+    <View style={{ flex: 1 }}><Press onPress={onPress} style={[st.row, { justifyContent: 'center', paddingVertical: 10 }]} accessibilityLabel={label}>
+      <Icon name={icon} size={17} color={color} /><Txt k="labelMedium" bold color={color} style={{ marginLeft: 4 }}>{label}</Txt>
+    </Press></View>
   );
 }
