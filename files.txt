@@ -1,0 +1,15 @@
+android/app/build/outputs/apk/release/:
+total 135856
+drwxr-xr-x 3 runner runner     4096 Dec  1 20:56 .
+drwxr-xr-x 3 runner runner     4096 Dec  1 20:56 ..
+-rw-r--r-- 1 runner runner 47126930 Dec  1 20:56 app-arm64-v8a-release.apk
+-rw-r--r-- 1 runner runner 43626974 Dec  1 20:56 app-armeabi-v7a-release.apk
+-rw-r--r-- 1 runner runner 48338068 Dec  1 20:56 app-x86_64-release.apk
+drwxr-xr-x 4 runner runner     4096 Dec  1 20:56 baselineProfiles
+-rw-r--r-- 1 runner runner     1613 Dec  1 20:56 output-metadata.json
+
+android/app/build/outputs/bundle/release/:
+total 144968
+drwxr-xr-x 2 runner runner      4096 Dec  1 20:56 .
+drwxr-xr-x 3 runner runner      4096 Dec  1 20:56 ..
+-rw-r--r-- 1 runner runner 148437612 Dec  1 20:56 app-release.aab
