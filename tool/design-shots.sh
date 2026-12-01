@@ -70,7 +70,7 @@ adb shell input tap 378 2252; shot pets 7; up; shot pets-2 3
 adb shell input tap 549 2252; shot trips 5
 adb shell input tap 721 2252; shot ai 5
 adb shell input tap 892 2252; shot account 5; up; shot account-2 3
-[ "$STAY" != 0 ] && { link "https://triparro.com/stays/$STAY"; sleep 9; adb shell input keyevent KEYCODE_BACK; shot stay 3; up; shot stay-2 3; up; shot stay-3 3; up; shot stay-4 3; adb shell input keyevent KEYCODE_BACK; }
+[ "$STAY" != 0 ] && { link "https://triparro.com/stays/$STAY"; sleep 9; adb shell input keyevent KEYCODE_BACK; shot stay 3; up; shot stay-2 3; up; shot stay-3 3; up; shot stay-4 3; up; shot stay-5 3; up; shot stay-6 4; adb shell input keyevent KEYCODE_BACK; }
 [ "$RESORT" != 0 ] && { link "https://triparro.com/resorts/$RESORT"; shot resort 10; adb shell input keyevent KEYCODE_BACK; }
 [ "$PET" != 0 ] && { link "https://triparro.com/pet-boarding/$PET"; shot pet-host 10; up; shot pet-host-2 3; adb shell input keyevent KEYCODE_BACK; }
 link "triparro-app://services"; shot services 8

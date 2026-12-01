@@ -13,6 +13,7 @@ import { CheckRow, DateRangeField, DateRangeSheet, Field, Segmented, Stepper } f
 import { AmenityGrid, DetailSection, ExpandRow, FlipFacts, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, RefundTimeline, TimeTiles, TitleCard } from '../ui/detail';
 import { RefundTag, isRefundable } from '../ui/cards';
 import { Dialog, ExpandText, Sheet, copyText, openMaps } from '../ui/sheets';
+import { WebMap } from '../ui/webmap';
 import { Nav, enc, intParam, useParams } from '../nav';
 
 export default function PropertyScreen() {
@@ -434,21 +435,15 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
 }
 
 /** Google Maps on the stay page: the stay's spot, which the guest can move and zoom; the button opens Google Maps. */
+/** The stay on a map inside the app (Google with the website's Maps key, else OpenStreetMap); tap the pin for directions. */
 function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string }) {
-  const [ok, setOk] = useState(true);
-  const url = `https://maps.google.com/maps?q=${lat},${lng}&z=14&hl=en&output=embed`;
   return (
-    <View style={{ height: 220, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EDE7E3' }}>
-      {ok ? (
-        <WebView source={{ uri: url }} style={{ flex: 1, backgroundColor: '#EDE7E3' }} originWhitelist={['https://*']} javaScriptEnabled domStorageEnabled
-          setSupportMultipleWindows={false} nestedScrollEnabled onError={() => setOk(false)}
-          // taps that leave the map (e.g. "View larger map") open Google Maps instead of loading inside the box
-          onShouldStartLoadWithRequest={(r) => { if (r.url.startsWith(url) || /maps\.google\.com\/maps\?q=|google\.com\/maps\/embed|gstatic|googleapis/.test(r.url) || r.url === 'about:blank') return true; openMaps(lat, lng, title); return false; }} />
-      ) : (
-        <Pressable onPress={() => openMaps(lat, lng, title)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <Icon name="map" size={30} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue}>Open in Google Maps</Txt>
-        </Pressable>
-      )}
+    <View>
+      <WebMap height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
+      <Pressable onPress={() => openMaps(lat, lng, title)} accessibilityRole="button" accessibilityLabel="Open in Google Maps"
+        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 7 }]}>
+        <Icon name="open-in-new" size={15} color={Brand.Blue} /><Txt k="labelMedium" bold color={Brand.Blue} style={{ marginLeft: 4 }}>Google Maps</Txt>
+      </Pressable>
     </View>
   );
 }

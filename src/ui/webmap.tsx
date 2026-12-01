@@ -3,7 +3,7 @@
  * separate Android key needed. Pins with labels; tapping a pin's label opens directions in Google Maps.
  * Without a key it falls back to OpenStreetMap (Leaflet), so a map always shows.
  */
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Api } from '../core/api';
@@ -20,6 +20,8 @@ export function mapHtml(pins: MapPin[], key: string | null, route: boolean): str
   if (key) {
     return `<!doctype html><html><head>${head}</head><body><div id="m"></div><script>
 var P=${data};
+function fail(){try{window.ReactNativeWebView.postMessage('maps-failed');}catch(e){}}
+window.gm_authFailure=fail;setTimeout(function(){if(!window.google||!window.google.maps)fail();},9000);
 function go(p){window.ReactNativeWebView.postMessage('https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng);}
 function init(){var m=new google.maps.Map(document.getElementById('m'),{zoom:12,center:P[0]||{lat:11,lng:77},mapTypeControl:false,streetViewControl:false,fullscreenControl:false,gestureHandling:'greedy'});
 var b=new google.maps.LatLngBounds(),iw=new google.maps.InfoWindow();
@@ -27,7 +29,7 @@ if(${R}){var line=P.filter(function(p){return p.n;}).map(function(p){return {lat
 P.forEach(function(p){var mk=new google.maps.Marker({position:p,map:m,title:p.label,zIndex:p.big?1:2,label:p.n?{text:p.n,color:'#fff',fontWeight:'700',fontSize:'12px'}:(p.big?{text:'★',color:'#fff',fontSize:'14px'}:null),icon:{path:google.maps.SymbolPath.CIRCLE,scale:p.big?15:(p.n?12:9),fillColor:p.color,fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
 b.extend(p);mk.addListener('click',function(){var d=document.createElement('div');d.innerHTML='<b>'+p.label.replace(/</g,'&lt;')+'</b><br><a href="#" style="color:#D93338;font-weight:700">Directions ›</a>';d.querySelector('a').onclick=function(e){e.preventDefault();go(p);};iw.setContent(d);iw.open(m,mk);});});
 if(P.length>1)m.fitBounds(b,40);}
-</script><script async src="https://maps.googleapis.com/maps/api/js?key=${esc(key)}&callback=init"></script></body></html>`;
+</script><script async onerror="fail()" src="https://maps.googleapis.com/maps/api/js?key=${esc(key)}&callback=init"></script></body></html>`;
   }
   return `<!doctype html><html><head>${head}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body><div id="m"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -40,13 +42,14 @@ if(g.length>1)m.fitBounds(g,{padding:[30,30]});
 </script></body></html>`;
 }
 
-export function WebMap({ pins, height = 360, route = false }: { pins: MapPin[]; height?: number; route?: boolean }) {
-  const key = str(obj(Api.session?.raw, 'features'), 'maps_key');
+export function WebMap({ pins, height = 360, route = false, radius = 24 }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number }) {
+  const [failed, setFailed] = useState(false);   // the Google key was refused (or Google didn't load): show OpenStreetMap instead
+  const key = failed ? null : str(obj(Api.session?.raw, 'features'), 'maps_key');
   const src = useMemo(() => mapHtml(pins, key, route), [JSON.stringify(pins), key, route]);
   return (
-    <View style={{ height, overflow: 'hidden', borderRadius: 24 }}>
+    <View style={{ height, overflow: 'hidden', borderRadius: radius }}>
       <WebView originWhitelist={['*']} source={{ html: src, baseUrl: Api.base + '/' }} javaScriptEnabled domStorageEnabled
-        onMessage={(e) => { const u = e.nativeEvent.data; if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
+        key={key ? 'g' : 'osm'} onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
         setSupportMultipleWindows={false} style={{ flex: 1, backgroundColor: '#EEE' }} />
     </View>
   );

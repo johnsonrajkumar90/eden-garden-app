@@ -89,7 +89,11 @@ export function ExpandText({ text, lines = 5 }: { text: string; lines?: number }
   const [open, setOpen] = useState(false);
   return (
     <View>
-      <Txt k="bodyLarge" color={Brand.InkSoft} numberOfLines={open ? undefined : lines}>{text}</Txt>
+      <Txt k="bodyLarge" color={Brand.InkSoft} numberOfLines={open ? undefined : lines}>
+        {/* **bold** written by hosts shows as bold, not with the stars */}
+        {text.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) => /^\*\*[^*\n]+\*\*$/.test(part)
+          ? <Txt key={i} k="bodyLarge" bold color={Brand.Ink}>{part.slice(2, -2)}</Txt> : part.replace(/^#{1,4}\s+/gm, ''))}
+      </Txt>
       {text.length > 220 ? <Txt k="titleSmall" color={Brand.Blue} style={{ marginTop: 6 }} onPress={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</Txt> : null}
     </View>
   );
