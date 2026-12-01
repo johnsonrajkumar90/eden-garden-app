@@ -52,7 +52,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 2   # …and the offer popup that o
 # if the backs closed the app (no hint / no popup this time), bring it back; on the welcome screen tap "Look around first"
 if ! adb shell dumpsys activity activities | grep -q "mResumedActivity.*$PKG"; then
   adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 8
-  adb shell input tap 540 2124; sleep 6   # "Look around first" (Pixel 6, 1080x2400)
+  adb shell input tap 900 150; sleep 6    # "Look around" at the top right (Pixel 6, 1080x2400)
 fi
 shot explore 4
 up; shot explore-2 3; up; shot explore-3 3; up; shot explore-4 3

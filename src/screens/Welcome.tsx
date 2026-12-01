@@ -1,94 +1,109 @@
 /*
- * The first screen when the app opens and nobody is signed in: a full-screen picture, three real stays, a few words
- * about TripArro, and Continue with Google / email — or look around first.
+ * The first screen when the app opens and nobody is signed in — TripArro red, with the real stays as a stack of
+ * travel postcards that deal themselves one after another, a dashed route with a little plane flying along it,
+ * three short lines about the app, and a white sheet with Continue with Google / email — or look around first.
+ * A background picture set by the admin shows softly through the red.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, Line, LinearGradient as SvgGrad, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgGrad, Path, Rect, Stop } from 'react-native-svg';
 import { Icon, Txt } from '../ui/kit';
 import { Fonts } from '../theme';
 import { J, objs, str, text } from '../core/json';
 import { GoogleButton, startGoogleSignIn } from './Auth';
 
 const slides = [
-  { title: "Stays you'll love,\nchecked in person", sub: 'Homestays, villas and resorts — every one visited by our local team.' },
-  { title: 'Plan your trip\nwith TripArro AI', sub: 'Ask in your own words. It finds stays, checks live dates and books when you say yes.' },
-  { title: 'Travel together\nwith family & friends', sub: 'Make a group trip, share bookings and pick places on the map together.' },
+  { tag: 'Verified stays', icon: 'verified', title: "Stays you'll love,\nchecked in person", sub: 'Homestays, villas and resorts — every one visited by our local team.' },
+  { tag: 'TripArro AI', icon: 'auto-awesome', title: 'Plan the whole trip\nin one chat', sub: 'Ask in your own words. It finds stays, checks live dates and books when you say yes.' },
+  { tag: 'Group trips', icon: 'groups', title: 'Travel together,\nplan together', sub: 'One plan for family and friends — places on a map, bookings and costs split by UPI.' },
 ];
+const SLIDE_MS = 4800;
 
 export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welcome: J | null; onEmail: () => void; onExplore: () => void; onPage: (slug: string) => void }) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const [page, setPage] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [err, setErr] = useState<string | null>(null);
-  const fade = useRef(new Animated.Value(1)).current;
-  const zoom = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {  // each slide shows for 4.5 seconds (timed by the clock, so it also works with animations switched off)
-    const start = Date.now();
-    fade.setValue(0); Animated.timing(fade, { toValue: 1, duration: 450, useNativeDriver: true }).start();
-    const t = setInterval(() => {
-      const p = Math.min(1, (Date.now() - start) / 4500);
-      setProgress(p);
-      if (p >= 1) { clearInterval(t); setPage((x) => (x + 1) % slides.length); }
-    }, 40);
-    return () => clearInterval(t);
-  }, [page]);
-  useEffect(() => {
-    Animated.loop(Animated.sequence([
-      Animated.timing(zoom, { toValue: 1.08, duration: 16000, easing: Easing.linear, useNativeDriver: true }),
-      Animated.timing(zoom, { toValue: 1, duration: 16000, easing: Easing.linear, useNativeDriver: true }),
-    ])).start();
-  }, []);
-
+  const [calm, setCalm] = useState(false);   // "reduce motion" on the phone: no flying, no dealing
+  const words = useRef(new Animated.Value(1)).current;
+  const fly = useRef(new Animated.Value(0)).current;
+  const cards = objs(welcome, 'cards').slice(0, 3);
   const bg = str(welcome, 'background');
+
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {}); }, []);
+  useEffect(() => {   // a new slide every few seconds (by the clock, so it works with animations off too)
+    words.setValue(0);
+    Animated.timing(words, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    const t = setTimeout(() => setPage((x) => (x + 1) % slides.length), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [page]);
+  useEffect(() => {   // the little plane along the dashed route
+    if (calm) return;
+    const l = Animated.loop(Animated.timing(fly, { toValue: 1, duration: 9000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }));
+    l.start(); return () => l.stop();
+  }, [calm]);
+
   const s = slides[page];
+  const short = height < 700;   // small phones: a smaller card stack
+  const cardW = Math.min(width * (short ? 0.5 : 0.58), 260);
   return (
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onExplore}>
-      <View style={{ flex: 1, backgroundColor: '#8FD3F4' }}>
-        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: zoom }] }]}>
-          {bg ? <Image source={{ uri: bg }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <HillCountry />}
-        </Animated.View>
-        <LinearGradient style={StyleSheet.absoluteFill} colors={['#BFE6FACC', '#FFFFFF00', '#00000000', '#081A24D9']} locations={[0, 0.42, 0.62, 1]} />
-        <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, paddingHorizontal: 24, alignItems: 'center' }}>
-          <View style={{ flexDirection: 'row', width: 220, marginTop: 14, gap: 6 }}>
-            {slides.map((_, i) => (
-              <Pressable key={i} onPress={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: '#10203040', overflow: 'hidden' }}>
-                <View style={{ width: `${(i < page ? 1 : i === page ? progress : 0) * 100}%`, height: 4, backgroundColor: '#14232E' }} />
-              </Pressable>
+      <View style={{ flex: 1, backgroundColor: '#B3122A' }}>
+        {bg ? <Image source={{ uri: bg }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        <LinearGradient style={StyleSheet.absoluteFill} colors={bg ? ['rgba(94,8,18,0.92)', 'rgba(179,18,42,0.82)', 'rgba(224,24,45,0.86)', 'rgba(255,90,60,0.95)'] : ['#5E0812', '#B3122A', '#E0182D', '#FF5A3C']}
+          locations={[0, 0.35, 0.7, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} />
+        <RouteLine width={width} top={insets.top + 64} fly={fly} calm={calm} />
+
+        <View style={{ flex: 1, paddingTop: insets.top + 8 }}>
+          {/* the logo and "look around" */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, height: 48 }}>
+            <Image source={require('../../assets/logo_white.png')} style={{ height: 34, width: 130 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+            <View style={{ flex: 1 }} />
+            <Pressable onPress={onExplore} hitSlop={10} accessibilityRole="button"
+              style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingLeft: 14, paddingRight: 8, paddingVertical: 7 }}>
+              <Txt k="labelLarge" bold color="#fff">Look around</Txt><Icon name="chevron-right" size={18} color="#fff" />
+            </Pressable>
+          </View>
+
+          {/* the stays as postcards */}
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Postcards cards={cards} page={page} cardW={cardW} calm={calm} />
+          </View>
+
+          {/* what the app does */}
+          <Animated.View style={{ paddingHorizontal: 26, opacity: words, transform: [{ translateY: words.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#FFC42E', paddingHorizontal: 10, paddingVertical: 4 }}>
+              <Icon name={s.icon} size={14} color="#3A2400" /><Txt k="labelMedium" bold color="#3A2400" style={{ marginLeft: 4 }}>{s.tag}</Txt>
+            </View>
+            <Text style={{ fontFamily: Fonts.b, fontSize: short ? 27 : 31, lineHeight: short ? 32 : 37, color: '#fff', marginTop: 10 }} accessibilityRole="header">{s.title}</Text>
+            <Txt color="rgba(255,255,255,0.88)" style={{ marginTop: 8 }}>{s.sub}</Txt>
+          </Animated.View>
+          <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 26, marginTop: 14, marginBottom: 16 }}>
+            {slides.map((x, i) => (
+              <Pressable key={i} onPress={() => setPage(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Show ${x.tag}`}
+                style={{ height: 6, width: i === page ? 26 : 6, borderRadius: 3, backgroundColor: i === page ? '#fff' : 'rgba(255,255,255,0.45)' }} />
             ))}
           </View>
-          <View style={{ height: 30 }} />
-          <CardFan cards={objs(welcome, 'cards')} />
-          <View style={{ height: 26 }} />
-          <Animated.View style={{ opacity: fade, alignItems: 'center' }}>
-            <Text style={{ fontFamily: Fonts.b, fontSize: 32, lineHeight: 38, color: '#14232E', textAlign: 'center' }}>{s.title}</Text>
-            <Txt color="#2B3D48" center style={{ marginTop: 10 }}>{s.sub}</Txt>
-          </Animated.View>
-          <View style={{ flex: 1 }} />
-          <Image source={require('../../assets/logo_white.png')} style={{ height: 40, width: 160 }} contentFit="contain" />
-          <View style={{ height: 22 }} />
-          <GoogleButton label="Continue with Google" onPress={async () => setErr(await startGoogleSignIn())} />
-          <View style={{ height: 12 }} />
-          <Pressable onPress={onEmail} style={{ alignSelf: 'stretch', height: 56, borderRadius: 28, backgroundColor: '#D93338', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="mail-outline" color="#fff" />
-            <Txt k="titleMedium" color="#fff">  Continue with email</Txt>
-          </Pressable>
-          {err ? <Txt k="bodySmall" color="#FFD6D6" style={{ marginTop: 8 }}>{err}</Txt> : null}
-          <Pressable onPress={onExplore} style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 8 }}>
-            <Txt k="titleMedium" color="#fff">Look around first</Txt>
-          </Pressable>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-            <Icon name="lock-outline" size={14} color="#FFFFFFCC" />
-            <Txt k="labelMedium" color="#FFFFFFCC"> We never share your details</Txt>
-          </View>
-          <View style={{ flexDirection: 'row', marginTop: 4, marginBottom: 16 }}>
-            <Txt k="labelMedium" color="#FFFFFFCC" style={{ textDecorationLine: 'underline' }} onPress={() => onPage('cancellation')}>Cancellation policy</Txt>
-            <Txt k="labelMedium" color="#FFFFFFCC"> & </Txt>
-            <Txt k="labelMedium" color="#FFFFFFCC" style={{ textDecorationLine: 'underline' }} onPress={() => onPage('privacy')}>Privacy policy</Txt>
+
+          {/* sign in */}
+          <View style={{ backgroundColor: '#FFF8F5', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 20, paddingBottom: insets.bottom + 14 }}>
+            <GoogleButton label="Continue with Google" onPress={async () => setErr(await startGoogleSignIn())} />
+            <View style={{ height: 10 }} />
+            <Pressable onPress={onEmail} accessibilityRole="button"
+              style={({ pressed }) => ({ height: 52, borderRadius: 16, backgroundColor: pressed ? '#B3122A' : '#D7192A', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+              <Icon name="mail-outline" color="#fff" /><Txt k="titleMedium" color="#fff" style={{ marginLeft: 8 }}>Continue with email</Txt>
+            </Pressable>
+            {err ? <Txt k="bodySmall" color="#B42318" style={{ marginTop: 8 }}>{err}</Txt> : null}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
+              <Icon name="lock-outline" size={14} color="#7A6A66" />
+              <Txt k="labelMedium" color="#7A6A66"> We never share your details.  </Txt>
+              <Txt k="labelMedium" color="#7A6A66" style={{ textDecorationLine: 'underline' }} onPress={() => onPage('privacy')}>Privacy</Txt>
+              <Txt k="labelMedium" color="#7A6A66">  ·  </Txt>
+              <Txt k="labelMedium" color="#7A6A66" style={{ textDecorationLine: 'underline' }} onPress={() => onPage('cancellation')}>Cancellation</Txt>
+            </View>
           </View>
         </View>
       </View>
@@ -96,68 +111,81 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
   );
 }
 
-/** Three real stays as tilted photo cards, each with its place name. */
-function CardFan({ cards }: { cards: J[] }) {
-  if (!cards.length) return <View style={{ height: 150 }} />;
-  const angles = [-10, 0, 10]; const shifts = [-96, 0, 96];
+/**
+ * The real stays as postcards on a little pile: the front one shows a stay with its place; every few seconds the
+ * next one is dealt onto the top. Without stays yet, a drawn hill-country card is shown.
+ */
+function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; cardW: number; calm: boolean }) {
+  const deal = useRef(new Animated.Value(1)).current;
+  const n = Math.max(cards.length, 1);
+  const front = page % n;
+  useEffect(() => {
+    deal.setValue(calm ? 1 : 0);
+    if (!calm) Animated.spring(deal, { toValue: 1, useNativeDriver: true, speed: 7, bounciness: 7 }).start();
+  }, [front, calm]);
+  const h = cardW * 1.3;
+  const order = Array.from({ length: n }, (_, i) => (front + n - 1 - i) % n);   // back to front
   return (
-    <View style={{ alignSelf: 'stretch', height: 170, alignItems: 'center', justifyContent: 'center' }}>
-      {[0, 2, 1].filter((i) => i < cards.length).map((i) => {
-        const c = cards[i];
+    <View style={{ width: cardW + 80, height: h + 40, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Stays on TripArro">
+      {order.map((idx, k) => {
+        const depth = n - 1 - k;   // 0 = the front card
+        const c = cards[idx];
+        const rot = depth === 0 ? deal.interpolate({ inputRange: [0, 1], outputRange: ['10deg', '-3deg'] }) : `${depth % 2 ? 7 : -9}deg`;
+        const tx = depth === 0 ? deal.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) : (depth % 2 ? 28 : -28);
+        const op = depth === 0 ? deal.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }) : 1;
         return (
-          <View key={i} style={{ position: 'absolute', transform: [{ translateX: shifts[i] }, { translateY: i === 1 ? -6 : 8 }, { rotate: `${angles[i]}deg` }],
-            borderRadius: 22, backgroundColor: '#fff', padding: 5, elevation: 14, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
-            <Image source={{ uri: text(c, 'image') }} style={{ width: 112, height: 146, borderRadius: 18, backgroundColor: '#DDEFF7' }} contentFit="cover" />
-            {text(c, 'label') ? (
-              <View style={{ position: 'absolute', left: 12, bottom: 12, borderRadius: 50, backgroundColor: '#FFFFFFF2', borderWidth: 1, borderColor: '#00000014', paddingHorizontal: 9, paddingVertical: 3, maxWidth: 100 }}>
-                <Txt k="labelMedium" color="#14232E" numberOfLines={1}>{text(c, 'label')}</Txt>
+          <Animated.View key={idx} style={{ position: 'absolute', opacity: op as any, transform: [{ translateX: tx as any }, { translateY: depth * 6 }, { rotate: rot as any }, { scale: 1 - depth * 0.06 }],
+            width: cardW, height: h, borderRadius: 24, backgroundColor: '#fff', padding: 7, elevation: 12 - depth * 3, shadowColor: '#2A0006', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 } }}>
+            <View style={{ flex: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFE3DC' }}>
+              {c ? <Image source={{ uri: text(c, 'image') }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : <MiniHills />}
+              <LinearGradient colors={['transparent', 'rgba(20,4,6,0.62)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' }} />
+              {/* a postmark in the corner */}
+              <View style={{ position: 'absolute', top: 10, right: 10, width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-14deg' }] }}>
+                <Icon name="flight" size={20} color="#fff" />
               </View>
-            ) : null}
-          </View>
+              <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center' }}>
+                <Icon name="place" size={16} color="#FFC42E" />
+                <Txt k="titleSmall" bold color="#fff" numberOfLines={1} style={{ marginLeft: 4, flex: 1 }}>{c ? text(c, 'label') || 'TripArro stay' : 'Your next trip'}</Txt>
+              </View>
+            </View>
+          </Animated.View>
         );
       })}
     </View>
   );
 }
 
-/** A drawn hill-country view (sky, misty blue hills, tea-green slopes, a lake) — used until the admin sets a photo. */
-function HillCountry() {
-  const { width: w, height: h } = useWindowDimensions();
-  const H = h + 80;
-  const ridge = (base: number, amp: number, seed: number) => {
-    let d = `M0 ${H} L0 ${H * base}`;
-    for (let x = 0; x <= w + 20; x += w / 40) {
-      const y = H * base - amp * H * (0.55 + 0.45 * Math.sin((x / w) * 6.3 + seed) * Math.cos((x / w) * 2.1 + seed * 1.7));
-      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    return d + ` L${w} ${H} Z`;
-  };
-  const pine = (cx: number, base: number, s: number) => `M${cx} ${base - s * 2.6} L${cx - s * 0.75} ${base} L${cx + s * 0.75} ${base} Z`;
+/** The dashed route across the top with a small plane flying along it (still when the phone asks for less motion). */
+function RouteLine({ width: w, top, fly, calm }: { width: number; top: number; fly: Animated.Value; calm: boolean }) {
+  const y = (x: number) => 44 - 32 * Math.sin((x / w) * Math.PI);
+  let d = `M-10 ${y(-10).toFixed(1)}`;
+  for (let i = 0; i <= 30; i++) { const x = (w + 20) * (i / 30) - 10; d += ` L${x.toFixed(1)} ${y(x).toFixed(1)}`; }
+  const stops = [0, 0.25, 0.5, 0.75, 1];
+  const xs = stops.map((t) => -20 + (w + 40) * t);
+  const tx = fly.interpolate({ inputRange: stops, outputRange: xs.map((x) => x - 11) });
+  const ty = fly.interpolate({ inputRange: stops, outputRange: xs.map((x) => y(x) - 11) });
+  const rot = fly.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['60deg', '90deg', '120deg'] });
   return (
-    <Svg width={w} height={H}>
-      <Defs>
-        <SvgGrad id="sky" x1="0" y1="0" x2="0" y2={H * 0.62} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#7CC8F0" /><Stop offset="0.5" stopColor="#BFE6FA" /><Stop offset="1" stopColor="#F3E9D2" />
-        </SvgGrad>
-        <SvgGrad id="mist" x1="0" y1={H * 0.52} x2="0" y2={H * 0.66} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#fff" stopOpacity="0" /><Stop offset="0.5" stopColor="#fff" stopOpacity="0.33" /><Stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </SvgGrad>
-        <SvgGrad id="lake" x1="0" y1={H * 0.8} x2="0" y2={H} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#3FA7B5" /><Stop offset="0.5" stopColor="#1C6F80" /><Stop offset="1" stopColor="#0E3F4C" />
-        </SvgGrad>
-      </Defs>
-      <Rect width={w} height={H} fill="url(#sky)" />
-      <Circle cx={w * 0.78} cy={H * 0.3} r={w * 0.22} fill="#FFF6D8" fillOpacity={0.4} />
-      <Circle cx={w * 0.78} cy={H * 0.3} r={w * 0.09} fill="#FFF3C8" />
-      <Path d={ridge(0.56, 0.1, 0.6)} fill="#9DBFD6" />
-      <Path d={ridge(0.62, 0.09, 2.1)} fill="#6E9FB8" />
-      <Rect y={H * 0.52} width={w} height={H * 0.14} fill="url(#mist)" />
-      <Path d={ridge(0.7, 0.08, 4.0)} fill="#3F8F5F" />
-      <Path d={ridge(0.76, 0.06, 5.3)} fill="#2F7A4C" />
-      {Array.from({ length: 9 }, (_, i) => { const y = H * (0.74 + i * 0.012); return <Line key={'t' + i} x1={w * (0.05 + i * 0.02)} y1={y} x2={w * (0.55 - i * 0.015)} y2={y + H * 0.01} stroke="#fff" strokeOpacity={0.16} strokeWidth={1.2} />; })}
-      <Rect y={H * 0.8} width={w} height={H * 0.2} fill="url(#lake)" />
-      {Array.from({ length: 7 }, (_, i) => { const y = H * (0.83 + i * 0.022); return <Line key={'l' + i} x1={w * (0.2 + (i % 3) * 0.12)} y1={y} x2={w * (0.42 + (i % 3) * 0.12)} y2={y} stroke="#fff" strokeOpacity={0.2} strokeWidth={1} />; })}
-      {([[0.04, 18], [0.11, 13], [0.17, 15], [0.86, 17], [0.93, 20]] as const).map(([x, s], i) => <Path key={'p' + i} d={pine(w * x, H * 0.8, s)} fill="#1D5A3A" />)}
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top, height: 64 }}>
+      <Svg width={w} height={64}><Path d={d} stroke="rgba(255,255,255,0.4)" strokeWidth={2} strokeDasharray="6 8" fill="none" /></Svg>
+      {calm ? null : (
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }, { translateY: ty }, { rotate: rot }] }}>
+          <Icon name="flight" size={22} color="#FFC42E" />
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+/** A small drawn hill view for a postcard when no stays are set yet. */
+function MiniHills() {
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice">
+      <Defs><SvgGrad id="msky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFB199" /><Stop offset="1" stopColor="#FFE7C9" /></SvgGrad></Defs>
+      <Rect width="100" height="130" fill="url(#msky)" />
+      <Circle cx="72" cy="38" r="12" fill="#FFF3C8" />
+      <Path d="M0 90 L20 70 L38 84 L58 62 L80 80 L100 66 L100 130 L0 130 Z" fill="#E86A5A" />
+      <Path d="M0 104 L26 88 L50 100 L74 86 L100 98 L100 130 L0 130 Z" fill="#B3122A" />
     </Svg>
   );
 }

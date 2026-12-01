@@ -940,6 +940,90 @@ export function HostChatsScreen() {
 }
 
 /* ---------- TripArro Agent portal ---------- */
+/**
+ * Where the agent's commission is paid: the bank account (shown masked). The first account is added straight away;
+ * changing it needs the 6-digit code sent to the agent's email, so nobody else can move the payouts.
+ */
+function AgentBankCard() {
+  const l = useLoader(() => Api.get('partner/bank'));
+  const bank = obj(l.data, 'bank');
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ holder: '', account: '', account2: '', ifsc: '', bank_name: '', upi: '' });
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<[string, boolean] | null>(null);
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const start = () => {
+    setF({ holder: text(bank, 'holder'), account: '', account2: '', ifsc: text(bank, 'ifsc'), bank_name: text(bank, 'bank_name'), upi: text(bank, 'upi') });
+    setCode(''); setSent(''); setMsg(null); setOpen(true);
+  };
+  const sendCode = async () => {
+    setBusy(true); setMsg(null);
+    try { const r = await Api.post('partner/bank/code', {}); setSent(text(r, 'email') || 'your email'); setMsg([text(r, 'message', 'Code sent.'), true]); }
+    catch (e) { setMsg([errorText(e), false]); }
+    setBusy(false);
+  };
+  const save = async () => {
+    if (f.account.replace(/\s/g, '') !== f.account2.replace(/\s/g, '')) { setMsg(['The two account numbers do not match.', false]); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const r = await Api.post('partner/bank', { ...f, code });
+      setMsg([text(r, 'message', 'Saved.'), true]);
+      setTimeout(() => { setOpen(false); l.reload(); }, 1200);
+    } catch (e) { setMsg([errorText(e), false]); }
+    setBusy(false);
+  };
+  const changing = !!bank;
+  return (
+    <>
+      <SectionTitle text="Payout bank account" sub="Your commission is paid here after the guest has paid online and checked out" />
+      <Card>
+        {!l.data && l.loading ? <Loading /> : !l.data ? <ErrorBox message={l.error || 'Could not load your bank account.'} onRetry={l.reload} /> : bank ? (
+          <>
+            <View style={st.row}>
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: Brand.SunSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="account-balance" color={Brand.BlueDark} /></View>
+              <View style={{ flex: 1, paddingLeft: 10 }}>
+                <Txt k="titleSmall">{text(bank, 'holder')}</Txt>
+                <Txt k="bodySmall" color={Brand.Muted}>{[text(bank, 'bank_name'), text(bank, 'account_masked'), text(bank, 'ifsc')].filter(Boolean).join('  ·  ')}</Txt>
+                {text(bank, 'upi') ? <Txt k="bodySmall" color={Brand.Muted}>UPI {text(bank, 'upi')}</Txt> : null}
+              </View>
+            </View>
+            {bool(l.data, 'review') ? <Notice style={{ marginTop: 10 }} text="TripArro is checking your new account. Payouts go to it once the check is done." /> : null}
+            <Gap h={10} />
+            <OutlineButton text="Change bank account" icon="edit" onPress={start} />
+          </>
+        ) : (
+          <>
+            <Txt color={Brand.InkSoft}>Add the bank account your commission should be paid to.</Txt>
+            <Gap h={10} />
+            <PrimaryButton text="Add bank account" icon="add" onPress={start} />
+          </>
+        )}
+      </Card>
+      <Sheet open={open} onClose={() => setOpen(false)} title={changing ? 'Change bank account' : 'Add bank account'}>
+        <Field label="Account holder name" value={f.holder} onChange={set('holder')} autoCapitalize="words" />
+        <Field label="Account number" value={f.account} onChange={set('account')} keyboard="number-pad" maxLength={20} />
+        <Field label="Account number again" value={f.account2} onChange={set('account2')} keyboard="number-pad" maxLength={20} />
+        <Field label="IFSC code" value={f.ifsc} onChange={(v) => set('ifsc')(v.toUpperCase())} autoCapitalize="none" maxLength={11} />
+        <Field label="Bank name (optional)" value={f.bank_name} onChange={set('bank_name')} autoCapitalize="words" />
+        <Field label="UPI ID (optional)" value={f.upi} onChange={set('upi')} autoCapitalize="none" />
+        {changing ? (
+          <>
+            <Notice text={sent ? `Enter the 6-digit code we sent to ${sent}.` : 'To keep your payouts safe, we email you a code before the account can be changed.'} />
+            <Gap h={8} />
+            {sent ? <Field label="Code from your email" value={code} onChange={(v) => setCode(v.replace(/\D/g, ''))} keyboard="number-pad" maxLength={6} /> : null}
+            <OutlineButton text={sent ? 'Send the code again' : 'Email me a code'} icon="mail-outline" onPress={sendCode} disabled={busy} />
+            <Gap h={8} />
+          </>
+        ) : null}
+        {msg ? <Notice text={msg[0]} tone={msg[1] ? 'ok' : 'bad'} style={{ marginBottom: 8 }} /> : null}
+        <PrimaryButton text={changing ? 'Change bank account' : 'Save bank account'} loading={busy} disabled={busy || (changing && code.length !== 6)} onPress={save} />
+      </Sheet>
+    </>
+  );
+}
+
 function AgentPortal() {
   const l = useLoader(() => Api.get('partner/overview'));
   const d = l.data;
@@ -993,6 +1077,8 @@ function AgentPortal() {
                 ))}
               </Card>
             ))}
+            <Gap h={6} />
+            <AgentBankCard />
             <Gap h={6} />
             <SectionTitle text="Payouts received" />
             <Card>
