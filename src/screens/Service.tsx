@@ -5,7 +5,7 @@
  * guest sends a call-back request from here. More services and stays nearby follow.
  */
 import React, { useEffect, useState } from 'react';
-import { Linking, ScrollView, TextInput, View } from 'react-native';
+import { FlatList, Linking, Modal, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Api, errorText } from '../core/api';
@@ -41,6 +41,7 @@ export default function ServiceScreen() {
   const includes = arr<string>(s, 'includes');
   const facts: [string, string, string][] = ([['schedule', 'Timings', str(s, 'hours')], ['timer', 'Duration', str(s, 'duration')], ['translate', 'Languages', str(s, 'languages')], ['person', 'Provided by', str(s, 'provider')]] as [string, string, string | null][])
     .filter((f) => !!f[2]) as [string, string, string][];
+  const [viewer, setViewer] = useState<number | null>(null);
   const actions = (
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <RoundAction icon="arrow-back" label="Back" onPress={Nav.back} />
@@ -51,12 +52,32 @@ export default function ServiceScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 10 }}>
-      {photos.length ? <HeroGallery urls={photos} actions={actions} /> : (
+      {photos.length ? (
+        <View>
+          <HeroGallery urls={photos} actions={actions} ratio={photos.length === 1 ? 1.3 : 1.08} onOpen={(u) => setViewer(Math.max(0, photos.indexOf(u)))} />
+          {photos.length > 1 ? (
+            <Pressable onPress={() => setViewer(0)} style={[st.row, { position: 'absolute', right: 12, bottom: 12, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel={`See all ${photos.length} photos`}>
+              <Icon name="photo-library" size={15} color={Brand.Ink} /><Txt k="labelMedium" bold style={{ marginLeft: 4 }}>{photos.length} photos</Txt>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
         <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.5 }} style={{ height: 200, padding: 12 }}>
           {actions}
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={64} color="#fff" /></View>
         </LinearGradient>
       )}
+      {/* the other photos as a strip (only as many as there are) */}
+      {photos.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}>
+          {photos.map((u, i) => (
+            <Press key={u + i} onPress={() => setViewer(i)} style={{ width: photos.length === 2 ? 160 : 96, height: photos.length === 2 ? 100 : 72, borderRadius: 14, overflow: 'hidden', backgroundColor: Brand.Sky }} accessibilityLabel={`Photo ${i + 1} of ${photos.length}`}>
+              <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+            </Press>
+          ))}
+        </ScrollView>
+      ) : null}
+      <PhotoViewer urls={photos} index={viewer} onClose={() => setViewer(null)} />
       <View style={{ padding: 16 }}>
         <Appear><View style={[st.row, { gap: 8 }]}>
           <View style={{ borderRadius: 50, backgroundColor: '#FFF1EE', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color={Brand.Blue}>{text(s, 'category')}</Txt></View>
@@ -148,6 +169,27 @@ export default function ServiceScreen() {
       ) : null}
       {stays.length ? <><SectionTitle text={`Stays in ${text(s, 'location')}`} style={{ paddingHorizontal: 16, paddingTop: 14 }} />{chunk(stays).map((row, i) => <GridRow key={i} row={row} index={i} />)}</> : null}
     </ScrollView>
+  );
+}
+
+/** Photos full screen: swipe between them, each shown whole (not cut), with "2 / 5". */
+function PhotoViewer({ urls, index, onClose }: { urls: string[]; index: number | null; onClose: () => void }) {
+  const { width, height } = useWindowDimensions();
+  const [page, setPage] = useState(0);
+  useEffect(() => { if (index !== null) setPage(index); }, [index]);
+  if (index === null) return null;
+  return (
+    <Modal visible animationType="fade" transparent={false} onRequestClose={onClose} statusBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: '#0B0B0D' }}>
+        <FlatList data={urls} horizontal pagingEnabled initialScrollIndex={index} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
+          keyExtractor={(u, i) => u + i} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
+          renderItem={({ item }) => <View style={{ width, height, justifyContent: 'center' }}><Image source={{ uri: item }} style={{ width, height: height * 0.8 }} contentFit="contain" /></View>} />
+        <View style={[st.row, { position: 'absolute', top: 44, left: 16, right: 16 }]}>
+          <Txt k="titleSmall" color="#fff" style={{ flex: 1 }}>{page + 1} / {urls.length}</Txt>
+          <Pressable onPress={onClose} accessibilityLabel="Close" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" color="#fff" /></Pressable>
+        </View>
+      </View>
+    </Modal>
   );
 }
 

@@ -70,7 +70,7 @@ export const thisMonth = () => today().slice(0, 7);
 export const leadDays = (iso: string) => { const d = parseIso(iso); return d ? (d.getDay() + 6) % 7 : 0; };   // Monday first
 
 export function MonthHead({ label, sub, month, onMonth }: { label: string; sub?: string; month: string; onMonth: (m: string) => void }) {
-  const canBack = month > thisMonth();
+  const canBack = month > addMonths(thisMonth(), -24);   // past months too (up to two years back)
   return (
     <LinearGradient colors={['#C8242B', '#E8474B', '#F06A4F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, paddingHorizontal: 6, paddingVertical: 6, marginBottom: 10 }]}>
       <Pressable disabled={!canBack} onPress={() => onMonth(addMonths(month, -1))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }} accessibilityLabel="Previous month"><Icon name="chevron-left" color="#fff" /></Pressable>

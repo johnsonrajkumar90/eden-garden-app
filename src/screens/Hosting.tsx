@@ -628,7 +628,7 @@ function CalendarTab() {
                     onDay={(cd) => {
                       const c = days.find((x) => text(x, 'date') === cd.date); if (!c) return;
                       const date = cd.date, s = text(c, 'state');
-                      if (date < t0) return;
+                      if (date < t0) { if (s !== 'free' && str(c, 'ref')) setOpenRef(str(c, 'ref')); return; }   // a past day: only see who stayed
                       if (s === 'closed' && int(c, 'block_id') > 0) { setFirst(null); setLast(null); setReopen(c); }
                       else if (s !== 'free') { if (str(c, 'ref')) setOpenRef(str(c, 'ref')); else setMsg([str(c, 'label') || 'Booked', true]); }
                       else if (!first || last || date < first) { setFirst(date); setLast(null); }

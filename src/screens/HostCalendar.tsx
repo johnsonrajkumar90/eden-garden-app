@@ -23,7 +23,7 @@ const taken = (s?: LaneDay) => !!s && s.state !== 'free';
 const CHECKOUT = '#9E9E9E';
 
 export function MonthTitle({ label, pct, month, onMonth }: { label: string; pct?: number | null; month: string; onMonth: (m: string) => void }) {
-  const canBack = month > thisMonth();
+  const canBack = month > addMonths(thisMonth(), -24);   // past months too (up to two years back) — past stays are shown, not changed
   const arrow = (icon: string, on: boolean, f: () => void, a: string) => (
     <Pressable onPress={f} disabled={!on} accessibilityLabel={a} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFE9E1', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.35 }}>
       <Icon name={icon} size={20} color={Brand.Ink} />
