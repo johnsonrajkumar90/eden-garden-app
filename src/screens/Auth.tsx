@@ -13,8 +13,7 @@ import { Api, ApiError, errorText } from '../core/api';
 import { AppState } from '../core/state';
 import { str, text } from '../core/json';
 import { Brand, Fonts, RedBar } from '../theme';
-import { Gap, Icon, LinkButton, Notice, OutlineButton, PrimaryButton, Press, Txt, st , HeadButton, TopBar } from '../ui/kit';
-import { Field } from '../ui/inputs';
+import { Gap, Icon, LinkButton, Notice, OutlineButton, PrimaryButton, Press, Txt, st, Appear } from '../ui/kit';
 import { Nav, useParams } from '../nav';
 import { handleIncomingLink } from '../links';
 import { RouteLine } from './Welcome';
@@ -124,7 +123,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
           </View>
         </LinearGradient>
 
-        <View style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#FFF8F5', paddingHorizontal: 20, paddingTop: 22 }}>
+        <View key={tabbed ? 'tabs' : step} style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#FFF8F5', paddingHorizontal: 20, paddingTop: 22 }}>
           {step === 'SignIn' || step === 'SignUp' ? (
             <>
               <View style={{ flexDirection: 'row', borderRadius: 18, backgroundColor: '#F6E7E2', padding: 4 }} accessibilityRole="tablist">
@@ -139,18 +138,18 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
             </>
           ) : null}
           {info ? <><Notice text={info} tone="ok" /><Gap /></> : null}
-          {err ? <><Notice text={err} tone="bad" /><Gap /></> : null}
+          {err ? <><Shake key={err}><Notice text={err} tone="bad" /></Shake><Gap /></> : null}
 
           {step === 'SignIn' ? (
             <>
-              <GoogleButton label="Continue with Google" onPress={google} />
+              <Appear index={1}><GoogleButton label="Continue with Google" onPress={google} /></Appear>
               <OrDivider text="or with your email" />
-              <Field label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} />
+              <Appear index={2}><AuthField icon="mail-outline" label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} valid={/^\S+@\S+\.\S+$/.test(email.trim())} /></Appear>
               <Gap />
-              <Field label="Password" value={password} onChange={setPassword} password onSubmit={() => email.includes('@') && password && signIn()} />
+              <Appear index={3}><AuthField icon="lock-outline" label="Password" value={password} onChange={setPassword} password onSubmit={() => email.includes('@') && password && signIn()} error={fieldErr.password} /></Appear>
               <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" color={Brand.Blue}>Forgot password?</Txt></Pressable>
               <Gap h={8} />
-              <PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} />
+              <Appear index={4}><PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} /></Appear>
               <Gap h={10} />
               <OutlineButton text="Sign in with a code instead" icon="password" onPress={() => go('AskCode')} />
               <Gap h={14} />
@@ -174,15 +173,15 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
                   <Txt k="labelSmall" color={Brand.Muted}>List your property →</Txt>
                 </Press>
               </View>
-              <GoogleButton label="Sign up with Google" onPress={google} />
+              <Appear index={1}><GoogleButton label="Sign up with Google" onPress={google} /></Appear>
               <OrDivider text="or with your email" />
-              <Field label="Full name" value={name} onChange={setName} autoCapitalize="words" error={fieldErr.name} />
+              <Appear index={2}><AuthField icon="person-outline" label="Full name" value={name} onChange={setName} autoCapitalize="words" error={fieldErr.name} valid={name.trim().length > 1} /></Appear>
               <Gap />
-              <Field label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} />
+              <Appear index={3}><AuthField icon="mail-outline" label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} valid={/^\S+@\S+\.\S+$/.test(email.trim())} /></Appear>
               <Gap />
-              <Field label="Mobile number (optional)" value={phone} onChange={setPhone} keyboard="phone-pad" error={fieldErr.phone} />
+              <Appear index={4}><AuthField icon="phone-iphone" label="Mobile number (optional)" value={phone} onChange={setPhone} keyboard="phone-pad" error={fieldErr.phone} /></Appear>
               <Gap />
-              <Field label="Password" value={password} onChange={setPassword} password error={fieldErr.password} placeholder="At least 8 characters" onSubmit={signUp} />
+              <Appear index={5}><AuthField icon="lock-outline" label="Password" value={password} onChange={setPassword} password error={fieldErr.password} hint={password && password.length < 8 ? `${8 - password.length} more character${password.length === 7 ? '' : 's'}` : undefined} valid={password.length >= 8} onSubmit={signUp} /></Appear>
               <Gap h={16} />
               <PrimaryButton text="Create account" onPress={signUp} disabled={!name.trim() || !email.includes('@') || password.length < 8} loading={busy} />
               <Gap />
@@ -198,7 +197,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
             </>
           ) : step === 'AskCode' ? (
             <>
-              <Field label="Email or mobile number" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" onSubmit={() => email.trim() && sendCode(email)} />
+              <Appear index={1}><AuthField icon="alternate-email" label="Email or mobile number" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" onSubmit={() => email.trim() && sendCode(email)} /></Appear>
               <Gap h={16} />
               <PrimaryButton text="Send my code" onPress={() => sendCode(email)} disabled={!email.trim()} loading={busy} />
               <Gap h={6} />
@@ -230,7 +229,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
             </>
           ) : step === 'Forgot' ? (
             <>
-              <Field label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" onSubmit={() => email.includes('@') && forgot()} />
+              <Appear index={1}><AuthField icon="mail-outline" label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" valid={/^\S+@\S+\.\S+$/.test(email.trim())} onSubmit={() => email.includes('@') && forgot()} /></Appear>
               <Gap h={16} />
               <PrimaryButton text="Email me a reset link" onPress={forgot} disabled={!email.includes('@')} loading={busy} />
               <Gap h={6} />
@@ -265,6 +264,81 @@ function AuthRoute() {
     l.start(); return () => l.stop();
   }, [calm]);
   return <RouteLine width={width} top={58} fly={fly} calm={calm} />;
+}
+
+/**
+ * The sign-in text box: white, with an icon bubble, a label that floats up when you type, a red glow when it has the
+ * cursor, a green tick when the value looks right, an eye to show the password, and a little shake on an error.
+ */
+function AuthField({ icon, label, value, onChange, error, keyboard, password, autoCapitalize, onSubmit, valid, hint }: {
+  icon: string; label: string; value: string; onChange: (v: string) => void; error?: string | null; keyboard?: any; password?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words'; onSubmit?: () => void; valid?: boolean; hint?: string;
+}) {
+  const [focus, setFocus] = useState(false);
+  const [show, setShow] = useState(false);
+  const up = useRef(new Animated.Value(value ? 1 : 0)).current;      // label: inside the box (0) → floated up (1)
+  const glow = useRef(new Animated.Value(0)).current;                 // focus ring
+  const shake = useRef(new Animated.Value(0)).current;
+  const lifted = focus || !!value;
+  useEffect(() => { Animated.spring(up, { toValue: lifted ? 1 : 0, useNativeDriver: true, speed: 18, bounciness: 6 }).start(); }, [lifted]);
+  useEffect(() => { Animated.timing(glow, { toValue: focus ? 1 : 0, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(); }, [focus]);
+  useEffect(() => {
+    if (!error) return;
+    shake.setValue(0);
+    Animated.sequence([10, -9, 7, -5, 3, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 55, useNativeDriver: true }))).start();
+  }, [error]);
+  const bad = !!error;
+  const ok = !bad && !!valid && !!value;
+  const ring = bad ? '#D92D20' : ok && !focus ? '#12B76A' : Brand.Blue;
+  return (
+    <Animated.View style={{ transform: [{ translateX: shake }] }}>
+      <Animated.View style={{
+        flexDirection: 'row', alignItems: 'center', height: 60, borderRadius: 18, backgroundColor: '#fff', paddingLeft: 8, paddingRight: 10,
+        borderWidth: glow.interpolate({ inputRange: [0, 1], outputRange: [1.2, 2] }),
+        borderColor: bad ? '#F04438' : glow.interpolate({ inputRange: [0, 1], outputRange: [ok ? '#A6E9C5' : '#EEDFD9', ring] }),
+        shadowColor: ring, shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.04, 0.22] }) as any, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+        elevation: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 5] }) as any,
+      }}>
+        <Animated.View style={{ width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: glow.interpolate({ inputRange: [0, 1], outputRange: [bad ? '#FEE4E2' : '#FFF0EC', bad ? '#F04438' : Brand.Blue] }) }}>
+          <Icon name={icon} size={20} color={focus ? '#fff' : bad ? '#D92D20' : Brand.Blue} />
+        </Animated.View>
+        <View style={{ flex: 1, marginLeft: 10, height: '100%', justifyContent: 'center' }}>
+          <Animated.Text pointerEvents="none" numberOfLines={1}
+            style={{ position: 'absolute', left: 0, top: 18, fontFamily: Fonts.regular, fontSize: 16, color: bad ? '#D92D20' : focus ? Brand.Blue : Brand.Muted,
+              transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [0, -11] }) }, { translateX: up.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }, { scale: up.interpolate({ inputRange: [0, 1], outputRange: [1, 0.76] }) }] }}>
+            {label}
+          </Animated.Text>
+          <TextInput value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} keyboardType={keyboard}
+            secureTextEntry={password && !show} autoCapitalize={autoCapitalize} autoCorrect={false} onSubmitEditing={onSubmit} accessibilityLabel={label}
+            cursorColor={Brand.Blue} selectionColor="#F7B7AE"
+            style={{ fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, paddingTop: 18, paddingBottom: 2, height: '100%' }} />
+        </View>
+        {password && value ? (
+          <Pressable onPress={() => setShow((x) => !x)} hitSlop={10} accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} style={{ padding: 6 }}>
+            <Icon name={show ? 'visibility-off' : 'visibility'} size={20} color={Brand.Muted} />
+          </Pressable>
+        ) : null}
+        {ok ? <Pop><Icon name="check-circle" size={20} color="#12B76A" /></Pop> : null}
+      </Animated.View>
+      {error ? <Txt k="bodySmall" color="#D92D20" style={{ marginTop: 5, marginLeft: 8 }}>{error}</Txt>
+        : hint && focus ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 5, marginLeft: 8 }}>{hint}</Txt> : null}
+    </Animated.View>
+  );
+}
+
+/** A tick that pops in. */
+function Pop({ children }: { children: React.ReactNode }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.spring(a, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 14 }).start(); }, []);
+  return <Animated.View style={{ marginLeft: 4, transform: [{ scale: a }] }}>{children}</Animated.View>;
+}
+
+/** Shakes its content once when it appears (error messages). */
+function Shake({ children }: { children: React.ReactNode }) {
+  const x = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.sequence([8, -7, 5, -3, 0].map((v) => Animated.timing(x, { toValue: v, duration: 60, useNativeDriver: true }))).start(); }, []);
+  return <Animated.View style={{ transform: [{ translateX: x }] }}>{children}</Animated.View>;
 }
 
 function OrDivider({ text: label = 'or' }: { text?: string }) {
