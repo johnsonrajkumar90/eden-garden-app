@@ -28,6 +28,7 @@ export default function ServiceScreen() {
   const id = intParam(useParams().id);
   const l = useLoader(() => Api.get(`services/${id}`), [id]);
   const s = l.data;
+  const [viewer, setViewer] = useState<number | null>(null);   // hooks stay above the "still loading" return
   useEffect(() => { if (id) Api.post('visit', { kind: 'service', id }).catch(() => {}); }, [id]);   // the provider sees how many people looked
   if (!s) return <View style={{ flex: 1, paddingTop: 60 }}>{l.loading ? <Loading /> : <ErrorBox message={l.error || 'Could not load this service.'} onRetry={l.reload} />}</View>;
 
@@ -41,7 +42,6 @@ export default function ServiceScreen() {
   const includes = arr<string>(s, 'includes');
   const facts: [string, string, string][] = ([['schedule', 'Timings', str(s, 'hours')], ['timer', 'Duration', str(s, 'duration')], ['translate', 'Languages', str(s, 'languages')], ['person', 'Provided by', str(s, 'provider')]] as [string, string, string | null][])
     .filter((f) => !!f[2]) as [string, string, string][];
-  const [viewer, setViewer] = useState<number | null>(null);
   const actions = (
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <RoundAction icon="arrow-back" label="Back" onPress={Nav.back} />

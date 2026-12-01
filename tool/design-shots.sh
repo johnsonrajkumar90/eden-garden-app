@@ -42,6 +42,15 @@ p=get('https://triparro.com/api/pets/search'); pl=p.get('items') or p.get('hosts
 print(stay, resort, pl[0]['id'] if pl else 0)
 PY
 )
+# a real service (restaurant, guide, taxi…) to open its details screen
+SVC=$(python3 - <<'PY'
+import json,urllib.request
+try: d=json.load(urllib.request.urlopen('https://triparro.com/api/experiences', timeout=20))
+except Exception: d={}
+it=d.get('items') or d.get('services') or []
+print(it[0]['id'] if it else 0)
+PY
+)
 echo "stay=$STAY resort=$RESORT pet=$PET"
 
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; shot welcome 18
@@ -64,6 +73,8 @@ adb shell input tap 892 2252; shot account 5; up; shot account-2 3
 [ "$STAY" != 0 ] && { link "https://triparro.com/stays/$STAY"; sleep 9; adb shell input keyevent KEYCODE_BACK; shot stay 3; up; shot stay-2 3; up; shot stay-3 3; up; shot stay-4 3; adb shell input keyevent KEYCODE_BACK; }
 [ "$RESORT" != 0 ] && { link "https://triparro.com/resorts/$RESORT"; shot resort 10; adb shell input keyevent KEYCODE_BACK; }
 [ "$PET" != 0 ] && { link "https://triparro.com/pet-boarding/$PET"; shot pet-host 10; up; shot pet-host-2 3; adb shell input keyevent KEYCODE_BACK; }
+link "triparro-app://services"; shot services 8
+[ "$SVC" != 0 ] && { link "triparro-app://service/$SVC"; shot service 9; up; shot service-2 3; adb shell input keyevent KEYCODE_BACK; }
 for r in groups login signup become-host hosting notifications messages page/privacy; do link "triparro-app://$r"; shot "${r//\//-}" 6; done
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 3
 link "triparro-app://login"; sleep 4; adb shell input keyevent KEYCODE_BACK
