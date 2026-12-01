@@ -330,15 +330,40 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
         actions={[['Not now', () => setAsk(null)], [ask === 'approve' ? 'Approve' : 'Decline', () => { const a = ask!; setAsk(null); run(a, { note: note.trim() || null }); }, ask === 'approve' ? Brand.TealDark : Brand.Danger]]}>
         <Field label={ask === 'approve' ? 'A note for the guest (optional)' : 'Reason (optional)'} value={note} onChange={setNote} />
       </Dialog>
-      <BookingDetails b={b} open={details} onClose={() => setDetails(false)} />
+      <BookingDetails b={b} open={details} onClose={() => setDetails(false)} onChanged={changed} />
       <Dialog open={balance} onClose={() => setBalance(false)} title="Balance received?" text="The guest still owes part of the price. Check out only after you received it."
         actions={[['Cancel', () => setBalance(false)], ['Yes, received — check out', () => { setBalance(false); run('check_out', { collected: true }); }]]} />
     </View>
   );
 }
 
+/** Admin: bring back an OTA reservation the platform's calendar cancelled (nights blocked again; later syncs keep it). */
+function OtaRestore({ b, done }: { b: J; done: () => void }) {
+  const [ask, setAsk] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<[string, boolean] | null>(null);
+  const go = async () => {
+    setBusy(true); setMsg(null);
+    try { const r = await Api.post(`hostapp/ota/${int(b, 'id')}/restore`, {}); setMsg([text(r, 'message', 'Restored.'), true]); setTimeout(done, 1400); }
+    catch (e) { setMsg([errorText(e), false]); }
+    setBusy(false); setAsk(false);
+  };
+  return (
+    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF1EE', padding: 12, borderWidth: 1, borderColor: '#F6D3CB' }}>
+      <Txt k="titleSmall">Cancelled on {text(b, 'platform')}</Txt>
+      <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Guest coming after all? Restore it: the nights are blocked again here and on the other OTAs, and it stays even if {text(b, 'platform')}'s calendar no longer lists it.</Txt>
+      {msg ? <Txt k="labelMedium" color={msg[1] ? Brand.TealDark : Brand.Matte} style={{ marginTop: 6 }}>{msg[0]}</Txt> : null}
+      <Gap h={8} />
+      {ask ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <OutlineButton text="Not now" onPress={() => setAsk(false)} style={{ flex: 1 }} />
+          <PrimaryButton text="Yes, restore" icon="restore" loading={busy} onPress={go} style={{ flex: 1 }} />
+        </View>
+      ) : <PrimaryButton text="Restore this booking" icon="restore" onPress={() => setAsk(true)} disabled={!!msg && msg[1]} />}
+    </View>
+  );
+}
+
 /** Everything about one booking, in a popup: what the guest pays, the stay, the people, contact, money and the booking itself. */
-function BookingDetails({ b, open, onClose }: { b: J; open: boolean; onClose: () => void }) {
+function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; onClose: () => void; onChanged?: () => void }) {
   const pet = text(b, 'kind') === 'pet';
   const phone = str(b, 'phone'); const email = str(b, 'email');
   const row = (icon: string, label: string, value: string | null | undefined) => value ? (
@@ -383,6 +408,7 @@ function BookingDetails({ b, open, onClose }: { b: J; open: boolean; onClose: ()
             {str(b, 'link') ? <PrimaryButton text={`Open on ${text(b, 'platform')}`} icon="open-in-new" style={{ flex: 1 }} onPress={() => Linking.openURL(str(b, 'link')!).catch(() => {})} /> : null}
             {phone ? <OutlineButton text="Call" icon="call" style={{ flex: 1 }} onPress={() => dial(phone)} /> : null}
           </View>
+          {bool(b, 'can_restore') ? <OtaRestore b={b} done={() => { onChanged?.(); onClose(); }} /> : null}
           <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 10 }}>Name, phone and price come from what {text(b, 'platform')} shares in its calendar. Add the guest's details on the website (Bookings → OTA) if they are missing.</Txt>
         </View>
       ) : null}
