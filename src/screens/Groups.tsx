@@ -13,7 +13,7 @@ import { Picked, pickPhoto, uploadOf } from '../core/files';
 import { AppState, useAppState, useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, prettyDate, shareLink, shortDate, st, DAYS, MONTHS, parseIso } from '../ui/kit';
+import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, prettyDate, shareLink, shortDate, st, DAYS, MONTHS, parseIso, Press } from '../ui/kit';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { Dialog, copyText } from '../ui/sheets';
 import { HubTabs, MakeTripCard, TripCard, TripCover } from './GroupsUi';
@@ -23,7 +23,15 @@ import { Nav, useParams } from '../nav';
 import { WebMap } from '../ui/webmap';
 import { DOCK_SPACE } from '../ui/dock';
 
-export const openGroupUrl = (u?: string | null) => { if (u) Linking.openURL(u).catch(() => {}); };
+/** Opens a link from a trip: TripArro's own pages (a service, a stay, a place) open in the app; anything else in its own app. */
+export const openGroupUrl = (u?: string | null) => {
+  if (!u) return;
+  try {
+    const x = new URL(u); const site = new URL(Api.url('/'));
+    if (x.host === site.host && /^\/(services|stays|resorts|places?)\/\d+/.test(x.pathname)) { Nav.openLink(u); return; }
+  } catch { /* not a full address: open as it is */ }
+  Linking.openURL(u).catch(() => {});
+};
 const prettyDay = (iso?: string | null) => { const d = parseIso(iso); return d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` : iso || ''; };
 const prettyRange = (a: string, b: string) => (!b || b === a ? prettyDay(a) : prettyDay(a) + '  →  ' + prettyDay(b));
 
@@ -472,7 +480,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
     else if (kind === 'todo' && bool(item, 'can_edit')) toggle();
   };
   return (
-    <Pressable onPress={onPress} style={[st.row, { marginBottom: 8, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 12 }]}>
+    <Press card scaleTo={0.98} onPress={onPress} style={[st.row, { marginBottom: 8, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 12, overflow: 'hidden' }]}>
       {kind === 'booking' ? <Photo url={str(b, 'image')} corner={12} style={{ width: 64, height: 64 }} />
         : str(item, 'photo') ? <Photo url={str(item, 'photo')} corner={12} style={{ width: 64, height: 64 }} />
         : <Icon name={kind === 'todo' ? (bool(item, 'done') ? 'check-box' : 'check-box-outline-blank') : kind === 'place' ? 'place' : kind === 'plan' ? 'route' : 'description'} color={kind === 'place' ? Brand.Coral : kind === 'note' ? Brand.Muted : Brand.Blue} />}
@@ -501,7 +509,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
       </View>
       {edit && bool(item, 'can_edit') && ['place', 'note', 'todo'].includes(kind) ? <Pressable onPress={edit} style={{ padding: 8 }} accessibilityLabel="Change"><Icon name="edit" color={Brand.Muted} /></Pressable> : null}
       {bool(item, 'can_delete') ? <Pressable onPress={del} style={{ padding: 8 }} accessibilityLabel="Delete"><Icon name="delete-outline" color={Brand.Muted} /></Pressable> : null}
-    </Pressable>
+    </Press>
   );
 }
 

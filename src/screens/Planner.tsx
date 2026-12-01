@@ -288,7 +288,7 @@ function StopRow({ s, picked, onToggle, onOpen }: { s: J; picked: boolean; onTog
   const where = s.near_destination ? `Near your destination · ${num(s, 'to_destination_km')} km away` : `At km ${num(s, 'km_from_start')} · ${num(s, 'off_route_km')} km off the road`;
   const info = [str(s, 'info'), str(s, 'opening_hours') ? `Hours ${str(s, 'opening_hours')}` : null, str(s, 'by') ? `Shared by ${str(s, 'by')}` : null].filter(Boolean).join(' · ');
   return (
-    <Press onPress={onOpen} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: picked ? Brand.SunSoft : '#fff', borderWidth: 1.5, borderColor: picked ? Brand.Sun : Brand.Line, padding: 10 }]}>
+    <Press card onPress={onOpen} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: picked ? Brand.SunSoft : '#fff', borderWidth: 1.5, borderColor: picked ? Brand.Sun : Brand.Line, padding: 10 }]}>
       <View>
         {photo ? <Photo url={photo} corner={14} style={{ width: 72, height: 72 }} /> : <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26 }}>{stopEmoji(str(s, 'category'))}</Text></View>}
         {n > 1 ? <View style={{ position: 'absolute', right: 4, bottom: 4, borderRadius: 50, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 6 }}><Txt k="labelSmall" color="#fff">{n}</Txt></View> : null}

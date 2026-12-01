@@ -26,6 +26,7 @@ import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource } from './TripExtras';
 import { RestaurantsRow } from './Restaurants';
+import { UpiAppPicker } from '../ui/upi';
 import { TripMapPanel } from './TripMap';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -351,7 +352,7 @@ function FavCard({ item, toggle, del, edit, onOpen, members }: { item: J; toggle
   const visited = bool(f, 'visited');
   return (
     <Appear style={{ flex: 1 }}>
-      <Press onPress={() => { onOpen(); if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
+      <Press card scaleTo={0.97} onPress={() => { onOpen(); if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
         style={{ borderRadius: 22, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
         <View style={{ aspectRatio: 1.1, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
           {str(f, 'photo') ? <Image source={{ uri: str(f, 'photo')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(item, 'title')} /> : <Icon name="place" size={36} color={Brand.Coral} />}
@@ -601,11 +602,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
               {!owner && !pay ? (
                 <View style={{ marginTop: 12 }}>
                   {/* on this same phone a QR can't be scanned: open the UPI app straight away, with the organiser's UPI ID (and the amount) filled in */}
-                  <PrimaryButton text="Open UPI app" icon="account-balance-wallet" onPress={async () => {
-                    setUpiMsg(null);
-                    try { await Linking.openURL(pay ? text(pay, 'link') : text(ex, 'upi_link')); if (pay) setTimeout(() => setPaidAsk('upi'), 1200); }
-                    catch { setUpiMsg('No UPI app was found on this phone. Install Google Pay, PhonePe, Paytm or your bank\'s UPI app — or copy the UPI ID below.'); }
-                  }} />
+                  <UpiAppPicker link={text(ex, 'upi_link')} onFail={setUpiMsg} />
                   <View style={[st.row, { justifyContent: 'center', marginTop: 6 }]}>
                     <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { padding: 8 }]} accessibilityRole="button">
                       <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
@@ -618,11 +615,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
                 <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF6D6', padding: 12 }}>
                   <Txt k="titleSmall">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
                   <Gap h={8} />
-                  <PrimaryButton text={`Open UPI app · pay ${money(num(pay, 'amount'))}`} icon="account-balance-wallet" onPress={async () => {
-                    setUpiMsg(null);
-                    try { await Linking.openURL(text(pay, 'link')); setTimeout(() => setPaidAsk('upi'), 1200); }
-                    catch { setPaidAsk(null); setUpiMsg('No UPI app was found on this phone. Install Google Pay, PhonePe, Paytm or your bank\'s UPI app — or copy the UPI ID.'); }
-                  }} />
+                  <UpiAppPicker link={text(pay, 'link')} onOpened={() => { setUpiMsg(null); setTimeout(() => setPaidAsk('upi'), 1200); }} onFail={(m) => { setPaidAsk(null); setUpiMsg(m); }} />
                   <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { alignSelf: 'center', padding: 6 }]} accessibilityRole="button">
                     <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
                   </Pressable>

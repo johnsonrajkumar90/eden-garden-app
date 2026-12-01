@@ -73,7 +73,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         )) : null}
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           <OutlineButton text="Edit" icon="edit" onPress={() => Nav.openSite(text(s, 'edit'), 'Edit service')} style={{ flex: 1 }} />
-          {text(s, 'state') === 'listed' ? <OutlineButton text="View page" icon="open-in-new" onPress={() => Nav.openSite(text(s, 'page'), text(s, 'title'))} style={{ flex: 1 }} /> : null}
+          {text(s, 'state') === 'listed' ? <OutlineButton text="View page" icon="open-in-new" onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ flex: 1 }} /> : null}
         </View>
       </View>
     </Appear>

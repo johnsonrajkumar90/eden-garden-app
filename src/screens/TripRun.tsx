@@ -278,7 +278,7 @@ export default function TripRunScreen() {
           const photo = strings(s, 'photos')[0] || str(s, 'photo');
           const leg = isDest ? obj(t, 'final_leg') : obj(s, 'leg');
           return (
-            <Press onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#fff', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
+            <Press card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#fff', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: state === 'done' ? Brand.Teal : state === 'now' ? Brand.Sun : Brand.Page, alignItems: 'center', justifyContent: 'center' }}>
                 {state === 'done' ? <Icon name="check" size={18} color="#fff" /> : <Txt bold>{isDest ? '🏁' : i + 1}</Txt>}
               </View>

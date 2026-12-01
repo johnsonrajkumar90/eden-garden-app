@@ -10,7 +10,7 @@ export const ROUTES = [
   'wallet', 'notifyprefs', 'triprun/{id}', 'myplaces', 'placeedit/{id}', 'trips', 'ai', 'account', 'login', 'signup', 'profile', 'notifications', 'mypets',
   'saved', 'reserve', 'property/{kind}/{id}', 'booking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petlisting/{id}',
   'petbooking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petform/{id}', 'listingform/{kind}?id={id}', 'page/{slug}', 'delete-account', 'become-host', 'become-pet-host', 'hostkyc',
-  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}',
+  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}', 'service/{id}',
   'checkin?url={url}', 'chat/{kind}/{id}', 'pdf?url={url}&title={title}', 'photo?url={url}&title={title}', 'video?url={url}', 'petreceipt/{ref}', 'pay',
 ] as const;
 export type RouteName = (typeof ROUTES)[number];
@@ -88,6 +88,7 @@ export const Nav = {
     if (q('chat') && (first === 'stays' || first === 'resorts')) return Nav.navigate(`chatt/${q('chat')}`);
     if (['host', 'owner'].includes(first) && seg[1] === 'chats' && isInt(q('thread'))) return Nav.navigate(`hostchat/${q('thread')}`);
     if (seg.length >= 2 && (first === 'places' || first === 'place') && isInt(seg[1])) return Nav.navigate(`place/${seg[1]}`);
+    if (seg.length >= 2 && first === 'services' && isInt(seg[1])) return Nav.navigate(`service/${seg[1]}`);
     if (seg.length >= 2 && first === 'pet-boarding' && isInt(seg[1])) return Nav.navigate(`petlisting/${seg[1]}`);
     if (seg.length === 3 && first === 'pet-booking' && seg[2] === 'receipt') return Nav.navigate(`petreceipt/${seg[1]}`);
     if (seg.length === 2 && first === 'pet-booking') return Nav.navigate(`petbooking/${seg[1]}`);
@@ -115,7 +116,7 @@ export const Nav = {
 };
 
 /** The app's own links (triparro-app://…) that may open a screen directly. */
-export const APP_LINK_SCREENS = ['notifications', 'login', 'signup', 'page/', 'site?', 'become-host', 'become-pet-host', 'hosting', 'delete-account', 'chat/', 'chatt/', 'hostchat/', 'groupchat/', 'group/', 'groups', 'messages', 'place/', 'checkin', 'petreceipt/'];
+export const APP_LINK_SCREENS = ['notifications', 'login', 'signup', 'page/', 'site?', 'become-host', 'become-pet-host', 'hosting', 'delete-account', 'chat/', 'chatt/', 'hostchat/', 'groupchat/', 'group/', 'groups', 'messages', 'place/', 'checkin', 'petreceipt/', 'service/'];
 
 /** The current screen's address parts ("group/{id}" → { id: '5' }). */
 import { useRoute } from '@react-navigation/native';

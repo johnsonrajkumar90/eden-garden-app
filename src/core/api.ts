@@ -64,7 +64,10 @@ class ApiClient {
   }
 
   onSession(l: Listener) { this.listeners.add(l); return () => { this.listeners.delete(l); }; }
-  private setSession(s: Session | null) { this.session = s; this.listeners.forEach((l) => l(s)); }
+  private setSession(s: Session | null) {
+    if ((this.session?.user?.id ?? null) !== (s?.user?.id ?? null)) this.etags?.clear();   // another person (or signed out): nothing of the last one is reused
+    this.session = s; this.listeners.forEach((l) => l(s));
+  }
 
   /** The website address (Account → About → Server can change it, e.g. for a test site). */
   async setBase(url: string) {
@@ -95,8 +98,17 @@ class ApiClient {
 
   /* ---------- Requests ---------- */
   async get(path: string, query: Record<string, any> = {}): Promise<J> {
-    return this.send(this.withQuery(this.url('api/' + path), query), { method: 'GET' });
+    const url = this.withQuery(this.url('api/' + path), query);
+    // the same screen asking twice at once (focus + pull to refresh…): one request, both get the answer
+    const busy = this.inflight.get(url);
+    if (busy) return busy;
+    const p = this.send(url, { method: 'GET' }).finally(() => this.inflight.delete(url));
+    this.inflight.set(url, p);
+    return p;
   }
+  private inflight = new Map<string, Promise<J>>();
+  /** Last answer per address with its ETag: the website answers "304 not changed" without sending it again. */
+  private etags = new Map<string, { tag: string; body: J; user: number | null }>();
   async getSite(path: string, query: Record<string, any> = {}): Promise<J> {
     return this.send(this.withQuery(this.url(path), query), { method: 'GET' });
   }
@@ -162,19 +174,36 @@ class ApiClient {
   private async send(url: string, init: RequestInit): Promise<J> {
     await this.ready;
     let r: Response;
+    const isGet = (init.method || 'GET') === 'GET';
+    const me = this.session?.user?.id ?? null;
+    const known = isGet ? this.etags.get(url) : undefined;
+    const cond = known && known.user === me ? { 'If-None-Match': known.tag } : {};
+    // a request that hangs (bad mobile signal) is given up after a while instead of spinning for ever
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), isGet ? 30000 : 90000);
     try {
-      r = await fetch(url, { ...init, credentials: 'include', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': userAgent, ...(init.headers as any) } });
+      r = await fetch(url, { ...init, signal: ctl.signal, credentials: 'include', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': userAgent, ...cond, ...(init.headers as any) } });
     } catch {
+      clearTimeout(timer);
       // the request did not finish: either the phone is offline, or the website closed the connection while working on it
       const online = await this.reachable();
       throw online
         ? new ApiError(0, 'The website did not answer in time. Please try again in a moment.', 'no_answer')
         : new ApiError(0, 'No connection. Check your internet and try again.', 'offline');
     }
+    clearTimeout(timer);
+    if (r.status === 304 && known) return known.body;   // not changed since last time
     const raw = await r.text();
     let j: J | null = null;
     if (raw.trimStart().startsWith('{')) { try { j = JSON.parse(raw); } catch { j = null; } }
-    if (r.ok && j) return j;
+    if (r.ok && j) {
+      const tag = r.headers.get('ETag');
+      if (isGet && tag) {
+        if (this.etags.size > 120) this.etags.delete(this.etags.keys().next().value as string);   // keep the memory small
+        this.etags.set(url, { tag, body: j, user: me });
+      }
+      return j;
+    }
     // sent to the sign-in page (redirects are followed by the phone): not signed in
     if (r.ok && /\/login(\?|$)/.test(r.url || '')) throw new ApiError(401, 'Please sign in first.', 'login_required');
     if (r.ok) throw new ApiError(r.status, 'This needs the latest TripArro website.', 'not_json');

@@ -7,7 +7,7 @@ import { useLoader, useSession } from '../core/state';
 import { bool, int, objs, str, text } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
-import { ColorHeader, EmptyBox, ErrorBox, Icon, LinkButton, Loading, Txt, dateTime, st } from '../ui/kit';
+import { ColorHeader, EmptyBox, ErrorBox, Icon, LinkButton, Loading, Txt, dateTime, st, Press } from '../ui/kit';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -39,16 +39,16 @@ export default function NotificationsScreen() {
               </View>
             ) : undefined}
             ListEmptyComponent={<EmptyBox title="No notifications yet" text="When you book, we'll let you know here about confirmations, payments, check-in and Pet Stay Diary updates." icon="notifications-none" />}
-            renderItem={({ item: n }) => {
+            renderItem={({ item: n, index }) => {
               const unread = !bool(n, 'read');
               const icon = ({ checkin: 'login', reminder: 'schedule', message: 'chat-bubble-outline', booking: 'calendar-month', nudge: 'auto-awesome', tip: 'tips-and-updates', wish: 'celebration', service: 'luggage' } as Record<string, string>)[text(n, 'kind')] || 'notifications-none';
               return (
-                <Pressable onPress={() => {
+                <Press card index={index} scaleTo={0.98} onPress={() => {
                   if (unread) Api.post('notifications/read', { id: int(n, 'id') }).then((j) => Notifier.setUnread(int(j, 'unread'))).catch(() => {});
                   const link = text(n, 'link');
                   if (link.startsWith('http') || link.startsWith('/')) Nav.openLink(link); else setTick((t) => t + 1);
-                }} style={{ flexDirection: 'row', backgroundColor: unread ? Brand.Sky : '#fff', borderRadius: 14, padding: 14 }}>
-                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={Brand.Blue} /></View>
+                }} style={{ flexDirection: 'row', backgroundColor: unread ? '#FFF4F1' : '#fff', borderRadius: 20, padding: 14, borderWidth: 1, borderColor: unread ? '#F8D9D2' : '#F1E8E4', overflow: 'hidden' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: unread ? '#fff' : '#FFF4F1', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={Brand.Blue} /></View>
                   <View style={{ flex: 1, paddingLeft: 12 }}>
                     <Txt semi={unread}>{text(n, 'title')}</Txt>
                     {text(n, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(n, 'body')}</Txt> : null}
@@ -56,7 +56,7 @@ export default function NotificationsScreen() {
                     <Txt k="labelSmall" color={Brand.Muted}>{dateTime(text(n, 'created_at'))}</Txt>
                   </View>
                   {unread ? <View style={{ marginTop: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: Brand.Coral }} /> : null}
-                </Pressable>
+                </Press>
               );
             }} />
         )}

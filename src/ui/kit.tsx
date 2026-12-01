@@ -78,6 +78,7 @@ function CardMotion({ index, style, children, scale, to, scaleTo, disabled, p }:
     ]).start();
   }, []);
   const tilt = (v: number) => Animated.spring(press, { toValue: v, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
+  const radius = Number((StyleSheet.flatten(style) as ViewStyle | undefined)?.borderRadius ?? 0) || 0;
   return (
     <Pressable {...p} disabled={disabled ?? undefined} onPressIn={(e) => { to(scaleTo); tilt(1); p.onPressIn?.(e); }} onPressOut={(e) => { to(1); tilt(0); p.onPressOut?.(e); }}>
       <Animated.View style={[style, {
@@ -91,10 +92,13 @@ function CardMotion({ index, style, children, scale, to, scaleTo, disabled, p }:
         ],
       }]}>
         {children}
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -40, bottom: -40, width: 90,
-          transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-160, 520] }) }, { rotate: '18deg' }] }}>
-          <LinearGradient colors={['#FFFFFF00', '#FFFFFF59', '#FFFFFF00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
-        </Animated.View>
+        {/* the shine stays inside the card's rounded shape, whatever the card's own style */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'hidden', borderRadius: radius }}>
+          <Animated.View style={{ position: 'absolute', top: -40, bottom: -40, width: 90,
+            transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-160, 520] }) }, { rotate: '18deg' }] }}>
+            <LinearGradient colors={['#FFFFFF00', '#FFFFFF59', '#FFFFFF00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
+          </Animated.View>
+        </View>
       </Animated.View>
     </Pressable>
   );

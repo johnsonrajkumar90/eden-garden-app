@@ -315,7 +315,7 @@ function EvStationSheet({ id, onClose, reserved }: { id: number; onClose: () => 
             const free = text(c, 'state') === 'available'; const on = charger === int(c, 'id');
             const res = objs(c, 'reserved');
             return (
-              <Press key={int(c, 'id')} onPress={() => { setCharger(int(c, 'id')); setDone(null); }} scaleTo={0.98} style={[st.row, { marginBottom: 8, borderRadius: 16, backgroundColor: on ? Brand.SunSoft : '#fff', borderWidth: on ? 2 : 1, borderColor: on ? Brand.Sun : Brand.Line, padding: 12 }]}>
+              <Press card key={int(c, 'id')} onPress={() => { setCharger(int(c, 'id')); setDone(null); }} scaleTo={0.98} style={[st.row, { marginBottom: 8, borderRadius: 16, backgroundColor: on ? Brand.SunSoft : '#fff', borderWidth: on ? 2 : 1, borderColor: on ? Brand.Sun : Brand.Line, padding: 12 }]}>
                 <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: free ? Brand.Teal : text(c, 'state') === 'offline' ? '#9E9E9E' : Brand.Danger }} />
                 <View style={{ flex: 1, paddingLeft: 10 }}>
                   <Txt k="titleSmall">{text(c, 'label')} · {text(c, 'connector')} · {kw(num(c, 'power_kw')) || ''}{bool(c, 'dc') ? ' DC' : ''}</Txt>

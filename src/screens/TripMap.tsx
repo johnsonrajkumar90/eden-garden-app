@@ -7,7 +7,7 @@ import React from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Gap, Icon, OutlineButton, PrimaryButton, Txt, st } from '../ui/kit';
+import { Appear, Gap, Icon, OutlineButton, PrimaryButton, Txt, st } from '../ui/kit';
 import { WebMap } from '../ui/webmap';
 import { SeenLine, TripActivity, markSeen, openGroupUrl } from './Groups';
 
@@ -98,7 +98,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
               {gr.list.map(({ p, n }) => {
                 const vs = objs(p, 'visits'); const mine = bool(p, 'visited'); const all = vs.length >= members;
                 return (
-                  <View key={int(p, 'item_id')} style={{ borderRadius: 20, borderWidth: 1, borderColor: mine ? '#BFE8D6' : '#F1E4DE', backgroundColor: mine ? '#F2FBF7' : '#fff', padding: 12, marginBottom: 8 }}>
+                  <Appear key={int(p, 'item_id')} index={n} style={{ borderRadius: 20, borderWidth: 1, borderColor: mine ? '#BFE8D6' : '#F1E4DE', backgroundColor: mine ? '#F2FBF7' : '#fff', padding: 12, marginBottom: 8 }}>
                     <View style={st.row}>
                       <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: mine ? GREEN : Brand.Blue, alignItems: 'center', justifyContent: 'center' }}>
                         {mine ? <Icon name="check" size={17} color="#fff" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
@@ -131,7 +131,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                     </View>
                     {vs.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Last: {text(vs[vs.length - 1], 'name')} · {text(vs[vs.length - 1], 'at')}</Txt> : null}
                     <SeenLine item={p} members={members} />
-                  </View>
+                  </Appear>
                 );
               })}
             </View>

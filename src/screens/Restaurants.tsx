@@ -59,7 +59,7 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
   };
   return (
     <Appear index={index}>
-      <Press card onPress={() => { if (bool(r, 'triparro') && int(r, 'service_id')) { Nav.openSite(`/services/${int(r, 'service_id')}`, text(r, 'name')); return; } const u = str(r, 'maps_url'); if (u) Linking.openURL(u).catch(() => {}); }}
+      <Press card onPress={() => { if (bool(r, 'triparro') && int(r, 'service_id')) { Nav.navigate(`service/${int(r, 'service_id')}`); return; } const u = str(r, 'maps_url'); if (u) Linking.openURL(u).catch(() => {}); }}
         style={{ width: 220, borderRadius: 22, backgroundColor: '#fff', borderWidth: bool(r, 'triparro') ? 2 : 1, borderColor: bool(r, 'triparro') ? Brand.Sun : Brand.Line, overflow: 'hidden' }}>
         <View style={{ height: 140, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
           {str(r, 'photo_url') && photoOk ? <Image source={{ uri: str(r, 'photo_url')! }} onError={() => setPhotoOk(false)} transition={200} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(r, 'name')} />

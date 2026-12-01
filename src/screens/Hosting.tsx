@@ -778,7 +778,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           <Txt k="titleLarge">Your services</Txt>
           <Gap h={8} />
           {objs(fm.data, 'services').map((sv) => (
-            <Press key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
+            <Press card key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
               <Photo url={str(sv, 'image')} style={{ width: 56, height: 56 }} corner={12} />
               <View style={{ flex: 1, paddingLeft: 10 }}>
                 <Txt k="titleSmall" numberOfLines={1}>{text(sv, 'title')}</Txt>
