@@ -66,7 +66,7 @@ export default function BookGuestScreen() {
     setRate(String(num(x.attrs, 'rate') || ''));
     setFood(false);
     // agents follow the host's rules for the stay: "Pay at the property" stays are paid there, the others online by the link
-    if (agent) setPay(str(x.attrs, 'pmode') === 'property' ? 'due' : 'link');
+    if (agent) setPay('link');   // TripArro Agent bookings: online payment only
     setGuests((g) => Math.min(g, num(x.attrs, 'cap') || g));
     Api.getSite('panel/picker/booked', { id: x.id }).then((j: any) => setBooked(Array.isArray(j) ? j : (j?.dates || j?.items || []))).catch(() => setBooked([]));
   };
@@ -87,9 +87,8 @@ export default function BookGuestScreen() {
     return () => { off = true; clearTimeout(t); };
   }, [stay?.id, ci, co, guests, rate, food]);
 
-  const atProperty = !!stay && str(stay.attrs, 'pmode') === 'property';   // the host's "Pay Full on Property"
   const needsApproval = !!stay && str(stay.attrs, 'req') === '1';           // the host approves each booking first
-  const payOptions: [string, string][] = agent ? (atProperty ? [['due', 'Pays at property']] : [['link', 'Payment link']]) : [['paid', 'Paid'], ['due', 'At property'], ['link', 'Payment link']];
+  const payOptions: [string, string][] = agent ? [['link', 'Online payment link']] : [['paid', 'Paid'], ['due', 'At property'], ['link', 'Payment link']];
   const digits = phone.replace(/\D/g, '').length;
   const phoneErr = phone.trim() && (digits < 7 || digits > 15) ? 'Enter the full mobile number (10 digits, or with +91).' : fieldErr.phone || null;
   const ready = !!stay && !!ci && !!co && name.trim().length > 1 && digits >= 7 && digits <= 15;
@@ -228,8 +227,8 @@ export default function BookGuestScreen() {
           <Txt k="titleMedium">Payment</Txt>
           <Gap h={8} />
           <Segmented options={payOptions} value={pay} onChange={setPay} />
-          {agent ? <Notice text={(atProperty ? 'The host set this stay to "Pay at the property" — the guest pays the host on arrival.' : 'The host takes payment online for this stay — the guest pays with the link to confirm.')
-            + (needsApproval ? ' The host approves each booking first: it goes as a request and the dates are held while the host decides.' : '')} style={{ marginTop: 8 }} /> : null}
+          {agent ? <Notice text={'TripArro Agent bookings are paid online only — the guest pays with the secure link to confirm.'
+            + (needsApproval ? ' The host approves each booking of this stay first: it goes as a request and the dates are held while the host decides.' : '')} style={{ marginTop: 8 }} /> : null}
           <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>
             {agent && needsApproval ? 'Sent to the host as a request. Once approved, the guest gets the payment link by email / WhatsApp.' : pay === 'paid' ? 'The guest has paid you — the booking is confirmed now and the invoice is sent.' : pay === 'due' ? 'Confirmed now; the guest pays at the property.' : 'The guest gets a secure payment link; the dates are held until they pay.'}
           </Txt>
