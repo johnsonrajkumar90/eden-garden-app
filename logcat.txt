@@ -1,0 +1,29 @@
+--------- beginning of crash
+12-01 21:06:06.217   833   833 E AndroidRuntime: FATAL EXCEPTION: main
+12-01 21:06:06.217   833   833 E AndroidRuntime: Process: com.android.systemui, PID: 833
+12-01 21:06:06.217   833   833 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@a427cf5
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-01 21:06:06.217   833   833 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-01 21:06:06.217   833   833 E AndroidRuntime: 	... 10 more
+--------- beginning of main
+12-01 21:06:13.345  4766  4805 I ReactNativeJS: Running "main"
+12-01 21:06:47.130  4766  4805 I ReactNativeJS: Running "main"
+12-01 21:07:55.343  4766  4805 W ReactNativeJS: Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+12-01 21:08:14.093  4766  4805 W ReactNativeJS: Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+12-01 21:08:21.540  4766  4805 W ReactNativeJS: Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+12-01 21:08:28.805  4766  4805 W ReactNativeJS: Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+12-01 21:11:31.537  4766  4805 I ReactNativeJS: 'SELFTEST', 'file', 'file:///data/user/0/triparro.com/cache/selftest.jpg', 'exists', true, 'size', 677
+12-01 21:11:32.379  4766  4805 I ReactNativeJS: 'SELFTEST', 'A api answer', 401, null, 'Sign in to plan trips with your group.'
+12-01 21:11:32.379  4766  4805 I ReactNativeJS: 'SELFTEST', 'done'
