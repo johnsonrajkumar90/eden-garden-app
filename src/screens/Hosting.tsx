@@ -966,6 +966,8 @@ function AgentPortal() {
               <PrimaryButton text="Book for a guest" icon="person-add-alt" onPress={() => Nav.navigate('bookguest')} style={{ flex: 1 }} />
               <OutlineButton text="Finance" icon="account-balance-wallet" onPress={() => Nav.openSite('/referral/commission', 'Finance & payouts')} style={{ flex: 1 }} />
             </View>
+            <Gap h={8} />
+            <OutlineButton text="My bookings — status, payment links, requests" icon="list-alt" onPress={() => Nav.openSite('/referral/bookings', 'My bookings')} />
             <Gap />
             <SectionTitle text="My hosts" sub={hosts.length ? 'Hosts TripArro gave you — book their stays for your guests' : undefined} />
             {!hosts.length ? <Notice text="No hosts are assigned to you yet. You can still book every stay shown to TripArro Agents." /> : null}

@@ -36,6 +36,7 @@ export default function BookGuestScreen() {
   const [notes, setNotes] = useState('');
   const [pay, setPay] = useState(agent ? 'link' : 'paid');
   const [method, setMethod] = useState('cash');
+  const [food, setFood] = useState(false);
   const [rate, setRate] = useState('');
   const [quote, setQuote] = useState<J | null>(null);
   const [pricing, setPricing] = useState(false);
@@ -63,6 +64,9 @@ export default function BookGuestScreen() {
   const choose = (x: Stay) => {
     setStay(x); setPicking(false); setQuote(null);
     setRate(String(num(x.attrs, 'rate') || ''));
+    setFood(false);
+    // agents follow the host's rules for the stay: "Pay at the property" stays are paid there, the others online by the link
+    if (agent) setPay(str(x.attrs, 'pmode') === 'property' ? 'due' : 'link');
     setGuests((g) => Math.min(g, num(x.attrs, 'cap') || g));
     Api.getSite('panel/picker/booked', { id: x.id }).then((j: any) => setBooked(Array.isArray(j) ? j : (j?.dates || j?.items || []))).catch(() => setBooked([]));
   };
@@ -75,15 +79,17 @@ export default function BookGuestScreen() {
     // hosts: priced with the price per night they type (the same sum as the website's New booking form)
     const typed = rate.replace(/[^\d.]/g, '');
     const t = setTimeout(() => {
-      Api.get('availability', { kind: 'stay', id: stay.id, check_in: ci, check_out: co, adults: guests, partner: agent ? 1 : 0, host: agent ? 0 : 1,
+      Api.get('availability', { kind: 'stay', id: stay.id, check_in: ci, check_out: co, adults: guests, partner: agent ? 1 : 0, host: agent ? 0 : 1, food: food ? 1 : 0,
         ...(typed && (!agent || num(stay.attrs, 'redit')) ? { rate: typed } : {}) })
         .then((j) => { if (!off) setQuote(j); }).catch(() => { if (!off) setQuote(null); })
         .finally(() => { if (!off) setPricing(false); });
     }, 400);
     return () => { off = true; clearTimeout(t); };
-  }, [stay?.id, ci, co, guests, rate]);
+  }, [stay?.id, ci, co, guests, rate, food]);
 
-  const payOptions: [string, string][] = agent ? [['link', 'Payment link'], ['due', 'Pays at property']] : [['paid', 'Paid'], ['due', 'At property'], ['link', 'Payment link']];
+  const atProperty = !!stay && str(stay.attrs, 'pmode') === 'property';   // the host's "Pay Full on Property"
+  const needsApproval = !!stay && str(stay.attrs, 'req') === '1';           // the host approves each booking first
+  const payOptions: [string, string][] = agent ? (atProperty ? [['due', 'Pays at property']] : [['link', 'Payment link']]) : [['paid', 'Paid'], ['due', 'At property'], ['link', 'Payment link']];
   const digits = phone.replace(/\D/g, '').length;
   const phoneErr = phone.trim() && (digits < 7 || digits > 15) ? 'Enter the full mobile number (10 digits, or with +91).' : fieldErr.phone || null;
   const ready = !!stay && !!ci && !!co && name.trim().length > 1 && digits >= 7 && digits <= 15;
@@ -94,7 +100,7 @@ export default function BookGuestScreen() {
     try {
       const f: Record<string, string | number> = {
         property: stay.id, check_in: ci, check_out: co, guests, name: name.trim(), phone: phone.trim(), email: email.trim(), notes: notes.trim(), payment: pay,
-        arrival_time: str(stay.attrs, 'cin') || '12:00', checkout_time: str(stay.attrs, 'cout') || '11:00', food: 0,
+        arrival_time: str(stay.attrs, 'cin') || '12:00', checkout_time: str(stay.attrs, 'cout') || '11:00', food: food && str(stay.attrs, 'food') === '1' ? 1 : 0,
       };
       if (!agent) { f.rate = rate || String(num(stay.attrs, 'rate') || ''); f.paid_method = method; }
       else if (rate && num(stay.attrs, 'redit')) f.rate = rate;
@@ -110,7 +116,7 @@ export default function BookGuestScreen() {
     const link = str(done, 'pay_link');
     return (
       <View style={{ flex: 1 }}>
-        <BackBar title="Booking made" onBack={() => Nav.back()} />
+        <BackBar title={done.requested ? "Request sent" : "Booking made"} onBack={() => Nav.back()} />
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
           <Card>
             <View style={[st.row, { gap: 12 }]}>
@@ -118,7 +124,7 @@ export default function BookGuestScreen() {
               <View style={{ flex: 1 }}><Txt k="titleLarge">{text(done, 'ref')}</Txt><Txt color={Brand.InkSoft}>{text(done, 'guest')} · {text(done, 'stay')}</Txt></View>
             </View>
             <Gap />
-            <Notice tone="ok" text={text(done, 'message')} />
+            <Notice tone={done.requested ? 'info' : 'ok'} text={text(done, 'message')} />
             <Gap />
             <Txt k="titleMedium">Guest pays {money(num(done, 'total') || 0)}</Txt>
             {link ? <>
@@ -179,7 +185,14 @@ export default function BookGuestScreen() {
           <DateRangeField checkIn={ci} checkOut={co} onChange={(a, b) => { setCi(a); setCo(b); }} booked={booked} label="Check-in → check-out" />
           <Gap h={10} />
           <Stepper label="Guests" value={guests} onChange={setGuests} min={1} max={num(stay.attrs, 'cap') || 20} note={`${num(stay.attrs, 'inc') || 1} included in the price`} />
-          {(!agent || num(stay.attrs, 'redit')) ? <><Gap h={10} /><Field label="Price per night (₹)" value={rate} onChange={(v) => setRate(v.replace(/[^\d.]/g, '').slice(0, 9))} keyboard="numeric" /></> : null}
+          {(!agent || num(stay.attrs, 'redit')) ? <><Gap h={10} /><Field label="Price per night (₹)" value={rate} onChange={(v) => setRate(v.replace(/[^\d.]/g, '').slice(0, 9))} keyboard="numeric" /></> : agent ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>The host's price is used for this stay (the host doesn't let agents change it).</Txt> : null}
+          {str(stay.attrs, 'food') === '1' ? <>
+            <Gap h={10} />
+            <Txt k="labelLarge">Meals</Txt>
+            <Gap h={6} />
+            <Segmented options={[['0', 'No meals'], ['1', num(stay.attrs, 'fprice') ? `With meals · ${money(num(stay.attrs, 'fprice') || 0)}/person/day` : 'With meals']]} value={food ? '1' : '0'} onChange={(v) => setFood(v === '1')} />
+            {str(stay.attrs, 'fnote') ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>{str(stay.attrs, 'fnote')}</Txt> : null}
+          </> : null}
 
           {/* the price */}
           {quote ? (
@@ -215,14 +228,16 @@ export default function BookGuestScreen() {
           <Txt k="titleMedium">Payment</Txt>
           <Gap h={8} />
           <Segmented options={payOptions} value={pay} onChange={setPay} />
+          {agent ? <Notice text={(atProperty ? 'The host set this stay to "Pay at the property" — the guest pays the host on arrival.' : 'The host takes payment online for this stay — the guest pays with the link to confirm.')
+            + (needsApproval ? ' The host approves each booking first: it goes as a request and the dates are held while the host decides.' : '')} style={{ marginTop: 8 }} /> : null}
           <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>
-            {pay === 'paid' ? 'The guest has paid you — the booking is confirmed now and the invoice is sent.' : pay === 'due' ? 'Confirmed now; the guest pays at the property.' : 'The guest gets a secure payment link; the dates are held until they pay.'}
+            {agent && needsApproval ? 'Sent to the host as a request. Once approved, the guest gets the payment link by email / WhatsApp.' : pay === 'paid' ? 'The guest has paid you — the booking is confirmed now and the invoice is sent.' : pay === 'due' ? 'Confirmed now; the guest pays at the property.' : 'The guest gets a secure payment link; the dates are held until they pay.'}
           </Txt>
           {pay === 'paid' ? <><Gap h={8} /><Segmented options={[['cash', 'Cash'], ['upi', 'UPI'], ['bank', 'Bank']]} value={method} onChange={setMethod} /></> : null}
 
           <Gap />
           {err ? <><Notice tone="bad" text={err} /><Gap h={8} /></> : null}
-          <PrimaryButton text={pay === 'link' ? 'Book and get the payment link' : 'Confirm the booking'} icon="event-available" loading={busy} disabled={!ready || quote?.available === false} onPress={submit} />
+          <PrimaryButton text={agent && needsApproval ? 'Send the request to the host' : pay === 'link' ? 'Book and get the payment link' : 'Confirm the booking'} icon="event-available" loading={busy} disabled={!ready || quote?.available === false} onPress={submit} />
         </> : null}
       </ScrollView>
     </KeyboardAvoidingView>
