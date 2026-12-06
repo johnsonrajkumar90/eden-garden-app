@@ -15,7 +15,8 @@ import { LiquidLayer } from './src/ui/liquid';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import * as Notifications from 'expo-notifications';
-import { fxVersion, loadFx, onFx } from './src/core/fx';
+import { fxTakeCelebrate, fxVersion, loadFx, onFx } from './src/core/fx';
+import { Fireworks } from './src/ui/fireworks';
 import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Api } from './src/core/api';
@@ -54,10 +55,12 @@ loadFx();   // the last known currency, until the session answers
 export default function App() {
   // a new currency: every screen is drawn again in it
   const [fxKey, setFxKey] = useState(fxVersion());
-  useEffect(() => onFx(() => setFxKey(fxVersion())), []);
+  const [boom, setBoom] = useState(false);   // firecrackers after the person picks a currency
+  useEffect(() => onFx(() => { setFxKey(fxVersion()); if (fxTakeCelebrate()) setBoom(true); }), []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider>
       <Shell key={'fx' + fxKey} />
+      {boom ? <Fireworks onDone={() => setBoom(false)} /> : null}
     </SafeAreaProvider></GestureHandlerRootView>
   );
 }

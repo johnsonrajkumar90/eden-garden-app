@@ -44,6 +44,11 @@ export const fxVersion = () => version;
 export const fxCanCharge = (code = fx.currency) => fx.charge.includes(code);
 export function onFx(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
+/** The person just chose a currency: the next change is celebrated (firecrackers). */
+let celebrate = false;
+export function fxCelebrateNext() { celebrate = true; }
+export function fxTakeCelebrate() { const c = celebrate; celebrate = false; return c; }
+
 /** INR → the person's currency as text, or null to keep rupees. */
 export function fxFormat(inr: number): string | null {
   if (fx.currency === 'INR') return null;

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Api } from '../core/api';
-import { fxCanCharge, fxCurrency, fxList } from '../core/fx';
+import { fxCanCharge, fxCelebrateNext, fxCurrency, fxList } from '../core/fx';
 import { Brand } from '../theme';
 import { Txt, st } from './kit';
 import { Sheet } from './sheets';
@@ -15,7 +15,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
   const pick = async (code: string) => {
     if (code === fxCurrency()) { onClose(); return; }
     setBusy(code); setErr('');
-    try { await Api.post('fx', { currency: code }); await Api.refreshSession(); onClose(); }
+    try { await Api.post('fx', { currency: code }); fxCelebrateNext(); onClose(); await Api.refreshSession(); }
     catch (e: any) { setErr(e?.message || 'Could not change the currency — try again.'); }
     setBusy(null);
   };
