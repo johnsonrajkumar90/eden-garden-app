@@ -11,8 +11,9 @@ import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
 import { Card, Gap, Icon, LinkButton, PrimaryButton, Txt, money, st, TopBar } from '../ui/kit';
 import { RED_GRAD } from '../ui/cards';
-import { Sheet, dial } from '../ui/sheets';
-import { fxCurrency, fxList, fxCanCharge } from '../core/fx';
+import { dial } from '../ui/sheets';
+import { fxCurrency, fxList } from '../core/fx';
+import { CurrencySheet } from '../ui/currency';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -33,38 +34,6 @@ function Item({ icon, text, sub, danger, onPress }: { icon: string; text: string
   );
 }
 const Line = () => <View style={{ height: 1, backgroundColor: Brand.Line }} />;
-
-/** Currency for prices: saved on the account (and the device's cookie); the app restarts its screens in it. */
-function CurrencySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState('');
-  const pick = async (code: string) => {
-    if (code === fxCurrency()) { onClose(); return; }
-    setBusy(code); setErr('');
-    try { await Api.post('fx', { currency: code }); await Api.refreshSession(); onClose(); }
-    catch (e: any) { setErr(e?.message || 'Could not change the currency — try again.'); }
-    setBusy(null);
-  };
-  return (
-    <Sheet open={open} onClose={onClose} title="Show prices in">
-      <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 8 }}>Prices are kept in Indian rupees and converted at today's rate.</Txt>
-      {fxList().map((c) => {
-        const on = c.code === fxCurrency();
-        return (
-          <Pressable key={c.code} onPress={() => pick(c.code)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: on }}
-            style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#D7192A' : Brand.Line, backgroundColor: on ? '#FFF1F0' : '#fff' }]}>
-            <View style={{ flex: 1 }}>
-              <Txt k="titleSmall">{c.code} <Txt k="bodyMedium" color={Brand.Muted}>{c.name}</Txt></Txt>
-              {c.code !== 'INR' ? <Txt k="labelSmall" color={Brand.Muted}>{fxCanCharge(c.code) ? 'You can pay in it' : 'You pay in INR (₹)'}</Txt> : null}
-            </View>
-            <Txt k="titleMedium" bold>{busy === c.code ? '…' : c.symbol.trim()}</Txt>
-          </Pressable>
-        );
-      })}
-      {err ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 6 }}>{err}</Txt> : null}
-    </Sheet>
-  );
-}
 
 export default function AccountScreen() {
   const session = useSession();
