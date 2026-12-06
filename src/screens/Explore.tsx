@@ -8,7 +8,6 @@ import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Appear, EmptyBox, ErrorBox, Gap, HeadButton, Icon, Loading, OutlineButton, LivePhoto, Photo, Press, PrimaryButton, SectionTitle, Txt, st, TopBar, GlassSheen } from '../ui/kit';
-import { CurrencyChip } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { KindTabs, SearchTicket, TicketDates, TicketGuests, TicketRow, TicketRows } from '../ui/searchcard';
 import { GridRow, PlaceCard, SkeletonGrid, WalletChip, chunk } from '../ui/cards';
@@ -70,7 +69,6 @@ export default function ExploreScreen() {
         {holiday ? <HolidayTint h={holiday} /> : null}
         <Image source={require('../../assets/logo_white.png')} style={{ height: 32, width: 120 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
         <View style={{ flex: 1 }} />
-        <CurrencyChip />
         <WalletChip />
         <View>
           <HeadButton icon="notifications-none" label="Notifications" onPress={() => Nav.navigate(session?.user ? 'notifications' : 'login')} />

@@ -13,17 +13,17 @@ import { Card, Gap, Icon, LinkButton, PrimaryButton, Txt, money, st, TopBar } fr
 import { RED_GRAD } from '../ui/cards';
 import { dial } from '../ui/sheets';
 import { fxCurrency, fxList } from '../core/fx';
-import { CurrencySheet } from '../ui/currency';
+import { CurrencyFlag, CurrencySheet } from '../ui/currency';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
 const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort: 'Resort owner', admin: 'Admin', pethost: 'Pet host', referral: 'TripArro Agent', lister: 'Property TripArro Agent', provider: 'Service provider' };
 
-function Item({ icon, text, sub, danger, onPress }: { icon: string; text: string; sub?: string | null; danger?: boolean; onPress: () => void }) {
+function Item({ icon, text, sub, danger, onPress, lead }: { icon: string; text: string; sub?: string | null; danger?: boolean; onPress: () => void; lead?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} style={[st.row, { paddingVertical: 11 }]} accessibilityRole="button">
       <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: danger ? Brand.DangerSoft : Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={20} color={danger ? Brand.Danger : Brand.Blue} />
+        {lead ?? <Icon name={icon} size={20} color={danger ? Brand.Danger : Brand.Blue} />}
       </View>
       <View style={{ flex: 1, paddingLeft: 14 }}>
         <Txt k="titleSmall" color={danger ? Brand.Danger : Brand.Ink}>{text}</Txt>
@@ -119,7 +119,7 @@ export default function AccountScreen() {
           {s?.supportPhone ? <><Item icon="call" text="Call customer care" sub={s.supportHours || s.supportPhone} onPress={() => dial(s.supportPhone!)} /><Line /></> : null}
           {s?.supportWhatsapp ? <><Item icon="support-agent" text="WhatsApp us" onPress={() => Linking.openURL('https://wa.me/' + s.supportWhatsapp).catch(() => {})} /><Line /></> : null}
           {s?.supportEmail ? <><Item icon="mail-outline" text="Email us" sub={s.supportEmail} onPress={() => Linking.openURL('mailto:' + s.supportEmail).catch(() => {})} /><Line /></> : null}
-          {fxList().length > 1 ? <><Item icon="currency-exchange" text="Currency" sub={cur ? `${cur.code} · ${cur.name} — prices are shown in it` : 'Show prices in your currency'} onPress={() => setCurOpen(true)} /><Line /></> : null}
+          {fxList().length > 1 ? <><Item icon="currency-exchange" lead={<CurrencyFlag />} text="Currency" sub={cur ? `${cur.code} · ${cur.name} — prices are shown in it` : 'Show prices in your currency'} onPress={() => setCurOpen(true)} /><Line /></> : null}
           <Item icon="policy" text="Privacy policy" onPress={() => Nav.navigate('page/privacy')} />
           <Line />
           <Item icon="badge" text="Cancellation policy" onPress={() => Nav.navigate('page/cancellation')} />

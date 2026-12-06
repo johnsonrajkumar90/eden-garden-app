@@ -2,7 +2,7 @@
 // else set by the server from their country). Rates and the choice arrive with the session (`fx`).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type FxCur = { code: string; symbol: string; name: string; decimals: number; rate: number };
+export type FxCur = { code: string; symbol: string; name: string; decimals: number; rate: number; flag: string };
 type Fx = { currency: string; list: FxCur[]; charge: string[] };
 
 let fx: Fx = { currency: 'INR', list: [], charge: [] };
@@ -24,7 +24,7 @@ export function setFx(j: any) {
   if (!j || !Array.isArray(j.list)) return;
   const next: Fx = {
     currency: String(j.currency || 'INR'),
-    list: j.list.map((c: any) => ({ code: String(c.code), symbol: String(c.symbol), name: String(c.name), decimals: Number(c.decimals) || 0, rate: Number(c.rate) || 0 })).filter((c: FxCur) => c.rate > 0),
+    list: j.list.map((c: any) => ({ code: String(c.code), symbol: String(c.symbol), name: String(c.name), decimals: Number(c.decimals) || 0, rate: Number(c.rate) || 0, flag: String(c.flag || '') })).filter((c: FxCur) => c.rate > 0),
     charge: Array.isArray(j.charge) ? j.charge.map(String) : [],
   };
   const changed = next.currency !== fx.currency;

@@ -1,10 +1,11 @@
 // Currency for prices: the sheet to choose one, and the small chip on the home screen that opens it.
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Api } from '../core/api';
 import { fxCanCharge, fxCurrency, fxList } from '../core/fx';
 import { Brand } from '../theme';
-import { Icon, Txt, st } from './kit';
+import { Txt, st } from './kit';
 import { Sheet } from './sheets';
 
 /** Currency for prices: saved on the account (and the device's cookie); the app restarts its screens in it. */
@@ -26,6 +27,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
         return (
           <Pressable key={c.code} onPress={() => pick(c.code)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: on }}
             style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#D7192A' : Brand.Line, backgroundColor: on ? '#FFF1F0' : '#fff' }]}>
+            {c.flag ? <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: 28, height: 21, borderRadius: 3, marginRight: 12 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
             <View style={{ flex: 1 }}>
               <Txt k="titleSmall">{c.code} <Txt k="bodyMedium" color={Brand.Muted}>{c.name}</Txt></Txt>
               {c.code !== 'INR' ? <Txt k="labelSmall" color={Brand.Muted}>{fxCanCharge(c.code) ? 'You can pay in it' : 'You pay in INR (₹)'}</Txt> : null}
@@ -39,20 +41,9 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
   );
 }
 
-
-/** "£ GBP ▾" on the home screen's top bar: the currency prices are shown in; tap to change. */
-export function CurrencyChip() {
-  const [open, setOpen] = useState(false);
-  const c = fxList().find((x) => x.code === fxCurrency());
-  if (fxList().length < 2) return null;
-  return (
-    <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Currency: ${c?.name || 'Indian rupee'}. Change`}
-        style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', paddingLeft: 10, paddingRight: 4, height: 34, marginRight: 6 }]}>
-        <Txt k="labelLarge" bold color="#fff">{(c?.symbol || '₹').trim()} {c?.code || 'INR'}</Txt>
-        <Icon name="arrow-drop-down" size={20} color="#fff" />
-      </Pressable>
-      <CurrencySheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
+/** The flag of a currency (small, for list rows). */
+export function CurrencyFlag({ code, size = 22 }: { code?: string; size?: number }) {
+  const c = fxList().find((x) => x.code === (code || fxCurrency()));
+  if (!c?.flag) return null;
+  return <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: size, height: size * 0.75, borderRadius: 3 }} contentFit="cover" />;
 }
