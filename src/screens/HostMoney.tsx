@@ -125,6 +125,44 @@ function ReportCard({ email }: { email: string | null }) {
   );
 }
 
+/**
+ * OTA report (separate from the report above): TripArro bookings and every OTA booking (Airbnb, Booking.com…) for a
+ * month or a year as a PDF — open it to print or share, or have it emailed. OTA amounts count only where entered.
+ */
+function OtaReportCard({ email }: { email: string | null }) {
+  const now = new Date();
+  const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const opts: [string, string][] = [[ym(now), 'This month'], [ym(new Date(now.getFullYear(), now.getMonth() - 1, 1)), 'Last month'], [String(now.getFullYear()), 'This year'], [String(now.getFullYear() - 1), 'Last year']];
+  const [period, setPeriod] = useState(opts[0][0]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<[string, boolean] | null>(null);
+  const label = opts.find(([k]) => k === period)?.[1] || period;
+  const send = async () => {
+    setBusy(true); setMsg(null);
+    try { const r = await Api.post('hostapp/ota-report', { period }); setMsg([text(r, 'message', 'Sent.'), true]); } catch (e) { setMsg([errorText(e), false]); }
+    setBusy(false);
+  };
+  return (
+    <Card padding={14}>
+      <Txt k="titleMedium">🔗 OTA report</Txt>
+      <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>TripArro bookings and all your OTA bookings (Airbnb, Booking.com, MakeMyTrip…) in one PDF — print it, share it, or get it by email at {email || 'your email'}.</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+        {opts.map(([k, l]) => (
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Blue : '#F6F1EF' }}>
+            <Txt k="labelMedium" color={period === k ? '#fff' : Brand.InkSoft}>{l}</Txt>
+          </Pressable>
+        ))}
+      </View>
+      <Gap h={10} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}><OutlineButton text="Open · print" icon="print" onPress={() => Nav.openPdf(`api/hostapp/ota-report?pdf=1&period=${period}`, `OTA report · ${label}`)} /></View>
+        <View style={{ flex: 1 }}><PrimaryButton text="Email it" icon="mail" loading={busy} onPress={send} /></View>
+      </View>
+      {msg ? <Notice text={msg[0]} tone={msg[1] ? 'ok' : 'bad'} style={{ marginTop: 8 }} /> : null}
+    </Card>
+  );
+}
+
 /** Finance statement: month by month or year by year; a month opens its bookings. Same figures as Finance on the website. */
 function Statement() {
   const l = useLoader(() => Api.get('hostapp/statement'));
@@ -242,9 +280,15 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#E3F5EC', padding: 14 }}>
-          <Txt k="labelMedium" color="#0B6B3A">{admin ? 'Paid to hosts' : 'You earned from TripArro'}</Txt>
+          <Txt k="labelMedium" color="#0B6B3A">{admin ? 'Paid to hosts' : (num(d, 'ota_earn') || 0) > 0 ? 'You earned (TripArro + OTA)' : 'You earned from TripArro'}</Txt>
           <Txt k="headlineSmall" color="#0B6B3A">{money(num(d, 'earn_total') || 0)}</Txt>
           <Txt k="labelSmall" color="#2E7D57">after stays so far{num(d, 'upcoming_payout') ? ` · ${money(num(d, 'upcoming_payout'))} coming` : ''}</Txt>
+          {(num(d, 'ota_earn') || 0) > 0 || (int(d, 'ota_missing') || 0) > 0 ? (
+            <Txt k="labelSmall" color="#2E7D57" style={{ marginTop: 4 }}>
+              {(num(d, 'ota_earn') || 0) > 0 ? `incl. ${money(num(d, 'ota_earn'))} from OTA bookings` : 'OTA bookings: no amounts entered yet'}
+              {(int(d, 'ota_missing') || 0) > 0 ? ` · ${int(d, 'ota_missing')} without amount (not counted)` : ''}
+            </Txt>
+          ) : null}
         </View>
         <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#FFF1EE', padding: 14 }}>
           <Txt k="labelMedium" color={Brand.BlueDark}>{admin ? 'Commission earned' : 'TripArro commission so far'}</Txt>
@@ -268,6 +312,7 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
       <MonthBars months={objs(d, 'months')} />
       <Visitors v={obj(d, 'visitors') || {}} />
       {bool(d, 'can_report') && role !== 'admin' ? <ReportCard email={str(d, 'email')} /> : null}
+      {bool(d, 'can_report') && ['host', 'admin'].includes(role) ? <OtaReportCard email={str(d, 'email')} /> : null}
       {['host', 'resort'].includes(role) ? (
         <Press onPress={() => Nav.navigate('hostads')} style={[st.row, { borderRadius: 20, backgroundColor: '#FFF6D6', padding: 14 }]}>
           <Txt style={{ fontSize: 26 }}>📣</Txt>

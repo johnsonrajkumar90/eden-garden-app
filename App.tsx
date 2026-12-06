@@ -105,7 +105,7 @@ function Shell() {
   const isTab = (TABS as readonly string[]).includes(current);
   const dockH = 82 + DOCK_GAP + Math.max(insets.bottom, 10);   // the floating tab dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
-  const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force'];   // full-screen pages: no menu bar
+  const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
   Dock.h = showDock ? dockH : 0;   // floating bars (the price bar) sit just above the menu
   const showWelcome = !welcomeDone && !!session && !session.user && startLink === null && current === 'explore';

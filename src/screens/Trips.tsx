@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { AppState, useAppState, useLoader, useSession } from '../core/state';
-import { J, bool, int, num, obj, objs, str, text } from '../core/json';
+import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, RedBar } from '../theme';
 import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar } from '../ui/kit';
 import { GatewayPicker, chosenGateway } from '../ui/gateway';
@@ -107,6 +107,9 @@ export function BookingScreen() {
   const tick = useAppState('refreshTick');
   const l = useLoader(() => Api.get(`bookings/${ref}`), [ref, tick]);
   const [cancelQuote, setCancelQuote] = useState<J | null>(null);
+  const [reasons, setReasons] = useState<string[]>([]);
+  const [why, setWhy] = useState('');
+  const [whyMore, setWhyMore] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
@@ -233,14 +236,35 @@ export function BookingScreen() {
         {str(b, 'share_url') && text(b, 'status') === 'confirmed' ? <><Gap /><OutlineButton text="Share booking (WhatsApp, email…)" onPress={() => shareLink(`My TripArro booking ${text(b, 'ref')} at ${text(li, 'title')}`, str(b, 'share_url')!)} /></> : null}
         {bool(b, 'non_refundable') && ['confirmed', 'pending'].includes(text(b, 'status')) ? <><Gap /><Notice text="🚫 Non-refundable booking — if you cancel, no money is returned." tone="bad" /></> : null}
         {bool(b, 'can_cancel') || bool(b, 'can_cancel_unpaid') ? (
-          <><Gap /><LinkButton text="Cancel booking" color={Brand.Danger} onPress={() => act(async () => { setCancelQuote(obj(await Api.post('refunds', { ref, confirm: false }), 'quote') || {}); })} /></>
+          <><Gap /><LinkButton text="Cancel booking" color={Brand.Danger} onPress={() => act(async () => {
+            const r = await Api.post('refunds', { ref, confirm: false });
+            setReasons(strings(r, 'reasons')); setWhy(''); setWhyMore(''); setCancelQuote(obj(r, 'quote') || {});
+          })} /></>
         ) : null}
       </ScrollView>
       <Dialog open={!!q} onClose={() => setCancelQuote(null)} title={q && bool(q, 'non_refundable') && !bool(q, 'unpaid') ? '🚫 This is Non-refundable' : 'Cancel this booking?'}
         text={q ? (bool(q, 'non_refundable') && !bool(q, 'unpaid') ? `Are you sure you want to cancel? This booking is non-refundable — you will not get any money back${(num(q, 'paid') || 0) > 0 ? ` (you paid ${money(num(q, 'paid'))})` : ''}.`
           : (num(q, 'paid') || 0) > 0 ? `You paid ${money(num(q, 'paid'))}. Under the policy you get back ${money(num(q, 'refund'))} (${int(q, 'percent')}%).`
           : 'Nothing has been paid, so nothing is charged.' + ((num(q, 'wallet_back') || 0) > 0 ? ` ${money(num(q, 'wallet_back'))} goes back to your wallet at once.` : '')) : ''}
-        actions={[[q && bool(q, 'non_refundable') && !bool(q, 'unpaid') ? 'No' : 'Keep it', () => setCancelQuote(null), Brand.InkSoft], [q && bool(q, 'non_refundable') && !bool(q, 'unpaid') ? 'Yes, cancel' : 'Cancel booking', () => { setCancelQuote(null); act(async () => { await Api.post('refunds', { ref, confirm: true }); AppState.bump(); }); }, Brand.Danger]]} />
+        actions={[[q && bool(q, 'non_refundable') && !bool(q, 'unpaid') ? 'No' : 'Keep it', () => setCancelQuote(null), Brand.InkSoft], [q && bool(q, 'non_refundable') && !bool(q, 'unpaid') ? 'Yes, cancel' : 'Cancel booking', () => {
+          if (!why || (why === 'Other' && whyMore.trim().length < 3)) { setMsg(why ? 'Write a few words about why you are cancelling.' : 'Choose why you are cancelling.'); return; }
+          setCancelQuote(null);
+          act(async () => { const r = await Api.post('refunds', { ref, confirm: true, reason_pick: why, reason: whyMore.trim() }); setMsg(text(r, 'message', 'Your booking is cancelled.')); AppState.bump(); });
+        }, Brand.Danger]]}>
+        {(num(q, 'points') || 0) > 0 ? <Txt k="bodySmall" bold color={Brand.TealDark} style={{ marginBottom: 8 }}>🎁 {money(num(q, 'points'))} reward points you used go back to your wallet in full.</Txt> : null}
+        <Txt k="titleSmall" style={{ marginBottom: 6 }}>Why are you cancelling?</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {(reasons.length ? reasons : ['Change of plans', 'Found another stay', 'Booked by mistake / wrong dates', 'Other']).map((r) => (
+            <Pressable key={r} onPress={() => { setWhy(r); setMsg(null); }} accessibilityRole="radio" accessibilityState={{ checked: why === r }}
+              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Blue : Brand.Line, backgroundColor: why === r ? Brand.Blue : '#fff', paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Txt k="labelMedium" color={why === r ? '#fff' : Brand.InkSoft}>{r}</Txt>
+            </Pressable>
+          ))}
+        </View>
+        <Gap h={8} />
+        <Field label={why === 'Other' ? 'Your reason' : 'Tell us more (optional)'} value={whyMore} onChange={setWhyMore} lines={2} />
+        {msg && !!q ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 6 }}>{msg}</Txt> : null}
+      </Dialog>
     </View>
   );
 }

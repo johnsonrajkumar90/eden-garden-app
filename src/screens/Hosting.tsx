@@ -277,12 +277,14 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
   const due = (num(b, 'balance') || 0) > 0 && state !== 'cancelled';
   const ota = text(b, 'kind') === 'ota';   // Airbnb, Booking.com… reservation (imported calendar)
   const dIn = parseIso(str(b, 'check_in') || '');
+  const staying = state !== 'cancelled' && (str(b, 'group') === 'now' || state === 'checked_in' || bool(b, 'staying_now'));   // guest in the house now: green
   return (
-    <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', overflow: 'hidden', elevation: 2, shadowColor: '#D93338', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+    <View style={{ borderRadius: 22, backgroundColor: staying ? STAY_GREEN.card : '#FFFFFF', borderWidth: staying ? 1.5 : 1, borderColor: staying ? STAY_GREEN.line : '#F3E6E1', overflow: 'hidden', elevation: 2, shadowColor: staying ? STAY_GREEN.ink : '#D93338', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+      {staying ? <View style={{ height: 4, backgroundColor: STAY_GREEN.ink }} /> : null}
       <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ padding: 14, backgroundColor: pressed ? '#FFF8F6' : 'transparent' })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {/* the date, like a ticket stub */}
-          <View style={{ width: 62, borderRadius: 18, overflow: 'hidden', backgroundColor: ota ? (str(b, 'platform_color') || '#FF5A5F') : PASTEL[stTone][1], alignItems: 'center', paddingVertical: 8 }}>
+          <View style={{ width: 62, borderRadius: 18, overflow: 'hidden', backgroundColor: staying ? STAY_GREEN.ink : ota ? (str(b, 'platform_color') || '#FF5A5F') : PASTEL[stTone][1], alignItems: 'center', paddingVertical: 8 }}>
             <Txt k="labelSmall" color="rgba(255,255,255,0.85)">{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }) : ''}</Txt>
             <Txt style={{ fontSize: 24, lineHeight: 28, fontFamily: Fonts.bold }} color="#fff">{dIn ? dIn.getDate() : '–'}</Txt>
             <Txt k="labelSmall" color="#fff">{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }) : ''}</Txt>
@@ -290,7 +292,7 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={st.row}>
               <Txt k="titleMedium" numberOfLines={1} style={{ flex: 1 }}>{text(b, 'guest')}</Txt>
-              <View style={{ borderRadius: 50, backgroundColor: ota ? '#F4F1FF' : PASTEL[stTone][0], paddingHorizontal: 9, paddingVertical: 3, marginLeft: 6 }}><Txt k="labelSmall" color={ota ? '#4B3BA8' : PASTEL[stTone][1]} numberOfLines={1}>{text(b, 'state_label')}</Txt></View>
+              <View style={{ borderRadius: 50, backgroundColor: staying ? STAY_GREEN.ink : ota ? '#F4F1FF' : PASTEL[stTone][0], paddingHorizontal: 9, paddingVertical: 3, marginLeft: 6 }}><Txt k="labelSmall" color={staying ? '#fff' : ota ? '#4B3BA8' : PASTEL[stTone][1]} numberOfLines={1}>{staying && ota ? `${text(b, 'platform')} · Staying now` : text(b, 'state_label')}</Txt></View>
             </View>
             <Txt k="labelMedium" color={Brand.Muted} numberOfLines={1}>{ota ? '🔗 ' : '🏡 '}{text(b, 'listing')}</Txt>
             {obj(b, 'hourly')
@@ -333,6 +335,36 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
       <BookingDetails b={b} open={details} onClose={() => setDetails(false)} onChanged={changed} />
       <Dialog open={balance} onClose={() => setBalance(false)} title="Balance received?" text="The guest still owes part of the price. Check out only after you received it."
         actions={[['Cancel', () => setBalance(false)], ['Yes, received — check out', () => { setBalance(false); run('check_out', { collected: true }); }]]} />
+    </View>
+  );
+}
+
+/** Staying guests are shown in green. */
+const STAY_GREEN = { ink: '#0E8A4F', line: '#9EDFBF', bg: '#E7F7EE', card: '#F4FCF7' };
+
+/** The host cancels a booking — only before the check-in date, with a reason the guest receives; the guest gets a full refund. */
+function HostCancel({ b, done }: { b: J; done: () => void }) {
+  const [open, setOpen] = useState(false); const [why, setWhy] = useState(''); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<[string, boolean] | null>(null);
+  const go = async () => {
+    if (why.trim().length < 5) { setMsg(['Write the reason for cancelling — the guest receives it.', false]); return; }
+    setBusy(true); setMsg(null);
+    try { const r = await Api.post(`hostapp/bookings/${text(b, 'kind')}/${int(b, 'id')}/cancel`, { note: why.trim() }); setMsg([text(r, 'message', 'Booking cancelled.'), true]); setTimeout(done, 1600); }
+    catch (e) { setMsg([errorText(e), false]); }
+    setBusy(false);
+  };
+  return (
+    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#FFF4F2', padding: 12, borderWidth: 1, borderColor: '#F6D3CB' }}>
+      <Txt k="titleSmall">Cancel this booking</Txt>
+      <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Possible until {shortDate(str(b, 'cancel_until'))} — not on the check-in day or later. The guest gets a full refund and the dates open again everywhere.</Txt>
+      {open ? <><Gap h={8} /><Field label="Reason (sent to the guest)" value={why} onChange={setWhy} lines={2} /></> : null}
+      {msg ? <Txt k="labelMedium" color={msg[1] ? Brand.TealDark : Brand.Danger} style={{ marginTop: 6 }}>{msg[0]}</Txt> : null}
+      <Gap h={8} />
+      {open ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <OutlineButton text="Keep it" onPress={() => { setOpen(false); setMsg(null); }} style={{ flex: 1 }} />
+          <PrimaryButton text="Cancel booking" icon="event-busy" loading={busy} onPress={go} style={{ flex: 1, backgroundColor: Brand.Danger }} />
+        </View>
+      ) : <OutlineButton text="Cancel booking…" icon="event-busy" color={Brand.Danger} onPress={() => setOpen(true)} disabled={!!msg && msg[1]} />}
     </View>
   );
 }
@@ -481,6 +513,10 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           ) : text(b, 'state') === 'request' ? <><Gap h={10} /><Txt k="bodySmall" color={Brand.Muted}>The guest's phone and email show after you approve the request.</Txt></> : null}
         </View>
       ) : null}
+      {bool(b, 'can_cancel') ? <HostCancel b={b} done={() => { onChanged?.(); onClose(); }} />
+        : ['confirmed', 'checked_in'].includes(text(b, 'state')) && text(b, 'kind') !== 'ota' ? (
+          <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 14 }}>Bookings can be cancelled only before the check-in date. Need help? Contact TripArro support.</Txt>
+        ) : null}
     </Sheet>
   );
 }
@@ -544,11 +580,19 @@ function BookingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           : objs(d, 'bookings').map((b, i, all) => (
             <View key={text(b, 'kind') + int(b, 'id')}>
               {str(b, 'group') && (i === 0 || str(all[i - 1], 'group') !== str(b, 'group')) ? (
-                <View style={[st.row, { gap: 8, marginTop: i ? 8 : 0, marginBottom: 8 }]}>
+                str(b, 'group') === 'now' ? (
+                  // staying guests: their own green section at the top
+                  <View style={[st.row, { gap: 8, marginTop: i ? 8 : 0, marginBottom: 8, borderRadius: 14, backgroundColor: STAY_GREEN.bg, borderWidth: 1, borderColor: STAY_GREEN.line, paddingHorizontal: 12, paddingVertical: 8 }]}>
+                    <Icon name="king-bed" size={18} color={STAY_GREEN.ink} />
+                    <Txt k="titleSmall" bold color={STAY_GREEN.ink} style={{ flex: 1 }}>{text(b, 'group_label')}</Txt>
+                    <View style={{ borderRadius: 50, backgroundColor: STAY_GREEN.ink, paddingHorizontal: 9, paddingVertical: 2 }}><Txt k="labelMedium" bold color="#fff">{all.filter((x) => str(x, 'group') === 'now').length}</Txt></View>
+                  </View>
+                ) : (
+                <View style={[st.row, { gap: 8, marginTop: i ? 14 : 0, marginBottom: 8 }]}>
                   <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: { now: Brand.TealDark, arriving: Brand.Sun, upcoming: Brand.Blue }[str(b, 'group') as 'now'] || Brand.Blue }} />
                   <Txt k="titleSmall" color={Brand.InkSoft}>{text(b, 'group_label')}</Txt>
                   <Txt k="labelSmall" color={Brand.Muted}>· {all.filter((x) => str(x, 'group') === str(b, 'group')).length}</Txt>
-                </View>
+                </View>)
               ) : null}
               <Appear index={i} style={{ marginBottom: 10 }}><BookingCard b={b} changed={() => { setTick((t) => t + 1); changed(); }} /></Appear>
             </View>
