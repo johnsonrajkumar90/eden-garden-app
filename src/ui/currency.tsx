@@ -47,3 +47,20 @@ export function CurrencyFlag({ code, size = 22 }: { code?: string; size?: number
   if (!c?.flag) return null;
   return <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: size, height: size * 0.75, borderRadius: 3 }} contentFit="cover" />;
 }
+
+/** The flag of the currency prices are shown in, on the home screen's top bar: tap it to choose another currency. */
+export function CurrencyButton() {
+  const [open, setOpen] = useState(false);
+  const c = fxList().find((x) => x.code === fxCurrency());
+  if (fxList().length < 2 || !c) return null;
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Currency: ${c.name}. Change currency`} hitSlop={6}
+        style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginRight: 6,
+          shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
+        <CurrencyFlag size={24} />
+      </Pressable>
+      <CurrencySheet open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
