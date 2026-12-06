@@ -27,7 +27,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
         return (
           <Pressable key={c.code} onPress={() => pick(c.code)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: on }}
             style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#D7192A' : Brand.Line, backgroundColor: on ? '#FFF1F0' : '#fff' }]}>
-            {c.flag ? <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: 28, height: 21, borderRadius: 3, marginRight: 12 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
+            {c.flag ? <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: 32, height: 32, marginRight: 12 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
             <View style={{ flex: 1 }}>
               <Txt k="titleSmall">{c.code} <Txt k="bodyMedium" color={Brand.Muted}>{c.name}</Txt></Txt>
               {c.code !== 'INR' ? <Txt k="labelSmall" color={Brand.Muted}>{fxCanCharge(c.code) ? 'You can pay in it' : 'You pay in INR (₹)'}</Txt> : null}
@@ -45,7 +45,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
 export function CurrencyFlag({ code, size = 22 }: { code?: string; size?: number }) {
   const c = fxList().find((x) => x.code === (code || fxCurrency()));
   if (!c?.flag) return null;
-  return <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: size, height: size * 0.75, borderRadius: 3 }} contentFit="cover" />;
+  return <Image source={{ uri: Api.url(c.flag.replace(/^\//, '')) }} style={{ width: size, height: size }} contentFit="cover" />;
 }
 
 /** The flag of the currency prices are shown in, on the home screen's top bar: tap it to choose another currency. */
@@ -56,9 +56,8 @@ export function CurrencyButton() {
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Currency: ${c.name}. Change currency`} hitSlop={6}
-        style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginRight: 6,
-          shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
-        <CurrencyFlag size={24} />
+        style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 4 }}>
+        <CurrencyFlag size={38} />
       </Pressable>
       <CurrencySheet open={open} onClose={() => setOpen(false)} />
     </>
