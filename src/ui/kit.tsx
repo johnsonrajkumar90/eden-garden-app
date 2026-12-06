@@ -9,10 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from './liquid';
 import { Brand, T, Fonts } from '../theme';
+import { fxFormat } from '../core/fx';
 
 /* ---------- Formatting ---------- */
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
-export const money = (v: number | null | undefined) => (v === null || v === undefined || Number.isNaN(v) ? '—' : '₹' + inr.format(Math.round(v)));
+export const money = (v: number | null | undefined) => (v === null || v === undefined || Number.isNaN(v) ? '—' : fxFormat(v) ?? '₹' + inr.format(Math.round(v)));   // the person's currency (src/core/fx.ts)
 export const signedMoney = (v: number) => (v < 0 ? '− ' + money(-v) : money(v));
 export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -15,6 +15,7 @@ import { LiquidLayer } from './src/ui/liquid';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import * as Notifications from 'expo-notifications';
+import { fxVersion, loadFx, onFx } from './src/core/fx';
 import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Api } from './src/core/api';
@@ -48,10 +49,15 @@ const isWebRoute = (r: string) => r === 'pay' || r.startsWith('site?') || r.star
 /** Full-screen photo and video viewers: a black status bar. Every other screen (stay and pet pages too) has the red one. */
 const darkTop = (r: string) => r.startsWith('photo') || r.startsWith('video');   // full-screen photo / video viewers only; every other screen has the red bar
 
+loadFx();   // the last known currency, until the session answers
+
 export default function App() {
+  // a new currency: every screen is drawn again in it
+  const [fxKey, setFxKey] = useState(fxVersion());
+  useEffect(() => onFx(() => setFxKey(fxVersion())), []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider>
-      <Shell />
+      <Shell key={'fx' + fxKey} />
     </SafeAreaProvider></GestureHandlerRootView>
   );
 }

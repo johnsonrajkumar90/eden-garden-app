@@ -7,6 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { J, bool, num, obj, str, text } from './json';
+import { deviceCountry, setFx } from './fx';
+
+const COUNTRY = deviceCountry();   // lets the server pick the currency from the device's region
 import { File as FsFile } from 'expo-file-system';
 import * as LegacyFs from 'expo-file-system/legacy';
 
@@ -82,6 +85,7 @@ class ApiClient {
   async refreshSession(): Promise<Session> {
     const j = await this.get('session');
     const u = obj(j, 'user'); const s = obj(j, 'support') || {}; const f = obj(j, 'features') || {};
+    setFx(obj(j, 'fx'));   // currencies: rates + this person's currency
     const session: Session = {
       user: u ? { id: Number(u.id), name: text(u, 'name'), email: text(u, 'email'), role: text(u, 'role', 'guest'), initials: text(u, 'initials', '?'),
         dashboard: str(u, 'dashboard'), wallet: num(u, 'wallet'), reward: obj(u, 'wallet_reward') } : null,
@@ -182,7 +186,7 @@ class ApiClient {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), isGet ? 30000 : 90000);
     try {
-      r = await fetch(url, { ...init, signal: ctl.signal, credentials: 'include', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': userAgent, ...cond, ...(init.headers as any) } });
+      r = await fetch(url, { ...init, signal: ctl.signal, credentials: 'include', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'User-Agent': userAgent, ...(COUNTRY ? { 'X-Country': COUNTRY } : {}), ...cond, ...(init.headers as any) } });
     } catch {
       clearTimeout(timer);
       // the request did not finish: either the phone is offline, or the website closed the connection while working on it

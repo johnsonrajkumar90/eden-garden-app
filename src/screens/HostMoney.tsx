@@ -9,6 +9,7 @@ import { AppState, useLoader } from '../core/state';
 import { J, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, Card, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, shortDate, st, today } from '../ui/kit';
+import { fxShort } from '../core/fx';
 import { Field } from '../ui/inputs';
 import { Sheet } from '../ui/sheets';
 import { Nav, useParams } from '../nav';
@@ -20,7 +21,7 @@ export function openPayment(r: J, title: string) {
   Nav.navigate('pay');
 }
 
-const shortMoney = (n: number) => (n >= 100000 ? '₹' + (n / 100000).toFixed(n % 100000 ? 1 : 0) + 'L' : n >= 1000 ? '₹' + (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : '₹' + Math.round(n));
+const shortMoney = (n: number) => fxShort(n) ?? (n >= 100000 ? '₹' + (n / 100000).toFixed(n % 100000 ? 1 : 0) + 'L' : n >= 1000 ? '₹' + (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : '₹' + Math.round(n));
 
 /** Bars for the months: revenue, your earnings or bookings. */
 function MonthBars({ months }: { months: J[] }) {

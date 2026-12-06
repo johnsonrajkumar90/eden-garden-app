@@ -1,5 +1,5 @@
 // Account: sign in, profile, pets, dashboards (hosts, resort owners, pet hosts, partners, admin), help and settings.
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,7 +11,8 @@ import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
 import { Card, Gap, Icon, LinkButton, PrimaryButton, Txt, money, st, TopBar } from '../ui/kit';
 import { RED_GRAD } from '../ui/cards';
-import { dial } from '../ui/sheets';
+import { Sheet, dial } from '../ui/sheets';
+import { fxCurrency, fxList, fxCanCharge } from '../core/fx';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -33,6 +34,38 @@ function Item({ icon, text, sub, danger, onPress }: { icon: string; text: string
 }
 const Line = () => <View style={{ height: 1, backgroundColor: Brand.Line }} />;
 
+/** Currency for prices: saved on the account (and the device's cookie); the app restarts its screens in it. */
+function CurrencySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const pick = async (code: string) => {
+    if (code === fxCurrency()) { onClose(); return; }
+    setBusy(code); setErr('');
+    try { await Api.post('fx', { currency: code }); await Api.refreshSession(); onClose(); }
+    catch (e: any) { setErr(e?.message || 'Could not change the currency — try again.'); }
+    setBusy(null);
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="Show prices in">
+      <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 8 }}>Prices are kept in Indian rupees and converted at today's rate.</Txt>
+      {fxList().map((c) => {
+        const on = c.code === fxCurrency();
+        return (
+          <Pressable key={c.code} onPress={() => pick(c.code)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: on }}
+            style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#D7192A' : Brand.Line, backgroundColor: on ? '#FFF1F0' : '#fff' }]}>
+            <View style={{ flex: 1 }}>
+              <Txt k="titleSmall">{c.code} <Txt k="bodyMedium" color={Brand.Muted}>{c.name}</Txt></Txt>
+              {c.code !== 'INR' ? <Txt k="labelSmall" color={Brand.Muted}>{fxCanCharge(c.code) ? 'You can pay in it' : 'You pay in INR (₹)'}</Txt> : null}
+            </View>
+            <Txt k="titleMedium" bold>{busy === c.code ? '…' : c.symbol.trim()}</Txt>
+          </Pressable>
+        );
+      })}
+      {err ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 6 }}>{err}</Txt> : null}
+    </Sheet>
+  );
+}
+
 export default function AccountScreen() {
   const session = useSession();
   const unread = useAppState('unread');
@@ -40,6 +73,8 @@ export default function AccountScreen() {
   useEffect(() => { Api.refreshSession().catch(() => {}); }, []);
   const u = session?.user;
   const s = session;
+  const [curOpen, setCurOpen] = useState(false);
+  const cur = fxList().find((c) => c.code === fxCurrency());
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }}>
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}><Txt k="displaySmall" color="#fff">Account</Txt></TopBar>
@@ -115,6 +150,7 @@ export default function AccountScreen() {
           {s?.supportPhone ? <><Item icon="call" text="Call customer care" sub={s.supportHours || s.supportPhone} onPress={() => dial(s.supportPhone!)} /><Line /></> : null}
           {s?.supportWhatsapp ? <><Item icon="support-agent" text="WhatsApp us" onPress={() => Linking.openURL('https://wa.me/' + s.supportWhatsapp).catch(() => {})} /><Line /></> : null}
           {s?.supportEmail ? <><Item icon="mail-outline" text="Email us" sub={s.supportEmail} onPress={() => Linking.openURL('mailto:' + s.supportEmail).catch(() => {})} /><Line /></> : null}
+          {fxList().length > 1 ? <><Item icon="currency-exchange" text="Currency" sub={cur ? `${cur.code} · ${cur.name} — prices are shown in it` : 'Show prices in your currency'} onPress={() => setCurOpen(true)} /><Line /></> : null}
           <Item icon="policy" text="Privacy policy" onPress={() => Nav.navigate('page/privacy')} />
           <Line />
           <Item icon="badge" text="Cancellation policy" onPress={() => Nav.navigate('page/cancellation')} />
@@ -129,6 +165,7 @@ export default function AccountScreen() {
         </Card>
         <Txt k="bodySmall" color={Brand.Muted} style={{ padding: 16 }}>TripArro for {Platform.OS === 'ios' ? 'iPhone' : 'Android'} · version {Constants.expoConfig?.version}</Txt>
       </View>
+      <CurrencySheet open={curOpen} onClose={() => setCurOpen(false)} />
     </ScrollView>
   );
 }

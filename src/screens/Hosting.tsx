@@ -14,6 +14,7 @@ import { useAppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Appear, Card, HeadButton, ColorHeader, EmptyBox, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Photo, Pill, Press, PrimaryButton, SectionTitle, Txt, addDays, money, parseIso, plural, shortDate, st, today, TopBar, GlassSheen } from '../ui/kit';
+import { fxShort } from '../core/fx';
 import { Field, Stepper } from '../ui/inputs';
 import { Dialog, Sheet, dial } from '../ui/sheets';
 import { RED_GRAD, SUN_GRAD } from '../ui/cards';
@@ -661,7 +662,7 @@ function CalendarTab() {
             const li = Math.max(0, ls.findIndex((x) => text(x, 'tag') === tag));
             const col = laneColor(li);
             const nd: NightDay[] = days.map((c) => { const p = num(c, 'price'); return { date: text(c, 'date'), state: text(c, 'state', 'free'), key: str(c, 'ref') || text(c, 'state') + '|' + text(c, 'label'), label: str(c, 'label'),
-              price: kind === 'stay' && p != null ? '₹' + (p >= 1000 ? (p / 1000).toFixed(p % 1000 ? 1 : 0) + 'k' : Math.round(p)) : kind === 'resort' ? `${int(c, 'rooms_free')}/${int(c, 'rooms_total')}` : null }; });
+              price: kind === 'stay' && p != null ? fxShort(p) ?? '₹' + (p >= 1000 ? (p / 1000).toFixed(p % 1000 ? 1 : 0) + 'k' : Math.round(p)) : kind === 'resort' ? `${int(c, 'rooms_free')}/${int(c, 'rooms_total')}` : null }; });
             return (
               <>
                 <MonthTitle label={text(d, 'label')} month={month} onMonth={setMonth} />

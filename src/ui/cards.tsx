@@ -97,7 +97,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
         {price ? (
           <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#F6E9E4' }]}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              {was ? <Txt k="labelSmall" color={Brand.InkSoft} style={{ textDecorationLine: 'line-through' }} numberOfLines={1}>{was}</Txt> : null}
+              {was ? <Txt k="labelSmall" bold color="#C2410C" numberOfLines={1}>Offer price</Txt> : null}
               <Txt numberOfLines={1}><Txt k={wide ? 'titleMedium' : 'titleSmall'} bold color={Brand.Ink}>{price}</Txt><Txt k="labelSmall" color={Brand.InkSoft}> {unit}</Txt></Txt>
             </View>
             <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: wide ? 36 : 30, height: wide ? 36 : 30, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
