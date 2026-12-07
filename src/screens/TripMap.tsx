@@ -32,7 +32,7 @@ function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   );
 }
 
-export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void; visit: (itemId: number) => void; del: (itemId: number) => void }) {
+export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => void; visit: (itemId: number) => void; unmap: (itemId: number) => void }) {
   const map = obj(g, 'map') || {};
   const pins = objs(g, 'pins').filter((p) => num(p, 'lat') !== null);
   const dest = pins.find((p) => text(p, 'kind') === 'destination') || (arr<number>(g, 'dest').length === 2 ? { lat: arr<number>(g, 'dest')[0], lng: arr<number>(g, 'dest')[1], label: text(g, 'destination') || text(g, 'title'), kind: 'destination' } : null);
@@ -50,12 +50,13 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
     const last = groups[groups.length - 1];
     if (last && last.day === d) last.list.push({ p, n: i + 1 }); else groups.push({ day: d, list: [{ p, n: i + 1 }] });
   });
-  const confirmDelete = (p: J) => Alert.alert('Delete this place?', `"${text(p, 'label')}" will be taken off the plan and the map for everyone.`, [
-    { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => del(int(p, 'item_id')) },
+  // taking a favourite off the map only unticks it: it stays in Places (Favourite places) for everyone
+  const confirmUnmap = (p: J) => Alert.alert('Take this off the map?', `"${text(p, 'label')}" stays in Places — tick it there to put it back on the map.`, [
+    { text: 'Cancel', style: 'cancel' }, { text: 'Take off the map', onPress: () => unmap(int(p, 'item_id')) },
   ]);
 
   return (
-    <View style={{ marginHorizontal: 12, borderRadius: 30, backgroundColor: '#fff', padding: 12, borderWidth: 1, borderColor: '#F3E6E1' }}>
+    <View style={{ marginHorizontal: 16 }}>
       {/* the trip location */}
       <View style={[st.row, { borderRadius: 20, backgroundColor: '#FFF1EE', padding: 12 }]}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#7A0C18', alignItems: 'center', justifyContent: 'center' }}><Icon name="flag" size={20} color="#fff" /></View>
@@ -86,7 +87,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
           <View style={st.row}>
             <Txt k="titleMedium" style={{ flex: 1 }}>On the map</Txt>
           </View>
-          <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Each trip plan (start, stops, end) and the favourite places ticked in Places. Untick a favourite to take it off the map.</Txt>
+          <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Each trip plan (start, stops, end) and the favourite places ticked in Places. Taking a place off the map keeps it in Places.</Txt>
           <Gap h={10} />
           <TripActivity g={g} />
           {groups.map((gr, gi) => (
@@ -107,9 +108,9 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                       <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`); }} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')} style={{ padding: 6 }}>
                         <Icon name="directions" size={21} color={Brand.Blue} />
                       </Pressable>
-                      {bool(p, 'can_delete') ? (
-                        <Pressable onPress={() => confirmDelete(p)} hitSlop={6} accessibilityLabel={'Delete ' + text(p, 'label')} style={{ padding: 6 }}>
-                          <Icon name="delete-outline" size={21} color={Brand.Muted} />
+                      {bool(p, 'can_delete') && text(p, 'kind') === 'fav' ? (
+                        <Pressable onPress={() => confirmUnmap(p)} hitSlop={6} accessibilityLabel={'Take ' + text(p, 'label') + ' off the map (it stays in Places)'} style={{ padding: 6 }}>
+                          <Icon name="wrong-location" size={21} color={Brand.Muted} />
                         </Pressable>
                       ) : null}
                     </View>

@@ -266,7 +266,16 @@ export function ServicesScreen() {
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState<string | null>(null); const [locating, setLocating] = useState(false);
   const [applied, setApplied] = useState({ q: '', near: '' });
-  const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null }), [applied.q, applied.near, here?.lat, here?.lng, cat]);
+  // where you are, so each service shows how far it is from you (asked once; without it, distances are from the town searched)
+  const [from, setFrom] = useState<{ lat: number; lng: number } | null>(Loc.lastFix ? { lat: Loc.lastFix.lat, lng: Loc.lastFix.lng } : null);
+  useEffect(() => {
+    if (from) return;
+    let alive = true;
+    Loc.current(12000, true).then((r) => { if (alive && r.kind === 'found') setFrom({ lat: r.lat, lng: r.lng }); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const fromLat = from ? Math.round(from.lat * 1000) / 1000 : null; const fromLng = from ? Math.round(from.lng * 1000) / 1000 : null;
+  const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null, from_lat: fromLat, from_lng: fromLng }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng]);
   const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
   const nearMe = async () => {
     setLocating(true); setLocMsg(null);
@@ -354,7 +363,12 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
             {num(s, 'rating') !== null ? <View style={st.row}><Icon name="star" size={14} color="#F2B01E" /><Txt k="labelSmall" bold> {num(s, 'rating')}</Txt></View> : null}
           </View>
           <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
-          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[num(s, 'km') !== null ? `${num(s, 'km')} km` : '', str(s, 'address') || text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
+          {num(s, 'km') !== null ? (
+            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#E7F7EE', paddingHorizontal: 8, paddingVertical: 2 }]}>
+              <Icon name="near-me" size={12} color="#0E8A4F" /><Txt k="labelSmall" bold color="#0E8A4F" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
+            </View>
+          ) : null}
+          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>
           {str(s, 'hours') ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>🕑 {str(s, 'hours')}</Txt> : null}
           {str(s, 'order_url') ? <View style={{ marginTop: 4, alignSelf: 'flex-start' }}><OrderBadge /></View> : null}
         </View>

@@ -520,7 +520,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
  * Whatever is added is posted to the trip's feed by itself.
  */
 export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string }) {
-  const [svc, setSvc] = useState(false);   // the Services tab: TripArro services near the trip
+  const [svc, setSvc] = useState(!item && !!onUpdate);   // the Services tab (first): TripArro services near a location
   const editing = !!item;
   const [kind, setKind] = useState(item ? text(item, 'kind') : startKind || 'place');
   const [title, setTitle] = useState(item ? text(item, 'title') : '');
