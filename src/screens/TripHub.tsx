@@ -281,28 +281,89 @@ function SheetList({ title, sub, children }: { title: string; sub?: string | nul
   return <View><Txt k="titleLarge">{title}</Txt>{sub ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 10 }}>{sub}</Txt> : null}{children}</View>;
 }
 
+/** The plan's sections: emoji, title, gradient and soft background. */
+const PLAN_KINDS: [string, string, string, [string, string], string, string][] = [
+  ['booking', '🏡', 'Stays booked', ['#16A865', '#0B7A48'], '#EFFAF4', '#0B6B3A'],
+  ['ticket', '🎫', 'Travel tickets', ['#A16BFF', '#6E45D8'], '#F6F1FF', '#5A35B8'],
+  ['plan', '🧭', 'Trip plans', ['#2FA4E7', '#1A6FC4'], '#EEF7FF', '#0B5A86'],
+  ['place', '📍', 'Places to visit', ['#FF7A59', '#E2453C'], '#FFF3EF', '#B23A1F'],
+  ['todo', '✅', 'To-do & packing', ['#FFB238', '#F07C00'], '#FFF8EA', '#8A4B00'],
+  ['note', '📝', 'Notes', ['#FF6FA5', '#D63C7B'], '#FFF1F6', '#A3245E'],
+];
+
+/** The trip's plan: a colourful summary, then one card per section (stays, tickets, trip plans, places, to-dos, notes). */
 function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () => void; act: (p: string) => void; onEdit: (it: J) => void }) {
   const items = objs(g, 'items').filter((x) => text(x, 'kind') !== 'fav');
+  const count = (k: string) => items.filter((x) => text(x, 'kind') === k).length;
+  const todos = items.filter((x) => text(x, 'kind') === 'todo');
+  const doneTodos = todos.filter((t) => bool(t, 'done')).length;
   if (!items.length) return (
     <View>
-      <Txt k="titleMedium">Start planning</Txt>
-      <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginVertical: 6 }}>Share your booking or ticket, add places to visit with the day and a photo, notes and a packing list — everyone in the trip sees them, and each one is posted to the trip.</Txt>
+      <LinearGradient colors={['#FF8A5C', '#E8474B', '#C8242B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 }}>
+        <Txt style={{ fontSize: 30 }}>🗺️</Txt>
+        <Txt k="titleLarge" color="#fff" style={{ marginTop: 4 }}>Start planning together</Txt>
+        <Txt k="bodySmall" color="#FFE3E1" style={{ marginTop: 4 }}>Everything you add is shared with everyone in the trip and posted for them.</Txt>
+      </LinearGradient>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+        {PLAN_KINDS.map(([k, e, t, , soft, ink]) => (
+          <Pressable key={k} onPress={onAdd} accessibilityRole="button" accessibilityLabel={'Add ' + t}
+            style={({ pressed }) => ({ width: '31.5%', borderRadius: 18, backgroundColor: soft, paddingVertical: 14, alignItems: 'center', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+            <Txt style={{ fontSize: 24 }}>{e}</Txt>
+            <Txt k="labelMedium" bold color={ink} center style={{ marginTop: 4 }} numberOfLines={2}>{t}</Txt>
+          </Pressable>
+        ))}
+      </View>
+      <Gap h={12} />
       <PrimaryButton text="Add to the plan" icon="add" onPress={onAdd} />
     </View>
   );
   return (
     <View>
-      <View style={[st.row, { marginBottom: 8 }]}>
-        <Txt k="bodySmall" color={Brand.Muted} style={{ flex: 1 }}>Only the person who added something, or who made the trip, can change it.</Txt>
-        <PrimaryButton text="Add" icon="add" onPress={onAdd} style={{ minHeight: 44, paddingVertical: 9, marginLeft: 8 }} />
-      </View>
-      {[['booking', 'Stays booked'], ['ticket', 'Travel tickets'], ['plan', 'Trip plans'], ['place', 'Places to visit'], ['todo', 'To-do & packing'], ['note', 'Notes']].map(([k, head]) => {
+      {/* at a glance */}
+      <LinearGradient colors={['#5B7CFF', '#7B4DFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16 }}>
+        <View style={st.row}>
+          <View style={{ flex: 1 }}>
+            <Txt k="labelMedium" color="#E4E2FF">Your trip plan</Txt>
+            <Txt k="titleLarge" color="#fff">{items.length} {items.length === 1 ? 'thing' : 'things'} planned</Txt>
+          </View>
+          <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add to the plan"
+            style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 9, opacity: pressed ? 0.85 : 1 }]}>
+            <Icon name="add" size={18} color="#5B3FD6" /><Txt k="labelLarge" bold color="#5B3FD6" style={{ marginLeft: 4 }}>Add</Txt>
+          </Pressable>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12 }} contentContainerStyle={{ gap: 8 }}>
+          {PLAN_KINDS.filter(([k]) => count(k)).map(([k, e, t]) => (
+            <View key={k} style={{ borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 12, paddingVertical: 8, minWidth: 84 }}>
+              <Txt k="titleMedium" color="#fff">{e} {count(k)}</Txt>
+              <Txt k="labelSmall" color="#E4E2FF" numberOfLines={1}>{t}</Txt>
+            </View>
+          ))}
+        </ScrollView>
+        {todos.length ? (
+          <View style={{ marginTop: 12 }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' }}>
+              <View style={{ width: `${Math.round((doneTodos / todos.length) * 100)}%`, height: 8, borderRadius: 4, backgroundColor: '#FFD54A' }} />
+            </View>
+            <Txt k="labelSmall" color="#fff" style={{ marginTop: 4 }}>Checklist: {doneTodos} of {todos.length} done</Txt>
+          </View>
+        ) : null}
+      </LinearGradient>
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8, marginBottom: 4 }}>Only the person who added something, or who made the trip, can change it.</Txt>
+      {PLAN_KINDS.map(([k, e, head, grad, soft, ink]) => {
         const list = items.filter((x) => text(x, 'kind') === k);
         if (!list.length) return null;
         return (
-          <View key={k}>
-            <Txt k="titleMedium" style={{ marginTop: 6, marginBottom: 6 }}>{head}</Txt>
-            {list.map((it) => <GroupItem key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(id, int(it, 'id'))} toggle={() => act(`trip-groups/${id}/items/${int(it, 'id')}/toggle`)} del={() => act(`trip-groups/${id}/items/${int(it, 'id')}/delete`)} edit={() => onEdit(it)} />)}
+          <View key={k} style={{ marginTop: 10, borderRadius: 22, backgroundColor: soft, overflow: 'hidden' }}>
+            <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { paddingHorizontal: 14, paddingVertical: 10 }]}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 17 }}>{e}</Txt></View>
+              <Txt k="titleSmall" color="#fff" style={{ flex: 1, marginLeft: 10 }}>{head}</Txt>
+              <View style={{ borderRadius: 50, backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 2 }}>
+                <Txt k="labelMedium" bold color={ink}>{k === 'todo' ? `${list.filter((t) => bool(t, 'done')).length}/${list.length}` : list.length}</Txt>
+              </View>
+            </LinearGradient>
+            <View style={{ padding: 10, paddingBottom: 2 }}>
+              {list.map((it) => <GroupItem key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(id, int(it, 'id'))} toggle={() => act(`trip-groups/${id}/items/${int(it, 'id')}/toggle`)} del={() => act(`trip-groups/${id}/items/${int(it, 'id')}/delete`)} edit={() => onEdit(it)} />)}
+            </View>
           </View>
         );
       })}
