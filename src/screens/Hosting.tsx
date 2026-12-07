@@ -318,9 +318,10 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
                   {num(b, 'payout') ? <Chip bg="#DDF7EA" fg="#0B6B3A" bold>💰 {money(num(b, 'payout'))}</Chip> : null}
                 </>
               ) : (
-                <Chip bg={due ? '#FFE9C7' : '#DDF7EA'} fg={due ? '#8A4B00' : '#0B6B3A'} bold>{due ? '⏳ Due ' : '💰 '}{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
+                due
+                  ? <Chip bg="#FFE9C7" fg="#8A4B00" bold>💵 Collect {money(num(b, 'balance') || 0)}</Chip>
+                  : <Chip bg="#DDF7EA" fg="#0B6B3A" bold>✅ Paid {money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
               )}
-              {!ota && (num(b, 'gst') || 0) > 0 ? <GstTag b={b} small /> : null}
             </View>
             {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.8)', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
           </View>
@@ -346,6 +347,44 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
       <BookingDetails b={b} open={details} onClose={() => setDetails(false)} onChanged={changed} />
       <Dialog open={balance} onClose={() => setBalance(false)} title="Balance received?" text="The guest still owes part of the price. Check out only after you received it."
         actions={[['Cancel', () => setBalance(false)], ['Yes, received — check out', () => { setBalance(false); run('check_out', { collected: true }); }]]} />
+    </View>
+  );
+}
+
+/**
+ * From the guest's total to the host's payout: the total, minus the guest service fee, GST, TripArro's commission and a
+ * booking partner's share — what is left is the host's payout (anything else unexplained shows as "Other charges").
+ */
+function PayoutBreakdown({ b }: { b: J }) {
+  const total = num(b, 'total') || 0, payout = num(b, 'payout') || 0;
+  const all: [string, string, number][] = [
+    ['🧾', 'Guest service fee', num(b, 'service_fee') || 0],
+    ['🏛️', 'GST', num(b, 'gst') || 0],
+    ['🏦', 'TripArro commission', num(b, 'commission') || 0],
+    ['🤝', 'Booking partner', (num(b, 'agent_fee') || 0) + (num(b, 'partner_from_host') || 0)],
+  ];
+  const lines = all.filter(([, , v]) => v > 0.004);
+  const other = Math.round((total - lines.reduce((a, [, , v]) => a + v, 0) - payout) * 100) / 100;
+  if (Math.abs(other) >= 1) lines.push(['➖', other > 0 ? 'Other charges' : 'Adjustment', other]);
+  return (
+    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#EDE6F7', marginTop: 6 }}>
+      <View style={[st.row, { padding: 12, backgroundColor: '#F4F5FF' }]}>
+        <Txt style={{ fontSize: 16, width: 26 }}>💳</Txt>
+        <Txt semi style={{ flex: 1 }}>Total from the guest</Txt>
+        <Txt k="titleSmall" color="#3046A8">{money(total)}</Txt>
+      </View>
+      {lines.map(([e, l, v]) => (
+        <View key={l} style={[st.row, { paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F3EEF8', backgroundColor: '#fff' }]}>
+          <Txt style={{ fontSize: 15, width: 26 }}>{e}</Txt>
+          <Txt color={Brand.InkSoft} style={{ flex: 1 }}>{l}</Txt>
+          <Txt semi color="#B42318">− {money(Math.abs(v))}</Txt>
+        </View>
+      ))}
+      <LinearGradient colors={['#16A865', '#0B7A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14 }]}>
+        <Txt style={{ fontSize: 18, width: 26 }}>💰</Txt>
+        <Txt k="titleSmall" color="#fff" style={{ flex: 1 }}>Your payout</Txt>
+        <Txt k="titleLarge" color="#fff">{money(payout)}</Txt>
+      </LinearGradient>
     </View>
   );
 }
@@ -492,10 +531,9 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           <Gap h={12} />
           <LinearGradient colors={['#C8242B', '#E8474B', '#FF8A5C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.12)', h: 0.45, amp: 7, ms: 9000, reverse: true }, { color: 'rgba(120,8,20,0.16)', h: 0.3, amp: 7, ms: 6200 }]} bubbles={4} />
-            <Txt k="labelMedium" color="#FFE3E1">Guest pays</Txt>
+            <Txt k="labelMedium" color="#FFE3E1">Total amount from the guest</Txt>
             <Txt k="displaySmall" color="#fff">{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
-            <Txt k="bodyMedium" color="#fff" style={{ marginTop: 2 }}>{text(b, 'guest_pays_note') || text(b, 'payment')}</Txt>
-            {b.gst !== undefined ? <GstTag b={b} /> : null}
+            <Txt k="bodyMedium" color="#fff" style={{ marginTop: 2 }}>{due ? `You collect ${money(num(b, 'balance') || 0)} from the guest` : text(b, 'guest_pays_note') || text(b, 'payment')}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               {[['Paid', money(num(b, 'paid') || 0)], ['Balance', money(num(b, 'balance') || 0)]].map(([l, v]) => (
                 <View key={l} style={{ flex: 1, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', padding: 8 }}>
@@ -518,11 +556,9 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           {row('login', 'Checked in', str(b, 'checked_in_at') ? shortDate(str(b, 'checked_in_at')!.slice(0, 10)) : null)}
           {row('logout', 'Checked out', str(b, 'checked_out_at') ? shortDate(str(b, 'checked_out_at')!.slice(0, 10)) : null)}
           <Gap h={10} />
-          <Txt k="titleSmall">Money</Txt>
-          {row('receipt-long', 'Total', money(num(b, 'total') || 0))}
+          <Txt k="titleSmall">Your payout</Txt>
+          <PayoutBreakdown b={b} />
           {row('credit-card', 'Payment', text(b, 'payment'))}
-          {(num(b, 'service_fee') || 0) > 0 ? row('percent', 'Guest service fee', money(num(b, 'service_fee'))) : null}
-          {(num(b, 'commission') || 0) > 0 ? row('account-balance', 'TripArro commission', money(num(b, 'commission'))) : null}
           {row('local-offer', 'Coupon', str(b, 'coupon'))}
           <Gap h={10} />
           <Txt k="titleSmall">Booking</Txt>
@@ -549,17 +585,6 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 14 }}>Bookings can be cancelled only before the check-in date. Need help? Contact TripArro support.</Txt>
         ) : null}
     </Sheet>
-  );
-}
-
-/** GST on a booking: a sun-yellow tag with the amount (nothing when there is no GST). */
-function GstTag({ b, small }: { b: J; light?: boolean; small?: boolean }) {
-  const g = num(b, 'gst') || 0, r = num(b, 'gst_rate');
-  if (g <= 0) return null;   // no GST: nothing shown
-  return (
-    <View style={[st.row, { alignSelf: 'flex-start', gap: 5, marginTop: small ? 0 : 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: small ? 8 : 10, paddingVertical: small ? 3 : 4 }]}>
-      <Txt style={{ fontSize: 12 }}>🧾</Txt><Txt k="labelMedium" bold color="#3A2900">Includes GST {money(g)}{r ? ` (${r}%)` : ''}</Txt>
-    </View>
   );
 }
 

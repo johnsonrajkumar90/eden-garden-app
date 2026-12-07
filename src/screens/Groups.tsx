@@ -519,10 +519,10 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
  * map), a to-do or a note — each with a day from the calendar and a photo if you like; or share one of your bookings or tickets.
  * Whatever is added is posted to the trip's feed by itself.
  */
-export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void }) {
+export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string }) {
   const [svc, setSvc] = useState(false);   // the Services tab: TripArro services near the trip
   const editing = !!item;
-  const [kind, setKind] = useState(item ? text(item, 'kind') : 'place');
+  const [kind, setKind] = useState(item ? text(item, 'kind') : startKind || 'place');
   const [title, setTitle] = useState(item ? text(item, 'title') : '');
   const [body, setBody] = useState(item ? text(item, 'body') : '');
   const [day, setDay] = useState(item ? text(item, 'day') : '');
@@ -539,7 +539,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate 
   const share = useLoader(() => (editing ? Promise.resolve({}) : Api.get(`trip-groups/${id}/shareable`)), [id]);
   const post = async (b: Record<string, any>) => { setBusy(true); setErr(null); try { done(await Api.post(`trip-groups/${id}/items`, b)); } catch (e) { setErr(errorText(e)); } setBusy(false); };
   const s = share.data;
-  const list = objs(s, kind === 'booking' ? 'bookings' : 'tickets');
+  const list = objs(s, kind === 'booking' ? 'bookings' : kind === 'plan' ? 'plans' : 'tickets');
   const oldPhoto = item ? str(item, 'photo') : null;
   /** After a dropped connection: the trip as it is now, if the change was saved after all. */
   const savedAlready = async (): Promise<J | null> => {
@@ -585,7 +585,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate 
       </View>
       {!editing ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12 }}>
-          {[['place', 'Place', 'place', '#FFE4DE', '#B81D2B'], ['todo', 'To-do', 'checklist', '#E3E8FF', '#26338A'], ['note', 'Note', 'description', '#FFF2D6', '#7A4A00'], ['booking', 'My booking', 'hotel', '#DDF3EA', '#0F5C40'], ['ticket', 'My ticket', 'confirmation-number', '#F3E3FF', '#5B2A86']].map(([v, t, ic, bg, fg]) => {
+          {[['place', 'Place', 'place', '#FFE4DE', '#B81D2B'], ['todo', 'To-do', 'checklist', '#E3E8FF', '#26338A'], ['note', 'Note', 'description', '#FFF2D6', '#7A4A00'], ['booking', 'My booking', 'hotel', '#DDF3EA', '#0F5C40'], ['ticket', 'My ticket', 'confirmation-number', '#F3E3FF', '#5B2A86'], ['plan', 'Trip plan', 'route', '#DFF4FF', '#0B5A86']].map(([v, t, ic, bg, fg]) => {
             const on = kind === v;
             return (
               <Pressable key={v} onPress={() => { setKind(v); setErr(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
@@ -599,12 +599,12 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate 
         </View>
       ) : <Gap h={10} />}
       {err ? <><Notice text={err} tone="bad" /><Gap h={8} /></> : null}
-      {['booking', 'ticket'].includes(kind) ? (
+      {['booking', 'ticket', 'plan'].includes(kind) ? (
         <>
-          {!s && share.loading ? <Loading /> : !list.length ? <Txt color={Brand.Muted}>{kind === 'booking' ? 'You have no upcoming stay or resort bookings to share.' : 'No tickets yet — add them in My trips → Tickets (from Gmail or by hand).'}</Txt>
+          {!s && share.loading ? <Loading /> : !list.length ? <Txt color={Brand.Muted}>{kind === 'plan' ? 'No saved trip plans yet — make one in the Trip planner, save it, then share it here.' : kind === 'booking' ? 'You have no upcoming stay or resort bookings to share.' : 'No tickets yet — add them in My trips → Tickets (from Gmail or by hand).'}</Txt>
             : list.map((x, i) => (
               <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={[st.row, { marginVertical: 4, borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#fff', padding: 12 }]}>
-                <Icon name={kind === 'booking' ? 'hotel' : kindIcon(text(x, 'kind'))} color={Brand.Blue} />
+                <Icon name={kind === 'booking' ? 'hotel' : kind === 'plan' ? 'route' : kindIcon(text(x, 'kind'))} color={Brand.Blue} />
                 <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(x, 'title')}</Txt>{str(x, 'dates') ? <Txt k="bodySmall" color={Brand.InkSoft}>{str(x, 'dates')}</Txt> : null}</View>
                 <Txt bold color={Brand.Blue}>Share</Txt>
               </Pressable>

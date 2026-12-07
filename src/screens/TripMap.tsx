@@ -17,7 +17,7 @@ const dayLabel = (d: string | null) => {
   const t = new Date(d + 'T00:00:00');
   return isNaN(t.getTime()) ? d : t.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 };
-const kindIcon = (k: string) => (k === 'booking' ? 'hotel' : k === 'fav' ? 'favorite' : 'place');
+const kindIcon = (k: string) => (k === 'booking' ? 'hotel' : k === 'fav' ? 'favorite' : k === 'plan' ? 'route' : 'place');
 
 function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   const shown = people.slice(0, 5);
@@ -69,11 +69,11 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
       <Gap h={10} />
       {mapPins.length ? <WebMap height={380} pins={mapPins} route /> : (
         <View style={{ height: 200, borderRadius: 24, backgroundColor: '#F7F2EF', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Icon name="map" size={34} color={Brand.Muted} /><Txt color={Brand.Muted} center style={{ marginTop: 6 }}>Add the places you plan to visit — they show here on the Google map, in order.</Txt>
+          <Icon name="map" size={34} color={Brand.Muted} /><Txt color={Brand.Muted} center style={{ marginTop: 6 }}>Add a trip plan — its start, stops and end show here on the Google map, in order.</Txt>
         </View>
       )}
       <Gap h={10} />
-      <PrimaryButton text="Add a place to the map" icon="add-location-alt" onPress={onAdd} />
+      <PrimaryButton text="Add a trip plan to the map" icon="route" onPress={onAdd} />
       <Gap h={8} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {str(map, 'open') ? <OutlineButton text="Google Maps" icon="map" onPress={() => openGroupUrl(text(map, 'open'))} style={{ flex: 1 }} /> : null}
@@ -84,12 +84,9 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
         <>
           <Gap h={16} />
           <View style={st.row}>
-            <Txt k="titleMedium" style={{ flex: 1 }}>Places on the plan</Txt>
-            <View style={{ borderRadius: 50, backgroundColor: doneByMe === stops.length ? GREEN : '#FFF1EE', paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Txt k="labelMedium" bold color={doneByMe === stops.length ? '#fff' : Brand.Blue}>You: {doneByMe} of {stops.length} done</Txt>
-            </View>
+            <Txt k="titleMedium" style={{ flex: 1 }}>Trip plan on the map</Txt>
           </View>
-          <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Tap “I've finished” when you're done at a place, so everyone knows where the group is.</Txt>
+          <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>The start, the stops on the way and the end of each trip plan, in order. Places you add to the trip stay in the Plan list.</Txt>
           <Gap h={10} />
           <TripActivity g={g} />
           {groups.map((gr, gi) => (
@@ -98,7 +95,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
               {gr.list.map(({ p, n }) => {
                 const vs = objs(p, 'visits'); const mine = bool(p, 'visited'); const all = vs.length >= members;
                 return (
-                  <Appear key={int(p, 'item_id')} index={n} style={{ borderRadius: 20, borderWidth: 1, borderColor: mine ? '#BFE8D6' : '#F1E4DE', backgroundColor: mine ? '#F2FBF7' : '#fff', padding: 12, marginBottom: 8 }}>
+                  <Appear key={`${int(p, 'item_id')}-${n}`} index={n} style={{ borderRadius: 20, borderWidth: 1, borderColor: mine ? '#BFE8D6' : '#F1E4DE', backgroundColor: mine ? '#F2FBF7' : '#fff', padding: 12, marginBottom: 8 }}>
                     <View style={st.row}>
                       <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: mine ? GREEN : Brand.Blue, alignItems: 'center', justifyContent: 'center' }}>
                         {mine ? <Icon name="check" size={17} color="#fff" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
@@ -116,7 +113,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                         </Pressable>
                       ) : null}
                     </View>
-                    <View style={[st.row, { marginTop: 10 }]}>
+                    {bool(p, 'plan_stop') ? null : <View style={[st.row, { marginTop: 10 }]}>
                       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
                         {vs.length ? <Faces people={vs} /> : null}
                         <Txt k="labelSmall" color={all ? GREEN : Brand.InkSoft} bold={all} style={{ marginLeft: vs.length ? 6 : 0, flex: 1 }} numberOfLines={2}>
@@ -128,7 +125,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
                         <Icon name={mine ? 'check-circle' : 'flag'} size={16} color={mine ? '#fff' : Brand.Blue} />
                         <Txt k="labelMedium" bold color={mine ? '#fff' : Brand.Blue} style={{ marginLeft: 4 }}>{mine ? 'Finished' : "I've finished"}</Txt>
                       </Pressable>
-                    </View>
+                    </View>}
                     {vs.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Last: {text(vs[vs.length - 1], 'name')} · {text(vs[vs.length - 1], 'at')}</Txt> : null}
                     <SeenLine item={p} members={members} />
                   </Appear>
