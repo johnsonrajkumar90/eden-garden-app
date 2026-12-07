@@ -12,12 +12,12 @@ import { QrCode } from '../ui/qr';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { Api, Upload, errorText } from '../core/api';
-import { AppState } from '../core/state';
-import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
+import { AppState, useLoader } from '../core/state';
+import { J, arr, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Picked, pickPhoto, shrinkPhoto, uploadOf } from '../core/files';
 import { readLines, rows as textRows } from '../core/reader';
 import { Brand, Fonts } from '../theme';
-import { Appear, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar } from '../ui/kit';
+import { Appear, ErrorBox, Gap, Icon, Photo, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { Dialog, Sheet, copyText } from '../ui/sheets';
 import { AddToGroup, GroupItem, GroupMap, InviteCard, SeenLine, ShareTripDialog, TripActivity, markSeen, openGroupUrl } from './Groups';
@@ -145,7 +145,7 @@ export default function GroupTripScreen() {
           <View style={[darkGlass, { marginHorizontal: 12, borderRadius: 30, backgroundColor: '#FFFFFF', padding: 16 }]}>
             {tab === 'fav' ? (
               <>
-                <FavouritesPanel g={g} onAdd={() => setSheet('fav')} onEdit={(it) => { setEditing(it); setSheet('favedit'); }} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
+                <FavouritesPanel g={g} onWish={bool(g, 'owner') ? () => setSheet('wish') : undefined} onAdd={() => setSheet('fav')} onEdit={(it) => { setEditing(it); setSheet('favedit'); }} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
               </>
             ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
           </View>
@@ -186,6 +186,7 @@ export default function GroupTripScreen() {
               ))}
             </SheetList>
           ) : sheet === 'expenses' ? <ExpensesSheet id={id} g={g} add={(b) => act(`trip-groups/${id}/expenses`, b)} del={(eid) => act(`trip-groups/${id}/expenses/${eid}/delete`)} act={act} />
+          : sheet === 'wish' ? <WishListSheet groupId={id} g={g} add={(body) => actOk(`trip-groups/${id}/items`, body)} />
           : sheet === 'fav' ? <AddFavourite g={g} busy={busy} save={(fields, photo) => upload(`trip-groups/${id}/items`, fields, photo, () => { setSheet(''); setTab('fav'); })} />
           : sheet === 'favedit' && editing ? <AddFavourite g={g} item={editing} busy={busy} save={(fields, photo) => upload(`trip-groups/${id}/items/${int(editing, 'id')}/edit`, fields, photo, () => { setSheet(''); setEditing(null); setTab('fav'); })} />
           : null}
@@ -273,6 +274,57 @@ function TripSlider({ g }: { g: J }) {
       <View pointerEvents="none" style={{ position: 'absolute', top: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
         {slides.map((_, i) => <View key={i} style={{ height: 6, width: i === page ? 18 : 6, borderRadius: 3, backgroundColor: i === page ? '#fff' : '#FFFFFF88' }} />)}
       </View>
+    </View>
+  );
+}
+
+/** The organiser's wish list (their own saved favourite places, from the Trip planner): "+" puts one into this trip's favourite places. */
+const WISH_CAT: Record<string, string> = { food: 'restaurant', coffee: 'cafe', viewpoint: 'place', nature: 'place', temple: 'place', beach: 'place', shopping: 'shop', stay: 'stay', ev: 'service' };
+function WishListSheet({ groupId, g, add }: { groupId: number; g: J; add: (body: Record<string, any>) => Promise<boolean> }) {
+  const wl = useLoader(() => Api.get('places/mine'), [groupId]);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [added, setAdded] = useState<number[]>([]);
+  const have = new Set(objs(g, 'items').filter((x) => text(x, 'kind') === 'fav').map((x) => text(x, 'title').toLowerCase()));
+  const list = wl.data ? objs(wl.data, 'items').filter((x) => !bool(x, 'hidden')) : [];
+  return (
+    <View>
+      <View style={st.row}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFE4EC', alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" color="#E0245E" /></View>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Txt k="titleLarge">My wish list</Txt>
+          <Txt k="bodySmall" color={Brand.Muted}>Your saved places. Tap + to add one to this trip's favourite places.</Txt>
+        </View>
+      </View>
+      <Gap h={12} />
+      {wl.loading && !wl.data ? <Loading /> : wl.error ? <ErrorBox message={String(wl.error)} onRetry={wl.reload} /> : !list.length ? (
+        <View style={{ borderRadius: 18, backgroundColor: '#FFF4F7', padding: 16, alignItems: 'center' }}>
+          <Txt style={{ fontSize: 28 }}>💗</Txt>
+          <Txt center color={Brand.InkSoft} style={{ marginTop: 4 }}>No saved places yet. Save places you love in the Trip planner (Favourite places) — they show here for every trip you organise.</Txt>
+        </View>
+      ) : list.map((x) => {
+        const wid = int(x, 'id');
+        const inTrip = added.includes(wid) || have.has(text(x, 'name').toLowerCase());
+        return (
+          <View key={wid} style={[st.row, { marginBottom: 8, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F6DDE5', padding: 8 }]}>
+            <Photo url={strings(x, 'photos')[0] || null} style={{ width: 56, height: 56 }} corner={14} />
+            <View style={{ flex: 1, marginLeft: 10, minWidth: 0 }}>
+              <Txt k="titleSmall" numberOfLines={1}>{text(x, 'name')}</Txt>
+              <Txt k="labelSmall" color="#E0245E">{text(x, 'category_label')}</Txt>
+              {str(x, 'address') ? <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{str(x, 'address')}</Txt> : null}
+            </View>
+            <Pressable disabled={inTrip || busy !== null} accessibilityRole="button" accessibilityLabel={inTrip ? `${text(x, 'name')} is in this trip` : `Add ${text(x, 'name')} to this trip`}
+              onPress={async () => {
+                setBusy(wid);
+                const ok = await add({ kind: 'fav', title: text(x, 'name'), category: WISH_CAT[text(x, 'category')] || 'other', lat: num(x, 'lat'), lng: num(x, 'lng'), address: str(x, 'address') || '', body: str(x, 'details') || '', wish_id: wid });
+                if (ok) setAdded((a) => [...a, wid]);
+                setBusy(null);
+              }}
+              style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: inTrip ? '#E7F7EE' : pressed ? '#C81E52' : '#E0245E' })}>
+              {busy === wid ? <ActivityIndicator color="#fff" /> : <Icon name={inTrip ? 'check' : 'add'} size={22} color={inTrip ? '#0E8A4F' : '#fff'} />}
+            </Pressable>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -372,7 +424,7 @@ function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () 
 }
 
 /** Favourite places: photo cards (own photo or Google), stars, note, visited tick — the whole group keeps the list. */
-function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () => void; onEdit: (it: J) => void; toggle: (id: number) => void; del: (id: number) => void }) {
+function FavouritesPanel({ g, onAdd, onEdit, toggle, del, onWish }: { g: J; onAdd: () => void; onEdit: (it: J) => void; toggle: (id: number) => void; del: (id: number) => void; onWish?: () => void }) {
   const favs = objs(g, 'items').filter((x) => text(x, 'kind') === 'fav');
   const pairs: J[][] = []; favs.forEach((f, i) => { if (i % 2 === 0) pairs.push([f]); else pairs[pairs.length - 1].push(f); });
   return (
@@ -382,7 +434,13 @@ function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () =>
           <Txt k="titleMedium">Favourite places</Txt>
           <Txt k="bodySmall" color={Brand.Muted}>{favs.length} saved · {favs.filter((f) => bool(obj(f, 'fav'), 'visited')).length} visited</Txt>
         </View>
-        <PrimaryButton text="Add" icon="favorite" onPress={onAdd} style={{ width: 112 }} />
+        {onWish ? (
+          <Pressable onPress={onWish} accessibilityRole="button" accessibilityLabel="My wish list — add my saved places to this trip" hitSlop={4}
+            style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, marginRight: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFE4EC', transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+            <Icon name="favorite" size={24} color="#E0245E" />
+          </Pressable>
+        ) : null}
+        <PrimaryButton text="Add" icon="add" onPress={onAdd} style={{ width: 104 }} />
       </View>
       <Gap h={10} />
       <TripActivity g={g} />
