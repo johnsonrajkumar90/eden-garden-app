@@ -326,6 +326,7 @@ function FavouritesPanel({ g, onAdd, onEdit, toggle, del }: { g: J; onAdd: () =>
       <Gap h={10} />
       <TripActivity g={g} />
       {!favs.length ? <Txt color={Brand.InkSoft}>Found a great restaurant, café or view? Take a photo or find it on Google and save it here for everyone.</Txt> : null}
+      {favs.length ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 8 }}>✔️ Tick a place to put it on the trip's Map.</Txt> : null}
       {pairs.map((pair, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
           {pair.map((it) => <FavCard key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(int(g, 'id'), int(it, 'id'))} edit={() => onEdit(it)} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
@@ -348,7 +349,7 @@ function FavCard({ item, toggle, del, edit, onOpen, members }: { item: J; toggle
         <View style={{ aspectRatio: 1.1, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
           {str(f, 'photo') ? <Image source={{ uri: str(f, 'photo')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(item, 'title')} /> : <Icon name="place" size={36} color={Brand.Coral} />}
           <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 50, backgroundColor: '#FFFFFFEE', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall">{text(f, 'category_label')}</Txt></View>
-          <Pressable onPress={toggle} style={{ position: 'absolute', top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: visited ? Brand.Teal : '#FFFFFFCC', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={visited ? 'Visited' : 'Mark visited'}>
+          <Pressable onPress={toggle} style={{ position: 'absolute', top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: visited ? Brand.Teal : '#FFFFFFCC', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={visited ? 'Ticked — on the map. Untick' : 'Tick to show on the map'}>
             <Icon name="task-alt" size={20} color={visited ? '#fff' : Brand.Muted} />
           </Pressable>
           {text(f, 'photo_credit') ? <Text numberOfLines={1} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, fontSize: 9, color: '#fff', backgroundColor: '#00000066', paddingHorizontal: 6, paddingVertical: 2 }}>Photo: {text(f, 'photo_credit')} · Google</Text> : null}

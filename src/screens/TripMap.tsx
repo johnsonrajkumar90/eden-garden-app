@@ -69,7 +69,7 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
       <Gap h={10} />
       {mapPins.length ? <WebMap height={380} pins={mapPins} route /> : (
         <View style={{ height: 200, borderRadius: 24, backgroundColor: '#F7F2EF', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Icon name="map" size={34} color={Brand.Muted} /><Txt color={Brand.Muted} center style={{ marginTop: 6 }}>Add a trip plan — its start, stops and end show here on the Google map, in order.</Txt>
+          <Icon name="map" size={34} color={Brand.Muted} /><Txt color={Brand.Muted} center style={{ marginTop: 6 }}>Add a trip plan, or tick favourite places in Places — they show here on the Google map, in order.</Txt>
         </View>
       )}
       <Gap h={10} />
@@ -84,9 +84,9 @@ export function TripMapPanel({ g, onAdd, visit, del }: { g: J; onAdd: () => void
         <>
           <Gap h={16} />
           <View style={st.row}>
-            <Txt k="titleMedium" style={{ flex: 1 }}>Trip plan on the map</Txt>
+            <Txt k="titleMedium" style={{ flex: 1 }}>On the map</Txt>
           </View>
-          <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>The start, the stops on the way and the end of each trip plan, in order. Places you add to the trip stay in the Plan list.</Txt>
+          <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Each trip plan (start, stops, end) and the favourite places ticked in Places. Untick a favourite to take it off the map.</Txt>
           <Gap h={10} />
           <TripActivity g={g} />
           {groups.map((gr, gi) => (
