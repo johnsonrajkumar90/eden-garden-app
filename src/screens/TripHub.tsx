@@ -25,7 +25,6 @@ import { TripCover } from './GroupsUi';
 import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource } from './TripExtras';
-import { RestaurantsRow } from './Restaurants';
 import { UpiAppPicker } from '../ui/upi';
 import { TripMapPanel } from './TripMap';
 import { Nav, intParam, useParams } from '../nav';
@@ -147,14 +146,6 @@ export default function GroupTripScreen() {
             {tab === 'fav' ? (
               <>
                 <FavouritesPanel g={g} onAdd={() => setSheet('fav')} onEdit={(it) => { setEditing(it); setSheet('favedit'); }} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
-                {dest.length === 2 ? (
-                  <><Gap h={16} />
-                    {/* good places to eat at the destination (Google): one tap saves it for the whole group */}
-                    <RestaurantsRow group={id} lat={dest[0]} lng={dest[1]} title={'Where to eat in ' + (text(g, 'destination') || 'the area')} onSave={(rr) => actOk(`trip-groups/${id}/items`, {
-                      kind: 'fav', title: text(rr, 'name'), category: /caf|bakery/i.test(text(rr, 'type')) ? 'cafe' : 'restaurant', place_id: text(rr, 'place_id'), address: text(rr, 'address'),
-                      maps_url: text(rr, 'maps_url'), photo_credit: text(rr, 'photo_credit'), google_rating: num(rr, 'rating'), lat: rr.lat, lng: rr.lng, google_photo: str(rr, 'photo'), ...(int(rr, 'service_id') ? { service_id: int(rr, 'service_id') } : {}),
-                    })} /></>
-                ) : null}
               </>
             ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
           </View>

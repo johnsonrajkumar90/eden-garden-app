@@ -101,7 +101,7 @@ export function GroupTripsList() {
 const HOW_STEPS: [string, string, string][] = [
   ['🧳', 'Make a trip', 'Tap an idea or name your trip ("Ooty with family"), add where and when. You are the organiser.'],
   ['📨', 'Invite family & friends', 'Share the link or the 6-letter code on WhatsApp. They join from the app — no account needed to look.'],
-  ['🗓️', 'Plan together', 'Add stays, tickets, places to visit and to eat, and a checklist. Everyone sees the same plan and the map.'],
+  ['🗓️', 'Plan together', 'Add stays, tickets, places to visit, trip plans and a checklist. Everyone sees the same plan and the map.'],
   ['💬', 'Talk in the trip chat', 'One chat for the whole group, so plans don\'t get lost in other groups.'],
   ['💸', 'Share the costs', 'Add what each person spends. The app works out everyone\'s share; they pay the organiser by UPI (QR code) — TripArro never holds the money.'],
 ];
