@@ -269,7 +269,6 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
     setBusy(null);
   };
   const state = text(b, 'state');
-  const stTone: Tone = state === 'request' ? 'butter' : state === 'checked_in' ? 'mint' : state === 'cancelled' ? 'rose' : state === 'checked_out' ? 'lavender' : 'sky';
   const pet = text(b, 'kind') === 'pet';
   const who = pet ? `${int(b, 'pets')} pet${int(b, 'pets') === 1 ? '' : 's'}` : `${int(b, 'guests')} guest${int(b, 'guests') === 1 ? '' : 's'}`;
   const acts = strings(b, 'actions');
@@ -279,45 +278,56 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
   const ota = text(b, 'kind') === 'ota';   // Airbnb, Booking.com… reservation (imported calendar)
   const dIn = parseIso(str(b, 'check_in') || '');
   const staying = state !== 'cancelled' && (str(b, 'group') === 'now' || state === 'checked_in' || bool(b, 'staying_now'));   // guest in the house now: green
+  // one colour theme per booking: staying green, request amber, OTA in the platform's colour, cancelled grey, done violet, else blue
+  const th: CardTheme = staying ? THEMES.staying : state === 'cancelled' ? THEMES.cancelled : state === 'request' ? THEMES.request
+    : state === 'checked_out' ? THEMES.done : ota ? { ...THEMES.ota, grad: [str(b, 'platform_color') || '#FF5A5F', shade(str(b, 'platform_color') || '#FF5A5F')] } : THEMES.upcoming;
+  const nights = int(b, 'nights');
   return (
-    <View style={{ borderRadius: 22, backgroundColor: staying ? STAY_GREEN.card : '#FFFFFF', borderWidth: staying ? 1.5 : 1, borderColor: staying ? STAY_GREEN.line : '#F3E6E1', overflow: 'hidden', elevation: 2, shadowColor: staying ? STAY_GREEN.ink : '#D93338', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
-      {staying ? <View style={{ height: 4, backgroundColor: STAY_GREEN.ink }} /> : null}
-      <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ padding: 14, backgroundColor: pressed ? '#FFF8F6' : 'transparent' })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {/* the date, like a ticket stub */}
-          <View style={{ width: 62, borderRadius: 18, overflow: 'hidden', backgroundColor: staying ? STAY_GREEN.ink : ota ? (str(b, 'platform_color') || '#FF5A5F') : PASTEL[stTone][1], alignItems: 'center', paddingVertical: 8 }}>
-            <Txt k="labelSmall" color="rgba(255,255,255,0.85)">{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }) : ''}</Txt>
-            <Txt style={{ fontSize: 24, lineHeight: 28, fontFamily: Fonts.bold }} color="#fff">{dIn ? dIn.getDate() : '–'}</Txt>
-            <Txt k="labelSmall" color="#fff">{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }) : ''}</Txt>
-          </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
+    <View style={{ borderRadius: 24, backgroundColor: '#fff', overflow: 'hidden', elevation: 3, shadowColor: th.grad[1], shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+      <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
+        <View style={{ flexDirection: 'row' }}>
+          {/* the date, like a colourful ticket stub */}
+          <LinearGradient colors={th.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 74, alignItems: 'center', justifyContent: 'center', paddingVertical: 14 }}>
+            <Txt k="labelSmall" bold color="rgba(255,255,255,0.9)">{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase() : ''}</Txt>
+            <Txt style={{ fontSize: 30, lineHeight: 34, fontFamily: Fonts.bold }} color="#fff">{dIn ? dIn.getDate() : '–'}</Txt>
+            <Txt k="labelMedium" bold color="#fff">{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }) : ''}</Txt>
+            {!obj(b, 'hourly') && nights ? <View style={{ marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.25)', paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff">🌙 {nights}</Txt></View> : null}
+            {/* ticket notches */}
+            <View style={{ position: 'absolute', right: -7, top: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff' }} />
+            <View style={{ position: 'absolute', right: -7, bottom: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff' }} />
+          </LinearGradient>
+          <View style={{ flex: 1, minWidth: 0, padding: 13, backgroundColor: th.soft }}>
             <View style={st.row}>
               <Txt k="titleMedium" numberOfLines={1} style={{ flex: 1 }}>{text(b, 'guest')}</Txt>
-              <View style={{ borderRadius: 50, backgroundColor: staying ? STAY_GREEN.ink : ota ? '#F4F1FF' : PASTEL[stTone][0], paddingHorizontal: 9, paddingVertical: 3, marginLeft: 6 }}><Txt k="labelSmall" color={staying ? '#fff' : ota ? '#4B3BA8' : PASTEL[stTone][1]} numberOfLines={1}>{staying && ota ? `${text(b, 'platform')} · Staying now` : text(b, 'state_label')}</Txt></View>
+              <View style={{ borderRadius: 50, backgroundColor: th.grad[0], paddingHorizontal: 10, paddingVertical: 3, marginLeft: 6 }}>
+                <Txt k="labelSmall" bold color="#fff" numberOfLines={1}>{staying && ota ? `${text(b, 'platform')} · Staying` : text(b, 'state_label')}</Txt>
+              </View>
             </View>
-            <Txt k="labelMedium" color={Brand.Muted} numberOfLines={1}>{ota ? '🔗 ' : '🏡 '}{text(b, 'listing')}</Txt>
-            {obj(b, 'hourly')
-              ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>⏱️ {text(obj(b, 'hourly'), 'label')}</Txt>
-              : <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }} numberOfLines={1}>📅 {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))} · 🌙 {int(b, 'nights')}{int(b, 'guests') ? ` · ${pet ? '🐾' : '👥'} ${who}` : ''}{str(b, 'arrival_time') ? ` · 🕑 ${str(b, 'arrival_time')}` : ''}</Txt>}
+            <Txt k="labelMedium" color={th.ink} numberOfLines={1} style={{ marginTop: 2 }}>{ota ? '🔗 ' : pet ? '🐾 ' : '🏡 '}{text(b, 'listing')}</Txt>
+            <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
+              {obj(b, 'hourly')
+                ? <Chip bg="#FFF1D6" fg="#8A5300">⏱️ {text(obj(b, 'hourly'), 'label')}</Chip>
+                : <Chip bg="#E9EEFF" fg="#3046A8">📅 {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Chip>}
+              {int(b, 'guests') ? <Chip bg="#FFE8F1" fg="#A3245E">{pet ? '🐾' : '👥'} {who}</Chip> : null}
+              {str(b, 'arrival_time') ? <Chip bg="#FFF4D9" fg="#8A5A00">🕑 {str(b, 'arrival_time')}</Chip> : null}
+            </View>
             <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
               {ota ? (
-                <View style={{ borderRadius: 50, backgroundColor: '#F4F1FF', paddingHorizontal: 9, paddingVertical: 3 }}><Txt k="labelSmall" color="#4B3BA8">{text(b, 'ref')}{str(b, 'phone_last4') ? ` · 📞 ••${str(b, 'phone_last4')}` : ''}</Txt></View>
+                <>
+                  <Chip bg="#EFEBFF" fg="#4B3BA8">#{text(b, 'ref')}{str(b, 'phone_last4') ? ` · 📞 ••${str(b, 'phone_last4')}` : ''}</Chip>
+                  {num(b, 'payout') ? <Chip bg="#DDF7EA" fg="#0B6B3A" bold>💰 {money(num(b, 'payout'))}</Chip> : null}
+                </>
               ) : (
-                <View style={[st.row, { borderRadius: 50, backgroundColor: due ? PASTEL.butter[0] : PASTEL.mint[0], paddingHorizontal: 9, paddingVertical: 3 }]}>
-                  <Txt k="labelSmall" color={due ? PASTEL.butter[1] : PASTEL.mint[1]}>{due ? 'Due ' : 'Guest pays '}</Txt>
-                  <Txt k="labelMedium" bold color={due ? PASTEL.butter[1] : PASTEL.mint[1]}>{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
-                </View>
+                <Chip bg={due ? '#FFE9C7' : '#DDF7EA'} fg={due ? '#8A4B00' : '#0B6B3A'} bold>{due ? '⏳ Due ' : '💰 '}{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
               )}
-              {!ota && b.gst !== undefined ? <GstTag b={b} light small /> : null}
-              {ota && num(b, 'payout') ? <Txt k="labelSmall" color={Brand.TealDark}>Payout {money(num(b, 'payout'))}</Txt> : null}
+              {!ota && (num(b, 'gst') || 0) > 0 ? <GstTag b={b} small /> : null}
             </View>
+            {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.8)', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
           </View>
-          <Icon name="chevron-right" size={20} color={Brand.Muted} style={{ alignSelf: 'center' }} />
         </View>
-        {str(b, 'requests') ? <View style={{ marginTop: 10, borderRadius: 14, backgroundColor: '#F8F5F2', padding: 10 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
       </Pressable>
       {acts.length || phone ? (
-        <View style={[st.row, { gap: 8, paddingHorizontal: 14, paddingBottom: 14 }]}>
+        <View style={[st.row, { gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: '#F2ECEA' }]}>
           {phone ? <Press onPress={() => dial(phone)} accessibilityLabel={`Call ${text(b, 'guest')}`} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: Brand.TealSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="call" color={Brand.TealDark} /></Press> : null}
           {acts.map((a) => {
             const idCheckin = a === 'check_in' && text(b, 'kind') === 'stay';   // stays: with the guest's ID (camera or photo)
@@ -338,6 +348,26 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
         actions={[['Cancel', () => setBalance(false)], ['Yes, received — check out', () => { setBalance(false); run('check_out', { collected: true }); }]]} />
     </View>
   );
+}
+
+type CardTheme = { grad: [string, string]; soft: string; ink: string };
+const THEMES: Record<string, CardTheme> = {
+  staying: { grad: ['#16A865', '#0B7A48'], soft: '#F0FBF5', ink: '#0B6B3A' },
+  request: { grad: ['#FFB238', '#F07C00'], soft: '#FFF8EC', ink: '#8A4B00' },
+  upcoming: { grad: ['#5B7CFF', '#7B4DFF'], soft: '#F4F5FF', ink: '#3046A8' },
+  ota: { grad: ['#FF5A5F', '#C8353A'], soft: '#FFF5F5', ink: '#9B2328' },
+  done: { grad: ['#A16BFF', '#6E45D8'], soft: '#F8F4FF', ink: '#5A35B8' },
+  cancelled: { grad: ['#A3A8B3', '#7B8190'], soft: '#F6F6F8', ink: '#5B616E' },
+};
+/** A darker shade of a colour, for the gradient's end. */
+function shade(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return hex;
+  const n = parseInt(m[1], 16), f = (v: number) => Math.max(0, Math.round(v * 0.72));
+  return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+/** A small coloured pill. */
+function Chip({ bg, fg, bold, children }: { bg: string; fg: string; bold?: boolean; children: React.ReactNode }) {
+  return <View style={{ borderRadius: 50, backgroundColor: bg, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k={bold ? 'labelMedium' : 'labelSmall'} bold={bold} color={fg} numberOfLines={1}>{children}</Txt></View>;
 }
 
 /** Staying guests are shown in green. */
@@ -522,17 +552,13 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
   );
 }
 
-/** GST on a booking: a sun-yellow tag with the amount, or a clear "No GST". */
-function GstTag({ b, light, small }: { b: J; light?: boolean; small?: boolean }) {
+/** GST on a booking: a sun-yellow tag with the amount (nothing when there is no GST). */
+function GstTag({ b, small }: { b: J; light?: boolean; small?: boolean }) {
   const g = num(b, 'gst') || 0, r = num(b, 'gst_rate');
-  const byHost = ['host', 'admin', 'owner'].includes(text(b, 'source'));
-  return g > 0 ? (
+  if (g <= 0) return null;   // no GST: nothing shown
+  return (
     <View style={[st.row, { alignSelf: 'flex-start', gap: 5, marginTop: small ? 0 : 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: small ? 8 : 10, paddingVertical: small ? 3 : 4 }]}>
       <Txt style={{ fontSize: 12 }}>🧾</Txt><Txt k="labelMedium" bold color="#3A2900">Includes GST {money(g)}{r ? ` (${r}%)` : ''}</Txt>
-    </View>
-  ) : (
-    <View style={[st.row, { alignSelf: 'flex-start', gap: 5, marginTop: small ? 0 : 8, borderRadius: 50, backgroundColor: light ? '#E8F6EF' : 'rgba(255,255,255,0.92)', borderWidth: light ? 1 : 0, borderColor: '#BFE6D2', paddingHorizontal: 10, paddingVertical: 4 }]}>
-      <Txt style={{ fontSize: 12 }}>🚫</Txt><Txt k="labelMedium" bold color="#0B6B3A">No GST{byHost ? ' · pay at property' : ''}</Txt>
     </View>
   );
 }
