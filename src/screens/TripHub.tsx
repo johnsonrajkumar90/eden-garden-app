@@ -26,7 +26,8 @@ import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
 import { UpiAppPicker } from '../ui/upi';
-import { DayHeader, HeroButton, TabHero, TripMapPanel } from './TripMap';
+import { TripMapPanel } from './TripMap';
+import { DayHeader, HeroButton, KIND_LOOK, TabHero } from './TripUi';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -340,11 +341,6 @@ const PLAN_KINDS: [string, string, string, [string, string], string, string][] =
   ['note', '📝', 'Notes', ['#FF6FA5', '#D63C7B'], '#FFF1F6', '#A3245E'],
 ];
 
-/** Each kind on the plan: emoji, short name, colour and soft background. */
-const KIND_LOOK: Record<string, [string, string, string, string]> = {
-  booking: ['🏡', 'Stay', '#12A150', '#E8F8EF'], ticket: ['🎫', 'Ticket', '#7B4DFF', '#F1ECFF'], plan: ['🧭', 'Trip plan', '#1A8BD6', '#E8F4FE'],
-  place: ['📍', 'Place', '#E2453C', '#FFEDEA'], todo: ['✅', 'To-do', '#E58A00', '#FFF5E1'], note: ['📝', 'Note', '#D63C7B', '#FFEEF5'],
-};
 
 /**
  * The trip's plan: a red summary card (how many days and things, the kinds, the checklist), day chips to show one
@@ -676,112 +672,210 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
     setScanning(false);
   };
   const cats = objs(ex, 'by_category');
-  const palette = ['#D7192A', '#FFC72C', '#5CC29A', '#8C9BF2', '#FF8A7A', '#7CC8F0', '#B9A8A0'];
   const settle = objs(ex, 'settle');
   const members = objs(g, 'members');
+  const people = objs(ex, 'people');
   const list = objs(ex, 'items');
   const amt = parseFloat(amount) || 0;
+  const catLook = (v: string): [string, string] => EXP_LOOK[v] || EXP_LOOK.other;
+  const section = (title: string, sub?: string) => (
+    <View style={{ marginTop: 18, marginBottom: 8 }}>
+      <Txt k="titleMedium">{title}</Txt>
+      {sub ? <Txt k="bodySmall" color={Brand.InkSoft}>{sub}</Txt> : null}
+    </View>
+  );
   return (
     <View>
-      <Txt k="titleLarge">Trip expenses</Txt>
-      <LinearGradient colors={['#C8242B', '#E8474B', '#FF8A5C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { marginTop: 10, borderRadius: 22, padding: 18, overflow: 'hidden' }]}>
-        <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
-        <View style={{ flex: 1 }}>
-          <Txt k="labelMedium" color="#FFE3E1">Spent so far</Txt>
-          <Text style={{ color: '#fff', fontSize: 30, fontFamily: Fonts.b }}>{money(num(ex, 'total') || 0)}</Text>
-          <Txt k="labelSmall" color="#FFE3E1">{int(ex, 'count')} expenses</Txt>
+      {/* the total */}
+      <TabHero colors={['#2BB673', '#119A5B', '#0A6E45']} emoji="💸" title="Trip expenses" sub={`${int(ex, 'count')} ${int(ex, 'count') === 1 ? 'expense' : 'expenses'} · split equally between ${members.length}`}>
+        <View style={[st.row, { marginTop: 14, alignItems: 'flex-end' }]}>
+          <View style={{ flex: 1 }}>
+            <Txt k="labelMedium" color="rgba(255,255,255,0.88)">Spent so far</Txt>
+            <Text style={{ color: '#fff', fontSize: 32, lineHeight: 38, fontFamily: Fonts.b }}>{money(num(ex, 'total') || 0)}</Text>
+          </View>
+          <View style={{ borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 8, alignItems: 'flex-end' }}>
+            <Txt k="labelSmall" color="rgba(255,255,255,0.9)">Each person</Txt>
+            <Text style={{ color: '#fff', fontSize: 18, lineHeight: 24, fontFamily: Fonts.b }}>{money(num(ex, 'per_person') || 0)}</Text>
+          </View>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Txt k="labelMedium" color="#FFE3E1">Each person</Txt>
-          <Text style={{ color: '#fff', fontSize: 20, fontFamily: Fonts.b }}>{money(num(ex, 'per_person') || 0)}</Text>
-        </View>
-      </LinearGradient>
+        {cats.length ? (
+          <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', marginTop: 14, backgroundColor: 'rgba(255,255,255,0.25)' }}>
+            {cats.map((c, i) => (int(c, 'pct') > 0 ? <View key={i} style={{ flex: int(c, 'pct'), backgroundColor: catLook(text(c, 'value'))[1], borderRightWidth: 2, borderRightColor: '#119A5B' }} /> : null))}
+          </View>
+        ) : null}
+      </TabHero>
       {cats.length ? (
-        <>
-          <Gap />
-          <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' }}>{cats.map((c, i) => (int(c, 'pct') > 0 ? <View key={i} style={{ flex: int(c, 'pct'), backgroundColor: palette[i % palette.length] }} /> : null))}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
           {cats.map((c, i) => (
-            <View key={i} style={[st.row, { marginTop: 6 }]}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: palette[i % palette.length] }} />
-              <Txt style={{ flex: 1, marginLeft: 8 }}>{text(c, 'label')}</Txt>
-              <Txt color={Brand.InkSoft}>{money(num(c, 'amount'))} · {int(c, 'pct')}%</Txt>
+            <View key={i} style={[st.row, { width: '48.5%', borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 10 }]}>
+              <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: catLook(text(c, 'value'))[1] + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 17, lineHeight: 22 }}>{catLook(text(c, 'value'))[0]}</Txt></View>
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Txt k="labelMedium" color={Brand.InkSoft} numberOfLines={1}>{text(c, 'label')} · {int(c, 'pct')}%</Txt>
+                <Txt k="titleSmall">{money(num(c, 'amount'))}</Txt>
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {/* add an expense */}
+      {section('Add an expense')}
+      <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 14 }}>
+        {/* scan a receipt: the amount, shop and items fill in by themselves */}
+        <View style={[st.row, { borderRadius: 18, backgroundColor: '#F1FAF5', padding: 10 }]}>
+          <Pressable disabled={scanning || !str(scan, 'receipt_url')} onPress={() => setViewing(str(scan, 'receipt_url'))} style={{ width: 48, height: 48, borderRadius: 14, overflow: 'hidden' }}>
+            <LinearGradient colors={['#2BB673', '#0A6E45']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              {str(scan, 'receipt_url') ? <Image source={{ uri: str(scan, 'receipt_url')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel="Receipt" /> : <Icon name="receipt-long" color="#fff" />}
+              {scanning ? <ActivityIndicator color="#fff" /> : null}
+            </LinearGradient>
+          </Pressable>
+          <View style={{ flex: 1, paddingLeft: 10 }}>
+            <Txt k="titleSmall">{scanning ? 'Reading the receipt…' : scan ? 'Receipt added' : 'Scan a receipt'}</Txt>
+            <Txt k="labelSmall" color={Brand.InkSoft}>{scan ? 'Change anything below before adding.' : 'Amount, shop and items fill in by themselves.'}</Txt>
+          </View>
+          <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('camera'); if (p) readReceipt(p); }} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Scan with the camera"><Icon name="photo-camera" size={20} color="#0A6E45" /></Pressable>
+          <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('album'); if (p) readReceipt(p); }} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }} accessibilityLabel="Choose a receipt photo"><Icon name="add-photo-alternate" size={20} color="#0A6E45" /></Pressable>
+        </View>
+        {scanMsg ? <Txt k="labelSmall" color={scan ? Brand.InkSoft : Brand.Matte} style={{ marginTop: 6 }}>{scanMsg}</Txt> : null}
+        {lines.length ? (
+          <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FAF7F5', paddingHorizontal: 12, paddingVertical: 6 }}>
+            <Txt k="labelMedium" color={Brand.InkSoft} style={{ paddingVertical: 4 }}>Items on the receipt</Txt>
+            {lines.map(([n, a2], i) => (
+              <View key={i} style={st.row}>
+                <Txt numberOfLines={1} style={{ flex: 1 }}>{n}</Txt><Txt>{money(a2)}</Txt>
+                <Pressable onPress={() => setLines((x) => x.filter((_, j) => j !== i))} style={{ padding: 6 }} accessibilityLabel={`Remove ${n}`}><Icon name="close" size={16} color={Brand.Muted} /></Pressable>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        <Gap h={10} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Field label="Amount (₹)" value={amount} onChange={(v) => setAmount(v.replace(/[^\d.]/g, '').slice(0, 10))} keyboard="decimal-pad" style={{ flex: 1 }} />
+          <Field label="For what" value={note} onChange={(v) => setNote(v.slice(0, 160))} style={{ flex: 1.4 }} />
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
+          {objs(ex, 'categories').map((c) => {
+            const on = cat === text(c, 'value'); const [e2, col] = catLook(text(c, 'value'));
+            return <Pressable key={text(c, 'value')} onPress={() => setCat(text(c, 'value'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? col : '#F6F1EF', paddingHorizontal: 11, paddingVertical: 7 }]}><Txt k="labelLarge">{e2}</Txt><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft} style={{ marginLeft: 4 }}>{text(c, 'label')}</Txt></Pressable>;
+          })}
+        </ScrollView>
+        {members.length > 1 ? (
+          <>
+            <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginTop: 12 }}>Paid by</Txt>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 6 }}>
+              {members.map((m) => {
+                const on = payer === int(m, 'id');
+                return (
+                  <Pressable key={int(m, 'id')} onPress={() => setPayer(int(m, 'id'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? Brand.Ink : '#F6F1EF', paddingLeft: 4, paddingRight: 12, paddingVertical: 4 }]}>
+                    <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? '#fff' : '#FFE1DA', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color={Brand.Ink}>{text(m, 'initial')}</Txt></View>
+                    <Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft} style={{ marginLeft: 6 }}>{bool(m, 'you') ? 'You' : text(m, 'name').split(' ')[0]}</Txt>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </>
+        ) : null}
+        <Gap h={12} />
+        <PrimaryButton text={amt > 0 ? `Add ${money(amt)}` : 'Add expense'} icon="add" disabled={amt <= 0} onPress={() => {
+          const b: Record<string, any> = { amount: amt, category: cat, note, paid_by: payer };
+          if (scan) { b.receipt = text(scan, 'receipt'); if (str(scan, 'merchant')) b.merchant = str(scan, 'merchant'); if (str(scan, 'date')) b.day = str(scan, 'date'); b.items = JSON.stringify(lines.map(([n, x]) => ({ name: n, amount: x }))); }
+          add(b); setAmount(''); setNote(''); setScan(null); setLines([]); setScanMsg(null);
+        }} />
+      </View>
+
+      {/* who paid what, and who pays whom */}
+      {people.length > 1 && (num(ex, 'total') || 0) > 0 ? (
+        <>
+          {section('Balances', 'What each person paid against their share.')}
+          <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', paddingHorizontal: 14, paddingVertical: 6 }}>
+            {people.map((pp, i) => {
+              const bal = num(pp, 'balance') || 0;
+              return (
+                <View key={int(pp, 'id')} style={[st.row, { paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: '#F4ECE8' }]}>
+                  <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: bool(pp, 'you') ? '#0E9F6E' : '#FFE1DA', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelMedium" bold color={bool(pp, 'you') ? '#fff' : Brand.Blue}>{text(pp, 'name').charAt(0)}</Txt></View>
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <Txt k="titleSmall">{bool(pp, 'you') ? 'You' : text(pp, 'name')}</Txt>
+                    <Txt k="labelSmall" color={Brand.Muted}>Paid {money(num(pp, 'paid') || 0)}</Txt>
+                  </View>
+                  <View style={{ borderRadius: 50, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: Math.abs(bal) < 1 ? '#F3F1F0' : bal > 0 ? '#E3F6EC' : '#FFEDEA' }}>
+                    <Txt k="labelMedium" bold color={Math.abs(bal) < 1 ? Brand.InkSoft : bal > 0 ? '#0A7A4B' : Brand.Danger}>{Math.abs(bal) < 1 ? 'Settled' : bal > 0 ? `Gets ${money(bal)}` : `Owes ${money(-bal)}`}</Txt>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+      {settle.length ? (
+        <>
+          {section('Settle up', str(ex, 'upi') ? 'Everyone pays the person who made the trip, who pays back anyone owed.' : 'Everyone\'s share is the same; pay each other however you like (UPI, cash).')}
+          {settle.map((x, i) => (
+            <View key={i} style={[st.row, { borderRadius: 18, backgroundColor: bool(x, 'you_pay') ? '#FFF1EE' : '#F6FBF8', borderWidth: 1, borderColor: bool(x, 'you_pay') ? '#F6CFC8' : '#D7EFE3', padding: 12, marginBottom: 8 }]}>
+              <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={1}>{bool(x, 'you_pay') ? 'You' : text(x, 'from').split(' ')[0]}</Txt>
+              <Icon name="arrow-forward" size={18} color={Brand.Muted} />
+              <Txt k="titleSmall" style={{ flex: 1, marginLeft: 8 }} numberOfLines={1}>{bool(x, 'you_get') ? 'You' : text(x, 'to').split(' ')[0]}</Txt>
+              <Txt k="titleSmall" color={bool(x, 'you_pay') ? Brand.Danger : '#0A7A4B'}>{money(num(x, 'amount'))}</Txt>
             </View>
           ))}
         </>
       ) : null}
+
       {/* UPI: only the person who made the trip collects — everyone else sees their UPI ID and QR code and pays them */}
-      <View style={{ marginTop: 14, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#F3E6E1', backgroundColor: '#FFFFFF' }}>
-        <LinearGradient colors={['#0E9F6E', '#13B07D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Txt k="labelMedium" color="#D9FBEA">Pay the trip organiser by UPI</Txt>
-          <Txt k="titleMedium" color="#fff">{owner ? 'You collect for this trip' : text(ex, 'organiser', 'The organiser')}</Txt>
-        </LinearGradient>
-        <View style={{ padding: 14 }}>
-          {str(ex, 'upi') && !(owner && editUpi) ? (
-            <>
-              <View style={{ alignItems: 'center' }}>
-                <View style={{ borderRadius: 18, borderWidth: 1, borderColor: '#EDE5E1', padding: 10, backgroundColor: '#fff' }}>
-                  <QrCode value={pay ? text(pay, 'link') : text(ex, 'upi_link')} size={190} />
-                </View>
-                <Txt k="titleSmall" style={{ marginTop: 8 }} selectable>{str(ex, 'upi')}</Txt>
-                <Txt k="labelSmall" color={Brand.Muted}>{pay ? `Scan to pay ${money(num(pay, 'amount'))} — Google Pay, PhonePe, Paytm, any UPI app` : owner ? 'Travellers scan this to pay you their share' : 'Scan with any UPI app to pay the organiser'}</Txt>
+      {section('Pay by UPI', owner ? 'You collect for this trip.' : `Pay ${text(ex, 'organiser', 'the organiser')}, who made the trip.`)}
+      <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 14 }}>
+        {str(ex, 'upi') && !(owner && editUpi) ? (
+          <>
+            <View style={st.row}>
+              <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#EDE5E1', padding: 6, backgroundColor: '#fff' }}>
+                <QrCode value={pay ? text(pay, 'link') : text(ex, 'upi_link')} size={128} />
               </View>
-              {!owner && !pay ? (
-                <View style={{ marginTop: 12 }}>
-                  {/* on this same phone a QR can't be scanned: open the UPI app straight away, with the organiser's UPI ID (and the amount) filled in */}
-                  <UpiAppPicker link={text(ex, 'upi_link')} onFail={setUpiMsg} />
-                  <View style={[st.row, { justifyContent: 'center', marginTop: 6 }]}>
-                    <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { padding: 8 }]} accessibilityRole="button">
-                      <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
-                    </Pressable>
-                  </View>
-                  {upiMsg ? <Txt k="labelSmall" color={Brand.InkSoft} center>{upiMsg}</Txt> : null}
-                </View>
-              ) : null}
-              {pay ? (
-                <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF6D6', padding: 12 }}>
-                  <Txt k="titleSmall">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
-                  <Gap h={8} />
-                  <UpiAppPicker link={text(pay, 'link')} onOpened={() => { setUpiMsg(null); setTimeout(() => setPaidAsk('upi'), 1200); }} onFail={(m) => { setPaidAsk(null); setUpiMsg(m); }} />
-                  <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { alignSelf: 'center', padding: 6 }]} accessibilityRole="button">
-                    <Icon name="content-copy" size={16} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue} style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
-                  </Pressable>
-                  {upiMsg ? <Txt k="labelSmall" color={Brand.InkSoft} center>{upiMsg}</Txt> : null}
-                  <Pressable onPress={() => setPaidAsk('cash')} style={{ alignSelf: 'center', padding: 8, marginTop: 2 }}><Txt k="labelLarge" color={Brand.Blue}>I paid in cash</Txt></Pressable>
-                </View>
-              ) : !owner ? <Txt k="bodySmall" color={Brand.TealDark} center style={{ marginTop: 10 }}>✓ You don't owe anything right now.</Txt> : null}
-              {owner ? <Pressable onPress={() => { setUpi(str(ex, 'upi') || ''); setEditUpi(true); }} style={{ alignSelf: 'center', padding: 8, marginTop: 4 }}><Txt k="labelLarge" color={Brand.Blue}>Change my UPI ID</Txt></Pressable> : null}
-              <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 4 }}>The money goes straight from the UPI app to {owner ? 'you' : text(ex, 'organiser', 'the organiser')} — TripArro never holds it.</Txt>
-            </>
-          ) : owner ? (
-            <>
-              <Txt k="titleSmall">Add your UPI ID</Txt>
-              <Txt k="bodySmall" color={Brand.InkSoft}>Only you (you made the trip) add a UPI ID. Everyone else sees it with a QR code and pays you their share.</Txt>
-              <Gap h={8} />
-              <Field label="Your UPI ID" value={upi} onChange={(v) => setUpi(v.trim().slice(0, 80))} placeholder="name@okicici" autoCapitalize="none" />
-              <Gap h={8} />
-              <PrimaryButton text="Save UPI ID" onPress={() => { act(`trip-groups/${id}`, { upi_id: upi }); setEditUpi(false); }} />
-            </>
-          ) : (
-            <Txt k="bodySmall" color={Brand.InkSoft}>{text(ex, 'organiser', 'The organiser')} hasn't added a UPI ID yet. When they do, a QR code shows here to pay your share.</Txt>
-          )}
-        </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Txt k="labelSmall" color={Brand.Muted}>UPI ID</Txt>
+                <Txt k="titleSmall" selectable numberOfLines={2}>{str(ex, 'upi')}</Txt>
+                <Txt k="labelSmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>{pay ? `Scan to pay ${money(num(pay, 'amount'))} with any UPI app` : owner ? 'Travellers scan this to pay you their share' : 'Scan with any UPI app to pay the organiser'}</Txt>
+                <Pressable onPress={() => { copyText(str(ex, 'upi') || ''); setUpiMsg('UPI ID copied — paste it in any UPI app.'); }} style={[st.row, { marginTop: 6, alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#F1FAF5', paddingHorizontal: 10, paddingVertical: 6 }]} accessibilityRole="button">
+                  <Icon name="content-copy" size={15} color="#0A6E45" /><Txt k="labelMedium" bold color="#0A6E45" style={{ marginLeft: 4 }}>Copy UPI ID</Txt>
+                </Pressable>
+              </View>
+            </View>
+            {!owner && !pay ? (
+              <View style={{ marginTop: 12 }}>
+                {/* on this same phone a QR can't be scanned: open the UPI app straight away, with the organiser's UPI ID (and the amount) filled in */}
+                <UpiAppPicker link={text(ex, 'upi_link')} onFail={setUpiMsg} />
+              </View>
+            ) : null}
+            {pay ? (
+              <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF6D6', padding: 12 }}>
+                <Txt k="titleSmall">You owe {text(pay, 'to')} {money(num(pay, 'amount'))}</Txt>
+                <Gap h={8} />
+                <UpiAppPicker link={text(pay, 'link')} onOpened={() => { setUpiMsg(null); setTimeout(() => setPaidAsk('upi'), 1200); }} onFail={(m) => { setPaidAsk(null); setUpiMsg(m); }} />
+                <Pressable onPress={() => setPaidAsk('cash')} style={{ alignSelf: 'center', padding: 8, marginTop: 2 }}><Txt k="labelLarge" color={Brand.Blue}>I paid in cash</Txt></Pressable>
+              </View>
+            ) : !owner ? <Txt k="bodySmall" color={Brand.TealDark} center style={{ marginTop: 10 }}>✓ You don't owe anything right now.</Txt> : null}
+            {upiMsg ? <Txt k="labelSmall" color={Brand.InkSoft} center style={{ marginTop: 6 }}>{upiMsg}</Txt> : null}
+            {owner ? <Pressable onPress={() => { setUpi(str(ex, 'upi') || ''); setEditUpi(true); }} style={{ alignSelf: 'center', padding: 8, marginTop: 4 }}><Txt k="labelLarge" color={Brand.Blue}>Change my UPI ID</Txt></Pressable> : null}
+            <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 4 }}>The money goes straight from the UPI app to {owner ? 'you' : text(ex, 'organiser', 'the organiser')} — TripArro never holds it.</Txt>
+          </>
+        ) : owner ? (
+          <>
+            <Txt k="titleSmall">Add your UPI ID</Txt>
+            <Txt k="bodySmall" color={Brand.InkSoft}>Only you (you made the trip) add a UPI ID. Everyone else sees it with a QR code and pays you their share.</Txt>
+            <Gap h={8} />
+            <Field label="Your UPI ID" value={upi} onChange={(v) => setUpi(v.trim().slice(0, 80))} placeholder="name@okicici" autoCapitalize="none" />
+            <Gap h={8} />
+            <PrimaryButton text="Save UPI ID" onPress={() => { act(`trip-groups/${id}`, { upi_id: upi }); setEditUpi(false); }} />
+          </>
+        ) : (
+          <Txt k="bodySmall" color={Brand.InkSoft}>{text(ex, 'organiser', 'The organiser')} hasn't added a UPI ID yet. When they do, a QR code shows here to pay your share.</Txt>
+        )}
       </View>
-      {settle.length ? (
-        <>
-          <Gap h={14} />
-          <Txt k="titleMedium">Settle up</Txt>
-          {settle.map((s, i) => <Txt key={i} color={bool(s, 'you_pay') ? Brand.Blue : Brand.Ink} style={{ marginTop: 4 }}>{bool(s, 'you_pay') ? 'You' : text(s, 'from')} pay{bool(s, 'you_pay') ? '' : 's'} {bool(s, 'you_get') ? 'you' : text(s, 'to')} {money(num(s, 'amount'))}</Txt>)}
-          <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>{str(ex, 'upi') ? 'Everyone pays the person who made the trip, who pays back anyone owed.' : 'Everyone\'s share is the same; pay each other however you like (UPI, cash).'}</Txt>
-        </>
-      ) : null}
       {objs(ex, 'payments').length ? (
         <>
-          <Gap h={14} />
-          <Txt k="titleMedium">Payments</Txt>
+          {section('Payments made')}
           {objs(ex, 'payments').map((p) => (
-            <View key={int(p, 'id')} style={[st.row, { marginTop: 6 }]}>
-              <Icon name="check-circle" size={18} color={Brand.Teal} />
-              <Txt style={{ flex: 1, marginLeft: 8 }}>{text(p, 'from')} paid {text(p, 'to')} {money(num(p, 'amount'))} · {text(p, 'method')}</Txt>
+            <View key={int(p, 'id')} style={[st.row, { borderRadius: 16, backgroundColor: '#F6FBF8', padding: 10, marginBottom: 6 }]}>
+              <Icon name="check-circle" size={20} color={Brand.Teal} />
+              <Txt style={{ flex: 1, marginLeft: 8 }}>{text(p, 'from')} paid {text(p, 'to')} <Txt bold>{money(num(p, 'amount'))}</Txt> · {text(p, 'method')}</Txt>
               {bool(p, 'can_delete') ? <Pressable onPress={() => act(`trip-groups/${id}/settlements/${int(p, 'id')}/delete`)} style={{ padding: 6 }} accessibilityLabel="Remove this payment"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
             </View>
           ))}
@@ -792,76 +886,26 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
         actions={[['Not yet', () => setPaidAsk(null)], ['Yes, mark paid', () => { const m = paidAsk; setPaidAsk(null); act(`trip-groups/${id}/settle`, { amount: num(pay, 'amount'), method: m }); }]]} />
       <Dialog open={delAsk !== null} onClose={() => setDelAsk(null)} title="Delete this expense?" text="It is removed for everyone and the shares are worked out again."
         actions={[['Cancel', () => setDelAsk(null)], ['Delete', () => { const e = delAsk!; setDelAsk(null); del(e); }, Brand.Danger]]} />
-      <Gap h={16} />
-      <Txt k="titleMedium">Add an expense</Txt>
-      {/* scan a receipt: the amount, shop and items fill in by themselves */}
-      <LinearGradient colors={['#FFF1EE', '#FFF8E8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { marginTop: 8, borderRadius: 20, borderWidth: 1, borderColor: '#D7192A22', padding: 12 }]}>
-        <Pressable disabled={scanning || !str(scan, 'receipt_url')} onPress={() => setViewing(str(scan, 'receipt_url'))} style={{ width: 52, height: 52, borderRadius: 14, overflow: 'hidden' }}>
-          <LinearGradient colors={['#B3122A', '#FF8A3D']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            {str(scan, 'receipt_url') ? <Image source={{ uri: str(scan, 'receipt_url')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel="Receipt" /> : <Icon name="receipt" color="#fff" />}
-            {scanning ? <ActivityIndicator color="#fff" /> : null}
-          </LinearGradient>
-        </Pressable>
-        <View style={{ flex: 1, paddingLeft: 12 }}>
-          <Txt k="titleSmall" bold>{scanning ? 'Reading the receipt…' : scan ? 'Receipt added' : 'Scan a receipt'}</Txt>
-          <Txt k="labelSmall" color={Brand.InkSoft}>{scan ? 'Change anything below before adding.' : 'Amount, shop and items fill in by themselves.'}</Txt>
-        </View>
-        <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('camera'); if (p) readReceipt(p); }} style={{ padding: 10 }} accessibilityLabel="Scan with the camera"><Icon name="photo-camera" color={Brand.Matte} /></Pressable>
-        <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('album'); if (p) readReceipt(p); }} style={{ padding: 10 }} accessibilityLabel="Choose a receipt photo"><Icon name="add-photo-alternate" color={Brand.Matte} /></Pressable>
-      </LinearGradient>
-      {scanMsg ? <Txt k="labelSmall" color={scan ? Brand.InkSoft : Brand.Matte} style={{ marginTop: 6 }}>{scanMsg}</Txt> : null}
-      {lines.length ? (
-        <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 12, paddingVertical: 6 }}>
-          <Txt k="labelMedium" color={Brand.InkSoft} style={{ paddingVertical: 4 }}>Items on the receipt</Txt>
-          {lines.map(([n, a], i) => (
-            <View key={i} style={st.row}>
-              <Txt numberOfLines={1} style={{ flex: 1 }}>{n}</Txt><Txt>{money(a)}</Txt>
-              <Pressable onPress={() => setLines((x) => x.filter((_, j) => j !== i))} style={{ padding: 6 }} accessibilityLabel={`Remove ${n}`}><Icon name="close" size={16} color={Brand.Muted} /></Pressable>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      <Gap h={8} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Field label="Amount (₹)" value={amount} onChange={(v) => setAmount(v.replace(/[^\d.]/g, '').slice(0, 10))} keyboard="decimal-pad" style={{ flex: 1 }} />
-        <Field label="For what" value={note} onChange={(v) => setNote(v.slice(0, 160))} style={{ flex: 1.4 }} />
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 8 }}>
-        {objs(ex, 'categories').map((c) => <Pressable key={text(c, 'value')} onPress={() => setCat(text(c, 'value'))} style={{ borderRadius: 50, backgroundColor: cat === text(c, 'value') ? Brand.Blue : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === text(c, 'value') ? '#fff' : Brand.InkSoft}>{text(c, 'label')}</Txt></Pressable>)}
-      </ScrollView>
-      {members.length > 1 ? (
-        <>
-          <Txt k="labelMedium" style={{ marginTop: 10 }}>Paid by</Txt>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 4 }}>
-            {members.map((m) => <Pressable key={int(m, 'id')} onPress={() => setPayer(int(m, 'id'))} style={{ borderRadius: 50, backgroundColor: payer === int(m, 'id') ? Brand.Ink : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={payer === int(m, 'id') ? '#fff' : Brand.InkSoft}>{bool(m, 'you') ? 'You' : text(m, 'name')}</Txt></Pressable>)}
-          </ScrollView>
-        </>
-      ) : null}
-      <Gap h={10} />
-      <PrimaryButton text="Add expense" disabled={amt <= 0} onPress={() => {
-        const b: Record<string, any> = { amount: amt, category: cat, note, paid_by: payer };
-        if (scan) { b.receipt = text(scan, 'receipt'); if (str(scan, 'merchant')) b.merchant = str(scan, 'merchant'); if (str(scan, 'date')) b.day = str(scan, 'date'); b.items = JSON.stringify(lines.map(([n, x]) => ({ name: n, amount: x }))); }
-        add(b); setAmount(''); setNote(''); setScan(null); setLines([]); setScanMsg(null);
-      }} />
+
+      {/* every expense */}
       {list.length ? (
         <>
-          <Gap h={16} />
-          <Txt k="titleMedium">All expenses</Txt>
-          {!owner ? <Txt k="labelSmall" color={Brand.Muted}>Only the person who made the trip can delete expenses.</Txt> : null}
+          {section('All expenses', !owner ? 'Only the person who made the trip can delete expenses.' : undefined)}
           {list.map((e) => {
-            const el = objs(e, 'lines'); const eid = int(e, 'id');
+            const el = objs(e, 'lines'); const eid = int(e, 'id'); const [e2, col] = catLook(text(e, 'category'));
             return (
-              <Pressable key={eid} disabled={!el.length} onPress={() => setOpen(open === eid ? null : eid)} style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 12 }}>
+              <Pressable key={eid} disabled={!el.length} onPress={() => setOpen(open === eid ? null : eid)} style={{ marginBottom: 8, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 12 }}>
                 <View style={st.row}>
-                  {str(e, 'receipt') ? <Pressable onPress={() => setViewing(str(e, 'receipt'))}><Image source={{ uri: str(e, 'receipt')! }} style={{ width: 44, height: 44, borderRadius: 10, marginRight: 10, backgroundColor: Brand.Sky }} contentFit="cover" accessibilityLabel="Receipt" /></Pressable> : null}
-                  <View style={{ flex: 1 }}>
-                    <Txt k="titleSmall">{text(e, 'note') || str(e, 'merchant') || text(e, 'category_label')}</Txt>
-                    <Txt k="labelSmall" color={Brand.Muted}>{text(e, 'category_label')} · {niceDay(str(e, 'day'))} · paid by {text(e, 'paid_by')}{el.length ? ` · ${el.length} items` : ''}</Txt>
+                  {str(e, 'receipt') ? <Pressable onPress={() => setViewing(str(e, 'receipt'))}><Image source={{ uri: str(e, 'receipt')! }} style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: Brand.Sky }} contentFit="cover" accessibilityLabel="Receipt" /></Pressable>
+                    : <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: col + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 19, lineHeight: 24 }}>{e2}</Txt></View>}
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <Txt k="titleSmall" numberOfLines={1}>{text(e, 'note') || str(e, 'merchant') || text(e, 'category_label')}</Txt>
+                    <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{niceDay(str(e, 'day'))} · paid by {text(e, 'paid_by')}{el.length ? ` · ${el.length} items ${open === eid ? '▴' : '▾'}` : ''}</Txt>
                   </View>
                   <Txt k="titleSmall">{money(num(e, 'amount'))}</Txt>
-                  {bool(e, 'can_delete') ? <Pressable onPress={() => setDelAsk(eid)} style={{ padding: 6 }} accessibilityLabel="Delete"><Icon name="delete-outline" size={18} color={Brand.Muted} /></Pressable> : null}
+                  {bool(e, 'can_delete') ? <Pressable onPress={() => setDelAsk(eid)} style={{ padding: 6, marginLeft: 2 }} accessibilityLabel="Delete"><Icon name="delete-outline" size={18} color={Brand.Muted} /></Pressable> : null}
                 </View>
-                {open === eid ? el.map((l, i) => <View key={i} style={[st.row, { marginTop: 4 }]}><Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{text(l, 'name')}</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{money(num(l, 'amount'))}</Txt></View>) : null}
+                {open === eid ? <View style={{ marginTop: 8, marginLeft: 52, borderRadius: 12, backgroundColor: '#FAF7F5', padding: 8 }}>{el.map((l, i) => <View key={i} style={st.row}><Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{text(l, 'name')}</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{money(num(l, 'amount'))}</Txt></View>)}</View> : null}
               </Pressable>
             );
           })}
@@ -877,26 +921,59 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
   );
 }
 
+/** Each expense category: emoji and colour. */
+const EXP_LOOK: Record<string, [string, string]> = {
+  stay: ['🏡', '#12A150'], travel: ['🚆', '#1A8BD6'], food: ['🍽️', '#F0723D'], tickets: ['🎟️', '#7B4DFF'], shopping: ['🛍️', '#D94C8A'], fun: ['🎉', '#E5A100'], other: ['💼', '#8A7F7A'],
+};
+
 function ChecklistSheet({ g, add, toggle, del }: { g: J; add: (t: string) => void; toggle: (id: number) => void; del: (id: number) => void }) {
   const [t, setT] = useState('');
   const todos = objs(g, 'items').filter((x) => text(x, 'kind') === 'todo');
+  const done = todos.filter((x) => bool(x, 'done'));
+  const left = todos.filter((x) => !bool(x, 'done'));
+  const pct = todos.length ? Math.round((done.length / todos.length) * 100) : 0;
+  const submit = () => { if (t.trim()) { add(t.trim()); setT(''); } };
+  const row = (it: J) => {
+    const on = bool(it, 'done');
+    return (
+      <Pressable key={int(it, 'id')} onPress={() => toggle(int(it, 'id'))} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+        style={({ pressed }) => [st.row, { borderRadius: 18, backgroundColor: on ? '#FBF8F6' : pressed ? '#FFF8EC' : '#fff', borderWidth: 1, borderColor: on ? '#F1ECE9' : '#F3E4CF', padding: 12, marginBottom: 8 }]}>
+        <View style={{ width: 28, height: 28, borderRadius: 10, borderWidth: 2, borderColor: on ? '#E58A00' : '#E9C88F', backgroundColor: on ? '#E58A00' : '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          {on ? <Icon name="check" size={18} color="#fff" /> : null}
+        </View>
+        <View style={{ flex: 1, paddingLeft: 12 }}>
+          <Txt k="bodyLarge" color={on ? Brand.Muted : Brand.Ink} style={on ? { textDecorationLine: 'line-through' } : undefined}>{text(it, 'title')}</Txt>
+          <Txt k="labelSmall" color={Brand.Muted}>{bool(it, 'mine') ? 'You' : text(it, 'by')}{str(it, 'day') ? ' · ' + niceDay(str(it, 'day')) : ''}</Txt>
+        </View>
+        {bool(it, 'can_delete') ? <Pressable onPress={() => del(int(it, 'id'))} hitSlop={6} style={{ padding: 6 }} accessibilityLabel={'Delete ' + text(it, 'title')}><Icon name="delete-outline" size={20} color={Brand.Muted} /></Pressable> : null}
+      </Pressable>
+    );
+  };
   return (
-    <SheetList title="Trip checklist" sub={`${todos.filter((x) => bool(x, 'done')).length} of ${todos.length} done — everyone in the trip can tick things off`}>
-      {todos.map((it) => (
-        <Pressable key={int(it, 'id')} onPress={() => toggle(int(it, 'id'))} style={[st.row, { paddingVertical: 8 }]}>
-          <Icon name={bool(it, 'done') ? 'task-alt' : 'add'} color={bool(it, 'done') ? Brand.Teal : Brand.Muted} />
-          <View style={{ flex: 1, paddingLeft: 10 }}>
-            <Txt k="bodyLarge" style={bool(it, 'done') ? { textDecorationLine: 'line-through' } : undefined}>{text(it, 'title')}</Txt>
-            <Txt k="labelSmall" color={Brand.Muted}>by {text(it, 'by')}</Txt>
+    <View>
+      <TabHero colors={['#FFC24A', '#F29A12', '#D97706']} emoji="✅" title="Trip checklist" sub={todos.length ? `${done.length} of ${todos.length} done · everyone in the trip can tick things off` : 'What needs doing before and during the trip.'}>
+        {todos.length ? (
+          <View style={[st.row, { marginTop: 14 }]}>
+            <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.32)', overflow: 'hidden' }}>
+              <View style={{ width: `${pct}%`, height: 10, borderRadius: 5, backgroundColor: '#fff' }} />
+            </View>
+            <Txt k="labelLarge" bold color="#fff" style={{ marginLeft: 10 }}>{pct}%</Txt>
           </View>
-          {bool(it, 'can_delete') ? <Pressable onPress={() => del(int(it, 'id'))} style={{ padding: 8 }} accessibilityLabel="Delete"><Icon name="delete-outline" color={Brand.Muted} /></Pressable> : null}
+        ) : null}
+      </TabHero>
+      <View style={[st.row, { marginTop: 14, marginBottom: 6 }]}>
+        <Field label="Add to the checklist" value={t} onChange={(v) => setT(v.slice(0, 160))} placeholder="Pack sweaters, book a cab…" style={{ flex: 1 }} onSubmit={submit} />
+        <Pressable onPress={submit} disabled={!t.trim()} accessibilityRole="button" accessibilityLabel="Add"
+          style={{ width: 50, height: 50, borderRadius: 25, marginLeft: 8, backgroundColor: t.trim() ? '#E58A00' : '#F1E3CC', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="add" size={26} color="#fff" />
         </Pressable>
-      ))}
-      <View style={st.row}>
-        <Field label="Add to the checklist" value={t} onChange={(v) => setT(v.slice(0, 160))} placeholder="Pack sweaters, book a cab…" style={{ flex: 1 }} onSubmit={() => { if (t.trim()) { add(t.trim()); setT(''); } }} />
-        <Pressable onPress={() => { if (t.trim()) { add(t.trim()); setT(''); } }} style={{ padding: 12 }} accessibilityLabel="Add"><Icon name="add" color={Brand.Blue} /></Pressable>
       </View>
-    </SheetList>
+      {left.length ? <Txt k="labelLarge" color={Brand.InkSoft} style={{ marginTop: 10, marginBottom: 8 }}>To do · {left.length}</Txt> : null}
+      {left.map(row)}
+      {done.length ? <Txt k="labelLarge" color={Brand.InkSoft} style={{ marginTop: 10, marginBottom: 8 }}>Done · {done.length}</Txt> : null}
+      {done.map(row)}
+      {!todos.length ? <Txt color={Brand.InkSoft} center style={{ marginTop: 12 }}>Nothing on the list yet — add the first thing above.</Txt> : null}
+    </View>
   );
 }
 
