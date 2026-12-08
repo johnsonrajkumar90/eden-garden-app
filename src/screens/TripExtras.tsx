@@ -247,7 +247,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
                   </View>
                   <View style={{ flex: 1, paddingHorizontal: 10 }}>
                     <Txt k="titleSmall" numberOfLines={1}>{text(s, 'title')}</Txt>
-                    <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{text(s, 'category')}</Txt>
+                    <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
                     {km !== null ? (
                       <View style={[st.row, { alignSelf: 'flex-start', marginTop: 3, borderRadius: 50, backgroundColor: '#E7F7EE', paddingHorizontal: 8, paddingVertical: 2 }]}>
                         <Icon name="near-me" size={12} color="#0E8A4F" /><Txt k="labelSmall" bold color="#0E8A4F" style={{ marginLeft: 3 }}>{kmText(km)} away</Txt>

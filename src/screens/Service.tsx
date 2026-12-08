@@ -80,7 +80,7 @@ export default function ServiceScreen() {
       <PhotoViewer urls={photos} index={viewer} onClose={() => setViewer(null)} />
       <View style={{ padding: 16 }}>
         <Appear><View style={[st.row, { gap: 8 }]}>
-          <View style={{ borderRadius: 50, backgroundColor: '#FFF1EE', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color={Brand.Blue}>{text(s, 'category')}</Txt></View>
+          <View style={{ borderRadius: 50, backgroundColor: '#FFF1EE', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color={Brand.Blue}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt></View>
           {num(s, 'rating') !== null ? <Stars rating={num(s, 'rating')} /> : null}
           {str(s, 'order_url') ? <OrderBadge /> : null}
         </View></Appear>
@@ -202,7 +202,7 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
         {str(s, 'order_url') ? <View style={{ position: 'absolute', left: 8, bottom: 8 }}><OrderBadge solid /></View> : null}
       </View>
       <View style={{ padding: 10 }}>
-        <Txt k="labelSmall" color={Brand.Blue}>{text(s, 'category')}</Txt>
+        <Txt k="labelSmall" color={Brand.Blue}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
         <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
         <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(s, 'location')}{num(s, 'from_price') !== null ? ' · from ' + money(num(s, 'from_price')) : ''}</Txt>
       </View>
@@ -359,7 +359,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={st.row}>
-            <Txt k="labelSmall" bold color={Brand.Blue} style={{ flex: 1 }} numberOfLines={1}>{text(s, 'category')}</Txt>
+            <Txt k="labelSmall" bold color={Brand.Blue} style={{ flex: 1 }} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
             {num(s, 'rating') !== null ? <View style={st.row}><Icon name="star" size={14} color="#F2B01E" /><Txt k="labelSmall" bold> {num(s, 'rating')}</Txt></View> : null}
           </View>
           <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
