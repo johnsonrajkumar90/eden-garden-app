@@ -405,7 +405,12 @@ function PinInput({ v, set, label }: { v: V; set: (k: string, x: string) => void
     } catch { setNote('Could not read your location — try again outdoors.'); }
     setBusy(false);
   };
-  return <View><Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt><Gap h={6} /><PinRow v={v} busy={busy} onPress={here} note={note} /></View>;
+  return (
+    <View>
+      <Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt><Gap h={6} /><PinRow v={v} busy={busy} onPress={here} note={note} />
+      {(v.google_maps_url || '').trim() ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>You added a Google Maps link — the service page shows the place from the link. Your location is used only when there is no link.</Txt> : null}
+    </View>
+  );
 }
 
 /** Bedrooms (beds in each, attached bathroom) and common bathrooms — keeps bedrooms / bathrooms in step. */
