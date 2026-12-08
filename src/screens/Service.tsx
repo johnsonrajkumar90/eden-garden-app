@@ -16,7 +16,7 @@ import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
-import { openMaps } from '../ui/sheets';
+import { Dialog, openMaps } from '../ui/sheets';
 import { WebMap } from '../ui/webmap';
 import { Nav, intParam, useParams } from '../nav';
 import * as Loc from '../core/location';
@@ -89,6 +89,7 @@ export default function ServiceScreen() {
           <Icon name="place" size={16} color={Brand.Blue} /><Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}> {[str(s, 'address'), text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
         </Appear>
         {num(s, 'from_price') !== null ? <Appear index={3}><Txt k="titleMedium" color={Brand.Blue} style={{ marginTop: 8 }}>From {money(num(s, 'from_price'))}</Txt></Appear> : null}
+        <Appear index={3}><AddToTripButton serviceId={id} title={text(s, 'title')} /></Appear>
 
         {str(s, 'order_url') ? (
           <Appear index={4} style={{ marginTop: 14 }}>
@@ -229,6 +230,82 @@ function ContactCard({ c, title }: { c: Record<string, string>; title: string })
   );
 }
 
+/** "Add to a group trip": the traveller picks one of their group trips and the service goes into its favourite places. */
+export function AddToTripButton({ serviceId, title, compact }: { serviceId: number; title: string; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {compact ? (
+        <Pressable onPress={() => setOpen(true)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Add ${title} to a group trip`}
+          style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 19, backgroundColor: pressed ? '#FFE1DA' : '#FFF1EE', alignItems: 'center', justifyContent: 'center', marginLeft: 6 })}>
+          <Icon name="group-add" size={20} color={Brand.Blue} />
+        </Pressable>
+      ) : (
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Add ${title} to a group trip`}
+          style={({ pressed }) => [st.row, { alignSelf: 'flex-start', marginTop: 12, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: pressed ? '#FFE1DA' : '#FFF1EE', borderWidth: 1, borderColor: '#F6CFC8' }]}>
+          <Icon name="group-add" size={18} color={Brand.Blue} /><Txt k="labelLarge" bold color={Brand.Blue} style={{ marginLeft: 6 }}>Add to a group trip</Txt>
+        </Pressable>
+      )}
+      {open ? <AddToTripDialog serviceId={serviceId} title={title} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+function AddToTripDialog({ serviceId, title, onClose }: { serviceId: number; title: string; onClose: () => void }) {
+  const session = useSession();
+  const signedIn = !!session?.user;
+  const l = useLoader(async () => (signedIn ? objs(await Api.get('trip-groups'), 'items') : []), [signedIn]);
+  const [state, setState] = useState<Record<number, 'adding' | 'added' | string>>({});
+  const add = async (gid: number) => {
+    setState((x) => ({ ...x, [gid]: 'adding' }));
+    try { await Api.post(`trip-groups/${gid}/items`, { kind: 'fav', title, category: 'service', service_id: serviceId }); setState((x) => ({ ...x, [gid]: 'added' })); }
+    catch (e) { setState((x) => ({ ...x, [gid]: errorText(e) })); }
+  };
+  const groups = (l.data || []).filter((g) => !bool(g, 'ended'));
+  return (
+    <Dialog open onClose={onClose} title="Add to a group trip" actions={[['Done', onClose]]}>
+      <ScrollView style={{ maxHeight: 420 }}>
+        <Txt k="bodySmall" color={Brand.InkSoft}>{title} goes into the trip's Favourite places, for everyone in the trip. Tick it there to put it on the trip's map.</Txt>
+        <Gap h={10} />
+        {!signedIn ? (
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <Txt color={Brand.InkSoft} center>Sign in to add services to your group trips.</Txt>
+            <Gap h={10} />
+            <PrimaryButton text="Sign in" icon="login" onPress={() => { onClose(); Nav.navigate('login'); }} />
+          </View>
+        ) : !l.data && l.loading ? <Loading /> : !groups.length ? (
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <Txt color={Brand.InkSoft} center>You're not in a group trip yet.</Txt>
+            <Gap h={10} />
+            <OutlineButton text="Make a group trip" icon="group-add" onPress={() => { onClose(); Nav.navigate('groups'); }} />
+          </View>
+        ) : groups.map((g) => {
+          const gid = int(g, 'id'); const st8 = state[gid];
+          const done = st8 === 'added';
+          return (
+            <View key={gid}>
+              <Pressable onPress={() => (!st8 || (st8 !== 'adding' && !done) ? add(gid) : undefined)} disabled={st8 === 'adding' || done} accessibilityRole="button" accessibilityState={{ selected: done }}
+                style={({ pressed }) => [st.row, { marginVertical: 4, borderRadius: 18, borderWidth: 1.5, borderColor: done ? '#BFE8D6' : '#F1E6E2', backgroundColor: done ? '#F0FAF5' : pressed ? '#FFF6F3' : '#fff', padding: 10 }]}>
+                <View style={{ width: 46, height: 46, borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFEDEA', alignItems: 'center', justifyContent: 'center' }}>
+                  {str(g, 'cover') ? <Image source={{ uri: str(g, 'cover')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="groups" color={Brand.Blue} />}
+                </View>
+                <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                  <Txt k="titleSmall" numberOfLines={1}>{text(g, 'title')}</Txt>
+                  <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[text(g, 'destination'), text(g, 'dates'), int(g, 'members') ? `${int(g, 'members')} people` : ''].filter(Boolean).join(' · ')}</Txt>
+                </View>
+                <View style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: done ? '#0E9F6E' : Brand.Blue }]}>
+                  <Icon name={done ? 'check' : 'add'} size={15} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ marginLeft: 3 }}>{done ? 'Added' : st8 === 'adding' ? '…' : 'Add'}</Txt>
+                </View>
+              </Pressable>
+              {st8 && st8 !== 'adding' && st8 !== 'added' ? <Txt k="labelSmall" color="#C8172C" style={{ marginLeft: 6, marginBottom: 4 }}>{st8}</Txt> : null}
+            </View>
+          );
+        })}
+      </ScrollView>
+    </Dialog>
+  );
+}
+
 /** No plan: the guest asks for a call back (the provider gets the request; TripArro keeps the number private). */
 function EnquiryCard({ id, provider }: { id: number; provider: string | null }) {
   const session = useSession();
@@ -242,16 +319,42 @@ function EnquiryCard({ id, provider }: { id: number; provider: string | null }) 
     catch (e: any) { setErr(errorText(e)); setErrors((e && e.errors) || {}); }
     setBusy(false);
   };
+  const quick = ['Is it available on my dates?', 'What is the price?', 'Pickup needed', 'For a group'];
+  const addQuick = (q: string) => setMsg((m) => (m.includes(q) ? m : (m.trim() ? m.trim() + (/[.?!]$/.test(m.trim()) ? ' ' : '. ') : '') + q).slice(0, 1000));
   return (
-    <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E6E1', padding: 14 }}>
-      <Txt k="titleSmall">Ask {provider || 'the provider'} to call you</Txt>
-      <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginBottom: 8 }}>Tell them your dates and what you need — they call you back, usually within a few hours.</Txt>
-      <Field label="Your name" value={name} onChange={setName} error={str(errors, 'name')} maxLength={100} />
-      <Field label="Mobile number" value={phone} onChange={setPhone} error={str(errors, 'phone')} keyboard="phone-pad" maxLength={15} />
-      <Field label="Email" value={email} onChange={setEmail} error={str(errors, 'email')} keyboard="email-address" autoCapitalize="none" />
-      <Field label="Message (optional)" value={msg} onChange={setMsg} lines={3} maxLength={1000} placeholder="e.g. Cab from Coimbatore airport on 12 Dec, 4 people" />
-      {err ? <Txt k="labelSmall" color={Brand.Matte} style={{ marginBottom: 6 }}>{err}</Txt> : null}
-      <PrimaryButton text="Request a call back" icon="phone-callback" loading={busy} onPress={send} />
+    <View style={{ borderRadius: 26, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E6E1', padding: 16, shadowColor: '#D93338', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 }}>
+      <View style={st.row}>
+        <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: '#FFEDEA', alignItems: 'center', justifyContent: 'center' }}><Icon name="phone-callback" color={Brand.Blue} /></View>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Txt k="titleMedium">Ask {provider || 'the provider'}</Txt>
+          <Txt k="bodySmall" color={Brand.InkSoft}>They call you back, usually within a few hours.</Txt>
+        </View>
+      </View>
+      <View style={{ gap: 12, marginTop: 16 }}>
+        <Field label="Your name" value={name} onChange={setName} error={str(errors, 'name')} maxLength={100} autoCapitalize="words" />
+        <Field label="Mobile number" value={phone} onChange={(v) => setPhone(v.replace(/[^\d+ ]/g, ''))} error={str(errors, 'phone')} keyboard="phone-pad" maxLength={15} placeholder="98765 43210" />
+        <Field label="Email" value={email} onChange={setEmail} error={str(errors, 'email')} keyboard="email-address" autoCapitalize="none" />
+        <View>
+          <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 6, marginLeft: 2 }}>What do you need?</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+            {quick.map((q) => {
+              const on = msg.includes(q);
+              return (
+                <Pressable key={q} onPress={() => addQuick(q)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: on ? '#FFEDEA' : pressed ? '#F6EFEC' : '#FAF6F4', borderWidth: 1, borderColor: on ? '#F6C2B9' : '#EFE6E0' }]}>
+                  <Icon name={on ? 'check' : 'add'} size={14} color={on ? Brand.Blue : Brand.InkSoft} /><Txt k="labelMedium" color={on ? Brand.Blue : Brand.InkSoft} style={{ marginLeft: 3 }}>{q}</Txt>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Field label="Message (optional)" value={msg} onChange={setMsg} lines={4} maxLength={1000} placeholder="Your dates, how many people, where" />
+        </View>
+      </View>
+      {err ? <Txt k="labelSmall" color="#C8172C" style={{ marginTop: 10 }}>{err}</Txt> : null}
+      <PrimaryButton text="Request a call back" icon="phone-callback" loading={busy} onPress={send} style={{ marginTop: 16 }} />
+      <View style={[st.row, { justifyContent: 'center', marginTop: 10 }]}>
+        <Icon name="lock" size={13} color={Brand.Muted} /><Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 4 }}>Only {provider || 'the provider'} sees your number.</Txt>
+      </View>
     </View>
   );
 }
@@ -349,6 +452,7 @@ function ServicesHeader({ q, setQ, near, setNear, go, nearMe, locating, here }: 
 /** One service in the directory: photo, name, category, distance, place, rating — and quick Call / WhatsApp / Directions. */
 function ServiceRow({ s, index }: { s: J; index: number }) {
   const phone = str(s, 'phone'); const wa = str(s, 'whatsapp');
+  const [trip, setTrip] = useState(false);
   return (
     <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E6E1', marginBottom: 12, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', padding: 10 }}>
@@ -378,8 +482,10 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         {phone ? <Quick icon="call" label="Call" onPress={() => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})} /> : null}
         {wa ? <Quick icon="chat" label="WhatsApp" color="#1FA855" onPress={() => Linking.openURL(waLink(wa)).catch(() => {})} /> : null}
         {str(s, 'directions') ? <Quick icon="directions" label="Directions" onPress={() => Linking.openURL(str(s, 'directions')!).catch(() => {})} /> : null}
+        <Quick icon="group-add" label="Add to trip" onPress={() => setTrip(true)} />
         <Quick icon="chevron-right" label="Details" onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} />
       </View>
+      {trip ? <AddToTripDialog serviceId={int(s, 'id')} title={text(s, 'title')} onClose={() => setTrip(false)} /> : null}
     </Press>
   );
 }

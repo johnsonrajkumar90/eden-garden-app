@@ -18,9 +18,19 @@ import { TabHero } from './TripUi';
 
 const TYPES: Record<string, [string, string, string, string]> = {   // label, emoji, colour, soft
   break: ['Break', '☕', '#B7791F', '#FFF4DE'], meal: ['Meal', '🍽️', '#E2453C', '#FFEDEA'], fuel: ['Fuel', '⛽', '#1A8BD6', '#E8F4FE'],
-  ev: ['EV charging', '🔌', '#12A150', '#E8F8EF'], sight: ['Sightseeing', '📸', '#7B4DFF', '#F1ECFF'],
+  ev: ['EV charging', '🔌', '#12A150', '#E8F8EF'], sight: ['Sightseeing', '📸', '#7B4DFF', '#F1ECFF'], own: ['My stop', '📍', '#0E7490', '#E0F4F8'],
 };
-const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev: 40, sight: 30 };
+const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev: 40, sight: 30, own: 30 };
+const BREAKY = /caf|coffee|\btea\b|chai|bakery|bakes|cake|juice|sweet|dessert|ice ?cream|snack/i;
+
+/** Where a place is on the drive: km from the start along the road, and how far off the road (like the website's trip_locate). */
+function locateOnRoute(points: number[][], lat: number, lng: number): { km: number; off: number } {
+  const R = 6371; const rad = (d: number) => (d * Math.PI) / 180;
+  const dist = (a: number[], b: number[]) => { const x = Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); };
+  let cum = 0; let best = { km: 0, off: 1e9 };
+  points.forEach((pt, i) => { if (i) cum += dist(points[i - 1], pt); const d = dist(pt, [lat, lng]); if (d < best.off) best = { km: cum, off: d }; });
+  return { km: Math.round(best.km * 10) / 10, off: Math.round(best.off * 10) / 10 };
+}
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const clock = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -102,6 +112,20 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   const [every, setEvery] = useState(120);
   const [meals, setMeals] = useState(true);
   const [veg, setVeg] = useState(false);
+  const [onlyTa, setOnlyTa] = useState(true);              // meals, breaks and sights only at TripArro services
+  const [allCats, setAllCats] = useState<string[]>([]);    // TripArro service categories
+  const [breakCats, setBreakCats] = useState<string[]>([]); // the ones the breaks are at
+  const [customs, setCustoms] = useState<Record<string, J>>({});   // the traveller's own places
+  const [ownEdit, setOwnEdit] = useState<string | null>(null);     // own place being changed
+  useEffect(() => {
+    let alive = true;
+    Api.get('experiences', {}).then((r) => {
+      if (!alive) return;
+      const cs = arr<string>(r, 'categories').map(String);
+      setAllCats(cs); setBreakCats(cs.filter((c) => BREAKY.test(c)));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   // the plan and the traveller's changes
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -118,15 +142,15 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
     if (!from || !to) { setErr(!from ? 'Choose where the drive starts.' : 'Choose where you are going.'); return; }
     setBusy(true); setErr(null);
     try {
-      const r = await Api.post(`trip-groups/${id}/ai-plan`, { from, to, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, vehicle, range_km: parseInt(range, 10) || 0, battery_pct: battery, break_every: every, meals: meals ? 1 : 0, veg: veg ? 1 : 0 });
+      const r = await Api.post(`trip-groups/${id}/ai-plan`, { from, to, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, vehicle, range_km: parseInt(range, 10) || 0, battery_pct: battery, break_every: every, meals: meals ? 1 : 0, veg: veg ? 1 : 0, only_triparro: onlyTa ? 1 : 0, break_cats: breakCats.join(',') });
       const p = obj(r, 'plan');
       setPlan(p); setStops(objs(p, 'stops').map((s) => ({ cid: text(s, 'cid'), type: text(s, 'type'), minutes: int(s, 'minutes'), why: text(s, 'why') })));
-      setTitle(`${from.name} → ${to.name}`); setSwap(null); setAdding(null);
+      setTitle(`${from.name} → ${to.name}`); setSwap(null); setAdding(null); setCustoms({}); setOwnEdit(null);
     } catch (e) { setErr(errorText(e)); }
     setBusy(false);
   };
 
-  const cands = useMemo(() => { const m: Record<string, J> = {}; objs(plan, 'candidates').forEach((c) => { m[text(c, 'cid')] = c; }); return m; }, [plan]);
+  const cands = useMemo(() => { const m: Record<string, J> = { ...customs }; objs(plan, 'candidates').forEach((c) => { m[text(c, 'cid')] = c; }); return m; }, [plan, customs]);
   const route = obj(plan, 'route') || {};
   const routeKm = num(route, 'km') || 1; const routeMin = int(route, 'minutes');
   // the clock, worked out again on every change: driving time by km, plus the time at the stops before
@@ -142,6 +166,16 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   }, [stops, cands, depart, routeKm, routeMin]);
   const stopMin = timed.reduce((a, s) => a + s.minutes, 0);
   const arrive = new Date(depart.getTime() + (routeMin + stopMin) * 60000);
+  const points = arr<number[]>(route, 'points');
+  /** The traveller's own place on the drive: kept as a stop of the kind they chose. */
+  const putOwn = (cid: string | null, spot: Spot, name: string, type: string) => {
+    const at = points.length ? locateOnRoute(points, spot.lat, spot.lng) : { km: 0, off: 0 };
+    const id2 = cid || `u${Date.now()}`;
+    setCustoms((m) => ({ ...m, [id2]: { cid: id2, type: 'own', types: ['own', 'break', 'meal', 'sight'], name: name || spot.name, lat: spot.lat, lng: spot.lng, km: at.km, off_km: at.off, source: 'You', custom: true } }));
+    if (cid) setStops((xs) => xs.map((x) => (x.cid === cid ? { ...x, type } : x)));
+    else setStops((xs) => [...xs, { cid: id2, type, minutes: DEFAULT_MIN[type] || 30, why: 'Added by you' }]);
+    setAdding(null); setOwnEdit(null);
+  };
   const setStop = (cid: string, f: (s: Stop) => Stop) => setStops((xs) => xs.map((s) => (s.cid === cid ? f(s) : s)));
   const near = (type: string, km: number, exclude: Set<string>) => Object.values(cands)
     .filter((c) => (type === 'break' ? ['break', 'meal', 'sight'] : type === 'meal' ? ['meal'] : [type]).some((k) => kinds(c).includes(k)) && !exclude.has(text(c, 'cid'))
@@ -153,7 +187,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
     if (!plan) return;
     setSaving(true); setErr(null);
     try {
-      const nd = await Api.post(`trip-groups/${id}/ai-plan/save`, { token: text(plan, 'token'), title, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, stops: JSON.stringify(timed.map((s) => ({ cid: s.cid, type: s.type, minutes: s.minutes, why: s.why }))) });
+      const nd = await Api.post(`trip-groups/${id}/ai-plan/save`, { token: text(plan, 'token'), title, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, stops: JSON.stringify(timed.map((s) => ({ cid: s.cid, type: s.type, minutes: s.minutes, why: s.why, ...(bool(s.c, 'custom') ? { custom: { name: text(s.c, 'name'), lat: num(s.c, 'lat'), lng: num(s.c, 'lng') } } : {}) }))) });
       onSaved(nd);
     } catch (e) { setErr(errorText(e)); }
     setSaving(false);
@@ -205,14 +239,24 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       ) : null}
       <Txt k="titleSmall" style={{ marginTop: 14 }}>A break every</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>{[60, 90, 120, 180].map((m) => <Chip key={m} label={hm(m)} on={every === m} color="#B7791F" onPress={() => setEvery(m)} />)}</View>
+      {allCats.length ? (
+        <>
+          <Txt k="titleSmall" style={{ marginTop: 14 }}>Take breaks at</Txt>
+          <Txt k="labelSmall" color={Brand.Muted}>TripArro services in these categories, along your road</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {allCats.map((c) => { const on = breakCats.includes(c); return <Chip key={c} icon={on ? 'check' : undefined} label={c} on={on} color="#B7791F" onPress={() => setBreakCats((xs) => (on ? xs.filter((x) => x !== c) : [...xs, c]))} />; })}
+          </View>
+        </>
+      ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+        <Chip icon="verified" label="Only TripArro services" on={onlyTa} color="#C8172C" onPress={() => setOnlyTa(!onlyTa)} />
         <Chip icon="restaurant" label="Stop for meals" on={meals} color={Brand.Blue} onPress={() => setMeals(!meals)} />
         <Chip icon="eco" label="Vegetarian" on={veg} color="#12A150" onPress={() => setVeg(!veg)} />
       </View>
       {err ? <><Gap h={10} /><Notice text={err} tone="bad" /></> : null}
       <Gap h={16} />
       <PrimaryButton text={busy ? 'Planning your day…' : 'Plan my day'} icon="auto-awesome" loading={busy} disabled={busy || !from || !to} onPress={make} />
-      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>Every stop is a real place from OpenStreetMap, Open Charge Map or TripArro. You can change everything before you keep it.</Txt>
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>{onlyTa ? 'Meals and breaks at TripArro services between your start and end; fuel and EV charging from the map.' : 'Real places only: TripArro services, OpenStreetMap and Open Charge Map.'} You can change everything, and add your own places, before you keep it.</Txt>
     </View>
   );
 
@@ -239,20 +283,21 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
         return (
           <View key={s.cid}>
             <AddHere onPress={() => { setAdding(adding === i ? null : i); setSwap(null); }} open={adding === i} />
-            {adding === i ? <AddPicker type={addType} setType={setAddType} list={near(addType, i === 0 ? timed[0].km / 2 : (timed[i - 1].km + s.km) / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} /> : null}
+            {adding === i ? <AddPicker type={addType} setType={setAddType} list={near(addType, i === 0 ? timed[0].km / 2 : (timed[i - 1].km + s.km) / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} onOwn={(sp, nm, ty) => putOwn(null, sp, nm, ty)} /> : null}
             <TimelineRow time={clock(s.arrive)} dot={[emoji, col, soft]} title={text(s.c, 'name')} last={false}
               sub={`${label} · ${fromLast} km ${i ? 'after the last stop' : 'from the start'}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ' · on the road'}${what ? ` · ${what}` : ''}`}
-              badge={bool(s.c, 'triparro') ? 'TripArro service' : undefined} why={s.why || undefined}>
+              badge={bool(s.c, 'triparro') ? 'TripArro service' : bool(s.c, 'custom') ? 'Your place' : undefined} why={s.why || undefined}>
               <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
                 <View style={[st.row, { borderRadius: 50, backgroundColor: soft }]}>
                   <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.max(5, x.minutes - 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes less"><Icon name="remove" size={16} color={col} /></Pressable>
                   <Txt k="labelMedium" bold color={col}>{hm(s.minutes)}</Txt>
                   <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.min(240, x.minutes + 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes more"><Icon name="add" size={16} color={col} /></Pressable>
                 </View>
-                <SmallBtn icon="swap-horiz" label="Change" onPress={() => { setSwap(swap === i ? null : i); setAdding(null); }} />
+                <SmallBtn icon="swap-horiz" label="Change" onPress={() => { if (bool(s.c, 'custom')) setOwnEdit(ownEdit === s.cid ? null : s.cid); else setSwap(swap === i ? null : i); setAdding(null); }} />
                 <SmallBtn icon="directions" label="Map" onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(s.c, 'lat') ?? ''},${num(s.c, 'lng') ?? ''}`)} />
                 <SmallBtn icon="close" label="Remove" onPress={() => setStops((xs) => xs.filter((x) => x.cid !== s.cid))} />
               </View>
+              {ownEdit === s.cid ? <OwnPlaceForm initial={{ name: text(s.c, 'name'), lat: num(s.c, 'lat') || 0, lng: num(s.c, 'lng') || 0 }} type={s.type} button="Save changes" onDone={(sp, nm, ty) => putOwn(s.cid, sp, nm, ty)} /> : null}
               {swap === i ? (
                 <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FAF7F5', padding: 8 }}>
                   <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 4 }}>Other places for {label.toLowerCase()} near km {Math.round(s.km)} — TripArro services first</Txt>
@@ -271,7 +316,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
         );
       })}
       <AddHere onPress={() => { setAdding(adding === timed.length ? null : timed.length); setSwap(null); }} open={adding === timed.length} />
-      {adding === timed.length ? <AddPicker type={addType} setType={setAddType} list={near(addType, timed.length ? (timed[timed.length - 1].km + routeKm) / 2 : routeKm / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} /> : null}
+      {adding === timed.length ? <AddPicker type={addType} setType={setAddType} list={near(addType, timed.length ? (timed[timed.length - 1].km + routeKm) / 2 : routeKm / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} onOwn={(sp, nm, ty) => putOwn(null, sp, nm, ty)} /> : null}
       <TimelineRow time={clock(arrive)} dot={['🏁', Brand.Blue, '#FFEDEA']} title={`Arrive in ${text(obj(plan, 'to'), 'name')}`} sub={arrive.toDateString() !== depart.toDateString() ? 'The next day' : 'End of the drive'} last />
 
       <Gap h={12} />
@@ -305,20 +350,37 @@ function AddHere({ onPress, open }: { onPress: () => void; open: boolean }) {
   );
 }
 
-function AddPicker({ type, setType, list, onPick }: { type: string; setType: (t: string) => void; list: J[]; onPick: (c: J) => void }) {
+/** The traveller's own place: found by name or where they are, with a name and the kind of stop it is. */
+function OwnPlaceForm({ initial, type: t0, button, onDone }: { initial?: Spot | null; type?: string; button: string; onDone: (s: Spot, name: string, type: string) => void }) {
+  const [spot, setSpot] = useState<Spot | null>(initial || null);
+  const [name, setName] = useState(initial?.name || '');
+  const [type, setType] = useState(t0 && ['own', 'break', 'meal', 'sight'].includes(t0) ? t0 : 'own');
+  return (
+    <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#F2FAFC', padding: 10, gap: 8 }}>
+      <SpotPicker label="Place" value={spot} onPick={(sp) => { setSpot(sp); if (!name.trim() || name === spot?.name) setName(sp.name); }} />
+      <Field label="Name of the stop" value={name} onChange={(v) => setName(v.slice(0, 120))} placeholder="e.g. Aunt's house, our favourite tea stall" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {(['own', 'break', 'meal', 'sight'] as const).map((k) => <Chip key={k} label={`${TYPES[k][1]} ${TYPES[k][0]}`} on={type === k} color={TYPES[k][2]} onPress={() => setType(k)} />)}
+      </View>
+      <PrimaryButton text={button} icon="add-location-alt" disabled={!spot || !name.trim()} onPress={() => spot && onDone(spot, name.trim(), type)} />
+    </View>
+  );
+}
+
+function AddPicker({ type, setType, list, onPick, onOwn }: { type: string; setType: (t: string) => void; list: J[]; onPick: (c: J) => void; onOwn: (s: Spot, name: string, type: string) => void }) {
   return (
     <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5DDF7', padding: 10 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {Object.entries(TYPES).map(([k, [l, e, col]]) => <Chip key={k} label={`${e} ${l}`} on={type === k} color={col} onPress={() => setType(k)} />)}
       </ScrollView>
       <Gap h={6} />
-      {list.map((c) => (
+      {type === 'own' ? <OwnPlaceForm button="Add my stop" onDone={onOwn} /> : list.map((c) => (
         <Pressable key={text(c, 'cid')} onPress={() => onPick(c)} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? '#F1ECFF' : 'transparent' }]}>
           <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={bool(c, 'triparro') ? Brand.Blue : Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ''}{bool(c, 'triparro') ? ' · TripArro · ' + (arr<string>(c, 'cats').join(', ') || str(c, 'info') || '') : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
           <Icon name="add-circle" size={22} color="#6A3FE0" />
         </Pressable>
       ))}
-      {!list.length ? <Txt k="bodySmall" color={Brand.Muted} style={{ padding: 4 }}>No place of this kind found along the road.</Txt> : null}
+      {type !== 'own' && !list.length ? <Txt k="bodySmall" color={Brand.Muted} style={{ padding: 4 }}>No TripArro service of this kind along the road — add your own place with 📍 My stop.</Txt> : null}
     </View>
   );
 }
