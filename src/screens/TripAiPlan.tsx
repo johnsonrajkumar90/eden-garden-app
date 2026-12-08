@@ -24,6 +24,9 @@ const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev:
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const clock = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+/** Breakfast, lunch, dinner or a snack — by the time the group gets there (as the website names them). */
+const mealName = (d: Date) => { const m = d.getHours() * 60 + d.getMinutes(); return m >= 360 && m < 660 ? 'Breakfast' : m >= 690 && m < 960 ? 'Lunch' : m >= 1110 && m < 1380 ? 'Dinner' : 'Snack'; };
+const kinds = (c: J) => (arr<string>(c, 'types').length ? arr<string>(c, 'types') : [text(c, 'type')]);
 const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 type Spot = { name: string; lat: number; lng: number };
@@ -141,9 +144,9 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   const arrive = new Date(depart.getTime() + (routeMin + stopMin) * 60000);
   const setStop = (cid: string, f: (s: Stop) => Stop) => setStops((xs) => xs.map((s) => (s.cid === cid ? f(s) : s)));
   const near = (type: string, km: number, exclude: Set<string>) => Object.values(cands)
-    .filter((c) => (type === 'break' ? ['break', 'meal', 'sight'] : type === 'meal' ? ['meal'] : [type]).includes(text(c, 'type')) && !exclude.has(text(c, 'cid'))
+    .filter((c) => (type === 'break' ? ['break', 'meal', 'sight'] : type === 'meal' ? ['meal'] : [type]).some((k) => kinds(c).includes(k)) && !exclude.has(text(c, 'cid'))
       && Math.abs((num(c, 'km') || 0) - km) <= Math.max(40, routeKm * 0.2))   // only places near that point of the road
-    .sort((a, b) => Math.abs((num(a, 'km') || 0) - km) - Math.abs((num(b, 'km') || 0) - km) || (bool(b, 'triparro') ? 1 : 0) - (bool(a, 'triparro') ? 1 : 0))
+    .sort((a, b) => (Math.abs((num(a, 'km') || 0) - km) - (bool(a, 'triparro') ? 25 : 0)) - (Math.abs((num(b, 'km') || 0) - km) - (bool(b, 'triparro') ? 25 : 0)))
     .slice(0, 8);
 
   const save = async () => {
@@ -229,14 +232,17 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       {/* start */}
       <TimelineRow time={clock(depart)} dot={['🚗', Brand.Teal, '#E6F6F1']} title={`Leave ${text(obj(plan, 'from'), 'name')}`} sub="Start of the drive" last={false} />
       {timed.map((s, i) => {
-        const [label, emoji, col, soft] = TYPES[s.type] || TYPES.break;
+        const [baseLabel, emoji, col, soft] = TYPES[s.type] || TYPES.break;
+        const label = s.type === 'meal' ? mealName(s.arrive) : s.type === 'break' && kinds(s.c).includes('break') ? 'Tea / coffee break' : baseLabel;
+        const fromLast = Math.round(s.km - (i ? timed[i - 1].km : 0));
+        const what = arr<string>(s.c, 'cats').length ? arr<string>(s.c, 'cats').join(', ') : str(s.c, 'info') || '';
         return (
           <View key={s.cid}>
             <AddHere onPress={() => { setAdding(adding === i ? null : i); setSwap(null); }} open={adding === i} />
             {adding === i ? <AddPicker type={addType} setType={setAddType} list={near(addType, i === 0 ? timed[0].km / 2 : (timed[i - 1].km + s.km) / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} /> : null}
             <TimelineRow time={clock(s.arrive)} dot={[emoji, col, soft]} title={text(s.c, 'name')} last={false}
-              sub={`${label} · km ${Math.round(s.km)}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ''}`}
-              badge={bool(s.c, 'triparro') ? 'TripArro partner' : undefined} why={s.why || undefined}>
+              sub={`${label} · ${fromLast} km ${i ? 'after the last stop' : 'from the start'}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ' · on the road'}${what ? ` · ${what}` : ''}`}
+              badge={bool(s.c, 'triparro') ? 'TripArro service' : undefined} why={s.why || undefined}>
               <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
                 <View style={[st.row, { borderRadius: 50, backgroundColor: soft }]}>
                   <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.max(5, x.minutes - 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes less"><Icon name="remove" size={16} color={col} /></Pressable>
@@ -249,11 +255,11 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
               </View>
               {swap === i ? (
                 <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FAF7F5', padding: 8 }}>
-                  <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 4 }}>Other {label.toLowerCase()} places near km {Math.round(s.km)}</Txt>
+                  <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 4 }}>Other places for {label.toLowerCase()} near km {Math.round(s.km)} — TripArro services first</Txt>
                   {near(s.type, s.km, used).map((c) => (
                     <Pressable key={text(c, 'cid')} onPress={() => { setStops((xs) => xs.map((x) => (x.cid === s.cid ? { ...x, cid: text(c, 'cid'), why: 'Changed by you' } : x))); setSwap(null); }} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 6, borderRadius: 12, backgroundColor: pressed ? '#F1ECFF' : 'transparent' }]}>
                       <Txt style={{ fontSize: 16 }}>{(TYPES[text(c, 'type')] || TYPES.break)[1]}</Txt>
-                      <View style={{ flex: 1, marginLeft: 8 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{bool(c, 'triparro') ? ' · TripArro partner' : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
+                      <View style={{ flex: 1, marginLeft: 8 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={bool(c, 'triparro') ? Brand.Blue : Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ''}{bool(c, 'triparro') ? ' · TripArro · ' + (arr<string>(c, 'cats').join(', ') || str(c, 'info') || '') : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
                       <Icon name="chevron-right" size={18} color={Brand.Muted} />
                     </Pressable>
                   ))}
@@ -308,7 +314,7 @@ function AddPicker({ type, setType, list, onPick }: { type: string; setType: (t:
       <Gap h={6} />
       {list.map((c) => (
         <Pressable key={text(c, 'cid')} onPress={() => onPick(c)} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? '#F1ECFF' : 'transparent' }]}>
-          <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{bool(c, 'triparro') ? ' · TripArro partner' : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
+          <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={bool(c, 'triparro') ? Brand.Blue : Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ''}{bool(c, 'triparro') ? ' · TripArro · ' + (arr<string>(c, 'cats').join(', ') || str(c, 'info') || '') : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
           <Icon name="add-circle" size={22} color="#6A3FE0" />
         </Pressable>
       ))}
@@ -355,7 +361,7 @@ export function DaySchedule({ schedule }: { schedule: J }) {
           <Pressable key={i} onPress={() => openGroupUrl(text(s, 'directions_url'))} style={[st.row, { marginTop: 6 }]}>
             <Txt k="labelSmall" bold color={Brand.Ink} style={{ width: 62 }}>{isNaN(t.getTime()) ? '' : clock(t)}</Txt>
             <Txt style={{ fontSize: 14, width: 22 }}>{text(s, 'emoji') || '📍'}</Txt>
-            <Txt k="bodySmall" numberOfLines={1} style={{ flex: 1 }}>{text(s, 'name')}</Txt>
+            <Txt k="bodySmall" numberOfLines={1} style={{ flex: 1 }}>{text(s, 'label') ? <Txt k="bodySmall" bold>{text(s, 'label')} · </Txt> : null}{text(s, 'name')}</Txt>
             <Txt k="labelSmall" color={Brand.Muted}>{int(s, 'minutes')} min</Txt>
           </Pressable>
         );
