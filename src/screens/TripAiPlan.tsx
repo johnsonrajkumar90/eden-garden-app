@@ -121,8 +121,11 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
     let alive = true;
     Api.get('experiences', {}).then((r) => {
       if (!alive) return;
-      const cs = arr<string>(r, 'categories').map(String);
-      setAllCats(cs); setBreakCats(cs.filter((c) => BREAKY.test(c)));
+      // only categories that have a listed service on the map; none of the usual break kinds → every one that is there
+      const inUse = arr<string>(r, 'categories_in_use').map(String);
+      const cs = inUse.length ? inUse : arr<string>(r, 'categories').map(String);
+      const breaky = cs.filter((c) => BREAKY.test(c));
+      setAllCats(cs); setBreakCats(breaky.length ? breaky : cs);
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
@@ -178,7 +181,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   };
   const setStop = (cid: string, f: (s: Stop) => Stop) => setStops((xs) => xs.map((s) => (s.cid === cid ? f(s) : s)));
   const near = (type: string, km: number, exclude: Set<string>) => Object.values(cands)
-    .filter((c) => (type === 'break' ? ['break', 'meal', 'sight'] : type === 'meal' ? ['meal'] : [type]).some((k) => kinds(c).includes(k)) && !exclude.has(text(c, 'cid'))
+    .filter((c) => (type === 'break' ? ['break', 'meal', 'sight', 'stop'] : type === 'meal' ? ['meal'] : [type]).some((k) => kinds(c).includes(k)) && !exclude.has(text(c, 'cid'))
       && Math.abs((num(c, 'km') || 0) - km) <= Math.max(40, routeKm * 0.2))   // only places near that point of the road
     .sort((a, b) => (Math.abs((num(a, 'km') || 0) - km) - (bool(a, 'triparro') ? 25 : 0)) - (Math.abs((num(b, 'km') || 0) - km) - (bool(b, 'triparro') ? 25 : 0)))
     .slice(0, 8);
@@ -340,10 +343,10 @@ function SmallBtn({ icon, label, onPress }: { icon: string; label: string; onPre
 
 function AddHere({ onPress, open }: { onPress: () => void; open: boolean }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
       <View style={{ width: 64 }} />
-      <View style={{ width: 36, alignItems: 'center' }}><View style={{ width: 2, height: '100%', backgroundColor: '#E5DDF7' }} /></View>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Add a stop here" style={[st.row, { marginLeft: 6, marginVertical: 4, borderRadius: 50, borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9B8F5', paddingHorizontal: 10, paddingVertical: 4 }]}>
+      <View style={{ width: 36, alignSelf: 'stretch', alignItems: 'center' }}><View style={{ width: 2, flex: 1, backgroundColor: '#E5DDF7' }} /></View>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Add a stop here" style={[st.row, { alignSelf: 'center', marginLeft: 6, marginVertical: 4, borderRadius: 50, borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9B8F5', paddingHorizontal: 10, paddingVertical: 4 }]}>
         <Icon name={open ? 'close' : 'add'} size={14} color="#6A3FE0" /><Txt k="labelMedium" color="#6A3FE0" style={{ marginLeft: 3 }}>{open ? 'Close' : 'Add a stop here'}</Txt>
       </Pressable>
     </View>
