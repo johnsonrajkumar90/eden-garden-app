@@ -1,0 +1,366 @@
+/*
+ * AI day plan for a group trip's drive. The traveller says where the drive starts, when they leave and what they drive;
+ * the website works out the road route and the real places along it (restaurants, cafés, fuel pumps, EV chargers,
+ * TripArro services) and TripArro AI picks breaks, meals and fuel or charging stops from those places only.
+ * The traveller then changes it — move times, swap a place for another nearby, remove or add stops — and keeps it:
+ * it is saved as a trip plan and shows in the trip's Plan and Map for everyone.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Api, errorText } from '../core/api';
+import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
+import * as Loc from '../core/location';
+import { Brand, Fonts } from '../theme';
+import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st } from '../ui/kit';
+import { DateRangeSheet, Field } from '../ui/inputs';
+import { openGroupUrl } from './Groups';
+import { TabHero } from './TripUi';
+
+const TYPES: Record<string, [string, string, string, string]> = {   // label, emoji, colour, soft
+  break: ['Break', '☕', '#B7791F', '#FFF4DE'], meal: ['Meal', '🍽️', '#E2453C', '#FFEDEA'], fuel: ['Fuel', '⛽', '#1A8BD6', '#E8F4FE'],
+  ev: ['EV charging', '🔌', '#12A150', '#E8F8EF'], sight: ['Sightseeing', '📸', '#7B4DFF', '#F1ECFF'],
+};
+const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev: 40, sight: 30 };
+const pad = (n: number) => String(n).padStart(2, '0');
+const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const clock = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+
+type Spot = { name: string; lat: number; lng: number };
+type Stop = { cid: string; type: string; minutes: number; why: string };
+
+/** Where: a search for a town or address, the trip's location, or where you are now. */
+function SpotPicker({ label, value, onPick, tripSpot }: { label: string; value: Spot | null; onPick: (s: Spot) => void; tripSpot?: Spot | null }) {
+  const [editing, setEditing] = useState(!value);
+  const [q, setQ] = useState('');
+  const [sugg, setSugg] = useState<J[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (q.trim().length < 2) { setSugg([]); return; }
+    let alive = true;
+    const t = setTimeout(() => Api.get('trip/destinations', { q: q.trim() }).then((r) => alive && setSugg(objs(r, 'items').filter((x) => num(x, 'lat') !== null))).catch(() => alive && setSugg([])), 350);
+    return () => { alive = false; clearTimeout(t); };
+  }, [q]);
+  const pick = (s: Spot) => { onPick(s); setEditing(false); setQ(''); setSugg([]); setErr(null); };
+  const here = async () => { setBusy(true); setErr(null); const r = await Loc.current(15000, true); setBusy(false); if (r.kind === 'found') pick({ name: 'My location', lat: r.lat, lng: r.lng }); else setErr(Loc.locMessage(r)); };
+  if (!editing && value) return (
+    <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${value.name}. Change`}
+      style={[st.row, { borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 12 }]}>
+      <Icon name={label === 'From' ? 'trip-origin' : 'flag'} size={20} color={label === 'From' ? Brand.Teal : Brand.Blue} />
+      <View style={{ flex: 1, marginLeft: 10 }}><Txt k="labelSmall" color={Brand.Muted}>{label}</Txt><Txt k="titleSmall" numberOfLines={1}>{value.name}</Txt></View>
+      <Txt k="labelLarge" color={Brand.Blue}>Change</Txt>
+    </Pressable>
+  );
+  return (
+    <View style={{ borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 12 }}>
+      <Field label={label} value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Town, area or address" />
+      {sugg.slice(0, 6).map((it, i) => (
+        <Pressable key={i} onPress={() => pick({ name: text(it, 'name'), lat: num(it, 'lat')!, lng: num(it, 'lng')! })} style={({ pressed }) => [st.row, { paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? Brand.Sky : 'transparent' }]}>
+          <Icon name="place" size={18} color={Brand.Coral} />
+          <View style={{ paddingLeft: 8, flex: 1 }}><Txt numberOfLines={1}>{text(it, 'name')}</Txt>{text(it, 'sub') ? <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(it, 'sub')}</Txt> : null}</View>
+        </Pressable>
+      ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        <Chip icon="my-location" label={busy ? 'Finding you…' : 'My location'} onPress={here} />
+        {tripSpot ? <Chip icon="flag" label={tripSpot.name} onPress={() => pick(tripSpot)} /> : null}
+        {value ? <Chip icon="close" label="Cancel" onPress={() => setEditing(false)} /> : null}
+      </View>
+      {err ? <Txt k="labelSmall" color={Brand.Danger} style={{ marginTop: 6 }}>{err}</Txt> : null}
+    </View>
+  );
+}
+
+function Chip({ label, icon, onPress, on, color = Brand.Blue }: { label: string; icon?: string; onPress: () => void; on?: boolean; color?: string }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}
+      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? color : pressed ? '#FFE1DA' : '#fff', borderWidth: 1, borderColor: on ? color : '#EFE3DE' }]}>
+      {icon ? <Icon name={icon} size={16} color={on ? '#fff' : color} /> : null}
+      <Txt k="labelLarge" color={on ? '#fff' : Brand.Ink} style={{ marginLeft: icon ? 5 : 0 }}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) {
+  const id = int(g, 'id');
+  const dest = arr<number>(g, 'dest');
+  const tripSpot: Spot | null = dest.length === 2 ? { name: text(g, 'destination') || text(g, 'title'), lat: dest[0], lng: dest[1] } : null;
+  const startDay = str(g, 'start_date') && str(g, 'start_date')! >= isoDay(new Date()) ? str(g, 'start_date')! : isoDay(new Date(Date.now() + 86400000));
+  // the form
+  const [from, setFrom] = useState<Spot | null>(null);
+  const [to, setTo] = useState<Spot | null>(tripSpot);
+  const [day, setDay] = useState(startDay);
+  const [dayOpen, setDayOpen] = useState(false);
+  const [hour, setHour] = useState(7);
+  const [minute, setMinute] = useState(0);
+  const [vehicle, setVehicle] = useState('petrol');
+  const [range, setRange] = useState('450');
+  const [battery, setBattery] = useState(100);
+  const [every, setEvery] = useState(120);
+  const [meals, setMeals] = useState(true);
+  const [veg, setVeg] = useState(false);
+  // the plan and the traveller's changes
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [plan, setPlan] = useState<J | null>(null);
+  const [stops, setStops] = useState<Stop[]>([]);
+  const [swap, setSwap] = useState<number | null>(null);       // the stop whose place is being changed
+  const [adding, setAdding] = useState<number | null>(null);   // add a stop after this many stops
+  const [addType, setAddType] = useState('break');
+  const [title, setTitle] = useState('');
+  const [saving, setSaving] = useState(false);
+  const depart = useMemo(() => { const d = new Date(day + 'T00:00:00'); d.setHours(hour, minute, 0, 0); return d; }, [day, hour, minute]);
+
+  const make = async () => {
+    if (!from || !to) { setErr(!from ? 'Choose where the drive starts.' : 'Choose where you are going.'); return; }
+    setBusy(true); setErr(null);
+    try {
+      const r = await Api.post(`trip-groups/${id}/ai-plan`, { from, to, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, vehicle, range_km: parseInt(range, 10) || 0, battery_pct: battery, break_every: every, meals: meals ? 1 : 0, veg: veg ? 1 : 0 });
+      const p = obj(r, 'plan');
+      setPlan(p); setStops(objs(p, 'stops').map((s) => ({ cid: text(s, 'cid'), type: text(s, 'type'), minutes: int(s, 'minutes'), why: text(s, 'why') })));
+      setTitle(`${from.name} → ${to.name}`); setSwap(null); setAdding(null);
+    } catch (e) { setErr(errorText(e)); }
+    setBusy(false);
+  };
+
+  const cands = useMemo(() => { const m: Record<string, J> = {}; objs(plan, 'candidates').forEach((c) => { m[text(c, 'cid')] = c; }); return m; }, [plan]);
+  const route = obj(plan, 'route') || {};
+  const routeKm = num(route, 'km') || 1; const routeMin = int(route, 'minutes');
+  // the clock, worked out again on every change: driving time by km, plus the time at the stops before
+  const timed = useMemo(() => {
+    const list = stops.filter((s) => cands[s.cid]).map((s) => ({ ...s, c: cands[s.cid] })).sort((a, b) => (num(a.c, 'km') || 0) - (num(b.c, 'km') || 0));
+    let spent = 0;
+    return list.map((s) => {
+      const km = num(s.c, 'km') || 0;
+      const arrive = new Date(depart.getTime() + (Math.round((routeMin * Math.min(km, routeKm)) / routeKm) + spent) * 60000);
+      spent += s.minutes;
+      return { ...s, km, arrive, leave: new Date(arrive.getTime() + s.minutes * 60000) };
+    });
+  }, [stops, cands, depart, routeKm, routeMin]);
+  const stopMin = timed.reduce((a, s) => a + s.minutes, 0);
+  const arrive = new Date(depart.getTime() + (routeMin + stopMin) * 60000);
+  const setStop = (cid: string, f: (s: Stop) => Stop) => setStops((xs) => xs.map((s) => (s.cid === cid ? f(s) : s)));
+  const near = (type: string, km: number, exclude: Set<string>) => Object.values(cands)
+    .filter((c) => (type === 'break' ? ['break', 'meal', 'sight'] : type === 'meal' ? ['meal'] : [type]).includes(text(c, 'type')) && !exclude.has(text(c, 'cid'))
+      && Math.abs((num(c, 'km') || 0) - km) <= Math.max(40, routeKm * 0.2))   // only places near that point of the road
+    .sort((a, b) => Math.abs((num(a, 'km') || 0) - km) - Math.abs((num(b, 'km') || 0) - km) || (bool(b, 'triparro') ? 1 : 0) - (bool(a, 'triparro') ? 1 : 0))
+    .slice(0, 8);
+
+  const save = async () => {
+    if (!plan) return;
+    setSaving(true); setErr(null);
+    try {
+      const nd = await Api.post(`trip-groups/${id}/ai-plan/save`, { token: text(plan, 'token'), title, depart_at: `${day} ${pad(hour)}:${pad(minute)}`, stops: JSON.stringify(timed.map((s) => ({ cid: s.cid, type: s.type, minutes: s.minutes, why: s.why }))) });
+      onSaved(nd);
+    } catch (e) { setErr(errorText(e)); }
+    setSaving(false);
+  };
+
+  const when = (
+    <View style={{ borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 12 }}>
+      <Txt k="labelSmall" color={Brand.Muted}>Leaving</Txt>
+      <View style={[st.row, { marginTop: 6, gap: 8 }]}>
+        <Pressable onPress={() => setDayOpen(true)} accessibilityRole="button" accessibilityLabel="Choose the day" style={[st.row, { flex: 1, borderRadius: 14, backgroundColor: Brand.Field, paddingHorizontal: 12, paddingVertical: 10 }]}>
+          <Icon name="event" size={18} color={Brand.Ink} /><Txt k="titleSmall" style={{ marginLeft: 8 }} numberOfLines={1}>{prettyDate(day)}</Txt>
+        </Pressable>
+        <View style={[st.row, { borderRadius: 14, backgroundColor: Brand.Field, paddingHorizontal: 4, paddingVertical: 4 }]}>
+          <Pressable onPress={() => { const t = hour * 60 + minute - 15; const v = (t + 1440) % 1440; setHour(Math.floor(v / 60)); setMinute(v % 60); }} hitSlop={6} style={{ padding: 6 }} accessibilityLabel="15 minutes earlier"><Icon name="remove" size={18} color={Brand.Ink} /></Pressable>
+          <Text style={{ fontFamily: Fonts.b, fontSize: 16, color: Brand.Ink, minWidth: 78, textAlign: 'center' }}>{clock(depart)}</Text>
+          <Pressable onPress={() => { const v = (hour * 60 + minute + 15) % 1440; setHour(Math.floor(v / 60)); setMinute(v % 60); }} hitSlop={6} style={{ padding: 6 }} accessibilityLabel="15 minutes later"><Icon name="add" size={18} color={Brand.Ink} /></Pressable>
+        </View>
+      </View>
+      <DateRangeSheet open={dayOpen} single start={day} end={day} title="Which day do you drive?" onClose={() => setDayOpen(false)} onPick={(a) => setDay(a)} onDone={() => setDayOpen(false)} />
+    </View>
+  );
+
+  if (!plan) return (
+    <View>
+      <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji="✨" title="Plan the drive with AI" sub="Breaks, meals, fuel and EV charging — real places along your road, timed for you." />
+      <Gap h={12} />
+      <SpotPicker label="From" value={from} onPick={setFrom} />
+      <Gap h={8} />
+      <SpotPicker label="To" value={to} onPick={setTo} tripSpot={tripSpot} />
+      <Gap h={8} />
+      {when}
+      <Gap h={14} />
+      <Txt k="titleSmall">What are you driving?</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+        {([['petrol', '⛽ Petrol'], ['diesel', '🛢️ Diesel'], ['ev', '🔌 Electric'], ['none', '🚌 No car']] as [string, string][]).map(([v, l]) => (
+          <Chip key={v} label={l} on={vehicle === v} color="#6A3FE0" onPress={() => { setVehicle(v); setRange(v === 'ev' ? '250' : '450'); }} />
+        ))}
+      </View>
+      {vehicle !== 'none' ? (
+        <View style={[st.row, { marginTop: 10, gap: 8 }]}>
+          <Field label={vehicle === 'ev' ? 'Range on a full charge (km)' : 'Range on a full tank (km)'} value={range} onChange={(v) => setRange(v.replace(/\D/g, '').slice(0, 4))} keyboard="number-pad" style={{ flex: 1 }} />
+        </View>
+      ) : null}
+      {vehicle === 'ev' ? (
+        <>
+          <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginTop: 10 }}>Battery when you leave</Txt>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>{[100, 80, 60, 40].map((b) => <Chip key={b} label={`${b}%`} on={battery === b} color="#12A150" onPress={() => setBattery(b)} />)}</View>
+        </>
+      ) : null}
+      <Txt k="titleSmall" style={{ marginTop: 14 }}>A break every</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>{[60, 90, 120, 180].map((m) => <Chip key={m} label={hm(m)} on={every === m} color="#B7791F" onPress={() => setEvery(m)} />)}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+        <Chip icon="restaurant" label="Stop for meals" on={meals} color={Brand.Blue} onPress={() => setMeals(!meals)} />
+        <Chip icon="eco" label="Vegetarian" on={veg} color="#12A150" onPress={() => setVeg(!veg)} />
+      </View>
+      {err ? <><Gap h={10} /><Notice text={err} tone="bad" /></> : null}
+      <Gap h={16} />
+      <PrimaryButton text={busy ? 'Planning your day…' : 'Plan my day'} icon="auto-awesome" loading={busy} disabled={busy || !from || !to} onPress={make} />
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>Every stop is a real place from OpenStreetMap, Open Charge Map or TripArro. You can change everything before you keep it.</Txt>
+    </View>
+  );
+
+  // the plan, as a timeline the traveller can change
+  const used = new Set(stops.map((s) => s.cid));
+  return (
+    <View>
+      <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji={text(plan, 'source') === 'ai' ? '✨' : '🧭'} title={text(plan, 'source') === 'ai' ? 'Planned by TripArro AI' : 'Your day plan'}
+        sub={`${Math.round(routeKm)} km · ${hm(routeMin)} driving${stopMin ? ` + ${hm(stopMin)} at stops` : ''}`}>
+        <Txt k="bodySmall" color="rgba(255,255,255,0.92)" style={{ marginTop: 10 }}>{text(plan, 'summary')}</Txt>
+      </TabHero>
+      {arr<string>(plan, 'notes').length ? <View style={{ marginTop: 10 }}>{arr<string>(plan, 'notes').map((n, i) => <Notice key={i} text={String(n)} tone="warn" style={{ marginBottom: 6 }} />)}</View> : null}
+      <Gap h={12} />
+      {when}
+      <Gap h={14} />
+
+      {/* start */}
+      <TimelineRow time={clock(depart)} dot={['🚗', Brand.Teal, '#E6F6F1']} title={`Leave ${text(obj(plan, 'from'), 'name')}`} sub="Start of the drive" last={false} />
+      {timed.map((s, i) => {
+        const [label, emoji, col, soft] = TYPES[s.type] || TYPES.break;
+        return (
+          <View key={s.cid}>
+            <AddHere onPress={() => { setAdding(adding === i ? null : i); setSwap(null); }} open={adding === i} />
+            {adding === i ? <AddPicker type={addType} setType={setAddType} list={near(addType, i === 0 ? timed[0].km / 2 : (timed[i - 1].km + s.km) / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} /> : null}
+            <TimelineRow time={clock(s.arrive)} dot={[emoji, col, soft]} title={text(s.c, 'name')} last={false}
+              sub={`${label} · km ${Math.round(s.km)}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ''}`}
+              badge={bool(s.c, 'triparro') ? 'TripArro partner' : undefined} why={s.why || undefined}>
+              <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
+                <View style={[st.row, { borderRadius: 50, backgroundColor: soft }]}>
+                  <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.max(5, x.minutes - 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes less"><Icon name="remove" size={16} color={col} /></Pressable>
+                  <Txt k="labelMedium" bold color={col}>{hm(s.minutes)}</Txt>
+                  <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.min(240, x.minutes + 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes more"><Icon name="add" size={16} color={col} /></Pressable>
+                </View>
+                <SmallBtn icon="swap-horiz" label="Change" onPress={() => { setSwap(swap === i ? null : i); setAdding(null); }} />
+                <SmallBtn icon="directions" label="Map" onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(s.c, 'lat') ?? ''},${num(s.c, 'lng') ?? ''}`)} />
+                <SmallBtn icon="close" label="Remove" onPress={() => setStops((xs) => xs.filter((x) => x.cid !== s.cid))} />
+              </View>
+              {swap === i ? (
+                <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FAF7F5', padding: 8 }}>
+                  <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 4 }}>Other {label.toLowerCase()} places near km {Math.round(s.km)}</Txt>
+                  {near(s.type, s.km, used).map((c) => (
+                    <Pressable key={text(c, 'cid')} onPress={() => { setStops((xs) => xs.map((x) => (x.cid === s.cid ? { ...x, cid: text(c, 'cid'), why: 'Changed by you' } : x))); setSwap(null); }} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 6, borderRadius: 12, backgroundColor: pressed ? '#F1ECFF' : 'transparent' }]}>
+                      <Txt style={{ fontSize: 16 }}>{(TYPES[text(c, 'type')] || TYPES.break)[1]}</Txt>
+                      <View style={{ flex: 1, marginLeft: 8 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{bool(c, 'triparro') ? ' · TripArro partner' : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
+                      <Icon name="chevron-right" size={18} color={Brand.Muted} />
+                    </Pressable>
+                  ))}
+                  {!near(s.type, s.km, used).length ? <Txt k="bodySmall" color={Brand.Muted}>No other place of this kind found along the road.</Txt> : null}
+                </View>
+              ) : null}
+            </TimelineRow>
+          </View>
+        );
+      })}
+      <AddHere onPress={() => { setAdding(adding === timed.length ? null : timed.length); setSwap(null); }} open={adding === timed.length} />
+      {adding === timed.length ? <AddPicker type={addType} setType={setAddType} list={near(addType, timed.length ? (timed[timed.length - 1].km + routeKm) / 2 : routeKm / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} /> : null}
+      <TimelineRow time={clock(arrive)} dot={['🏁', Brand.Blue, '#FFEDEA']} title={`Arrive in ${text(obj(plan, 'to'), 'name')}`} sub={arrive.toDateString() !== depart.toDateString() ? 'The next day' : 'End of the drive'} last />
+
+      <Gap h={12} />
+      <Field label="Name of this plan" value={title} onChange={(v) => setTitle(v.slice(0, 120))} />
+      {err ? <><Gap h={8} /><Notice text={err} tone="bad" /></> : null}
+      <Gap h={12} />
+      <PrimaryButton text="Add to the trip plan" icon="check" loading={saving} disabled={saving} onPress={save} />
+      <Pressable onPress={() => { setPlan(null); setErr(null); }} style={{ alignSelf: 'center', padding: 10 }}><Txt k="labelLarge" color={Brand.Blue}>Start again</Txt></Pressable>
+      <Txt k="labelSmall" color={Brand.Muted} center>{text(plan, 'attribution')}. Opening hours can change — check before you go.</Txt>
+    </View>
+  );
+}
+
+function SmallBtn({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: pressed ? '#EFE9FF' : '#F6F3F1', paddingHorizontal: 10, paddingVertical: 6 }]}>
+      <Icon name={icon} size={15} color={Brand.InkSoft} /><Txt k="labelMedium" color={Brand.InkSoft} style={{ marginLeft: 3 }}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+function AddHere({ onPress, open }: { onPress: () => void; open: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <View style={{ width: 64 }} />
+      <View style={{ width: 36, alignItems: 'center' }}><View style={{ width: 2, height: '100%', backgroundColor: '#E5DDF7' }} /></View>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Add a stop here" style={[st.row, { marginLeft: 6, marginVertical: 4, borderRadius: 50, borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9B8F5', paddingHorizontal: 10, paddingVertical: 4 }]}>
+        <Icon name={open ? 'close' : 'add'} size={14} color="#6A3FE0" /><Txt k="labelMedium" color="#6A3FE0" style={{ marginLeft: 3 }}>{open ? 'Close' : 'Add a stop here'}</Txt>
+      </Pressable>
+    </View>
+  );
+}
+
+function AddPicker({ type, setType, list, onPick }: { type: string; setType: (t: string) => void; list: J[]; onPick: (c: J) => void }) {
+  return (
+    <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5DDF7', padding: 10 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {Object.entries(TYPES).map(([k, [l, e, col]]) => <Chip key={k} label={`${e} ${l}`} on={type === k} color={col} onPress={() => setType(k)} />)}
+      </ScrollView>
+      <Gap h={6} />
+      {list.map((c) => (
+        <Pressable key={text(c, 'cid')} onPress={() => onPick(c)} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? '#F1ECFF' : 'transparent' }]}>
+          <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{bool(c, 'triparro') ? ' · TripArro partner' : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
+          <Icon name="add-circle" size={22} color="#6A3FE0" />
+        </Pressable>
+      ))}
+      {!list.length ? <Txt k="bodySmall" color={Brand.Muted} style={{ padding: 4 }}>No place of this kind found along the road.</Txt> : null}
+    </View>
+  );
+}
+
+function TimelineRow({ time, dot, title, sub, badge, why, last, children }: { time: string; dot: [string, string, string]; title: string; sub: string; badge?: string; why?: string; last: boolean; children?: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <View style={{ width: 64, paddingTop: 8 }}><Txt k="labelLarge" bold color={Brand.Ink}>{time}</Txt></View>
+      <View style={{ width: 36, alignItems: 'center' }}>
+        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: dot[2], borderWidth: 2, borderColor: dot[1], alignItems: 'center', justifyContent: 'center', zIndex: 1 }}><Txt style={{ fontSize: 15, lineHeight: 20 }}>{dot[0]}</Txt></View>
+        {!last ? <View style={{ position: 'absolute', top: 34, bottom: 0, width: 2, backgroundColor: '#E5DDF7' }} /> : null}
+      </View>
+      <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#EFE7E3', padding: 12 }}>
+        <View style={st.row}>
+          <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
+          {badge ? <View style={{ borderRadius: 50, backgroundColor: '#FFEDEA', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
+        </View>
+        <Txt k="labelSmall" color={Brand.Muted}>{sub}</Txt>
+        {why ? <Txt k="bodySmall" color="#5B3CC4" style={{ marginTop: 4 }}>✨ {why}</Txt> : null}
+        {children}
+      </View>
+    </View>
+  );
+}
+
+/** A kept day plan, shown in the trip's Plan: the clock and each stop (read-only; the person who made it can make a new one). */
+export function DaySchedule({ schedule }: { schedule: J }) {
+  const stops = objs(schedule, 'stops');
+  const d0 = new Date(text(schedule, 'depart')); const d1 = new Date(text(schedule, 'arrive'));
+  const ok = !isNaN(d0.getTime());
+  return (
+    <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#F7F4FF', borderWidth: 1, borderColor: '#E5DDF7', padding: 10 }}>
+      <View style={st.row}>
+        <Txt k="labelMedium" bold color="#5B3CC4" style={{ flex: 1 }}>{text(schedule, 'source') === 'ai' ? '✨ Day plan by TripArro AI' : '🧭 Day plan'}</Txt>
+        {ok ? <Txt k="labelSmall" color={Brand.InkSoft}>{clock(d0)} → {isNaN(d1.getTime()) ? '' : clock(d1)}</Txt> : null}
+      </View>
+      {stops.map((s, i) => {
+        const t = new Date(text(s, 'arrive'));
+        return (
+          <Pressable key={i} onPress={() => openGroupUrl(text(s, 'directions_url'))} style={[st.row, { marginTop: 6 }]}>
+            <Txt k="labelSmall" bold color={Brand.Ink} style={{ width: 62 }}>{isNaN(t.getTime()) ? '' : clock(t)}</Txt>
+            <Txt style={{ fontSize: 14, width: 22 }}>{text(s, 'emoji') || '📍'}</Txt>
+            <Txt k="bodySmall" numberOfLines={1} style={{ flex: 1 }}>{text(s, 'name')}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted}>{int(s, 'minutes')} min</Txt>
+          </Pressable>
+        );
+      })}
+      {!stops.length ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>Straight through — no stops.</Txt> : null}
+    </View>
+  );
+}

@@ -520,7 +520,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
  * map), a to-do or a note — each with a day from the calendar and a photo if you like; or share one of your bookings or tickets.
  * Whatever is added is posted to the trip's feed by itself.
  */
-export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string }) {
+export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind, onAiPlan }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string; onAiPlan?: () => void }) {
   const [svc, setSvc] = useState(!item && !!onUpdate);   // the Services tab (first): TripArro services near a location
   const editing = !!item;
   const [kind, setKind] = useState(item ? text(item, 'kind') : startKind || 'place');
@@ -606,6 +606,13 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
       {err ? <><Notice text={err} tone="bad" /><Gap h={8} /></> : null}
       {['booking', 'ticket', 'plan'].includes(kind) ? (
         <>
+          {kind === 'plan' && onAiPlan ? (
+            <Pressable onPress={onAiPlan} accessibilityRole="button" style={({ pressed }) => [st.row, { marginBottom: 10, borderRadius: 20, backgroundColor: pressed ? '#EAE1FF' : '#F4EFFF', borderWidth: 1.5, borderColor: '#DCCFFF', padding: 12 }]}>
+              <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#6A3FE0', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color="#fff" /></View>
+              <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">Plan the drive with TripArro AI</Txt><Txt k="bodySmall" color={Brand.InkSoft}>Breaks, meals, fuel and EV charging, timed along your road.</Txt></View>
+              <Icon name="chevron-right" color="#6A3FE0" />
+            </Pressable>
+          ) : null}
           {!s && share.loading ? <Loading /> : !list.length ? <Txt color={Brand.InkSoft} center style={{ borderRadius: 20, backgroundColor: KIND_LOOK[kind][3], padding: 18 }}>{kind === 'plan' ? 'No saved trip plans yet — make one in the Trip planner, save it, then share it here.' : kind === 'booking' ? 'You have no upcoming stay or resort bookings to share.' : 'No tickets yet — add them in My trips → Tickets (from Gmail or by hand).'}</Txt>
             : list.map((x, i) => (
               <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={({ pressed }) => [st.row, { marginVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: '#EFE5E1', backgroundColor: pressed ? KIND_LOOK[kind][3] : '#fff', padding: 12 }]}>

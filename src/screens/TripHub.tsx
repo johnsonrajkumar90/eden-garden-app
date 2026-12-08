@@ -28,6 +28,7 @@ import { CoverSheet, LiveSpot, PlaceSource, ServicesFinder } from './TripExtras'
 import { UpiAppPicker } from '../ui/upi';
 import { TripMapPanel } from './TripMap';
 import { DayHeader, HeroButton, KIND_LOOK, TabHero } from './TripUi';
+import { AiDayPlanner, DaySchedule } from './TripAiPlan';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -146,7 +147,7 @@ export default function GroupTripScreen() {
           <View style={{ marginHorizontal: 16 }}>
             {tab === 'fav' ? (
               <FavouritesPanel g={g} onWish={bool(g, 'owner') ? () => setSheet('wish') : undefined} onAdd={() => setSheet('fav')} wish={(iid) => act(`trip-groups/${id}/items/${iid}/wish`)} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
-            ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
+            ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} onAi={() => setSheet('ai')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
           </View>
         )}
       </ScrollView>
@@ -163,8 +164,8 @@ export default function GroupTripScreen() {
       <Sheet open={!!sheet} onClose={() => { setSheet(''); setErr(null); }} style={{ backgroundColor: 'rgba(255,251,248,0.98)' }}>
         {/* what went wrong shows here, on the sheet — not hidden behind it */}
         {err ? <Notice text={err} tone="bad" style={{ marginBottom: 8 }} /> : null}
-        {sheet === 'add' ? <AddToGroup id={id} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
-          : sheet === 'addmap' ? <AddToGroup id={id} startKind="plan" dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
+        {sheet === 'add' ? <AddToGroup id={id} dest={dest} destName={text(g, 'destination')} onAiPlan={() => setSheet('ai')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
+          : sheet === 'addmap' ? <AddToGroup id={id} startKind="plan" onAiPlan={() => setSheet('ai')} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
           : sheet === 'edit' && editing ? <AddToGroup id={id} item={editing} done={(nd) => { setData(nd); setSheet(''); setEditing(null); }} />
           : sheet === 'people' ? <PeopleSheet g={g} newCode={() => act(`trip-groups/${id}/code`)} remove={(uid) => act(`trip-groups/${id}/members/${uid}/remove`)}
             leave={async (how) => { setSheet(''); try { await Api.post(how === 'delete' ? `trip-groups/${id}/delete` : `trip-groups/${id}/leave`); AppState.bump(); Nav.back(); } catch (e) { setErr(errorText(e)); } }}
@@ -185,6 +186,7 @@ export default function GroupTripScreen() {
               ))}
             </SheetList>
           ) : sheet === 'expenses' ? <ExpensesSheet id={id} g={g} add={(b) => act(`trip-groups/${id}/expenses`, b)} del={(eid) => act(`trip-groups/${id}/expenses/${eid}/delete`)} act={act} />
+          : sheet === 'ai' ? <AiDayPlanner g={g} onSaved={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
           : sheet === 'wish' ? <WishListSheet groupId={id} g={g} add={(body) => actOk(`trip-groups/${id}/items`, body)} />
           : sheet === 'fav' ? <AddFavourite g={g} busy={busy} onAdded={(nd) => setData(nd)} save={(fields, photo) => upload(`trip-groups/${id}/items`, fields, photo, () => { setSheet(''); setTab('fav'); })} />
           : null}
@@ -342,18 +344,33 @@ const PLAN_KINDS: [string, string, string, [string, string], string, string][] =
 ];
 
 
+/** The way into the AI day planner, for a plan with nothing in it yet. */
+function AiPlanCard({ onPress }: { onPress: () => void }) {
+  return (
+    <Press onPress={onPress} style={[st.row, { marginTop: 12, borderRadius: 22, backgroundColor: '#F4EFFF', borderWidth: 1.5, borderColor: '#DCCFFF', padding: 14 }]}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#6A3FE0', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color="#fff" /></View>
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Txt k="titleSmall">Plan the drive with TripArro AI</Txt>
+        <Txt k="bodySmall" color={Brand.InkSoft}>Breaks, meals, fuel and EV charging along your road — you can change it all.</Txt>
+      </View>
+      <Icon name="chevron-right" color="#6A3FE0" />
+    </Press>
+  );
+}
+
 /**
  * The trip's plan: a red summary card (how many days and things, the kinds, the checklist), day chips to show one
  * day, then each day with its things on a rail in the kind's colour (things without a day last, under "Any day").
  */
-function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () => void; act: (p: string) => void; onEdit: (it: J) => void }) {
+function PlanPanel({ id, g, onAdd, onAi, act, onEdit }: { id: number; g: J; onAdd: () => void; onAi: () => void; act: (p: string) => void; onEdit: (it: J) => void }) {
   const [only, setOnly] = useState<string | null>(null);   // one day picked from the chips, or all days
   const items = objs(g, 'items').filter((x) => text(x, 'kind') !== 'fav' && KIND_LOOK[text(x, 'kind')]);
   const todos = items.filter((x) => text(x, 'kind') === 'todo');
   const doneTodos = todos.filter((t) => bool(t, 'done')).length;
   if (!items.length) return (
     <View>
-      <TabHero colors={['#FF8A5C', '#E8474B', '#C8242B']} emoji="🗓️" title="Start planning together" sub="Everything you add is shared with everyone in the trip." actions={<HeroButton icon="add" label="Add to the plan" color={Brand.Blue} onPress={onAdd} />} />
+      <TabHero colors={['#FF8A5C', '#E8474B', '#C8242B']} emoji="🗓️" title="Start planning together" sub="Everything you add is shared with everyone in the trip." actions={<><HeroButton icon="auto-awesome" label="Plan the drive with AI" color="#6A3FE0" onPress={onAi} /><HeroButton icon="add" label="Add to the plan" color={Brand.Blue} onPress={onAdd} /></>} />
+      <AiPlanCard onPress={onAi} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         {PLAN_KINDS.map(([k, e, t, , soft, ink]) => (
           <Pressable key={k} onPress={onAdd} accessibilityRole="button" accessibilityLabel={'Add ' + t}
@@ -374,7 +391,7 @@ function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () 
     <View>
       <TabHero colors={['#FF8A5C', '#E8474B', '#C8242B']} emoji="🗓️" title="Itinerary"
         sub={`${dated.length ? `${dated.length} ${dated.length === 1 ? 'day' : 'days'} · ` : ''}${items.length} ${items.length === 1 ? 'thing' : 'things'} planned`}
-        actions={<HeroButton icon="add" label="Add to the plan" color={Brand.Blue} onPress={onAdd} />}>
+        actions={<><HeroButton icon="auto-awesome" label="Plan the drive with AI" color="#6A3FE0" onPress={onAi} /><HeroButton icon="add" label="Add to the plan" color={Brand.Blue} onPress={onAdd} /></>}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
           {kinds.map((k) => {
             const [e, label] = KIND_LOOK[k]; const n = items.filter((x) => text(x, 'kind') === k).length;
@@ -433,6 +450,7 @@ function PlanPanel({ id, g, onAdd, act, onEdit }: { id: number; g: J; onAdd: () 
                   <View style={{ flex: 1, marginLeft: 10, marginBottom: 6 }}>
                     <Txt k="labelMedium" bold color={ink} style={{ marginTop: 8, marginBottom: 4 }}>{label}</Txt>
                     <GroupItem item={it} members={objs(g, 'members').length} onOpen={() => markSeen(id, int(it, 'id'))} toggle={() => act(`trip-groups/${id}/items/${int(it, 'id')}/toggle`)} del={() => act(`trip-groups/${id}/items/${int(it, 'id')}/delete`)} edit={() => onEdit(it)} />
+                    {obj(obj(it, 'plan'), 'schedule') ? <DaySchedule schedule={obj(obj(it, 'plan'), 'schedule')!} /> : null}
                   </View>
                 </View>
               );
