@@ -7,7 +7,8 @@ import { Image } from 'expo-image';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { LiquidLayer } from './liquid';
+import * as Haptics from 'expo-haptics';
+import { LiquidLayer, useReduceMotion } from './liquid';
 import { Brand, T, Fonts, Mono } from '../theme';
 import { fxFormat } from '../core/fx';
 
@@ -55,9 +56,15 @@ export const Gap = ({ h = 12, w }: { h?: number; w?: number }) => <View style={w
 
 /* ---------- Motion ---------- */
 /** Pressable that shrinks a little when held (the native app's "pressable"). */
+/** Motion from the design: state changes 120 ms ease-out; surfaces enter in 240 ms on a smooth deceleration curve. */
+export const MOTION = { fast: 120, enter: 240, exit: 160, ease: Easing.out(Easing.quad), decel: Easing.bezier(0.2, 0, 0, 1) };
+/** FlatList settings that keep long lists smooth on lower-end phones (fewer rows drawn at once, a smaller window kept in memory). */
+export const LIST_PERF = { initialNumToRender: 6, maxToRenderPerBatch: 6, updateCellsBatchingPeriod: 40, windowSize: 7 } as const;
+
 export function Press({ style, children, scaleTo = 0.965, disabled, card, index = 0, ...p }: PressableProps & { style?: StyleProp<ViewStyle>; scaleTo?: number; children?: ReactNode; card?: boolean; index?: number }) {
   const s = useRef(new Animated.Value(1)).current;
-  const to = (v: number) => Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  // press in: a quick 120 ms ease-out; release: a soft spring back
+  const to = (v: number) => (v < 1 ? Animated.timing(s, { toValue: v, duration: MOTION.fast, easing: MOTION.ease, useNativeDriver: true }) : Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 28, bounciness: 5 })).start();
   if (card) return <CardMotion index={index} style={style} scale={s} to={to} scaleTo={scaleTo} disabled={disabled} p={p}>{children}</CardMotion>;
   return (
     <Pressable {...p} disabled={disabled} onPressIn={(e) => { to(scaleTo); p.onPressIn?.(e); }} onPressOut={(e) => { to(1); p.onPressOut?.(e); }}>
@@ -127,9 +134,13 @@ export function LivePhoto({ style, ms = 7000, ...props }: React.ComponentProps<t
 
 /** Fades and rises in once (cards, list items). */
 export function Appear({ children, index = 0, style }: { children: ReactNode; index?: number; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
   const a = useRef(new Animated.Value(0)).current;
-  useEffect(() => { Animated.timing(a, { toValue: 1, duration: 380, delay: Math.min(index, 8) * 45, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [a, index]);
-  return <Animated.View style={[style, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}>{children}</Animated.View>;
+  useEffect(() => {
+    if (reduce) { a.setValue(1); return; }
+    Animated.timing(a, { toValue: 1, duration: MOTION.enter + 40, delay: Math.min(index, 6) * 35, easing: MOTION.decel, useNativeDriver: true }).start();
+  }, [a, index, reduce]);
+  return <Animated.View style={[style, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>{children}</Animated.View>;
 }
 
 /* ---------- Layout pieces ---------- */
@@ -314,7 +325,7 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const on = !disabled && !loading;
   const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
-    <Press onPress={onPress} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
+    <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
       {loading ? <ActivityIndicator color="#0F2038" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
     </Press>
   );
@@ -330,7 +341,7 @@ export function OutlineButton({ text, onPress, icon, style, disabled, color = Br
 /** A highlight action: amber pill with navy text (codes, "Plan with AI", "Get directions"). */
 export function AccentButton({ text, onPress, icon, style, disabled, small }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; small?: boolean }) {
   return (
-    <Press onPress={onPress} disabled={disabled} style={[PILL, BTN.accent, small ? { minHeight: 34, paddingHorizontal: 14, paddingVertical: 6 } : { minHeight: 48, paddingHorizontal: 22, paddingVertical: 11 }, BTN_SHADOW, { opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button" accessibilityLabel={text}>
+    <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={disabled} style={[PILL, BTN.accent, small ? { minHeight: 34, paddingHorizontal: 14, paddingVertical: 6 } : { minHeight: 48, paddingHorizontal: 22, paddingVertical: 11 }, BTN_SHADOW, { opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button" accessibilityLabel={text}>
       {icon ? <Icon name={icon} size={small ? 16 : 18} color="#061121" style={{ marginRight: 6 }} /> : null}<Txt k={small ? 'labelMedium' : 'labelLarge'} bold color="#061121">{text}</Txt>
     </Press>
   );

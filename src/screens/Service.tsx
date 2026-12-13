@@ -12,7 +12,7 @@ import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st } from '../ui/kit';
+import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
@@ -183,7 +183,7 @@ function PhotoViewer({ urls, index, onClose }: { urls: string[]; index: number |
   return (
     <Modal visible animationType="fade" transparent={false} onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: '#0B0B0D' }}>
-        <FlatList data={urls} horizontal pagingEnabled initialScrollIndex={index} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
+        <FlatList {...LIST_PERF} data={urls} horizontal pagingEnabled initialScrollIndex={index} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
           keyExtractor={(u, i) => u + i} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => <View style={{ width, height, justifyContent: 'center' }}><Image source={{ uri: item }} style={{ width, height: height * 0.8 }} contentFit="contain" /></View>} />
         <View style={[st.row, { position: 'absolute', top: 44, left: 16, right: 16 }]}>

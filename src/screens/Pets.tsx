@@ -7,7 +7,7 @@ import { useLoader, useSession } from '../core/state';
 import { J, bool, int, num, objs, str, text } from '../core/json';
 import { Picked, pickPhoto, uploadOf } from '../core/files';
 import { Brand } from '../theme';
-import { BackBar, Card, EmptyBox, ErrorBox, Gap, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Press, Txt, Icon, st } from '../ui/kit';
+import { BackBar, Card, EmptyBox, ErrorBox, Gap, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Press, Txt, Icon, st, LIST_PERF } from '../ui/kit';
 import { CheckRow, Choice, Field } from '../ui/inputs';
 import { Dialog } from '../ui/sheets';
 import { PetHostCard, petEmoji, petSizes, petTypes } from '../ui/petcards';
@@ -27,7 +27,7 @@ export function MyPetsScreen() {
         : !d && l.loading ? <Loading /> : !d ? <ErrorBox message={l.error || 'Could not load your pets.'} onRetry={l.reload} />
         : !objs(d, 'items').length ? <EmptyBox title="No pets yet" text="Add your dog, cat or other pet — feeding, medicines, allergies and vet details." action="Add a pet" onAction={() => Nav.navigate('petform/0')} />
         : (
-          <FlatList data={objs(d, 'items')} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
+          <FlatList {...LIST_PERF} data={objs(d, 'items')} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
             renderItem={({ item: p, index }) => (
               <Card index={index} onPress={() => Nav.navigate(`petform/${int(p, 'id')}`)}>
                 <View style={st.row}>
@@ -156,7 +156,7 @@ export function SavedPetsScreen() {
       <BackBar title="Saved pet hosts" onBack={Nav.back} />
       {!d && l.loading ? <Loading /> : !d ? <ErrorBox message={l.error || 'Could not load.'} onRetry={l.reload} />
         : !objs(d, 'items').length ? <EmptyBox title="Nothing saved yet" text="Tap the heart on a pet host's page to keep it here." action="Find pet services" onAction={() => Nav.navigate('pets')} />
-        : <FlatList data={objs(d, 'items')} keyExtractor={(c) => String(int(c, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }} renderItem={({ item: c }) => <PetHostCard c={c} onPress={() => Nav.navigate(`petlisting/${int(c, 'id')}`)} />} />}
+        : <FlatList {...LIST_PERF} data={objs(d, 'items')} keyExtractor={(c) => String(int(c, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }} renderItem={({ item: c }) => <PetHostCard c={c} onPress={() => Nav.navigate(`petlisting/${int(c, 'id')}`)} />} />}
     </View>
   );
 }

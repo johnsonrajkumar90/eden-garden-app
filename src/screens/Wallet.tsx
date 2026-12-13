@@ -9,7 +9,7 @@ import { J, bool, num, obj, objs, str, text } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { pushProblem, registerPush } from '../core/push';
 import { Brand } from '../theme';
-import { BackBar, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, Txt, money, shareLink, st } from '../ui/kit';
+import { BackBar, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, Txt, money, shareLink, st, LIST_PERF } from '../ui/kit';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -21,7 +21,7 @@ export function WalletScreen() {
     <View style={{ flex: 1 }}>
       <BackBar title="My wallet" onBack={Nav.back} />
       {!w && l.loading ? <Loading /> : !w ? <ErrorBox message={l.error || 'Could not load your wallet.'} onRetry={l.reload} /> : (
-        <FlatList data={objs(w, 'items')} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: DOCK_SPACE }}
+        <FlatList {...LIST_PERF} data={objs(w, 'items')} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: DOCK_SPACE }}
           ListHeaderComponent={<View style={{ gap: 12, marginBottom: 12 }}>
             <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 20 , overflow: 'hidden' }}>
               <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />

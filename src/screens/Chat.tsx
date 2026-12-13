@@ -11,7 +11,7 @@ import { useLoader } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand, Fonts } from '../theme';
-import { Appear, EmptyBox, ErrorBox, Icon, Loading, Notice, Photo, Press, Txt, ColorHeader, clock, initialsOf, parseIso, st , HeadButton, TopBar } from '../ui/kit';
+import { Appear, EmptyBox, ErrorBox, Icon, Loading, Notice, Photo, Press, Txt, ColorHeader, clock, initialsOf, parseIso, st , HeadButton, TopBar, LIST_PERF } from '../ui/kit';
 import { Pulse, RED_GRAD, SUN_GRAD } from '../ui/cards';
 import { Nav, intParam, useParams } from '../nav';
 
@@ -127,7 +127,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       <View style={{ flex: 1 }}>
         <WallpaperBg />
         {!loaded ? <Loading /> : null}
-        <FlatList ref={list} data={rows} keyExtractor={(m) => String(int(m, 'id'))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 12, gap: 6 }}
+        <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(m) => String(int(m, 'id'))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 12, gap: 6 }}
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           renderItem={({ item: m, index: i }) => {
             const day = dayLabel(str(m, 'at'));
@@ -241,7 +241,7 @@ export function MessagesScreen() {
     <View style={{ flex: 1 }}>
       <ColorHeader title="Messages" sub="Your chats with hosts" onBack={Nav.back} />
       {!d && l.loading ? <Loading /> : !d ? <ErrorBox message={l.error || 'Could not load your messages.'} onRetry={l.reload} /> : (
-        <FlatList data={[0]} keyExtractor={() => 'x'} renderItem={() => <ChatList chats={objs(d, 'chats')} host={false} open={(c) => Nav.navigate(`chatt/${text(c, 'token')}`)} />} />
+        <FlatList {...LIST_PERF} data={[0]} keyExtractor={() => 'x'} renderItem={() => <ChatList chats={objs(d, 'chats')} host={false} open={(c) => Nav.navigate(`chatt/${text(c, 'token')}`)} />} />
       )}
     </View>
   );

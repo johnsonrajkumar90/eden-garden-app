@@ -3,7 +3,7 @@ import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, FlatList, Pressable, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Brand } from '../theme';
-import { Icon, Photo, Txt, st } from './kit';
+import { Icon, Photo, Txt, st, LIST_PERF } from './kit';
 import { DOCK_SPACE, Dock } from './dock';
 
 /** Photos across the top of a details page: swipe, dot indicators, a soft shade so the buttons read on any photo. */
@@ -15,7 +15,7 @@ export function HeroGallery({ urls, onOpen, actions, ratio = 1.08 }: { urls: str
   const shown = Math.min(list.length, 7);
   return (
     <View style={{ width, height: h }}>
-      <FlatList data={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyExtractor={(_, i) => String(i)}
+      <FlatList {...LIST_PERF} data={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyExtractor={(_, i) => String(i)}
         onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => (
           <Pressable disabled={!onOpen || !item} onPress={() => onOpen?.(item)}>

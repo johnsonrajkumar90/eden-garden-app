@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import * as Notifications from 'expo-notifications';
+import * as Haptics from 'expo-haptics';
 import { fxTakeCelebrate, fxVersion, loadFx, onFx } from './src/core/fx';
 import { Fireworks } from './src/ui/fireworks';
 import * as SplashScreen from 'expo-splash-screen';
@@ -133,7 +134,10 @@ function Shell() {
         >
           <Stack.Navigator initialRouteName="explore" screenOptions={({ route }) => ({
             headerShown: false, contentStyle: { backgroundColor: 'transparent' },
-            animation: isWebRoute(route.name) ? 'none' : (TABS as readonly string[]).includes(route.name) ? 'fade' : 'slide_from_right',
+            // butter-smooth native transitions: an iOS-style slide with a parallax back layer for pages, a quick fade between tabs
+            animation: isWebRoute(route.name) ? 'none' : (TABS as readonly string[]).includes(route.name) ? 'fade' : 'ios_from_right',
+            animationDuration: (TABS as readonly string[]).includes(route.name) ? 180 : 320,
+            gestureEnabled: true, fullScreenGestureEnabled: true, animationMatchesGesture: true,
           })}>
             {ROUTES.map((r) => <Stack.Screen key={r} name={r} component={SCREENS[r]} />)}
           </Stack.Navigator>
@@ -160,17 +164,24 @@ function Shell() {
 /** Clear space under the floating menu. */
 
 export function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
-  // Editorial Bento: a floating capsule dock of frosted navy glass; the open tab is an amber capsule
+  // Editorial Bento: a floating capsule dock of frosted navy glass; the amber capsule glides to the open tab
+  const idx = Math.max(0, TABS.findIndex((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current))));
+  const onTab = TABS.some((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current)));
+  const [w, setW] = useState(0);
+  const x = useRef(new Animated.Value(0)).current;
+  const tw = w / TABS.length;
+  useEffect(() => { if (tw) Animated.spring(x, { toValue: idx * tw, useNativeDriver: true, speed: 18, bounciness: 7 }).start(); }, [idx, tw, x]);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: Math.max(bottom, 10) + 4 }}>
-      <View style={{ flexDirection: 'row', height: 62, borderRadius: 31, padding: 5, backgroundColor: 'rgba(15,32,56,0.94)', borderWidth: 1, borderColor: '#2C456B',
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 12)} style={{ flexDirection: 'row', height: 62, borderRadius: 31, padding: 5, backgroundColor: 'rgba(15,32,56,0.95)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.18)',
         shadowColor: '#040B16', shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 18 }}>
-        {TABS.map((t) => {
+        {tw && onTab ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 5, top: 5, bottom: 5, width: tw, borderRadius: 26, backgroundColor: Brand.Sun, transform: [{ translateX: x }] }} /> : null}
+        {TABS.map((t, i) => {
           const [label, icon] = TAB_INFO[t];
-          const on = current === t || (t === 'groups' && /^(group|tickets)/.test(current));
+          const on = onTab && i === idx;
           return (
-            <Pressable key={t} onPress={() => (t === 'explore' ? Nav.home() : Nav.navigate(t))}
-              style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: on ? Brand.Sun : pressed ? 'rgba(148,163,184,0.10)' : 'transparent' })}
+            <Pressable key={t} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); if (t === 'explore') Nav.home(); else Nav.navigate(t); }}
+              style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: !on && pressed ? 'rgba(148,163,184,0.10)' : 'transparent' })}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
               <Icon name={icon} color={on ? '#061121' : '#94A3B8'} size={22} />
               {t === 'account' && unread > 0 ? (
@@ -222,7 +233,7 @@ function GlassBackdrop() {
     loop(a, 16000); loop(b, 22000);
   }, []);
   const blob = (cx: [number, number], cy: [number, number], r: number, c: string, o: number, vx: Animated.Value, vy: Animated.Value, k: number) => (
-    <Animated.View key={k} pointerEvents="none" style={{ position: 'absolute', left: -r, top: -r, width: r * 2, height: r * 2,
+    <Animated.View key={k} pointerEvents="none" renderToHardwareTextureAndroid shouldRasterizeIOS style={{ position: 'absolute', left: -r, top: -r, width: r * 2, height: r * 2,
       transform: [{ translateX: vx.interpolate({ inputRange: [0, 1], outputRange: [w * cx[0], w * cx[1]] }) }, { translateY: vy.interpolate({ inputRange: [0, 1], outputRange: [h * cy[0], h * cy[1]] }) }] }}>
       <RadialBlob color={c} size={r * 2} opacity={o} />
     </Animated.View>

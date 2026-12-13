@@ -17,7 +17,7 @@ import { J, arr, bool, int, num, obj, objs, str, strings, text } from '../core/j
 import { Picked, pickPhoto, shrinkPhoto, uploadOf } from '../core/files';
 import { readLines, rows as textRows } from '../core/reader';
 import { Brand, Fonts } from '../theme';
-import { Appear, ErrorBox, Gap, Icon, Photo, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar } from '../ui/kit';
+import { Appear, ErrorBox, Gap, Icon, Photo, LinkButton, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, shareLink, st, DAYS, MONTHS , HeadButton, TopBar, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { Dialog, Sheet, copyText } from '../ui/sheets';
 import { AddToGroup, GroupItem, GroupMap, InviteCard, SeenLine, ShareTripDialog, TripActivity, markSeen, openGroupUrl } from './Groups';
@@ -268,7 +268,7 @@ function TripSlider({ g }: { g: J }) {
   if (slides.length <= 1) return <TripCover cover={slides[0] || str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={200} />;
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
-      <FlatList ref={list} data={slides} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyExtractor={(u, i) => u + i}
+      <FlatList {...LIST_PERF} ref={list} data={slides} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyExtractor={(u, i) => u + i}
         onScrollBeginDrag={() => { dragging.current = true; }} onMomentumScrollEnd={(e) => { dragging.current = false; setPage(Math.round(e.nativeEvent.contentOffset.x / width)); }}
         renderItem={({ item, index }) => <Image source={{ uri: item }} style={{ width, height: 360, backgroundColor: '#32262B' }} contentFit="cover" accessibilityLabel={`Trip photo ${index + 1} of ${slides.length}`} />} />
       <View pointerEvents="none" style={{ position: 'absolute', top: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>

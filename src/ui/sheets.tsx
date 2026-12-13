@@ -16,7 +16,12 @@ export function Sheet({ open, onClose, title, children, scroll = true, style }: 
   const top = useRef(true);          // the content is scrolled to the top
   const h = useRef(600);             // the sheet's height, to slide it all the way out
   const closeRef = useRef(onClose); closeRef.current = onClose;
-  useEffect(() => { if (open) { y.setValue(0); top.current = true; } }, [open]);
+  // the backdrop fades in while the sheet itself springs up from below (240 ms feel, no jump)
+  useEffect(() => {
+    if (!open) return;
+    top.current = true; y.setValue(Math.max(h.current, 500));
+    Animated.spring(y, { toValue: 0, useNativeDriver: true, damping: 26, stiffness: 260, mass: 0.9 }).start();
+  }, [open]);
   const pan = useMemo(() => {
     const wants = (_: any, g: PanResponderGestureState) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.4 && top.current;
     return PanResponder.create({
@@ -43,13 +48,13 @@ export function Sheet({ open, onClose, title, children, scroll = true, style }: 
   }), []);
   const dim = y.interpolate({ inputRange: [0, 400], outputRange: [1, 0.2], extrapolate: 'clamp' });
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
+        <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(4,11,22,0.6)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
         <Animated.View {...pan.panHandlers} onLayout={(e) => { h.current = e.nativeEvent.layout.height; }}
-          style={[{ backgroundColor: '#0F2038', borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
+          style={[{ backgroundColor: '#0F2038', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(148,163,184,0.18)', maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
           <View {...handlePan.panHandlers} style={{ paddingTop: 10, paddingBottom: 8, alignItems: 'center' }} accessibilityRole="adjustable" accessibilityLabel="Swipe down to close" accessibilityHint="Closes this panel">
-            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#142845' }} />
+            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: 'rgba(148,163,184,0.45)' }} />
           </View>
           {title ? <Txt k="titleLarge" style={{ paddingHorizontal: 18, paddingBottom: 8 }}>{title}</Txt> : null}
           {scroll ? <ScrollView keyboardShouldPersistTaps="handled" scrollEventThrottle={16} onScroll={(e) => { top.current = e.nativeEvent.contentOffset.y <= 2; }}

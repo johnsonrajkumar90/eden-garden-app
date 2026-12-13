@@ -13,7 +13,7 @@ import { AppState } from '../core/state';
 import { J, int, num, obj, objs, str, strings, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand } from '../theme';
-import { BackBar, ErrorBox, Gap, Icon, LinkButton, OutlineButton, Photo, Press, PrimaryButton, Txt, st } from '../ui/kit';
+import { BackBar, ErrorBox, Gap, Icon, LinkButton, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
 import { Sheet, dial } from '../ui/sheets';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -223,7 +223,7 @@ export default function TripRunScreen() {
   return (
     <View style={{ flex: 1 }}>
       <BackBar title={title || 'Your trip'} onBack={Nav.back} />
-      <FlatList data={all} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }}
+      <FlatList {...LIST_PERF} data={all} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
             <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 18 }}>

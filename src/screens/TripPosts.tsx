@@ -11,7 +11,7 @@ import { Api, Upload, errorText } from '../core/api';
 import { J, arr, bool, int, obj, objs, str, text } from '../core/json';
 import { Picked, pickPhoto, pickPhotos, uploadOf } from '../core/files';
 import { Brand, Fonts } from '../theme';
-import { Icon, LinkButton, Notice, Txt, parseIso, st, MONTHS , HeadButton } from '../ui/kit';
+import { Icon, LinkButton, Notice, Txt, parseIso, st, MONTHS , HeadButton, LIST_PERF } from '../ui/kit';
 import { Dialog } from '../ui/sheets';
 import { openGroupUrl } from './Groups';
 
@@ -218,7 +218,7 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: '#000000F2' }}>
-        <FlatList data={urls} horizontal pagingEnabled initialScrollIndex={start} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
+        <FlatList {...LIST_PERF} data={urls} horizontal pagingEnabled initialScrollIndex={start} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
           keyExtractor={(_, i) => String(i)} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item, index }) => <Image source={{ uri: item }} style={{ width, height }} contentFit="contain" accessibilityLabel={`Photo ${index + 1} of ${urls.length}`} />} />
         {urls.length > 1 ? <Txt color="#0F2038" center style={{ position: 'absolute', bottom: 24, left: 0, right: 0 }}>{page + 1} / {urls.length}</Txt> : null}

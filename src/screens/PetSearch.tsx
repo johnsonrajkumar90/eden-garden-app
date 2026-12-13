@@ -8,7 +8,7 @@ import { AppState } from '../core/state';
 import { J, int, objs } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Appear, EmptyBox, ErrorBox, Gap, HeadButton, Icon, LinkButton, Press, PrimaryButton, Txt, st, TopBar } from '../ui/kit';
+import { Appear, EmptyBox, ErrorBox, Gap, HeadButton, Icon, LinkButton, Press, PrimaryButton, Txt, st, TopBar, LIST_PERF } from '../ui/kit';
 import { Choice, DateRangeField, Stepper } from '../ui/inputs';
 import { Floaty, SUN_GRAD, SkeletonGrid, chunk } from '../ui/cards';
 import { PetGridCard, petEmoji, petTypes } from '../ui/petcards';
@@ -134,7 +134,7 @@ export default function PetSearchScreen() {
       </View>
     ) }));
   }
-  return <FlatList ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.el} contentContainerStyle={{ paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />;
+  return <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.el} contentContainerStyle={{ paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />;
 }
 
 function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: string; bg: string; i: number; onPress: () => void }) {

@@ -7,7 +7,7 @@ import { Api, errorText } from '../core/api';
 import { AppState, useAppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, RedBar } from '../theme';
-import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar } from '../ui/kit';
+import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar, LIST_PERF } from '../ui/kit';
 import { GatewayPicker, chosenGateway } from '../ui/gateway';
 import { CheckRow, Field } from '../ui/inputs';
 import { Dialog, dial } from '../ui/sheets';
@@ -65,7 +65,7 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
     });
     shown = shown.sort((a, b) => (tab <= 1 ? a.checkIn.localeCompare(b.checkIn) : b.checkIn.localeCompare(a.checkIn)));
     body = (
-      <FlatList data={shown} keyExtractor={(t) => (t.pet ? 'p' : 's') + t.ref} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
+      <FlatList {...LIST_PERF} data={shown} keyExtractor={(t) => (t.pet ? 'p' : 's') + t.ref} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
         ListEmptyComponent={<EmptyBox title={['No upcoming trips', 'Nobody staying now', 'No completed trips', 'No cancelled trips'][tab]} text="Find a stay or pet services and it will show here." action="Explore stays"
           icon={['flight-takeoff', 'hotel', 'task-alt', 'event-busy'][tab]} onAction={() => Nav.home()} />}
         renderItem={({ item: t, index }) => (

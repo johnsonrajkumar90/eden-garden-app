@@ -7,7 +7,7 @@ import { AppState, useAppState } from '../core/state';
 import { J, int, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts, RedBar } from '../theme';
-import { Gap, Icon, OutlineButton, Photo, Press, Txt, st, TopBar } from '../ui/kit';
+import { Gap, Icon, OutlineButton, Photo, Press, Txt, st, TopBar, LIST_PERF } from '../ui/kit';
 import { PropertyCard } from '../ui/cards';
 import { PetHostCard } from '../ui/petcards';
 import { Nav } from '../nav';
@@ -80,7 +80,7 @@ export default function AiScreen() {
           ))}
         </View>
       </View>
-      <FlatList ref={list} data={msgs} keyExtractor={(_, i) => mode + i} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled"
+      <FlatList {...LIST_PERF} ref={list} data={msgs} keyExtractor={(_, i) => mode + i} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <View style={{ gap: 10 }}>
             <Txt k="titleLarge">{mode === 'pets' ? 'Ask about pet services' : 'How can I help with your trip?'}</Txt>

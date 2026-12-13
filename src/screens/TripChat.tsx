@@ -10,7 +10,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Api, errorText } from '../core/api';
 import { J, bool, int, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
-import { ErrorBox, Icon, Loading, Txt, clock, parseIso, st, MONTHS , HeadButton, TopBar } from '../ui/kit';
+import { ErrorBox, Icon, Loading, Txt, clock, parseIso, st, MONTHS , HeadButton, TopBar, LIST_PERF } from '../ui/kit';
 import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
@@ -99,7 +99,7 @@ export default function TripChatScreen() {
       <View style={{ flex: 1 }}>
         <Doodles />
         {!g && !err ? <Loading /> : !g ? <ErrorBox message={err || 'Could not open the chat.'} /> : (
-          <FlatList ref={list} data={rows} keyExtractor={(r, i) => ('day' in r ? 'd' + r.day : 'm' + (int(r.m, 'id') || 'p' + i))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 10 }}
+          <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r, i) => ('day' in r ? 'd' + r.day : 'm' + (int(r.m, 'id') || 'p' + i))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListHeaderComponent={<>
               <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#3D3B21', padding: 10 }}><Txt k="labelSmall" center color="#A2B0B9">Messages here are seen only by the people in this trip.</Txt></View>

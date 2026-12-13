@@ -13,7 +13,7 @@ import { J, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Picked, pickPhotos, uploadOf } from '../core/files';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, Press, PrimaryButton, Txt, st } from '../ui/kit';
+import { Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { weatherEmoji } from '../ui/cards';
 import { RestaurantsRow } from './Restaurants';
@@ -194,7 +194,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
     <View style={{ flex: 1 }}>
       <BackBar title={title} onBack={onBack} actions={saved !== null && onDeleted ? <Pressable onPress={() => Api.post(`trip/plans/${saved}/delete`).then(onDeleted).catch(() => {})} style={st.barBtn} accessibilityLabel="Delete plan"><Icon name="delete-outline" color="#0F2038" /></Pressable> : null} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <FlatList data={stops} keyExtractor={(s, i) => stopKey(s) + i} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
+        <FlatList {...LIST_PERF} data={stops} keyExtractor={(s, i) => stopKey(s) + i} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={{ gap: 12 }}>
               {ti ? (
@@ -316,7 +316,7 @@ export function SavedPlansList() {
   if (!items) return <ErrorBox message={l.error || 'Could not load your plans.'} onRetry={l.reload} />;
   if (!items.length) return <EmptyBox title="No saved trip plans yet" text="Plan a drive in the Travel planner and tap Save to My trips." action="Plan a trip" icon="map" onAction={() => Nav.navigate('planner')} />;
   return (
-    <FlatList data={items} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
+    <FlatList {...LIST_PERF} data={items} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}
       ListHeaderComponent={<PrimaryButton text="Plan a new trip" icon="map" onPress={() => Nav.navigate('planner')} style={{ marginBottom: 2 }} />}
       renderItem={({ item: p, index: i }) => {
         const stt = text(p, 'status');
@@ -391,7 +391,7 @@ export function MyPlacesScreen() {
 function PlaceList({ items, mine }: { items: J[]; mine: boolean }) {
   const [reported, setReported] = useState<number[]>([]);
   return (
-    <FlatList data={items} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: DOCK_SPACE, gap: 12 }}
+    <FlatList {...LIST_PERF} data={items} keyExtractor={(p) => String(int(p, 'id'))} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: DOCK_SPACE, gap: 12 }}
       renderItem={({ item: p, index: i }) => {
         const photos = strings(p, 'photos'); const id = int(p, 'id');
         const pub = text(p, 'visibility') === 'public';

@@ -10,7 +10,7 @@ import { useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Appear, BackBar, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, Press, PrimaryButton, Txt, isoDate, st } from '../ui/kit';
+import { Appear, BackBar, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, Press, PrimaryButton, Txt, isoDate, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { Sheet, dial } from '../ui/sheets';
 import { Nav } from '../nav';
@@ -132,7 +132,7 @@ export default function ChargersScreen() {
   return (
     <View style={{ flex: 1 }}>
       <BackBar title="EV chargers" onBack={Nav.back} />
-      <FlatList data={error ? [] : items} keyExtractor={(c) => String(c.id)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
+      <FlatList {...LIST_PERF} data={error ? [] : items} keyExtractor={(c) => String(c.id)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         ListFooterComponent={<Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 12 }}>Public chargers come from community databases (Open Charge Map / OpenStreetMap) — status and prices can be out of date. Data © Open Charge Map and OpenStreetMap contributors.</Txt>}
         renderItem={({ item: c, index }) => <Appear index={Math.min(index, 8)}><ChargerCard c={c} onPress={() => setDetails(Number(c.id))} /></Appear>} />
