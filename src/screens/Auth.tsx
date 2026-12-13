@@ -13,7 +13,7 @@ import { Api, ApiError, errorText } from '../core/api';
 import { AppState } from '../core/state';
 import { str, text } from '../core/json';
 import { Brand, Fonts, RedBar } from '../theme';
-import { Gap, Icon, LinkButton, Notice, OutlineButton, PrimaryButton, Press, Txt, st, Appear } from '../ui/kit';
+import { AccentButton, Gap, Icon, LinkButton, Notice, OutlineButton, PrimaryButton, Press, Txt, st, Appear } from '../ui/kit';
 import { Nav, useParams } from '../nav';
 import { handleIncomingLink } from '../links';
 import { RouteLine } from './Welcome';
@@ -151,7 +151,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Gap h={8} />
               <Appear index={4}><PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} /></Appear>
               <Gap h={10} />
-              <OutlineButton text="Sign in with a code instead" icon="password" onPress={() => go('AskCode')} />
+              <AccentButton text="Sign in with a code instead" icon="password" onPress={() => go('AskCode')} />
               <Gap h={14} />
               <View style={[st.row, { justifyContent: 'center' }]}>
                 <Txt color={Brand.InkSoft}>New to TripArro? </Txt>

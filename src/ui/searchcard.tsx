@@ -49,10 +49,10 @@ export function KindTabs({ items, value, onChange }: { items: [string, string, s
         const on = value === k;
         return (
           <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} style={{ flex: 1, borderRadius: 50, overflow: 'hidden' }}>
-            {on ? <LinearGradient colors={['#E12435', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
+            {on ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: Brand.Sun }} /> : null}
             <View style={[st.row, { justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 4 }]}>
-              <Icon name={icon} size={15} color={on ? '#fff' : Brand.Blue} />
-              <Txt k="labelMedium" bold color={on ? '#fff' : Brand.Ink} numberOfLines={1} style={{ marginLeft: 4 }}>{label}</Txt>
+              <Icon name={icon} size={15} color={on ? '#061121' : Brand.InkSoft} />
+              <Txt k="labelMedium" bold color={on ? '#061121' : Brand.Ink} numberOfLines={1} style={{ marginLeft: 4 }}>{label}</Txt>
             </View>
           </Pressable>
         );

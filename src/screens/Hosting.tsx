@@ -951,8 +951,8 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
         <Txt k="labelMedium" color={Brand.InkSoft}>Cleaning gap between bookings</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
           {[['0', 'None'], ['30', '30 min'], ['60', '1 h'], ['90', '1½ h'], ['120', '2 h'], ['180', '3 h']].map(([v, l]) => (
-            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? Brand.Blue : Brand.Line, backgroundColor: hGap === v ? Brand.Blue : '#0F2038', paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Txt k="labelMedium" color={hGap === v ? '#fff' : Brand.InkSoft}>{l}</Txt>
+            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? Brand.Sun : Brand.Line, backgroundColor: hGap === v ? Brand.Sun : '#0F2038', paddingHorizontal: 12, paddingVertical: 6 }}>
+              <Txt k="labelMedium" color={hGap === v ? '#061121' : Brand.InkSoft}>{l}</Txt>
             </Pressable>
           ))}
         </View>

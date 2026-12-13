@@ -399,8 +399,8 @@ export function ServicesScreen() {
             {[{ category: '', count: int(d, 'total') }, ...around].map((c) => {
               const on = cat === text(c, 'category');
               return (
-                <Press key={text(c, 'category') || 'all'} onPress={() => setCat(on && text(c, 'category') ? '' : text(c, 'category'))} style={{ borderRadius: 50, backgroundColor: on ? Brand.Blue : '#0F2038', borderWidth: 1, borderColor: on ? Brand.Blue : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}>
-                  <Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{text(c, 'category') || 'All'}{text(c, 'category') ? ` · ${int(c, 'count')}` : ''}</Txt>
+                <Press key={text(c, 'category') || 'all'} onPress={() => setCat(on && text(c, 'category') ? '' : text(c, 'category'))} style={{ borderRadius: 50, backgroundColor: on ? Brand.Sun : '#0F2038', borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}>
+                  <Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{text(c, 'category') || 'All'}{text(c, 'category') ? ` · ${int(c, 'count')}` : ''}</Txt>
                 </Press>
               );
             })}

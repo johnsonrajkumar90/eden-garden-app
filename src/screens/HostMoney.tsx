@@ -39,8 +39,8 @@ function MonthBars({ months }: { months: J[] }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
         {([['revenue', 'Revenue'], ['earn', 'You earn'], ['bookings', 'Bookings']] as const).map(([k, l]) => (
-          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? Brand.Blue : '#1B2435' }}>
-            <Txt k="labelMedium" color={what === k ? '#fff' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? Brand.Sun : '#1B2435' }}>
+            <Txt k="labelMedium" color={what === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -114,8 +114,8 @@ function ReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Bookings, nights, occupancy, earnings and commission as a PDF — sent to {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Blue : '#1B2435' }}>
-            <Txt k="labelMedium" color={period === k ? '#fff' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#1B2435' }}>
+            <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -149,8 +149,8 @@ function OtaReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>TripArro bookings and all your OTA bookings (Airbnb, Booking.com, MakeMyTrip…) in one PDF — print it, share it, or get it by email at {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Blue : '#1B2435' }}>
-            <Txt k="labelMedium" color={period === k ? '#fff' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#1B2435' }}>
+            <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -187,8 +187,8 @@ function Statement() {
         <Txt k="titleMedium" style={{ flex: 1 }}>🧾 Statement</Txt>
         <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#1B2435', padding: 3 }}>
           {([['months', 'Months'], ['years', 'Years']] as const).map(([k, t]) => (
-            <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? Brand.Blue : 'transparent' }}>
-              <Txt k="labelMedium" color={view === k ? '#fff' : Brand.InkSoft}>{t}</Txt>
+            <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? Brand.Sun : 'transparent' }}>
+              <Txt k="labelMedium" color={view === k ? '#061121' : Brand.InkSoft}>{t}</Txt>
             </Pressable>
           ))}
         </View>

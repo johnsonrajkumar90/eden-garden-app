@@ -272,8 +272,8 @@ function HourlyPart({ kind, id, p, h, onClose }: { kind: string; id: number; p: 
       {starts === null ? <Loading /> : starts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {starts.map((t) => (
-            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Blue : Brand.Line, backgroundColor: start === t ? Brand.Blue : '#0F2038', paddingVertical: 9 }}>
-              <Txt k="labelMedium" bold color={start === t ? '#fff' : Brand.Ink}>{hm12(t)}</Txt>
+            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#0F2038', paddingVertical: 9 }}>
+              <Txt k="labelMedium" bold color={start === t ? '#061121' : Brand.Ink}>{hm12(t)}</Txt>
             </Pressable>
           ))}
         </View>

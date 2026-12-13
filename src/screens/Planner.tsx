@@ -380,7 +380,7 @@ export function MyPlacesScreen() {
     <View style={{ flex: 1 }}>
       <BackBar title="Favourite places" onBack={Nav.back} />
       <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#0F2038', paddingHorizontal: 16, paddingVertical: 10 }}>
-        {['My places', 'Shared by travellers'].map((t, i) => <Pressable key={t} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Blue : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}><Txt k="labelLarge" color={tab === i ? '#fff' : Brand.InkSoft}>{t}</Txt></Pressable>)}
+        {['My places', 'Shared by travellers'].map((t, i) => <Pressable key={t} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}><Txt k="labelLarge" color={tab === i ? '#061121' : Brand.InkSoft}>{t}</Txt></Pressable>)}
       </View>
       <View style={{ flex: 1 }}>{body}</View>
       {session?.user ? <Press onPress={() => Nav.navigate('placeedit/0')} style={[st.shadow, { position: 'absolute', right: 16, bottom: 20, width: 56, height: 56, borderRadius: 18, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="Add a place"><Icon name="add-a-photo" color={Brand.SunInk} /></Press> : null}

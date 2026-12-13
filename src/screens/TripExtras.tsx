@@ -187,8 +187,8 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
   };
   const chip = (label: string, icon: string, onPress: () => void, on = false) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="button"
-      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? Brand.Blue : pressed ? '#3D1F21' : '#211F2F', borderWidth: 1, borderColor: on ? Brand.Blue : '#22395C' }]}>
-      <Icon name={icon} size={16} color={on ? '#fff' : Brand.Blue} /><Txt k="labelMedium" bold color={on ? '#fff' : Brand.Blue} style={{ marginLeft: 4 }}>{label}</Txt>
+      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? Brand.Sun : pressed ? '#3D1F21' : '#211F2F', borderWidth: 1, borderColor: on ? Brand.Sun : '#22395C' }]}>
+      <Icon name={icon} size={16} color={on ? '#061121' : Brand.Blue} /><Txt k="labelMedium" bold color={on ? '#061121' : Brand.Blue} style={{ marginLeft: 4 }}>{label}</Txt>
     </Pressable>
   );
   return (
@@ -228,7 +228,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
       <Field label="What do you need? (optional)" value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Cab, guide, bike rental, trekking…" />
       {cats.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
-          {['', ...cats].map((c) => <Pressable key={c || 'all'} onPress={() => setCat(c)} style={{ borderRadius: 50, backgroundColor: cat === c ? Brand.Blue : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === c ? '#fff' : Brand.InkSoft}>{c || 'All'}</Txt></Pressable>)}
+          {['', ...cats].map((c) => <Pressable key={c || 'all'} onPress={() => setCat(c)} style={{ borderRadius: 50, backgroundColor: cat === c ? Brand.Sun : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === c ? '#061121' : Brand.InkSoft}>{c || 'All'}</Txt></Pressable>)}
         </ScrollView>
       ) : null}
       {err ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 8 }}>{err}</Txt> : null}

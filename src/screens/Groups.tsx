@@ -272,7 +272,7 @@ export function GroupJoinScreen() {
             <Txt k="labelMedium" style={{ marginTop: 12 }}>They are your…</Txt>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 6 }}>
               {[['family', 'Family'], ['friend', 'Friends'], ['partner', 'Partner'], ['colleague', 'Colleagues']].map(([v, t]) => (
-                <Pressable key={v} onPress={() => setRelation(relation === v ? '' : v)} style={{ borderRadius: 50, backgroundColor: relation === v ? Brand.Blue : Brand.Sky, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={relation === v ? '#fff' : Brand.InkSoft}>{t}</Txt></Pressable>
+                <Pressable key={v} onPress={() => setRelation(relation === v ? '' : v)} style={{ borderRadius: 50, backgroundColor: relation === v ? Brand.Sun : Brand.Sky, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={relation === v ? '#061121' : Brand.InkSoft}>{t}</Txt></Pressable>
               ))}
             </ScrollView>
           </Card>

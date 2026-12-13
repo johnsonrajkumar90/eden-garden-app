@@ -135,10 +135,10 @@ export function Appear({ children, index = 0, style }: { children: ReactNode; in
 /* ---------- Layout pieces ---------- */
 /** A round button in the header: back, share, star (white on the light page, hairline ring). */
 /** A round button on the red top bar: back, share, star (frosted white ring, white icon). */
-export function HeadButton({ icon, label, onPress, tint = '#fff' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
+export function HeadButton({ icon, label, onPress, tint = '#F1F5F9' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: 'rgba(15,32,56,0.34)' } : null]}>
+      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: '#1B3356' } : null]}>
       <Icon name={icon} size={21} color={tint} />
     </Pressable>
   );
@@ -298,27 +298,46 @@ export function Photo({ url, style, corner = 14, label }: { url?: string | null;
   return <Image source={{ uri: url }} accessibilityLabel={label} contentFit="cover" transition={200} style={[{ borderRadius: corner, backgroundColor: Brand.Sky }, style]} />;
 }
 
-/** The main action: a solid red pill with white text (yellow is kept for highlights). */
+/* Buttons, as in the Stitch "Editorial Bento" design: every button is a full pill with Raleway semibold text.
+   Primary = solid crimson; secondary = navy glass with a thin edge; accent = amber with navy text; text links are amber. */
+const PILL = { borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' } as const;
+export const BTN = {
+  primary: { backgroundColor: '#E12435' },
+  secondary: { backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: '#2C456B' },
+  accent: { backgroundColor: '#FBBC0E' },
+  off: { backgroundColor: '#142845', borderWidth: 1, borderColor: '#22395C' },
+} as const;
+export const BTN_SHADOW = { shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
+
+/** The main action: a solid crimson pill with white text. */
 export function PrimaryButton({ text, onPress, disabled, loading, icon, style }: { text: string; onPress: () => void; disabled?: boolean; loading?: boolean; icon?: string; style?: StyleProp<ViewStyle>; coral?: boolean }) {
   const on = !disabled && !loading;
-  const tint = on || loading ? '#fff' : Brand.Muted;
+  const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
-    <Press onPress={onPress} disabled={!on} style={[{ minHeight: 54, borderRadius: 27, overflow: 'hidden', backgroundColor: on || loading ? Brand.Blue : '#142845' }, on ? st.redShadow : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      <LinearGradient colors={on || loading ? ['#E12435', '#BB0022'] : ['#142845', '#142845']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, minHeight: 54, paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' }}>
-        {loading ? <ActivityIndicator color="#0F2038" /> : <View style={st.row}>{icon ? <Icon name={icon} size={19} color={on ? Brand.Sun : tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></View>}
-      </LinearGradient>
+    <Press onPress={onPress} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
+      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
     </Press>
   );
 }
-export function OutlineButton({ text, onPress, icon, style, disabled, color = Brand.Blue }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; color?: string }) {
+/** A second action: navy glass pill with a thin edge and light text. */
+export function OutlineButton({ text, onPress, icon, style, disabled, color = Brand.Ink }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; color?: string }) {
   return (
-    <Press onPress={onPress} disabled={disabled} style={[{ borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.22)', borderRadius: 50, minHeight: 46, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: 'rgba(15,32,56,0.8)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button">
-      {icon ? <Icon name={icon} size={18} color={color} style={{ marginRight: 6 }} /> : null}<Txt k="labelLarge" color={color}>{text}</Txt>
+    <Press onPress={onPress} disabled={disabled} style={[PILL, BTN.secondary, { minHeight: 48, paddingHorizontal: 20, paddingVertical: 11, opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button" accessibilityLabel={text}>
+      {icon ? <Icon name={icon} size={18} color={color === Brand.Blue ? Brand.Sun : color} style={{ marginRight: 7 }} /> : null}<Txt k="labelLarge" bold color={color === Brand.Blue ? Brand.Ink : color}>{text}</Txt>
     </Press>
   );
 }
-export function LinkButton({ text, onPress, color = Brand.Blue, disabled }: { text: string; onPress: () => void; color?: string; disabled?: boolean }) {
-  return <Pressable onPress={onPress} disabled={disabled} style={{ paddingHorizontal: 10, paddingVertical: 8, opacity: disabled ? 0.4 : 1 }} accessibilityRole="button"><Txt k="labelLarge" color={color}>{text}</Txt></Pressable>;
+/** A highlight action: amber pill with navy text (codes, "Plan with AI", "Get directions"). */
+export function AccentButton({ text, onPress, icon, style, disabled, small }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; small?: boolean }) {
+  return (
+    <Press onPress={onPress} disabled={disabled} style={[PILL, BTN.accent, small ? { minHeight: 34, paddingHorizontal: 14, paddingVertical: 6 } : { minHeight: 48, paddingHorizontal: 22, paddingVertical: 11 }, BTN_SHADOW, { opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button" accessibilityLabel={text}>
+      {icon ? <Icon name={icon} size={small ? 16 : 18} color="#061121" style={{ marginRight: 6 }} /> : null}<Txt k={small ? 'labelMedium' : 'labelLarge'} bold color="#061121">{text}</Txt>
+    </Press>
+  );
+}
+/** A text action: amber label, no box. */
+export function LinkButton({ text, onPress, color = Brand.Sun, disabled }: { text: string; onPress: () => void; color?: string; disabled?: boolean }) {
+  return <Pressable onPress={onPress} disabled={disabled} style={{ paddingHorizontal: 10, paddingVertical: 8, opacity: disabled ? 0.4 : 1 }} accessibilityRole="button"><Txt k="labelLarge" bold color={color === Brand.Blue ? Brand.Sun : color}>{text}</Txt></Pressable>;
 }
 
 export function Notice({ text, tone = 'info', style }: { text: string; tone?: string; style?: StyleProp<ViewStyle> }) {
@@ -339,7 +358,7 @@ export function Bordered({ children, style, onPress }: { children: ReactNode; st
 }
 /** A round white button on top of a photo (back, share, save). */
 export function RoundAction({ icon, label, onPress, tint = Brand.Ink }: { icon: string; label: string; onPress: () => void; tint?: string }) {
-  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0F2038', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={21} color={tint} /></Pressable>;
+  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#2C456B', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={20} color={tint} /></Pressable>;
 }
 /** Share a page with the phone's share sheet (WhatsApp, messages…). */
 export function shareLink(title: string, url: string) { Share.share({ message: url ? `${title} — ${url}` : title }).catch(() => {}); }
@@ -350,14 +369,14 @@ export function ChipChoice<V extends string | number>({ options, value, onChange
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, l]) => {
         const on = v === value;
-        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? (tone === 'ink' ? Brand.Sun : Brand.Blue) : 'rgba(15,32,56,0.75)', borderWidth: 1, borderColor: on ? 'transparent' : 'rgba(148,163,184,0.22)' }}><Txt k="labelLarge" color={on ? (tone === 'ink' ? '#061121' : '#fff') : Brand.InkSoft}>{l}</Txt></Pressable>;
+        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#2C456B' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
       })}
     </View>
   );
 }
 
 /** The safe-area spacer at the top (status bar), the page colour by default. */
-export function StatusSpace({ color = '#BACEE8' }: { color?: string }) {
+export function StatusSpace({ color = 'transparent' }: { color?: string }) {
   const i = useSafeAreaInsets();
   return <View style={{ height: i.top, backgroundColor: color }} />;
 }
@@ -366,7 +385,7 @@ export const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  barRound: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15,32,56,0.2)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)' },
+  barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#2C456B' },
   headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   card: { backgroundColor: '#0F2038', borderRadius: 24, borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   glass: { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },

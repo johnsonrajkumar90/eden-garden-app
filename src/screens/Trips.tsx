@@ -88,8 +88,8 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
       <View style={{ backgroundColor: '#0F2038' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
           {tabs.map(([i, t]) => (
-            <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Blue : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}>
-              <Txt k="labelLarge" color={tab === i ? '#fff' : Brand.InkSoft}>{t}</Txt>
+            <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}>
+              <Txt k="labelLarge" color={tab === i ? '#061121' : Brand.InkSoft}>{t}</Txt>
             </Pressable>
           ))}
         </ScrollView>
@@ -256,8 +256,8 @@ export function BookingScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {(reasons.length ? reasons : ['Change of plans', 'Found another stay', 'Booked by mistake / wrong dates', 'Other']).map((r) => (
             <Pressable key={r} onPress={() => { setWhy(r); setMsg(null); }} accessibilityRole="radio" accessibilityState={{ checked: why === r }}
-              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Blue : Brand.Line, backgroundColor: why === r ? Brand.Blue : '#0F2038', paddingHorizontal: 12, paddingVertical: 7 }}>
-              <Txt k="labelMedium" color={why === r ? '#fff' : Brand.InkSoft}>{r}</Txt>
+              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Sun : Brand.Line, backgroundColor: why === r ? Brand.Sun : '#0F2038', paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Txt k="labelMedium" color={why === r ? '#061121' : Brand.InkSoft}>{r}</Txt>
             </Pressable>
           ))}
         </View>

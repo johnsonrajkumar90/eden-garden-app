@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Bubble, Wave, useReduceMotion } from './liquid';
 import { Icon, Txt, addDays, shortDate } from './kit';
 import { DateRangeSheet } from './inputs';
+import { Brand } from '../theme';
 
 export const GLASS = {
   fill: 'rgba(15,32,56,0.18)',
@@ -106,9 +107,9 @@ export function GlassGuests({ value, onChange, min = 1, max = 30 }: { value: num
 export function GlassChip({ label, icon, on, onPress }: { label: string; icon?: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 50, borderWidth: 1, borderColor: on ? '#22395C' : GLASS.edge, backgroundColor: on ? '#0F2038' : GLASS.fill, paddingHorizontal: 13, paddingVertical: 7 }}>
-      {icon ? <Icon name={icon} size={16} color={on ? '#E12435' : '#0F2038'} /> : null}
-      <Txt k="labelLarge" color={on ? '#E12435' : '#fff'}>{label}</Txt>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? Brand.Sun : '#2C456B', backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', paddingHorizontal: 13, paddingVertical: 7 }}>
+      {icon ? <Icon name={icon} size={16} color={on ? '#061121' : Brand.InkSoft} /> : null}
+      <Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{label}</Txt>
     </Pressable>
   );
 }
