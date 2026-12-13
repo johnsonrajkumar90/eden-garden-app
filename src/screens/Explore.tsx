@@ -1,6 +1,6 @@
 // Explore: find homestays, villas and resorts (search, dates, guests), with favourites and places on the home view.
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
@@ -152,7 +152,7 @@ export default function ExploreScreen() {
       {/* an asymmetric two-column bento of what TripArro does */}
       <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6, gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Bento big icon="cottage" title="Stays & villas" sub="Full price upfront" tint={Brand.Blue} i={2} onPress={() => { setKind('stay'); search(1, 'stay'); }} />
+          <StaySlides stays={objs(home.data, 'favourites').filter((x) => str(x, 'image'))} i={2} onPress={() => { setKind('stay'); search(1, 'stay'); }} />
           <View style={{ flex: 1, gap: 10 }}>
             <Bento icon="pool" title="Resorts" sub="Pools, views" tint={Brand.TealDark} i={3} onPress={() => { setKind('resort'); search(1, 'resort'); }} />
             <Bento icon="auto-awesome" title="TripArro AI" sub="Plan in seconds" tint={Brand.Sun} i={4} onPress={() => Nav.navigate('ai')} />
@@ -232,6 +232,54 @@ export default function ExploreScreen() {
   return (
     <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
       keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />
+  );
+}
+
+/** The big "Stays & villas" tile: real stay photos, shuffled, crossfading with a slow zoom; the text sits over the photo on a dark scrim. */
+function StaySlides({ stays, i, onPress }: { stays: J[]; i: number; onPress: () => void }) {
+  const list = useMemo(() => {
+    const a = stays.slice(0, 8);
+    for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }   // a new order every visit
+    return a;
+  }, [stays.map((x) => int(x, 'id')).join(',')]);
+  const [cur, setCur] = useState(0);
+  const fades = useRef<Animated.Value[]>([]).current;
+  const zoom = useRef(new Animated.Value(0)).current;
+  while (fades.length < list.length) fades.push(new Animated.Value(fades.length === 0 ? 1 : 0));
+  useEffect(() => {
+    if (list.length < 2) return;
+    const t = setInterval(() => setCur((c) => (c + 1) % list.length), 3800);
+    return () => clearInterval(t);
+  }, [list.length]);
+  useEffect(() => {
+    fades.forEach((f, k) => Animated.timing(f, { toValue: k === cur ? 1 : 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start());
+    zoom.setValue(0);
+    Animated.timing(zoom, { toValue: 1, duration: 4500, easing: Easing.linear, useNativeDriver: true }).start();
+  }, [cur]);
+  const st8 = list[cur];
+  if (!list.length) return <Bento big icon="cottage" title="Stays & villas" sub="Full price upfront" tint={Brand.Blue} i={i} onPress={onPress} />;
+  return (
+    <Appear index={i} style={{ flex: 1 }}>
+      <Press onPress={onPress} accessibilityLabel="Stays and villas" style={{ flex: 1, minHeight: 178, borderRadius: 20, overflow: 'hidden', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
+        {list.map((x, k) => (
+          <Animated.View key={int(x, 'id') + '-' + k} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: fades[k],
+            transform: [{ scale: k === cur ? zoom.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) : 1.1 }] }}>
+            <Image source={{ uri: str(x, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" cachePolicy="memory-disk" />
+          </Animated.View>
+        ))}
+        <LinearGradient pointerEvents="none" colors={['rgba(6,17,33,0.15)', 'rgba(6,17,33,0)', 'rgba(6,17,33,0.92)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+        <View style={{ flex: 1, padding: 12, justifyContent: 'space-between' }}>
+          <View style={{ alignSelf: 'flex-start', borderRadius: 999, backgroundColor: Brand.Sun, paddingHorizontal: 9, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#061121">Verified stays</Txt></View>
+          <View>
+            <Txt k="headlineSmall" color="#fff">Stays & villas</Txt>
+            <Txt k="labelSmall" color="#E2E8F0" numberOfLines={1} style={{ marginTop: 2 }}>{text(st8, 'title')}{str(st8, 'place') || str(st8, 'location') ? ` · ${str(st8, 'place') || str(st8, 'location')}` : ''}</Txt>
+            <View style={[st.row, { gap: 4, marginTop: 7 }]}>
+              {list.map((_, k) => <View key={k} style={{ width: k === cur ? 14 : 5, height: 5, borderRadius: 3, backgroundColor: k === cur ? Brand.Sun : 'rgba(241,245,249,0.45)' }} />)}
+            </View>
+          </View>
+        </View>
+      </Press>
+    </Appear>
   );
 }
 
