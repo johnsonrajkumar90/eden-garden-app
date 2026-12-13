@@ -147,7 +147,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Appear index={2}><AuthField icon="mail-outline" label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} valid={/^\S+@\S+\.\S+$/.test(email.trim())} /></Appear>
               <Gap />
               <Appear index={3}><AuthField icon="lock-outline" label="Password" value={password} onChange={setPassword} password onSubmit={() => email.includes('@') && password && signIn()} error={fieldErr.password} /></Appear>
-              <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" color={Brand.Blue}>Forgot password?</Txt></Pressable>
+              <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" bold color={Brand.Sun}>Forgot password?</Txt></Pressable>
               <Gap h={8} />
               <Appear index={4}><PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} /></Appear>
               <Gap h={10} />
@@ -155,7 +155,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Gap h={14} />
               <View style={[st.row, { justifyContent: 'center' }]}>
                 <Txt color={Brand.InkSoft}>New to TripArro? </Txt>
-                <Txt k="titleSmall" color={Brand.Blue} onPress={() => go('SignUp')}>Create an account</Txt>
+                <Txt k="titleSmall" bold color={Brand.Sun} onPress={() => go('SignUp')}>Create an account</Txt>
               </View>
             </>
           ) : step === 'SignUp' ? (
@@ -192,7 +192,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               </View>
               <View style={[st.row, { justifyContent: 'center' }]}>
                 <Txt color={Brand.InkSoft}>Already have an account? </Txt>
-                <Txt k="titleSmall" color={Brand.Blue} onPress={() => go('SignIn')}>Sign in</Txt>
+                <Txt k="titleSmall" bold color={Brand.Sun} onPress={() => go('SignIn')}>Sign in</Txt>
               </View>
             </>
           ) : step === 'AskCode' ? (
