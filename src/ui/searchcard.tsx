@@ -29,7 +29,7 @@ export function SearchTicket({ children, style }: { children: React.ReactNode; s
     <View style={[{ borderRadius: 30, backgroundColor: '#0F2038', borderWidth: 1, borderColor: EDGE, padding: 10,
       shadowColor: '#7A1E24', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 90, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden' }}>
-        <LinearGradient colors={['#211F2F', '#0F2038']} style={{ flex: 1 }} />
+        <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} style={{ flex: 1 }} />
         {!still ? (
           <Animated.View style={{ position: 'absolute', top: -30, bottom: -30, width: 80, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-140, 520] }) }, { rotate: '18deg' }] }}>
             <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(15,32,56,0.9)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />

@@ -35,7 +35,7 @@ import { DOCK_SPACE } from '../ui/dock';
 // light glass (white, red and sun-yellow): frosted white panels over the app's glowing backdrop
 const Frost = '#211C2F', FrostLine = 'rgba(15,32,56,0.95)', Soft = Brand.InkSoft;
 const niceDay = (iso?: string | null) => { const d = parseIso(iso); return d ? `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}` : ''; };
-const darkGlass = { borderRadius: 26, backgroundColor: '#0F2038', borderWidth: 1.5, borderColor: '#22395C', shadowColor: '#E12435', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4 };
+const darkGlass = { borderRadius: 26, backgroundColor: '#0F2038', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', shadowColor: '#E12435', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4 };
 
 export default function GroupTripScreen() {
   const id = intParam(useParams().id);
@@ -80,7 +80,7 @@ export default function GroupTripScreen() {
     <View style={{ flex: 1 }}>
       <TopRow g={g} onCamera={() => setCoverMenu(true)} />
       <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
-        <View style={{ height: 360, marginHorizontal: 12, marginTop: 12, borderRadius: 32, overflow: 'hidden', borderWidth: 2, borderColor: '#22395C' }}>
+        <View style={{ height: 360, marginHorizontal: 12, marginTop: 12, borderRadius: 32, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)' }}>
           <TripSlider g={g} />
           <LinearGradient pointerEvents="none" colors={['#00000044', '#00000000', '#00000088', '#000000B3']} locations={[0, 0.35, 0.7, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: 96 }}>
@@ -124,7 +124,7 @@ export default function GroupTripScreen() {
           <Press onPress={() => setInviting(true)} style={[st.row, { borderRadius: 30, backgroundColor: 'rgba(61,58,33,0.92)', borderWidth: 1.5, borderColor: '#FFD54A', paddingHorizontal: 18, paddingVertical: 14, shadowColor: '#E0A800', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }]}>
             <Icon name="person-add-alt" color={Brand.Sun} />
             <Txt k="titleSmall" color={Brand.Sun} style={{ flex: 1, marginLeft: 10 }}>{members.length < 2 ? 'Invite family & friends' : 'Invite more people'}</Txt>
-            <Txt k="titleSmall" color={Brand.Ink}>· Code {text(g, 'code')}</Txt>
+            <Txt k="titleSmall" mono color={Brand.Ink}>· Code {text(g, 'code')}</Txt>
           </Press>
           <Gap />
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -234,7 +234,7 @@ function Avatars({ initials, size }: { initials: string[]; size: number }) {
   const shown = initials.slice(0, 3); const colors = ['#FFC72C', '#FF8A7A', '#8C9BF2', '#5CC29A'];
   return (
     <View style={{ width: size + size * 0.55 * Math.max(0, shown.length - 1), height: size }}>
-      {shown.map((t, i) => <View key={i} style={{ position: 'absolute', left: size * 0.55 * i, width: size, height: size, borderRadius: size / 2, backgroundColor: colors[i % 4], borderWidth: 2, borderColor: '#22395C', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: Fonts.bold, fontSize: 14, color: Brand.Ink }}>{t}</Text></View>)}
+      {shown.map((t, i) => <View key={i} style={{ position: 'absolute', left: size * 0.55 * i, width: size, height: size, borderRadius: size / 2, backgroundColor: colors[i % 4], borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: Fonts.bold, fontSize: 14, color: Brand.Ink }}>{t}</Text></View>)}
     </View>
   );
 }
@@ -248,7 +248,7 @@ function Shortcut({ icon, ball, tint, label, badge, onPress }: { icon: string; b
           <Txt k="labelMedium" color={Brand.Ink} center style={{ marginTop: 10, lineHeight: 15 }}>{label}</Txt>
         </Press>
       </Appear>
-      {badge ? <View style={{ position: 'absolute', top: -4, right: -2, borderRadius: 50, backgroundColor: Brand.Sun, borderWidth: 1.5, borderColor: '#22395C', paddingHorizontal: 7, paddingVertical: 2 }}><Text numberOfLines={1} style={{ fontFamily: Fonts.bold, fontSize: 11, color: Brand.Ink }}>{badge}</Text></View> : null}
+      {badge ? <View style={{ position: 'absolute', top: -4, right: -2, borderRadius: 50, backgroundColor: Brand.Sun, borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', paddingHorizontal: 7, paddingVertical: 2 }}><Text numberOfLines={1} style={{ fontFamily: Fonts.bold, fontSize: 11, color: Brand.Ink }}>{badge}</Text></View> : null}
     </View>
   );
 }
@@ -305,7 +305,7 @@ function WishListSheet({ groupId, g, add }: { groupId: number; g: J; add: (body:
         const wid = int(x, 'id');
         const inTrip = added.includes(wid) || have.has(text(x, 'name').toLowerCase());
         return (
-          <View key={wid} style={[st.row, { marginBottom: 8, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 8 }]}>
+          <View key={wid} style={[st.row, { marginBottom: 8, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 8 }]}>
             <Photo url={strings(x, 'photos')[0] || null} style={{ width: 56, height: 56 }} corner={14} />
             <View style={{ flex: 1, marginLeft: 10, minWidth: 0 }}>
               <Txt k="titleSmall" numberOfLines={1}>{text(x, 'name')}</Txt>
@@ -347,7 +347,7 @@ const PLAN_KINDS: [string, string, string, [string, string], string, string][] =
 /** The way into the AI day planner, for a plan with nothing in it yet. */
 function AiPlanCard({ onPress }: { onPress: () => void }) {
   return (
-    <Press onPress={onPress} style={[st.row, { marginTop: 12, borderRadius: 22, backgroundColor: '#151C41', borderWidth: 1.5, borderColor: '#22395C', padding: 14 }]}>
+    <Press onPress={onPress} style={[st.row, { marginTop: 12, borderRadius: 22, backgroundColor: '#151C41', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', padding: 14 }]}>
       <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#6A3FE0', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color="#fff" /></View>
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Txt k="titleSmall">Plan the drive with TripArro AI</Txt>
@@ -725,7 +725,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
       {cats.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
           {cats.map((c, i) => (
-            <View key={i} style={[st.row, { width: '48.5%', borderRadius: 16, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 10 }]}>
+            <View key={i} style={[st.row, { width: '48.5%', borderRadius: 16, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 10 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: catLook(text(c, 'value'))[1] + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 17, lineHeight: 22 }}>{catLook(text(c, 'value'))[0]}</Txt></View>
               <View style={{ flex: 1, marginLeft: 8 }}>
                 <Txt k="labelMedium" color={Brand.InkSoft} numberOfLines={1}>{text(c, 'label')} · {int(c, 'pct')}%</Txt>
@@ -738,7 +738,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
 
       {/* add an expense */}
       {section('Add an expense')}
-      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 14 }}>
+      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 14 }}>
         {/* scan a receipt: the amount, shop and items fill in by themselves */}
         <View style={[st.row, { borderRadius: 18, backgroundColor: '#122B37', padding: 10 }]}>
           <Pressable disabled={scanning || !str(scan, 'receipt_url')} onPress={() => setViewing(str(scan, 'receipt_url'))} style={{ width: 48, height: 48, borderRadius: 14, overflow: 'hidden' }}>
@@ -805,7 +805,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
       {people.length > 1 && (num(ex, 'total') || 0) > 0 ? (
         <>
           {section('Balances', 'What each person paid against their share.')}
-          <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', paddingHorizontal: 14, paddingVertical: 6 }}>
+          <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingHorizontal: 14, paddingVertical: 6 }}>
             {people.map((pp, i) => {
               const bal = num(pp, 'balance') || 0;
               return (
@@ -840,11 +840,11 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
 
       {/* UPI: only the person who made the trip collects — everyone else sees their UPI ID and QR code and pays them */}
       {section('Pay by UPI', owner ? 'You collect for this trip.' : `Pay ${text(ex, 'organiser', 'the organiser')}, who made the trip.`)}
-      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 14 }}>
+      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 14 }}>
         {str(ex, 'upi') && !(owner && editUpi) ? (
           <>
             <View style={st.row}>
-              <View style={{ borderRadius: 16, borderWidth: 1, borderColor: '#22395C', padding: 6, backgroundColor: '#0F2038' }}>
+              <View style={{ borderRadius: 16, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 6, backgroundColor: '#0F2038' }}>
                 <QrCode value={pay ? text(pay, 'link') : text(ex, 'upi_link')} size={128} />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
@@ -912,7 +912,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
           {list.map((e) => {
             const el = objs(e, 'lines'); const eid = int(e, 'id'); const [e2, col] = catLook(text(e, 'category'));
             return (
-              <Pressable key={eid} disabled={!el.length} onPress={() => setOpen(open === eid ? null : eid)} style={{ marginBottom: 8, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
+              <Pressable key={eid} disabled={!el.length} onPress={() => setOpen(open === eid ? null : eid)} style={{ marginBottom: 8, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }}>
                 <View style={st.row}>
                   {str(e, 'receipt') ? <Pressable onPress={() => setViewing(str(e, 'receipt'))}><Image source={{ uri: str(e, 'receipt')! }} style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: Brand.Sky }} contentFit="cover" accessibilityLabel="Receipt" /></Pressable>
                     : <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: col + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 19, lineHeight: 24 }}>{e2}</Txt></View>}

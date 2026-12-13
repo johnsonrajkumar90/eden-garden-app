@@ -50,7 +50,7 @@ export function OfferPopup({ offer, open }: { offer: J | null; open: (link: stri
                 style={{ borderRadius: 26, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 16 }}>
                 <Image source={{ uri: text(offer, 'image') }} onLoad={(e) => e.source.width && setRatio(e.source.width / e.source.height)} style={{ width: '100%', aspectRatio: ratio, maxHeight: 640 }} contentFit="contain" />
               </Pressable>
-              <Pressable onPress={close} hitSlop={10} style={{ position: 'absolute', top: -12, right: -8, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 2, borderColor: '#22395C', alignItems: 'center', justifyContent: 'center', elevation: 18 }} accessibilityLabel="Close">
+              <Pressable onPress={close} hitSlop={10} style={{ position: 'absolute', top: -12, right: -8, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center', elevation: 18 }} accessibilityLabel="Close">
                 <Icon name="close" color="#fff" size={18} />
               </Pressable>
             </View>
@@ -105,9 +105,9 @@ export function RewardPopup({ reward, openWallet }: { reward: J | null; openWall
       <BlurView intensity={30} tint="dark" style={{ flex: 1 }}>
         <View style={{ flex: 1, backgroundColor: 'rgba(30,8,10,0.45)', justifyContent: 'center', padding: 22 }}>
           <PopIn>
-            <View style={{ borderRadius: 34, backgroundColor: '#0F2038', borderWidth: 1.5, borderColor: '#22395C', overflow: 'hidden', shadowColor: '#BB0022', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
+            <View style={{ borderRadius: 34, backgroundColor: '#0F2038', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden', shadowColor: '#BB0022', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
               {/* red-to-sun top with falling confetti and the gold coin */}
-              <LinearGradient colors={['#BB0022', '#E12435', '#FF8A3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
+              <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
                   {bits.map(([x, sp, c], i) => (
                     <Animated.View key={i} style={{ position: 'absolute', left: `${x * 100}%`, top: 0, width: 6, height: 10, borderRadius: 2, backgroundColor: ['#FFE27A', '#0F2038', '#FFC72C', '#3D1A21'][c], opacity: 0.9,
@@ -204,7 +204,7 @@ export function UpdatePrompt() {
       <View style={{ flex: 1, backgroundColor: 'rgba(30,8,10,0.55)', justifyContent: 'center', padding: 24 }}>
         <PopIn>
           <View style={{ borderRadius: 28, backgroundColor: '#0F2038', overflow: 'hidden' }}>
-            <LinearGradient colors={['#B50F22', '#E12435', '#FF6A3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 22, alignItems: 'center' }}>
+            <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 22, alignItems: 'center' }}>
               <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center' }}><Icon name="system-update" color="#F1DEB1" size={32} /></View>
               <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 10 }}>{info.must ? 'Please update TripArro' : 'A new version is ready'}</Txt>
               <Txt k="bodySmall" color="#FFE3DC">{info.latest ? `Version ${info.latest} on Google Play` : 'On Google Play'}</Txt>

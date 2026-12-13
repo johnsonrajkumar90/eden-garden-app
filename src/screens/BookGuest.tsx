@@ -120,7 +120,7 @@ export default function BookGuestScreen() {
           <Card>
             <View style={[st.row, { gap: 12 }]}>
               <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#173C34', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" color="#B7EBD1" size={28} /></View>
-              <View style={{ flex: 1 }}><Txt k="titleLarge">{text(done, 'ref')}</Txt><Txt color={Brand.InkSoft}>{text(done, 'guest')} · {text(done, 'stay')}</Txt></View>
+              <View style={{ flex: 1 }}><Txt k="titleLarge" mono>{text(done, 'ref')}</Txt><Txt color={Brand.InkSoft}>{text(done, 'guest')} · {text(done, 'stay')}</Txt></View>
             </View>
             <Gap />
             <Notice tone={done.requested ? 'info' : 'ok'} text={text(done, 'message')} />

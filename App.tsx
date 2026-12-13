@@ -178,7 +178,7 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
                   <Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
                 </View>
               ) : null}
-              <Txt k="labelSmall" numberOfLines={1} color={on ? '#061121' : '#94A3B8'} style={{ fontSize: 10, lineHeight: 12, marginTop: 1, fontFamily: on ? 'raleway_bold' : 'raleway_semibold' }}>{label}</Txt>
+              <Txt k="labelSmall" numberOfLines={1} color={on ? '#061121' : '#94A3B8'} style={{ fontSize: 10, lineHeight: 12, marginTop: 1, fontFamily: on ? 'dmsans_bold' : 'dmsans_semibold' }}>{label}</Txt>
             </Pressable>
           );
         })}
@@ -200,7 +200,7 @@ export function GroupTripsFab({ onPress, bottom = 16 }: { onPress: () => void; b
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Group trips"
         style={{ width: 62, height: 62, borderRadius: 31, elevation: 12, shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
         <LinearGradient colors={['#E12435', '#FF4D5A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={{ flex: 1, borderRadius: 31, borderWidth: 3, borderColor: '#22395C', alignItems: 'center', justifyContent: 'center' }}>
+          style={{ flex: 1, borderRadius: 31, borderWidth: 3, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center' }}>
           <Image source={require('./assets/logo_mark_white.png')} style={{ width: 46, height: 46 }} contentFit="contain" />
         </LinearGradient>
       </Pressable>

@@ -314,7 +314,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
   };
   const j = res?.j;
   return (
-    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
+    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }}>
       <View style={[st.row, { marginBottom: 8 }]}>
         <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color="#fff" /></View>
         <Txt k="titleSmall" style={{ marginLeft: 8, flex: 1 }}>{label}</Txt>
@@ -324,7 +324,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
       <PrimaryButton text={busy ? 'Reading Google Maps…' : 'Fetch details & photos'} icon="travel-explore" onPress={() => fetchIt()} loading={busy} disabled={busy} />
       {res ? <Txt k="bodySmall" color={res.ok ? Brand.TealDark : Brand.Danger} style={{ marginTop: 8 }}>{res.text}</Txt> : null}
       {j && ((j as any).lat != null || str(j, 'name')) ? (
-        <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 10 }}>
+        <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 10 }}>
           {str(j, 'name') ? <Txt k="titleSmall">{str(j, 'name')}{str(j, 'type') ? '  ·  ' + str(j, 'type') : ''}</Txt> : null}
           {(j as any).rating ? <Txt k="bodySmall" color={Brand.InkSoft}>★ {(j as any).rating}{(j as any).rating_count ? ` (${(j as any).rating_count} on Google)` : ''}</Txt> : null}
           {str(j, 'closed') ? <Txt k="bodySmall" bold color={Brand.Danger}>Google lists this place as {str(j, 'closed') === 'CLOSED_PERMANENTLY' ? 'permanently' : 'temporarily'} closed.</Txt> : null}
@@ -426,7 +426,7 @@ function BedsInput({ v, set, types }: { v: V; set: (k: string, x: string) => voi
     <View>
       <Txt k="labelMedium" color={Brand.InkSoft}>Bedrooms & bathrooms</Txt>
       {rooms.map((r, i) => (
-        <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: '#22395C', backgroundColor: '#21232F', padding: 12 }}>
+        <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: '#21232F', padding: 12 }}>
           <View style={st.row}>
             <Txt k="titleSmall" bold style={{ flex: 1 }}>Bedroom {i + 1}</Txt>
             <Pressable onPress={() => put(rooms.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Remove bedroom ${i + 1}`}><Icon name="close" size={20} color={Brand.Muted} /></Pressable>

@@ -256,7 +256,7 @@ export function BecomePetHostScreen() {
 function ZeroCommissionOffer({ days, commission, onClose }: { days: number; commission: string; onClose: () => void }) {
   return (
     <Dialog open onClose={onClose}>
-      <LinearGradient colors={['#A3101C', '#E5353F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22 }}>
+      <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22 }}>
         <Txt k="labelLarge" color="#FFFFFFD9">WELCOME OFFER</Txt>
         <Text style={{ color: '#fff', fontSize: 64, lineHeight: 70, fontFamily: Fonts.b }}>0%</Text>
         <Txt k="titleMedium" color="#fff">commission for your first {days} days</Txt>

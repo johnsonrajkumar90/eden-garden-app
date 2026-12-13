@@ -72,7 +72,7 @@ export const leadDays = (iso: string) => { const d = parseIso(iso); return d ? (
 export function MonthHead({ label, sub, month, onMonth }: { label: string; sub?: string; month: string; onMonth: (m: string) => void }) {
   const canBack = month > addMonths(thisMonth(), -24);   // past months too (up to two years back)
   return (
-    <LinearGradient colors={['#BB0022', '#E12435', '#F06A4F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, paddingHorizontal: 6, paddingVertical: 6, marginBottom: 10 }]}>
+    <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, paddingHorizontal: 6, paddingVertical: 6, marginBottom: 10 }]}>
       <Pressable disabled={!canBack} onPress={() => onMonth(addMonths(month, -1))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }} accessibilityLabel="Previous month"><Icon name="chevron-left" color="#fff" /></Pressable>
       <View style={{ flex: 1, alignItems: 'center' }}><Txt k="titleMedium" color="#fff">{label}</Txt>{sub ? <Txt k="labelSmall" color="#FFE3E1">{sub}</Txt> : null}</View>
       <Pressable onPress={() => onMonth(addMonths(month, 1))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Next month"><Icon name="chevron-right" color="#fff" /></Pressable>
@@ -231,7 +231,7 @@ export function HostCheckinScreen() {
         : (
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
             <Card>
-              <Txt k="titleMedium">Booking {text(d, 'ref')}</Txt>
+              <Txt k="titleMedium">Booking <Txt k="titleMedium" mono>{text(d, 'ref')}</Txt></Txt>
               <Txt k="bodySmall" color={Brand.Muted}>{prettyDate(text(d, 'check_in'))} → {prettyDate(text(d, 'check_out'))} · {int(d, 'guests')} guests booked</Txt>
               <Gap h={10} />
               <Field label={`Guests who arrived (1–${int(d, 'max_guests')})`} value={arrived} onChange={(v) => setArrived(v.replace(/\D/g, '').slice(0, 2))} keyboard="number-pad" />

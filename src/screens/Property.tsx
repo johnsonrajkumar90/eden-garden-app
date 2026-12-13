@@ -195,7 +195,7 @@ export default function PropertyScreen() {
                 </Pressable>
               ) : null}
               {coords.length === 2 ? (
-                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: '#22395C', backgroundColor: '#0F2038', paddingVertical: 13 }]}>
+                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: '#0F2038', paddingVertical: 13 }]}>
                   <Icon name="directions" size={18} color={Brand.Ink} /><Txt k="labelLarge">  Directions</Txt>
                 </Pressable>
               ) : null}
@@ -413,7 +413,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
   const code = text(o, 'code'); const nightly = num(price, 'offer_nightly') || 0;
   return (
     <Dialog open={open} onClose={() => setOpen(false)}>
-      <LinearGradient colors={['#E12435', '#E12435', '#FF4D5A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
+      <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
         <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
         <Txt k="labelLarge" color="#FFFFFFE6">✨ We have a special offer for you</Txt>
         <Txt k="headlineMedium" color="#fff" style={{ marginTop: 6 }}>{text(o, 'badge')}</Txt>
@@ -422,7 +422,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
       <View style={{ paddingTop: 20 }}>
         {nightly > 0 ? <Txt k="titleMedium">Offer price {money(nightly)} per night</Txt> : null}
         <View style={[st.row, { marginTop: 10, borderRadius: 14, backgroundColor: Brand.Page, padding: 12 }]}>
-          <View style={{ flex: 1 }}><Txt k="labelMedium" color={Brand.Muted}>Your coupon code</Txt><Txt k="titleLarge">{code}</Txt></View>
+          <View style={{ flex: 1 }}><Txt k="labelMedium" color={Brand.Muted}>Your coupon code</Txt><Txt k="titleLarge" mono>{code}</Txt></View>
           <LinkButton text="Copy" onPress={() => copyText(code)} />
         </View>
         <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 10 }}>You don't need to remember it — the code is added automatically when you book from this page.</Txt>

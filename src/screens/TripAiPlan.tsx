@@ -59,14 +59,14 @@ function SpotPicker({ label, value, onPick, tripSpot }: { label: string; value: 
   const here = async () => { setBusy(true); setErr(null); const r = await Loc.current(15000, true); setBusy(false); if (r.kind === 'found') pick({ name: 'My location', lat: r.lat, lng: r.lng }); else setErr(Loc.locMessage(r)); };
   if (!editing && value) return (
     <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${value.name}. Change`}
-      style={[st.row, { borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12 }]}>
+      style={[st.row, { borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }]}>
       <Icon name={label === 'From' ? 'trip-origin' : 'flag'} size={20} color={label === 'From' ? Brand.Teal : Brand.Blue} />
       <View style={{ flex: 1, marginLeft: 10 }}><Txt k="labelSmall" color={Brand.Muted}>{label}</Txt><Txt k="titleSmall" numberOfLines={1}>{value.name}</Txt></View>
       <Txt k="labelLarge" color={Brand.Blue}>Change</Txt>
     </Pressable>
   );
   return (
-    <View style={{ borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }}>
       <Field label={label} value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Town, area or address" />
       {sugg.slice(0, 6).map((it, i) => (
         <Pressable key={i} onPress={() => pick({ name: text(it, 'name'), lat: num(it, 'lat')!, lng: num(it, 'lng')! })} style={({ pressed }) => [st.row, { paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? Brand.Sky : 'transparent' }]}>
@@ -197,7 +197,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   };
 
   const when = (
-    <View style={{ borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }}>
       <Txt k="labelSmall" color={Brand.Muted}>Leaving</Txt>
       <View style={[st.row, { marginTop: 6, gap: 8 }]}>
         <Pressable onPress={() => setDayOpen(true)} accessibilityRole="button" accessibilityLabel="Choose the day" style={[st.row, { flex: 1, borderRadius: 14, backgroundColor: Brand.Field, paddingHorizontal: 12, paddingVertical: 10 }]}>
@@ -372,7 +372,7 @@ function OwnPlaceForm({ initial, type: t0, button, onDone }: { initial?: Spot | 
 
 function AddPicker({ type, setType, list, onPick, onOwn }: { type: string; setType: (t: string) => void; list: J[]; onPick: (c: J) => void; onOwn: (s: Spot, name: string, type: string) => void }) {
   return (
-    <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 10 }}>
+    <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 10 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {Object.entries(TYPES).map(([k, [l, e, col]]) => <Chip key={k} label={`${e} ${l}`} on={type === k} color={col} onPress={() => setType(k)} />)}
       </ScrollView>
@@ -396,7 +396,7 @@ function TimelineRow({ time, dot, title, sub, badge, why, last, children }: { ti
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: dot[2], borderWidth: 2, borderColor: dot[1], alignItems: 'center', justifyContent: 'center', zIndex: 1 }}><Txt style={{ fontSize: 15, lineHeight: 20 }}>{dot[0]}</Txt></View>
         {!last ? <View style={{ position: 'absolute', top: 34, bottom: 0, width: 2, backgroundColor: '#1E1A4B' }} /> : null}
       </View>
-      <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
+      <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }}>
         <View style={st.row}>
           <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
           {badge ? <View style={{ borderRadius: 50, backgroundColor: '#211F2F', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
@@ -415,7 +415,7 @@ export function DaySchedule({ schedule }: { schedule: J }) {
   const d0 = new Date(text(schedule, 'depart')); const d1 = new Date(text(schedule, 'arrive'));
   const ok = !isNaN(d0.getTime());
   return (
-    <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#141C41', borderWidth: 1, borderColor: '#22395C', padding: 10 }}>
+    <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#141C41', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 10 }}>
       <View style={st.row}>
         <Txt k="labelMedium" bold color="#5B3CC4" style={{ flex: 1 }}>{text(schedule, 'source') === 'ai' ? '✨ Day plan by TripArro AI' : '🧭 Day plan'}</Txt>
         {ok ? <Txt k="labelSmall" color={Brand.InkSoft}>{clock(d0)} → {isNaN(d1.getTime()) ? '' : clock(d1)}</Txt> : null}

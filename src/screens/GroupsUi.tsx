@@ -18,13 +18,13 @@ export function HubTabs({ tab, onTab }: { tab: string; onTab: (t: string) => voi
   useEffect(() => { Animated.spring(x, { toValue: (w / tabs.length) * i, useNativeDriver: true, friction: 8, tension: 90 }).start(); }, [i, w]);
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }}>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ height: 52, borderRadius: 26, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 4, flexDirection: 'row' }}>
-        {w > 0 ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: w / tabs.length, borderRadius: 22, backgroundColor: Brand.Blue, transform: [{ translateX: x }] }} /> : null}
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ height: 52, borderRadius: 26, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 4, flexDirection: 'row' }}>
+        {w > 0 ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: w / tabs.length, borderRadius: 22, backgroundColor: Brand.Sun, transform: [{ translateX: x }] }} /> : null}
         {tabs.map(([v, t, ic]) => {
           const on = v === tab;
           return (
             <Pressable key={v} onPress={() => onTab(v)} style={[st.row, { flex: 1, justifyContent: 'center' }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-              <Icon name={ic} size={18} color={on ? Brand.Sun : Brand.InkSoft} /><Txt k="labelLarge" semi numberOfLines={1} color={on ? '#fff' : Brand.InkSoft}> {t}</Txt>
+              <Icon name={ic} size={18} color={on ? '#061121' : Brand.InkSoft} /><Txt k="labelLarge" bold={on} semi={!on} numberOfLines={1} color={on ? '#061121' : Brand.InkSoft}> {t}</Txt>
             </Pressable>
           );
         })}

@@ -17,7 +17,7 @@ export const KIND_LOOK: Record<string, [string, string, string, string]> = {
 /** The coloured card at the top of the Plan, Places and Map tabs: an emoji badge, the title, one line of summary, its buttons. */
 export function TabHero({ colors, emoji, title, sub, actions, children }: { colors: [string, string, string]; emoji: string; title: string; sub: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <LinearGradient colors={['#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#22395C' }}>
+    <LinearGradient colors={['#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
       <View pointerEvents="none" style={{ position: 'absolute', right: -50, top: -60, width: 170, height: 170, borderRadius: 85, backgroundColor: colors[1], opacity: 0.18 }} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors[1] }} />
       <View style={st.row}>

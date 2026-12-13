@@ -105,7 +105,7 @@ export function LaneMonth({ days, colors, onDay, selected, prevLast }: { days: C
                       {/* this night: a full bar, or from the middle when the stay starts here (with a dot) */}
                       {on ? <View style={{ position: 'absolute', left: startsHere ? '50%' : -3, right: goesOn || !startsHere ? -3 : -3, top, height: laneH,
                         borderTopLeftRadius: startsHere ? 3 : 0, borderBottomLeftRadius: startsHere ? 3 : 0, backgroundColor: color(l.state), opacity: fade(l.state) }} /> : null}
-                      {startsHere ? <View style={{ position: 'absolute', left: '50%', marginLeft: endsHere ? 6 : -2, top: top - 2, width: laneH + 5, height: laneH + 4, borderRadius: 5, backgroundColor: l.state === 'closed' ? '#A99D98' : col === '#F2C94C' ? '#D8A80F' : col, borderWidth: 1, borderColor: '#22395C' }} /> : null}
+                      {startsHere ? <View style={{ position: 'absolute', left: '50%', marginLeft: endsHere ? 6 : -2, top: top - 2, width: laneH + 5, height: laneH + 4, borderRadius: 5, backgroundColor: l.state === 'closed' ? '#A99D98' : col === '#F2C94C' ? '#D8A80F' : col, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }} /> : null}
                     </React.Fragment>
                   );
                 })}

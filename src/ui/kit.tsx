@@ -8,7 +8,7 @@ import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from './liquid';
-import { Brand, T, Fonts } from '../theme';
+import { Brand, T, Fonts, Mono } from '../theme';
 import { fxFormat } from '../core/fx';
 
 /* ---------- Formatting ---------- */
@@ -41,8 +41,8 @@ type Kind = keyof typeof T;
 /** On the navy page the brand's deep reds are too dark to read as text: text and icons use a brighter red (and prices the amber). */
 const READ: Record<string, string> = { [Brand.Blue]: '#FF5F6B', [Brand.BlueDark]: Brand.Sun, '#BB0022': '#FF5F6B', [Brand.Danger]: '#FF7B7B' };
 export const readable = (c?: string) => (c && READ[c]) || c;
-export function Txt({ k = 'bodyMedium', color, bold, semi, center, style, ...p }: TextProps & { k?: Kind; color?: string; bold?: boolean; semi?: boolean; center?: boolean }) {
-  return <Text {...p} style={[T[k], color ? { color: readable(color) } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, center ? { textAlign: 'center' } : null, style]} />;
+export function Txt({ k = 'bodyMedium', color, bold, semi, center, mono, style, ...p }: TextProps & { k?: Kind; color?: string; bold?: boolean; semi?: boolean; center?: boolean; mono?: boolean }) {
+  return <Text {...p} style={[T[k], color ? { color: readable(color) } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, mono ? { fontFamily: Mono, letterSpacing: 0.5 } : null, center ? { textAlign: 'center' } : null, style]} />;
 }
 
 /** Material icon by name ("mc:" prefix = community set, for outlines Material doesn't have). */
@@ -147,7 +147,7 @@ export function HeadButton({ icon, label, onPress, tint = '#F1F5F9' }: { icon: s
 /** The filled top bar every screen has: red with a soft gradient, white text and buttons. */
 export const BAR_GRAD = ['#0D2B52', '#0B2140', '#081A33'] as const;   // navy hero (cards that still want it)
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
-export const GLASS_SURFACE = { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C' } as const;   // one clean surface (see-through white + Android shadows looked patchy)
+export const GLASS_SURFACE = { backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' } as const;   // frosted navy glass, 1px see-through edge   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
   return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
@@ -305,7 +305,7 @@ export const BTN = {
   primary: { backgroundColor: '#E12435' },
   secondary: { backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: '#2C456B' },
   accent: { backgroundColor: '#FBBC0E' },
-  off: { backgroundColor: '#142845', borderWidth: 1, borderColor: '#22395C' },
+  off: { backgroundColor: '#142845', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' },
 } as const;
 export const BTN_SHADOW = { shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
 
@@ -315,7 +315,7 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
     <Press onPress={onPress} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
+      {loading ? <ActivityIndicator color="#0F2038" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
     </Press>
   );
 }
@@ -387,8 +387,8 @@ export const st = StyleSheet.create({
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#2C456B' },
   headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  card: { backgroundColor: '#0F2038', borderRadius: 24, borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  glass: { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  card: { backgroundColor: '#0F2038', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  glass: { backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   shadow: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
   sunShadow: { shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   redShadow: { shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },

@@ -47,13 +47,13 @@ export default function AccountScreen() {
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }}>
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}><Txt k="displaySmall" color="#fff">Account</Txt></TopBar>
-      <View style={{ margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: Brand.Blue, overflow: 'hidden', padding: 18 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', right: -50, bottom: -70, width: 150, height: 130, borderTopLeftRadius: 75, borderTopRightRadius: 75, backgroundColor: '#FF7A6E' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: 18, top: 16, width: 14, height: 14, borderRadius: 7, backgroundColor: Brand.Sun }} />
-        {!u ? <Txt color="#0F2038CC" style={{ paddingRight: 70 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
+      <View style={{ margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden', padding: 18 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -70, width: 190, height: 190, borderRadius: 95, backgroundColor: 'rgba(225,36,53,0.18)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: -40, bottom: -80, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(251,188,14,0.08)' }} />
+        {!u ? <Txt color={Brand.InkSoft} style={{ paddingRight: 70 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
           <>
             <View style={st.row}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleLarge" color={Brand.Ink}>{u.initials.slice(0, 2).toUpperCase()}</Txt></View>
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleLarge" color="#061121">{u.initials.slice(0, 2).toUpperCase()}</Txt></View>
               <View style={{ flex: 1, paddingLeft: 14 }}>
                 <Txt k="titleLarge" color="#fff">{u.name}</Txt>
                 <Txt k="bodySmall" color="#ffffffb3">{u.email}</Txt>

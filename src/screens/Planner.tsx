@@ -99,7 +99,7 @@ export default function PlannerScreen() {
       <BackBar title="Travel planner" onBack={Nav.back} actions={<Pressable onPress={() => Nav.navigate('myplaces')} style={st.barBtn} accessibilityLabel="My places"><Icon name="star" color="#fff" /></Pressable>} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
-          <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 , overflow: 'hidden' }}>
+          <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 18 , overflow: 'hidden' }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
             <Txt k="headlineSmall" bold color="#fff">Plan your drive</Txt>
             <Txt color="#FFE3DE">Restaurants, coffee, petrol pumps and EV chargers on the way — each with directions, and TripArro AI to guide you.</Txt>
@@ -207,7 +207,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                   <Txt bold color={Brand.Blue}>{text(ti, 'status') === 'finished' ? 'View' : 'Go'}</Txt>
                 </Press>
               ) : null}
-              <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 , overflow: 'hidden' }}>
+              <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 18 , overflow: 'hidden' }}>
                 <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
                 <Txt k="titleMedium" bold color="#fff">{text(obj(plan, 'from'), 'name')}  →  {text(to, 'name')}</Txt>
                 {str(to, 'kind_label') ? <Txt k="labelMedium" color="#211F2F">{str(to, 'kind_label')}</Txt> : null}
@@ -268,7 +268,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                 {asking ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 6 }}>TripArro AI is thinking…</Txt> : null}
                 <View style={[st.row, { marginTop: 8 }]}>
                   <TextInput value={q} onChangeText={setQ} placeholder="Ask a question" placeholderTextColor="#A59C97" returnKeyType="send" onSubmitEditing={ask}
-                    style={{ flex: 1, borderWidth: 1, borderColor: '#22395C', borderRadius: 50, paddingHorizontal: 16, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} />
+                    style={{ flex: 1, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', borderRadius: 50, paddingHorizontal: 16, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} />
                   <Pressable onPress={ask} disabled={asking} style={{ padding: 10 }} accessibilityLabel="Ask"><Icon name="send" color={Brand.Blue} /></Pressable>
                 </View>
               </View>

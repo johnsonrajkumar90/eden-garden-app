@@ -111,7 +111,7 @@ export function HolidayLayer({ h, height }: { h: J; height: number }) {
 /** The greeting pill. */
 export function HolidayGreeting({ h }: { h: J }) {
   return (
-    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#211F2F', borderWidth: 1, borderColor: '#22395C', paddingHorizontal: 12, paddingVertical: 5 }}>
+    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#211F2F', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingHorizontal: 12, paddingVertical: 5 }}>
       <Txt k="labelMedium" bold color="#F06B7F">{text(h, 'greeting')}</Txt>
     </View>
   );

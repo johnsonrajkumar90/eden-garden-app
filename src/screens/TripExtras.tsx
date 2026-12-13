@@ -73,7 +73,7 @@ export function LiveSpot({ onSpot }: { onSpot: (name: string, lat: number, lng: 
   const title = ({ locating: 'Finding where you are…', start: 'Finding where you are…', naming: 'Getting the name from Google…', named: "You're here", unnamed: 'Got your location', denied: "Location isn't allowed", off: 'Location is switched off' } as Record<string, string>)[state] || "Couldn't find your location";
   const sub = ({ named: 'Pick the right place — or change the name below.', unnamed: "Google couldn't name this spot. Type its name below — it's pinned on the map.", denied: 'Allow location for TripArro, or search for the place instead.', off: 'Turn on location on your phone, then try again.', notfound: 'Step outside or try again — or search for the place.' } as Record<string, string>)[state] || "Uses your phone's live location.";
   return (
-    <LinearGradient colors={['#211F2F', '#21262F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D7192A22', padding: 14 }}>
+    <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D7192A22', padding: 14 }}>
       <View style={st.row}>
         <PulseDot active={state === 'locating' || state === 'naming'} />
         <View style={{ flex: 1, paddingLeft: 12 }}><Txt k="titleSmall" bold>{title}</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{sub}</Txt></View>
@@ -195,7 +195,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
     <View>
       {/* where: the location the services are searched around */}
       {!picking && loc ? (
-        <LinearGradient colors={['#21212F', '#21202F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, padding: 12, borderWidth: 1, borderColor: '#22395C' }]}>
+        <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, padding: 12, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }]}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="location-on" size={20} color="#fff" /></View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Txt k="labelSmall" color={Brand.Muted}>Services near</Txt>

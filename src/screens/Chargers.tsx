@@ -81,7 +81,7 @@ export default function ChargersScreen() {
     <View style={{ gap: 12 }}>
       <View style={{ borderRadius: 22, backgroundColor: '#0F2038', padding: 14 }}>
         <View style={st.row}>
-          <View style={[st.row, { flex: 1, borderWidth: 1, borderColor: '#22395C', borderRadius: 16, paddingLeft: 12 }]}>
+          <View style={[st.row, { flex: 1, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', borderRadius: 16, paddingLeft: 12 }]}>
             <Icon name="search" color={Brand.Muted} />
             <TextInput value={q} onChangeText={setQ} placeholder="Town or area, e.g. Ooty" placeholderTextColor="#A59C97" returnKeyType="search" onSubmitEditing={findPlace}
               style={{ flex: 1, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, paddingVertical: 13, paddingHorizontal: 8 }} accessibilityLabel="Town or area" />

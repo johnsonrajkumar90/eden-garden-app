@@ -11,7 +11,7 @@ import { Nav } from '../nav';
 import { useReduceMotion } from './liquid';
 
 /** The logo's coral arch as a gradient (brand moments only). */
-export const RED_GRAD = ['#E12435', '#E12435', '#FF4D5A'] as const;
+export const RED_GRAD = ['#1D3A63', '#142845', '#0F2038'] as const;   // navy glass (red is only for buttons and badges)
 export const SUN_GRAD = ['#FFD54A', '#FFC22E', '#FFA81F'] as const;
 
 /** True unless the listing says it is non-refundable (older servers don't say: refundable). */
@@ -72,7 +72,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
   offer?: string | null; note?: string | null; noteTone?: 'ok' | 'warn'; onPress: () => void; wide?: boolean; index?: number;
 }) {
   return (
-    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#0F2038', padding: 6, borderWidth: 1, borderColor: '#22395C',
+    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#0F2038', padding: 6, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)',
       shadowColor: '#7A1E24', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 4 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
       <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: Brand.Field, aspectRatio: wide ? 1.55 : 0.95 }}>
         <LivePhoto url={image} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} label={title} />

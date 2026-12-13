@@ -65,7 +65,7 @@ export function UpiAppPicker({ link, onOpened, onFail }: { link: string; onOpene
           </Pressable>
         ))}
         <Pressable onPress={() => open('')} accessibilityRole="button" accessibilityLabel="Pay with another UPI app"
-          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#22395C', backgroundColor: pressed ? '#1C2434' : '#0F2038', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: pressed ? '#1C2434' : '#0F2038', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2C2C31', alignItems: 'center', justifyContent: 'center' }}><Icon name="apps" size={22} color={Brand.InkSoft} /></View>
           <Txt k="labelSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{native ? 'Choose app' : 'Other UPI app'}</Txt>
         </Pressable>

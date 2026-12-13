@@ -33,7 +33,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
   const by = objs(stt, 'added_by');
   return (
     <Appear index={index}>
-      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12, marginBottom: 12 }}>
+      <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12, marginBottom: 12 }}>
         <View style={st.row}>
           <View style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: Brand.Sky, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="storefront" color={Brand.Coral} />}

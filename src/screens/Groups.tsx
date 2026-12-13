@@ -109,7 +109,7 @@ const HOW_STEPS: [string, string, string][] = [
 function HowGroupTrips() {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', overflow: 'hidden' }}>
+    <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden' }}>
       <Pressable onPress={() => setOpen(!open)} style={[st.row, { padding: 14, gap: 10 }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#3D3A21', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20 }}>💡</Txt></View>
         <View style={{ flex: 1 }}><Txt k="titleSmall">How group trips work</Txt><Txt k="bodySmall" color={Brand.Muted}>Plan, chat and split costs with your travel group</Txt></View>
@@ -190,7 +190,7 @@ export function ShareTripDialog({ g, justMade, onClose }: { g: J; justMade: bool
       <ScrollView style={{ maxHeight: 460 }} keyboardShouldPersistTaps="handled">
         <Txt>Send this link to family and friends. Whoever joins sees this trip's plan, expenses, favourites and chat — your other trips stay private.</Txt>
         <View style={[st.row, { marginTop: 12, borderRadius: 14, borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 12, paddingVertical: 10 }]}>
-          <View style={{ flex: 1 }}><Txt k="bodySmall" numberOfLines={1}>{link.replace('https://', '')}</Txt><Txt k="titleSmall" bold>Code {text(g, 'code')}</Txt></View>
+          <View style={{ flex: 1 }}><Txt k="bodySmall" numberOfLines={1}>{link.replace('https://', '')}</Txt><Txt k="titleSmall" mono>Code {text(g, 'code')}</Txt></View>
           <LinkButton text={copied ? 'Copied' : 'Copy'} onPress={() => { copyText(link); setCopied(true); }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -297,7 +297,7 @@ export function InviteCard({ g, newCode }: { g: J; newCode: () => void }) {
       <Txt k="titleMedium">Invite friends and family</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft}>Send the link, or tell them the code — they join in the TripArro app or on the website.</Txt>
       <View style={[st.row, { marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: Brand.Line, padding: 12 }]}>
-        <View style={{ flex: 1 }}><Txt k="labelSmall" color={Brand.Muted}>Trip code</Txt><Txt k="headlineSmall" bold>{text(g, 'code')}</Txt></View>
+        <View style={{ flex: 1 }}><Txt k="labelSmall" color={Brand.Muted}>Trip code</Txt><Txt k="headlineSmall" mono>{text(g, 'code')}</Txt></View>
         <Pressable onPress={() => copyText(text(g, 'link'))} style={{ padding: 10 }} accessibilityLabel="Copy the invite link"><Icon name="content-copy" /></Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -348,7 +348,7 @@ export function InviteByEmail({ g }: { g: J }) {
 function InvitationCard({ inv, onJoin, onDecline }: { inv: J; onJoin: () => void; onDecline: () => void }) {
   const sub = [text(inv, 'destination'), text(inv, 'dates')].filter(Boolean).join(' · ');
   return (
-    <LinearGradient colors={['#3D3821', '#211F2F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginBottom: 10, borderRadius: 22, borderWidth: 1, borderColor: '#B81D2B33', padding: 16 }}>
+    <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginBottom: 10, borderRadius: 22, borderWidth: 1, borderColor: '#B81D2B33', padding: 16 }}>
       <Txt k="labelLarge" color={Brand.Blue}>{text(inv, 'by')} invited you</Txt>
       <Txt k="titleLarge">{text(inv, 'trip')}</Txt>
       {sub ? <Txt k="bodySmall" color={Brand.InkSoft}>{sub}</Txt> : null}
@@ -437,7 +437,7 @@ export function TripActivity({ g }: { g: J }) {
   const adders = objs(a, 'adders'); const members = int(a, 'members') || 1; const openers = int(a, 'openers');
   if (!adders.length) return null;
   return (
-    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: '#22395C', padding: 12, marginBottom: 12 }}>
+    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12, marginBottom: 12 }}>
       <View style={st.row}>
         <View style={{ flex: 1 }}>
           <Txt k="titleSmall">{int(a, 'added')} {int(a, 'added') === 1 ? 'place' : 'places'} added by {adders.length} of {members} {members === 1 ? 'traveller' : 'travellers'}</Txt>
@@ -447,7 +447,7 @@ export function TripActivity({ g }: { g: J }) {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
         {adders.map((x) => (
-          <View key={int(x, 'id')} style={[st.row, { borderRadius: 50, backgroundColor: '#0F2038', paddingRight: 10, paddingLeft: 3, paddingVertical: 3, borderWidth: 1, borderColor: '#22395C' }]}>
+          <View key={int(x, 'id')} style={[st.row, { borderRadius: 50, backgroundColor: '#0F2038', paddingRight: 10, paddingLeft: 3, paddingVertical: 3, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }]}>
             <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: bool(x, 'you') ? Brand.Teal : '#3D1F21', alignItems: 'center', justifyContent: 'center' }}>
               <Txt k="labelSmall" bold color={bool(x, 'you') ? '#fff' : Brand.Blue}>{text(x, 'initial')}</Txt>
             </View>
@@ -607,7 +607,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
       {['booking', 'ticket', 'plan'].includes(kind) ? (
         <>
           {kind === 'plan' && onAiPlan ? (
-            <Pressable onPress={onAiPlan} accessibilityRole="button" style={({ pressed }) => [st.row, { marginBottom: 10, borderRadius: 20, backgroundColor: pressed ? '#141C41' : '#151C41', borderWidth: 1.5, borderColor: '#22395C', padding: 12 }]}>
+            <Pressable onPress={onAiPlan} accessibilityRole="button" style={({ pressed }) => [st.row, { marginBottom: 10, borderRadius: 20, backgroundColor: pressed ? '#141C41' : '#151C41', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', padding: 12 }]}>
               <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#6A3FE0', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color="#fff" /></View>
               <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">Plan the drive with TripArro AI</Txt><Txt k="bodySmall" color={Brand.InkSoft}>Breaks, meals, fuel and EV charging, timed along your road.</Txt></View>
               <Icon name="chevron-right" color="#6A3FE0" />
@@ -615,7 +615,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
           ) : null}
           {!s && share.loading ? <Loading /> : !list.length ? <Txt color={Brand.InkSoft} center style={{ borderRadius: 20, backgroundColor: KIND_LOOK[kind][3], padding: 18 }}>{kind === 'plan' ? 'No saved trip plans yet — make one in the Trip planner, save it, then share it here.' : kind === 'booking' ? 'You have no upcoming stay or resort bookings to share.' : 'No tickets yet — add them in My trips → Tickets (from Gmail or by hand).'}</Txt>
             : list.map((x, i) => (
-              <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={({ pressed }) => [st.row, { marginVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: '#22395C', backgroundColor: pressed ? KIND_LOOK[kind][3] : '#0F2038', padding: 12 }]}>
+              <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={({ pressed }) => [st.row, { marginVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: pressed ? KIND_LOOK[kind][3] : '#0F2038', padding: 12 }]}>
                 <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: KIND_LOOK[kind][3], alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={kind === 'booking' ? 'hotel' : kind === 'plan' ? 'route' : kindIcon(text(x, 'kind'))} size={21} color={KIND_LOOK[kind][2]} />
                 </View>
@@ -646,7 +646,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
             )
           ) : null}
           {kind === 'place' && svc ? <ServicesFinder groupId={id} dest={dest} destName={destName} onAdded={(g) => onUpdate?.(g)} /> : <>
-          <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 14 }}>
+          <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 14 }}>
           <Field label={kind === 'todo' ? 'What needs doing' : kind === 'place' ? 'Place name' : 'Title'} value={title} onChange={(v) => setTitle(v.slice(0, 160))} placeholder={kind === 'place' ? 'e.g. Doddabetta Peak' : ''} />
           <Gap h={8} />
           {kind !== 'todo' ? <><Field label="Details (optional)" value={body} onChange={(v) => setBody(v.slice(0, 2000))} lines={3} /><Gap h={8} /></> : null}

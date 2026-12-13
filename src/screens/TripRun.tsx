@@ -18,7 +18,7 @@ import { Sheet, dial } from '../ui/sheets';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-export const RUN_GRAD = ['#E12435', '#E12435', '#FF4D5A'] as const;
+export const RUN_GRAD = ['#1D3A63', '#142845', '#0F2038'] as const;   // navy glass hero
 export const stopKey = (s: J) => `${text(s, 'category')}:${(num(s, 'lat') || 0).toFixed(4)}:${(num(s, 'lng') || 0).toFixed(4)}`;
 export const stopEmoji = (cat?: string | null) => ({ coffee: '☕', petrol: '⛽', ev: '🔌', community: '⭐', restaurant: '🍽️' } as Record<string, string>)[cat || ''] || '📍';
 export const hmText = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
@@ -93,7 +93,7 @@ export function StopSheet({ s, picked, onToggle, onClose }: { s: J; picked: bool
 /** Bottom bar of a plan once stops are added: stops, km, hours and Start. */
 export function TripTotalsBar({ count, trip, busy, starting, onStart }: { count: number; trip: J | null; busy: boolean; starting: boolean; onStart: () => void }) {
   return (
-    <View style={[st.row, { backgroundColor: '#0F2038', marginHorizontal: 12, marginBottom: 6, borderRadius: 26, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: '#22395C', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+    <View style={[st.row, { backgroundColor: '#0F2038', marginHorizontal: 12, marginBottom: 6, borderRadius: 26, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
       <View style={{ flex: 1 }}>
         <Txt bold>{count} stop{count === 1 ? '' : 's'} in your trip</Txt>
         <Txt k="labelLarge" color={Brand.Blue}>{!trip ? (busy ? 'Working out km and hours…' : '') : `${num(trip, 'km')} km · ${hmText(int(trip, 'total_minutes'))} in all`}</Txt>
@@ -226,7 +226,7 @@ export default function TripRunScreen() {
       <FlatList data={all} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
-            <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 }}>
+            <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 18 }}>
               <Txt k="labelLarge" color="#FFE3DE">{finished ? 'Trip finished' : done === 0 ? 'Ready to go' : 'On the way'}</Txt>
               <Txt k="headlineSmall" bold color="#fff">{num(t, 'km')} km · {hmText(int(t, 'total_minutes'))}</Txt>
               <Txt k="bodySmall" color="#FFE3DE">{stops.length} stop{stops.length === 1 ? '' : 's'} · {text(t, 'note')}</Txt>

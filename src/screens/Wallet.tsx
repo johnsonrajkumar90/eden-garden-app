@@ -23,7 +23,7 @@ export function WalletScreen() {
       {!w && l.loading ? <Loading /> : !w ? <ErrorBox message={l.error || 'Could not load your wallet.'} onRetry={l.reload} /> : (
         <FlatList data={objs(w, 'items')} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: DOCK_SPACE }}
           ListHeaderComponent={<View style={{ gap: 12, marginBottom: 12 }}>
-            <LinearGradient colors={['#161616', '#2A2A2E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 20 , overflow: 'hidden' }}>
+            <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 20 , overflow: 'hidden' }}>
               <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
               <View style={st.row}><Icon name="account-balance-wallet" color="#fff" /><Txt bold color="#FFE3DE">  TripArro wallet</Txt></View>
               <Txt k="displaySmall" bold color="#fff">{money(num(w, 'balance'))}</Txt>
@@ -71,7 +71,7 @@ function ReferCard() {
       <Txt k="titleMedium" bold color={Brand.Sun}>🎁 Refer & earn {money(num(r, 'you_get'))}</Txt>
       <Txt color={Brand.Sun}>Invite friends with your link. They start with {money(friendTotal)} in their wallet, and you get {money(num(r, 'you_get'))} when they complete their first stay.</Txt>
       <Gap h={8} />
-      <Txt bold>Your code: {text(r, 'code')}</Txt>
+      <Txt bold>Your code: <Txt mono color={Brand.Sun}>{text(r, 'code')}</Txt></Txt>
       <Gap h={8} />
       <PrimaryButton text="Share my invite link" onPress={() => shareLink(text(r, 'share_text'), text(r, 'link'))} />
       <Gap h={8} />

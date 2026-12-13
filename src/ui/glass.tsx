@@ -8,11 +8,11 @@ import { DateRangeSheet } from './inputs';
 import { Brand } from '../theme';
 
 export const GLASS = {
-  fill: 'rgba(15,32,56,0.18)',
-  fillStrong: 'rgba(15,32,56,0.28)',
-  edge: 'rgba(15,32,56,0.55)',
-  text: '#0F2038',
-  soft: 'rgba(15,32,56,0.78)',
+  fill: 'rgba(20,40,69,0.62)',
+  fillStrong: 'rgba(27,51,86,0.85)',
+  edge: 'rgba(148,163,184,0.18)',
+  text: '#13253D',
+  soft: 'rgba(29,45,64,0.85)',
 };
 
 /** The panel: deep coral water, waves rolling along the bottom, bubbles rising, a glass sheen on top. */

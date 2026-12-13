@@ -108,7 +108,7 @@ function HostDashboard({ role }: { role: string }) {
       <Gap h={8} />
       {role === 'host' ? <KycBanner /> : null}
       {/* the sections: one row of round icons, always all in view */}
-      <View style={{ flexDirection: 'row', marginHorizontal: 10, marginBottom: 2, paddingVertical: 6, borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', marginHorizontal: 10, marginBottom: 2, paddingVertical: 6, borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden' }}>
         <GlassSheen />
         {tabs.map(([k, label, icon, tone]) => {
           const on = tab === k;
@@ -118,7 +118,7 @@ function HostDashboard({ role }: { role: string }) {
             <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} style={{ flex: 1, alignItems: 'center' }}>
               <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: on ? fg : bg, alignItems: 'center', justifyContent: 'center', transform: [{ scale: on ? 1.06 : 1 }] }}>
                 <Icon name={icon} size={20} color={on ? '#fff' : fg} />
-                {badge > 0 ? <View style={{ position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#22395C', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
+                {badge > 0 ? <View style={{ position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
               </View>
               <Txt k="labelSmall" color={on ? Brand.Ink : Brand.Muted} style={{ marginTop: 3, fontSize: 10.5 }} numberOfLines={1}>{label}</Txt>
             </Pressable>
@@ -151,7 +151,7 @@ function Head({ emoji, text: t, sub, tone = 'butter' }: { emoji: string; text: s
 /** Nothing to show — said kindly. */
 function Quiet({ emoji, text: t }: { emoji: string; text: string }) {
   return (
-    <View style={[st.row, { borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', borderStyle: 'dashed', padding: 14, marginBottom: 6 }]}>
+    <View style={[st.row, { borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', borderStyle: 'dashed', padding: 14, marginBottom: 6 }]}>
       <Txt style={{ fontSize: 22 }}>{emoji}</Txt><Txt k="bodyMedium" color={Brand.Muted} style={{ flex: 1, paddingLeft: 10 }}>{t}</Txt>
     </View>
   );
@@ -161,10 +161,10 @@ function QuickAction({ emoji, label, tone, onPress, badge }: { emoji: string; la
   const [bg] = PASTEL[tone];
   return (
     <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}><Press onPress={onPress} style={{ alignItems: 'center', width: '100%' }} accessibilityLabel={label}>
-      <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#22395C' }}>
+      <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)' }}>
         <LiquidLayer style={{ borderRadius: 27 }} waves={[{ color: 'rgba(255,255,255,0.7)', h: 0.42, amp: 3, ms: 4600 }]} />
         <Txt style={{ fontSize: 22 }}>{emoji}</Txt>
-        {badge ? <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#22395C', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
+        {badge ? <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
       </View>
       <Txt k="labelSmall" color={Brand.InkSoft} center numberOfLines={2} style={{ marginTop: 5, fontSize: 10.5, width: '100%' }}>{label}</Txt>
     </Press></View>
@@ -183,7 +183,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 10, paddingBottom: DOCK_SPACE }}>
       {/* quick things a host does every day */}
-      <View style={{ flexDirection: 'row', marginBottom: 14, borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', paddingVertical: 12, paddingHorizontal: 4, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', marginBottom: 14, borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingVertical: 12, paddingHorizontal: 4, overflow: 'hidden' }}>
         <GlassSheen />
         {!pets && ['host', 'admin'].includes(role) ? <QuickAction emoji="🙋" label="Book a guest" tone="rose" onPress={() => Nav.navigate('bookguest')} /> : null}
         {!pets ? <QuickAction emoji="📅" label="Close dates" tone="mint" onPress={() => go('calendar')} /> : null}
@@ -207,7 +207,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
       {list(up)}
       {!pets && role === 'host' ? <><Gap h={8} /><Head emoji="📡" text="Force search" sub="Guests who need a stay tonight" tone="rose" /><ForceHostCard /></> : null}
       {/* every other page of the dashboard (was the "More" tab) */}
-      <Press onPress={() => go('more')} style={[st.row, { marginTop: 14, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 14 }]}>
+      <Press onPress={() => go('more')} style={[st.row, { marginTop: 14, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 14 }]}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: PASTEL.sky[0], alignItems: 'center', justifyContent: 'center' }}><Icon name="widgets" color={PASTEL.sky[1]} /></View>
         <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">All dashboard tools</Txt><Txt k="bodySmall" color={Brand.Muted}>Reports, coupons, pricing, invoices, subscription…</Txt></View>
         <Icon name="chevron-right" color={Brand.Muted} />
@@ -233,7 +233,7 @@ function AdminCards({ a }: { a: J }) {
       {waiting.length ? (
         <>
           <Gap h={12} /><Head emoji="📝" text="Waiting for you" sub="Opens the website's admin page" tone="butter" />
-          <View style={{ borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', overflow: 'hidden' }}>
+          <View style={{ borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden' }}>
             {waiting.map((x, i) => (
               <Pressable key={i} onPress={() => Linking.openURL(Api.url(text(x, 'link'))).catch(() => {})} style={[st.row, { padding: 13, borderTopWidth: i ? 1 : 0, borderTopColor: '#22395C' }]}>
                 <Txt semi style={{ flex: 1 }}>{text(x, 'label')}</Txt>
@@ -366,7 +366,7 @@ function PayoutBreakdown({ b }: { b: J }) {
   const other = Math.round((total - lines.reduce((a, [, , v]) => a + v, 0) - payout) * 100) / 100;
   if (Math.abs(other) >= 1) lines.push(['➖', other > 0 ? 'Other charges' : 'Adjustment', other]);
   return (
-    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#22395C', marginTop: 6 }}>
+    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', marginTop: 6 }}>
       <View style={[st.row, { padding: 12, backgroundColor: '#0F1E41' }]}>
         <Txt style={{ fontSize: 16, width: 26 }}>💳</Txt>
         <Txt semi style={{ flex: 1 }}>Total from the guest</Txt>
@@ -422,7 +422,7 @@ function HostCancel({ b, done }: { b: J; done: () => void }) {
     setBusy(false);
   };
   return (
-    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#211F2F', padding: 12, borderWidth: 1, borderColor: '#22395C' }}>
+    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#211F2F', padding: 12, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
       <Txt k="titleSmall">Cancel this booking</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Possible until {shortDate(str(b, 'cancel_until'))} — not on the check-in day or later. The guest gets a full refund and the dates open again everywhere.</Txt>
       {open ? <><Gap h={8} /><Field label="Reason (sent to the guest)" value={why} onChange={setWhy} lines={2} /></> : null}
@@ -448,7 +448,7 @@ function OtaRestore({ b, done }: { b: J; done: () => void }) {
     setBusy(false); setAsk(false);
   };
   return (
-    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#211F2F', padding: 12, borderWidth: 1, borderColor: '#22395C' }}>
+    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#211F2F', padding: 12, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
       <Txt k="titleSmall">Cancelled on {text(b, 'platform')}</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Guest coming after all? Restore it: the nights are blocked again here and on the other OTAs, and it stays even if {text(b, 'platform')}'s calendar no longer lists it.</Txt>
       {msg ? <Txt k="labelMedium" color={msg[1] ? Brand.TealDark : Brand.Matte} style={{ marginTop: 6 }}>{msg[0]}</Txt> : null}
@@ -528,7 +528,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'state_label')} tone={text(b, 'state') === 'cancelled' ? 'bad' : text(b, 'state') === 'request' ? 'warn' : 'info'} />
           </View>
           <Gap h={12} />
-          <LinearGradient colors={['#BB0022', '#E12435', '#FF8A5C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
+          <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.12)', h: 0.45, amp: 7, ms: 9000, reverse: true }, { color: 'rgba(237,181,187,0.16)', h: 0.3, amp: 7, ms: 6200 }]} bubbles={4} />
             <Txt k="labelMedium" color="#FFE3E1">Total amount from the guest</Txt>
             <Txt k="displaySmall" color="#fff">{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
@@ -741,7 +741,7 @@ function CalendarTab() {
             const stayId = parseInt(tag.split(':')[1] || '', 10);
             const out = addDays(end, 1);   // the morning after the last night
             return (
-              <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1.2, borderColor: '#22395C', padding: 14, overflow: 'hidden', shadowColor: Brand.Blue, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 }}>
+              <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.16)', padding: 14, overflow: 'hidden', shadowColor: Brand.Blue, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 }}>
                 <View style={st.row}>
                   <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleMedium" bold color="#fff">{nights}</Txt></View>
                   <View style={{ flex: 1, marginLeft: 10 }}>
@@ -760,7 +760,7 @@ function CalendarTab() {
               </View>
             );
           })() : kind === 'stay' ? (
-            <View style={{ borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 12, gap: 8 }}>
+            <View style={{ borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 12, gap: 8 }}>
               {[['touch-app', 'Tap a green night, then another, to pick dates'], ['person-add-alt', 'Book a guest, close the nights or change the price'], ['event-busy', 'Tap a coloured band to see the guest; a grey one to open it again']].map(([ic, t]) => (
                 <View key={t} style={[st.row, { gap: 10 }]}>
                   <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#211E2F', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={Brand.Blue} /></View>
@@ -833,7 +833,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           const p = num(x, 'price');
           return (
             <Appear key={text(x, 'kind') + int(x, 'id')} index={i} style={{ marginBottom: 12 }}>
-              <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1.2, borderColor: '#22395C', overflow: 'hidden', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+              <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.16)', overflow: 'hidden', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
                 <View>
                   <Photo url={str(x, 'image')} style={{ width: '100%', aspectRatio: 3.2 }} corner={0} />
                   <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 }}>
@@ -899,7 +899,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           <Txt k="titleLarge">Your services</Txt>
           <Gap h={8} />
           {objs(fm.data, 'services').map((sv) => (
-            <Press card key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
+            <Press card key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
               <Photo url={str(sv, 'image')} style={{ width: 56, height: 56 }} corner={12} />
               <View style={{ flex: 1, paddingLeft: 10 }}>
                 <Txt k="titleSmall" numberOfLines={1}>{text(sv, 'title')}</Txt>
@@ -917,7 +917,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
             <Txt k="bodySmall" color={Brand.Muted}>{text(bEdit, 'title')} — e.g. Bedroom 1: 1 double cot bed, Bedroom 2: 2 single cot beds.</Txt>
             <Gap h={8} />
             {bRooms.map((r, i) => (
-              <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: '#22395C', backgroundColor: '#21232F', padding: 12 }}>
+              <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: '#21232F', padding: 12 }}>
                 <View style={st.row}>
                   <Txt k="titleSmall" bold style={{ flex: 1 }}>Bedroom {i + 1}</Txt>
                   <Pressable onPress={() => setBRooms((l) => l.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Remove bedroom ${i + 1}`}><Icon name="close" size={20} color={Brand.Muted} /></Pressable>
@@ -995,7 +995,7 @@ function MoneyTab() {
             {!objs(d, 'recent').length ? <Txt color={Brand.InkSoft}>No completed stays yet.</Txt> : null}
             {objs(d, 'recent').map((x, i) => (
               <View key={i} style={[st.row, { paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: Brand.Line }]}>
-                <View style={{ flex: 1 }}><Txt k="titleSmall">{text(x, 'ref')}</Txt><Txt k="labelMedium" color={Brand.Muted}>{shortDate(str(x, 'date'))}</Txt></View>
+                <View style={{ flex: 1 }}><Txt k="titleSmall" mono>{text(x, 'ref')}</Txt><Txt k="labelMedium" color={Brand.Muted}>{shortDate(str(x, 'date'))}</Txt></View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
                   <Txt k="titleSmall" bold color={Brand.BlueDark}>{money(num(x, 'amount') || 0)}</Txt>
                   <Pill text={bool(x, 'paid') ? 'Paid out' : 'Pending'} tone={bool(x, 'paid') ? 'ok' : 'warn'} />
