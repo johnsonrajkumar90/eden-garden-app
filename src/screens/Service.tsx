@@ -16,7 +16,7 @@ import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
-import { Dialog, openMaps } from '../ui/sheets';
+import { Dialog, Sheet, openMaps } from '../ui/sheets';
 import { WebMap } from '../ui/webmap';
 import { Nav, intParam, useParams } from '../nav';
 import * as Loc from '../core/location';
@@ -392,21 +392,11 @@ export function ServicesScreen() {
   const where = here ? 'near you' : applied.near ? 'in ' + applied.near : 'everywhere';
   return (
     <View style={{ flex: 1 }}>
-      <ServicesHeader q={q} setQ={setQ} near={near} setNear={setNear} go={go} nearMe={nearMe} locating={locating} here={!!here} />
+      <ServicesHeader q={q} setQ={setQ} go={go} cat={cat} setCat={setCat} cats={[{ category: '', count: int(d, 'total') }, ...around]}
+        allCats={arr<string>(d, 'categories').map(String)} place={here ? 'Near me' : applied.near} locating={locating}
+        onPlace={(v) => { setHere(null); setNear(v); setApplied((a) => ({ ...a, near: v })); }} nearMe={nearMe} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }} keyboardShouldPersistTaps="handled">
         {locMsg ? <Notice tone="warn" text={locMsg} style={{ marginBottom: 10 }} /> : null}
-        {around.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
-            {[{ category: '', count: int(d, 'total') }, ...around].map((c) => {
-              const on = cat === text(c, 'category');
-              return (
-                <Press key={text(c, 'category') || 'all'} onPress={() => setCat(on && text(c, 'category') ? '' : text(c, 'category'))} style={{ borderRadius: 50, backgroundColor: on ? Brand.Sun : '#0F2038', borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}>
-                  <Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{text(c, 'category') || 'All'}{text(c, 'category') ? ` · ${int(c, 'count')}` : ''}</Txt>
-                </Press>
-              );
-            })}
-          </ScrollView>
-        ) : null}
         <Txt k="labelMedium" color={Brand.Muted} style={{ marginBottom: 8 }}>{l.loading && !d ? 'Looking for services…' : `${int(d, 'total')} ${int(d, 'total') === 1 ? 'service' : 'services'} ${where}${applied.q ? ` for “${applied.q}”` : ''}`}</Txt>
         {l.loading && !d ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : !items.length ? (
           <View style={{ alignItems: 'center', padding: 24 }}>
@@ -419,33 +409,81 @@ export function ServicesScreen() {
   );
 }
 
-function ServicesHeader({ q, setQ, near, setNear, go, nearMe, locating, here }: { q: string; setQ: (v: string) => void; near: string; setNear: (v: string) => void; go: () => void; nearMe: () => void; locating: boolean; here: boolean }) {
-  const box = (icon: string, value: string, set: (v: string) => void, ph: string) => (
-    <View style={[st.row, { backgroundColor: '#0F2038', borderRadius: 16, paddingHorizontal: 12, height: 48, marginTop: 8 }]}>
-      <Icon name={icon} size={20} color={Brand.Coral} />
-      <TextInput value={value} onChangeText={set} onSubmitEditing={go} returnKeyType="search" placeholder={ph} placeholderTextColor="#9A8F8B" style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink }} />
-      {value ? <Press onPress={() => set('')} style={{ padding: 4 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Press> : null}
-    </View>
+/** Services search: a floating search capsule, then a Category dropdown and a Location dropdown (each opens a glass sheet). */
+function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlace, nearMe, locating }: {
+  q: string; setQ: (v: string) => void; go: () => void; cat: string; setCat: (v: string) => void; cats: J[]; allCats: string[];
+  place: string; onPlace: (v: string) => void; nearMe: () => void; locating: boolean;
+}) {
+  const [open, setOpen] = useState<'' | 'cat' | 'place'>('');
+  const [town, setTown] = useState('');
+  const places = useLoader(() => (open === 'place' ? Api.get('destinations', { q: town.trim() || null }) : Promise.resolve(null)), [open, town]);
+  // every category with its count where there is one (the admin's list first, then any others in use)
+  const counts: Record<string, number> = {}; cats.forEach((c) => { if (text(c, 'category')) counts[text(c, 'category')] = int(c, 'count'); });
+  const list = Array.from(new Set([...allCats, ...Object.keys(counts)]));
+  const pill = (icon: string, label: string, value: string, on: boolean, onPress: () => void) => (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}
+      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? 'rgba(251,188,14,0.14)' : '#0F2038', borderWidth: 1, borderColor: on ? 'rgba(251,188,14,0.55)' : 'rgba(148,163,184,0.18)' }]}>
+      <Icon name={icon} size={18} color={on ? Brand.Sun : Brand.InkSoft} />
+      <View style={{ flex: 1, marginLeft: 7 }}>
+        <Txt k="labelSmall" color={Brand.Muted}>{label}</Txt>
+        <Txt k="labelLarge" bold numberOfLines={1} color={on ? Brand.Sun : Brand.Ink}>{value}</Txt>
+      </View>
+      <Icon name="expand-more" size={20} color={on ? Brand.Sun : Brand.Muted} />
+    </Press>
+  );
+  const row = (icon: string, title: string, sub: string | null, on: boolean, onPress: () => void, right?: string) => (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? Brand.Sun : pressed ? '#1B3356' : '#142845', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(148,163,184,0.14)' }]}>
+      <Icon name={icon} size={19} color={on ? '#061121' : Brand.InkSoft} />
+      <View style={{ flex: 1, marginLeft: 10 }}>
+        <Txt k="titleSmall" color={on ? '#061121' : Brand.Ink}>{title}</Txt>
+        {sub ? <Txt k="labelSmall" color={on ? '#061121' : Brand.Muted}>{sub}</Txt> : null}
+      </View>
+      {right ? <Txt k="labelMedium" bold color={on ? '#061121' : Brand.Muted}>{right}</Txt> : null}
+      {on ? <Icon name="check" size={18} color="#061121" style={{ marginLeft: 6 }} /> : null}
+    </Pressable>
   );
   return (
-    <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 16, borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
+    <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 }}>
       <View style={st.row}>
         <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
         <View style={{ marginLeft: 10, flex: 1 }}>
           <Txt k="headlineSmall" color="#fff">Services</Txt>
-          <Txt k="labelMedium" color="#FFE3E1">Cabs, guides, restaurants, chefs, photographers…</Txt>
+          <Txt k="labelMedium" color={Brand.Sun}>Cabs, guides, restaurants, chefs, photographers…</Txt>
         </View>
       </View>
-      {box('search', q, setQ, 'What do you need? e.g. cab, guide')}
-      {box('place', near, setNear, here ? 'Using your location' : 'Town or area, e.g. Ooty')}
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-        <View style={{ flex: 1 }}><Press onPress={go} style={[st.row, { justifyContent: 'center', height: 46, borderRadius: 16, backgroundColor: Brand.Sun }]}>
-          <Icon name="search" size={19} color={Brand.SunInk} /><Txt k="labelLarge" bold color={Brand.SunInk} style={{ marginLeft: 6 }}>Search</Txt>
-        </Press></View>
-        <View style={{ flex: 1 }}><Press onPress={nearMe} disabled={locating} style={[st.row, { justifyContent: 'center', height: 46, borderRadius: 16, backgroundColor: here ? '#0F2038' : 'rgba(15,32,56,0.2)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)' }]}>
-          <Icon name={locating ? 'gps-not-fixed' : 'my-location'} size={19} color={here ? Brand.Blue : '#fff'} /><Txt k="labelLarge" bold color={here ? Brand.Blue : '#fff'} style={{ marginLeft: 6 }}>{locating ? 'Finding you…' : 'Near me'}</Txt>
-        </Press></View>
+      {/* the floating search capsule */}
+      <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.18)', paddingLeft: 14, paddingRight: 5, paddingVertical: 5,
+        shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }]}>
+        <Icon name="search" size={20} color={Brand.Blue} />
+        <TextInput value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" placeholder="Search cab, guide, chef…" placeholderTextColor={Brand.Muted}
+          style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink, paddingVertical: 8 }} accessibilityLabel="What do you need" />
+        {q ? <Pressable onPress={() => setQ('')} hitSlop={8} style={{ paddingHorizontal: 6 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
+        <Press onPress={go} accessibilityRole="button" accessibilityLabel="Search" style={[st.row, { borderRadius: 999, backgroundColor: Brand.Blue, paddingHorizontal: 16, paddingVertical: 10 }]}>
+          <Txt k="labelLarge" bold color="#fff">Search</Txt>
+        </Press>
       </View>
+      {/* the two dropdowns */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        {pill('category', 'Category', cat || 'All categories', !!cat, () => setOpen('cat'))}
+        {pill(place === 'Near me' ? 'my-location' : 'location-on', 'Location', locating ? 'Finding you…' : place || 'Everywhere', !!place, () => setOpen('place'))}
+      </View>
+      <Sheet open={open === 'cat'} onClose={() => setOpen('')} title="Category">
+        {row('apps', 'All categories', null, !cat, () => { setCat(''); setOpen(''); }, counts[''] !== undefined ? String(int(cats[0], 'count')) : undefined)}
+        {list.map((c) => row('label', c, null, cat === c, () => { setCat(c); setOpen(''); }, counts[c] ? String(counts[c]) : undefined))}
+      </Sheet>
+      <Sheet open={open === 'place'} onClose={() => setOpen('')} title="Location">
+        {row('my-location', 'Near me', 'Services within 40 km of you', place === 'Near me', () => { setOpen(''); nearMe(); })}
+        {row('public', 'Everywhere', 'All towns', !place, () => { onPlace(''); setOpen(''); })}
+        <View style={[st.row, { borderRadius: 16, backgroundColor: '#142845', borderWidth: 1, borderColor: 'rgba(148,163,184,0.14)', paddingLeft: 12, paddingRight: 5, marginVertical: 6 }]}>
+          <Icon name="edit-location-alt" size={19} color={Brand.InkSoft} />
+          <TextInput value={town} onChangeText={setTown} placeholder="Type a town or area" placeholderTextColor={Brand.Muted} returnKeyType="done"
+            onSubmitEditing={() => { if (town.trim()) { onPlace(town.trim()); setOpen(''); } }} style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink, paddingVertical: 11 }} />
+          {town.trim() ? <Press onPress={() => { onPlace(town.trim()); setOpen(''); }} style={{ borderRadius: 999, backgroundColor: Brand.Sun, paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#061121">Use</Txt></Press> : null}
+        </View>
+        <Txt k="labelMedium" color={Brand.Muted} style={{ marginTop: 6, marginBottom: 6 }}>Popular places</Txt>
+        {objs(places.data, 'items').slice(0, 8).map((x) => row('location-on', text(x, 'name'), str(x, 'location'), place === text(x, 'name'), () => { onPlace(text(x, 'name')); setOpen(''); }))}
+      </Sheet>
     </TopBar>
   );
 }
