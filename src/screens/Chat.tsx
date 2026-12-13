@@ -121,7 +121,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
         <View style={{ width: 42, height: 42, borderRadius: 21, marginLeft: 10, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color={Brand.Ink}>{avatar}</Txt></View>
         <View style={{ flex: 1, paddingLeft: 10 }}>
           <Txt k="titleMedium" color="#fff" numberOfLines={1}>{title}</Txt>
-          <Txt k="labelMedium" color="#990A00" numberOfLines={1}>{sub}</Txt>
+          <Txt k="labelMedium" color="rgba(255,255,255,0.85)" numberOfLines={1}>{sub}</Txt>
         </View>
       </TopBar>
       <View style={{ flex: 1 }}>

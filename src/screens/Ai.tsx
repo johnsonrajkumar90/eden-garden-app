@@ -67,7 +67,7 @@ export default function AiScreen() {
           <View style={{ width: 44, height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color={Brand.Sun} /></View>
           <View style={{ paddingLeft: 10 }}>
             <Txt k="headlineSmall" color="#fff">TripArro AI</Txt>
-            <Txt k="bodySmall" color="#990A00">{mode === 'pets' ? 'Verified pet hosts only · not veterinary advice' : 'Real listings at live prices'}</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.85)">{mode === 'pets' ? 'Verified pet hosts only · not veterinary advice' : 'Real listings at live prices'}</Txt>
           </View>
         </View>
       </TopBar>

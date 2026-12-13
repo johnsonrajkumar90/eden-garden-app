@@ -32,7 +32,7 @@ export default function TripsScreen() {
     <View style={{ flex: 1 }}>
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
         <Txt k="displaySmall" color={Brand.Ink}>My trips</Txt>
-        <Txt color="#990A00" style={{ marginTop: 2 }}>Trips with family & friends, bookings and tickets</Txt>
+        <Txt color="rgba(255,255,255,0.88)" style={{ marginTop: 2 }}>Trips with family & friends, bookings and tickets</Txt>
       </TopBar>
       {!session?.user ? <EmptyBox title="Sign in to see your trips" text="Your stays, resorts and pet services bookings appear here." action="Sign in" icon="luggage" onAction={() => Nav.navigate('login')} />
         : <TripsList tab={tab} setTab={setTab} l={l} />}
