@@ -1,23 +1,26 @@
-// TripArro colours and type. The look: frosted white glass over a warm white page lit with red and sun-yellow, red actions, yellow highlights.
+// TripArro "Horizon" look (Stitch design): a deep midnight-navy page, frosted navy glass cards, crimson-red actions and amber-yellow highlights.
 import { TextStyle } from 'react-native';
 
 export const Brand = {
-  Blue: '#D93338', BlueDark: '#A8242A', Navy: '#5C1418', Matte: '#161616',
-  Sun: '#FFC72C', SunDark: '#E0A800', SunSoft: '#FFF6D6', SunInk: '#4A3400',
-  Teal: '#00875A', TealDark: '#00704A', TealSoft: '#E5F6EE',
-  Coral: '#FF5757', CoralDark: '#D93338',
-  Page: '#F7F6F4', Sky: '#FFEDEB', Ink: '#161616', InkSoft: '#3F3F46', Muted: '#6E6E76', Line: '#ECEAE6',
-  Card: '#FFFFFF', Field: '#F7F2EE', Glass: 'rgba(255,255,255,0.88)', GlassLine: 'rgba(255,255,255,0.95)',
-  Warn: '#A35C00', WarnSoft: '#FFF3DF', Danger: '#C62828', DangerSoft: '#FDECEC', Star: '#E0A800',
-  Night: '#15161C', NightPlum: '#241A2A',
+  Blue: '#E12435', BlueDark: '#BB0022', Navy: '#0D2B52', Matte: '#F1F5F9',
+  Sun: '#FBBC0E', SunDark: '#E0A100', SunSoft: '#3B2C06', SunInk: '#061121',
+  Teal: '#10B981', TealDark: '#34D399', TealSoft: '#0B3B2B',
+  Coral: '#FF5A66', CoralDark: '#E12435',
+  Page: '#061121', Sky: '#142A4A', Ink: '#F1F5F9', InkSoft: '#CBD5E1', Muted: '#94A3B8', Line: '#22395C',
+  Card: '#0F2038', Field: '#142845', Glass: 'rgba(15,32,56,0.82)', GlassLine: 'rgba(148,163,184,0.18)',
+  Warn: '#FBBC0E', WarnSoft: '#3B2C06', Danger: '#FF6B6B', DangerSoft: '#3A1220', Star: '#FBBC0E',
+  Night: '#040B16', NightPlum: '#0D2B52',
 };
 
-/** The logo's coral arch, for the few brand moments (sign-in, AI, group trip covers). */
-export const RedBar = ['#D93338', '#E8474B', '#FF5757'] as const;
+/** The crimson brand bar, for the few brand moments (sign-in, AI, group trip covers). */
+export const RedBar = ['#BB0022', '#E12435', '#FF4D5A'] as const;
+/** The navy hero behind headers (with a faint crimson and amber glow). */
+export const HeroBar = ['#0D2B52', '#0A1C36', '#061121'] as const;
 
-// Poppins for headings, Inter for text (font files in assets/fonts, names = file names)
-const P = { m: 'poppins_medium', s: 'poppins_semibold', b: 'poppins_bold' };
-const I = { r: 'inter_regular', m: 'inter_medium', s: 'inter_semibold', b: 'inter_bold' };
+// Red Hat Display for headings, Instrument Sans for text, Spline Sans Mono for codes (font files in assets/fonts, names = file names)
+const P = { m: 'redhat_bold', s: 'redhat_bold', b: 'redhat_extrabold' };
+const I = { r: 'instrument_regular', m: 'instrument_medium', s: 'instrument_semibold', b: 'instrument_bold' };
+export const Mono = 'splinemono_semibold';
 
 export const T: Record<string, TextStyle> = {
   displaySmall: { fontFamily: P.b, fontSize: 27, lineHeight: 33, letterSpacing: -0.6, color: Brand.Ink },

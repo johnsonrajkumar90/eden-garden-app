@@ -43,7 +43,7 @@ export function Wave({ w, h, amp, color, ms, still, bottom, reverse, bobPx = 6 }
   );
 }
 
-export function Bubble({ left, size, ms, delay, rise, still, bottom = 8, color = 'rgba(255,255,255,0.75)', fill = 'rgba(255,255,255,0.18)' }: { left: number; size: number; ms: number; delay: number; rise: number; still: boolean; bottom?: number; color?: string; fill?: string }) {
+export function Bubble({ left, size, ms, delay, rise, still, bottom = 8, color = 'rgba(255,255,255,0.75)', fill = 'rgba(15,32,56,0.18)' }: { left: number; size: number; ms: number; delay: number; rise: number; still: boolean; bottom?: number; color?: string; fill?: string }) {
   const t = useLoop(ms, still, delay);
   if (still) return null;
   return (

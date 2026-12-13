@@ -10,21 +10,21 @@ import { Icon, Txt, st } from '../ui/kit';
 
 /** Each kind on the plan: emoji, short name, colour and soft background. */
 export const KIND_LOOK: Record<string, [string, string, string, string]> = {
-  booking: ['🏡', 'Stay', '#12A150', '#E8F8EF'], ticket: ['🎫', 'Ticket', '#7B4DFF', '#F1ECFF'], plan: ['🧭', 'Trip plan', '#1A8BD6', '#E8F4FE'],
-  place: ['📍', 'Place', '#E2453C', '#FFEDEA'], todo: ['✅', 'To-do', '#E58A00', '#FFF5E1'], note: ['📝', 'Note', '#D63C7B', '#FFEEF5'],
+  booking: ['🏡', 'Stay', '#12A150', '#112C37'], ticket: ['🎫', 'Ticket', '#7B4DFF', '#141C41'], plan: ['🧭', 'Trip plan', '#1A8BD6', '#0F2641'],
+  place: ['📍', 'Place', '#E2453C', '#211F2F'], todo: ['✅', 'To-do', '#E58A00', '#21282F'], note: ['📝', 'Note', '#D63C7B', '#211C36'],
 };
 
 /** The coloured card at the top of the Plan, Places and Map tabs: an emoji badge, the title, one line of summary, its buttons. */
 export function TabHero({ colors, emoji, title, sub, actions, children }: { colors: [string, string, string]; emoji: string; title: string; sub: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 26, padding: 16, overflow: 'hidden' }}>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.13)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', right: 40, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+    <LinearGradient colors={['#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#22395C' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', right: -50, top: -60, width: 170, height: 170, borderRadius: 85, backgroundColor: colors[1], opacity: 0.18 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors[1] }} />
       <View style={st.row}>
-        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
+        <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: '#1B3356', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
         <View style={{ flex: 1, marginLeft: 12, marginRight: 6 }}>
           <Txt k="titleLarge" color="#fff">{title}</Txt>
-          <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2}>{sub}</Txt>
+          <Txt k="bodySmall" color={Brand.Sun} numberOfLines={2}>{sub}</Txt>
         </View>
         {actions}
       </View>
@@ -37,7 +37,7 @@ export function TabHero({ colors, emoji, title, sub, actions, children }: { colo
 export function HeroButton({ icon, label, color, onPress }: { icon: string; label: string; color: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, marginLeft: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }],
+      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, marginLeft: 8, backgroundColor: '#0F2038', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }],
         shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 })}>
       <Icon name={icon} size={23} color={color} />
     </Pressable>

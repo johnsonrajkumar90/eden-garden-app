@@ -38,14 +38,17 @@ export const initialsOf = (name: string) => name.replace(/\(.*?\)/g, ' ').split(
 
 /* ---------- Text & icons ---------- */
 type Kind = keyof typeof T;
+/** On the navy page the brand's deep reds are too dark to read as text: text and icons use a brighter red (and prices the amber). */
+const READ: Record<string, string> = { [Brand.Blue]: '#FF5F6B', [Brand.BlueDark]: Brand.Sun, '#BB0022': '#FF5F6B', [Brand.Danger]: '#FF7B7B' };
+export const readable = (c?: string) => (c && READ[c]) || c;
 export function Txt({ k = 'bodyMedium', color, bold, semi, center, style, ...p }: TextProps & { k?: Kind; color?: string; bold?: boolean; semi?: boolean; center?: boolean }) {
-  return <Text {...p} style={[T[k], color ? { color } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, center ? { textAlign: 'center' } : null, style]} />;
+  return <Text {...p} style={[T[k], color ? { color: readable(color) } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, center ? { textAlign: 'center' } : null, style]} />;
 }
 
 /** Material icon by name ("mc:" prefix = community set, for outlines Material doesn't have). */
 export function Icon({ name, size = 22, color = Brand.Ink, style }: { name: string; size?: number; color?: string; style?: StyleProp<TextStyle> }) {
-  if (name.startsWith('mc:')) return <MaterialCommunityIcons name={name.slice(3) as any} size={size} color={color} style={style} />;
-  return <MaterialIcons name={name as any} size={size} color={color} style={style} />;
+  if (name.startsWith('mc:')) return <MaterialCommunityIcons name={name.slice(3) as any} size={size} color={readable(color)} style={style} />;
+  return <MaterialIcons name={name as any} size={size} color={readable(color)} style={style} />;
 }
 
 export const Gap = ({ h = 12, w }: { h?: number; w?: number }) => <View style={w ? { width: w } : { height: h }} />;
@@ -97,7 +100,7 @@ function CardMotion({ index, style, children, scale, to, scaleTo, disabled, p }:
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'hidden', borderRadius: radius }}>
           <Animated.View style={{ position: 'absolute', top: -40, bottom: -40, width: 90,
             transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-160, 520] }) }, { rotate: '18deg' }] }}>
-            <LinearGradient colors={['#FFFFFF00', '#FFFFFF59', '#FFFFFF00']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
+            <LinearGradient colors={['#0F203800', '#0F203859', '#0F203800']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
           </Animated.View>
         </View>
       </Animated.View>
@@ -135,24 +138,26 @@ export function Appear({ children, index = 0, style }: { children: ReactNode; in
 export function HeadButton({ icon, label, onPress, tint = '#fff' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: 'rgba(255,255,255,0.34)' } : null]}>
+      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: 'rgba(15,32,56,0.34)' } : null]}>
       <Icon name={icon} size={21} color={tint} />
     </Pressable>
   );
 }
 
 /** The filled top bar every screen has: red with a soft gradient, white text and buttons. */
-export const BAR_GRAD = ['#C8242B', '#D93338', '#EE4F4F'] as const;
+export const BAR_GRAD = ['#0D2B52', '#0B2140', '#081A33'] as const;   // Horizon: the navy hero bar
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
-export const GLASS_SURFACE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1' } as const;   // one clean surface (see-through white + Android shadows looked patchy)
+export const GLASS_SURFACE = { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C' } as const;   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
-  return <LinearGradient pointerEvents="none" colors={['rgba(255,240,236,0.9)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
+  return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
 
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <LinearGradient colors={BAR_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ paddingHorizontal: 12, paddingVertical: 8, overflow: 'hidden' }, style]}>
-      <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.10)', h: 0.55, amp: 5, ms: 11000, reverse: true }, { color: 'rgba(120,8,20,0.13)', h: 0.34, amp: 6, ms: 7500, bob: 2 }, { color: 'rgba(255,255,255,0.08)', h: 0.2, amp: 4, ms: 5200, reverse: true }]} bubbles={3} />
+      <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -80, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(225,36,53,0.16)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: -40, bottom: -90, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(251,188,14,0.07)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: 'rgba(148,163,184,0.14)' }} />
       {children}
     </LinearGradient>
   );
@@ -181,7 +186,7 @@ export function ColorHeader({ title, sub, onBack, actions, children }: { title: 
         </View>
       ) : null}
       <Txt k="headlineMedium" color="#fff">{title}</Txt>
-      {sub ? <Txt k="bodyMedium" color="#FFE3E1" style={{ marginTop: 2 }}>{sub}</Txt> : null}
+      {sub ? <Txt k="labelLarge" color={Brand.Sun} style={{ marginTop: 2 }}>{sub}</Txt> : null}
       {children}
     </TopBar>
   );
@@ -228,7 +233,7 @@ export function EmptyBox({ title, text, action, icon, onAction }: { title: strin
 
 /** A white card with a hairline edge on the light page. */
 /** The soft white "frost" along the top of a card (white cards, a hint of warmth at the top edge). */
-const CardFrost = () => <LinearGradient pointerEvents="none" colors={['rgba(255,240,236,0.9)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }} />;
+const CardFrost = () => <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }} />;
 
 export function Card({ children, style, padding = 16, onPress, index = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; padding?: number; onPress?: () => void; index?: number }) {
   if (onPress) return <Press card index={index} onPress={onPress} scaleTo={0.98} style={[st.card, { padding, overflow: 'hidden' }, style]}><CardFrost />{children}</Press>;
@@ -300,17 +305,16 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const on = !disabled && !loading;
   const tint = on || loading ? '#fff' : Brand.Muted;
   return (
-    <Press onPress={onPress} disabled={!on} style={[{ minHeight: 54, borderRadius: 27, overflow: 'hidden', backgroundColor: on || loading ? Brand.Blue : '#E7E5E2' }, on ? st.redShadow : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      <LinearGradient colors={on || loading ? ['#F0555A', '#D93338'] : ['#E7E5E2', '#E7E5E2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, minHeight: 54, paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' }}>
-        {on ? <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.13)', h: 0.5, amp: 4, ms: 6000, reverse: true }, { color: 'rgba(140,10,20,0.18)', h: 0.32, amp: 4, ms: 4200 }]} /> : null}
-        {loading ? <ActivityIndicator color="#fff" /> : <View style={st.row}>{icon ? <Icon name={icon} size={19} color={on ? Brand.Sun : tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></View>}
+    <Press onPress={onPress} disabled={!on} style={[{ minHeight: 54, borderRadius: 27, overflow: 'hidden', backgroundColor: on || loading ? Brand.Blue : '#142845' }, on ? st.redShadow : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
+      <LinearGradient colors={on || loading ? ['#E12435', '#BB0022'] : ['#142845', '#142845']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, minHeight: 54, paddingHorizontal: 20, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' }}>
+        {loading ? <ActivityIndicator color="#0F2038" /> : <View style={st.row}>{icon ? <Icon name={icon} size={19} color={on ? Brand.Sun : tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></View>}
       </LinearGradient>
     </Press>
   );
 }
 export function OutlineButton({ text, onPress, icon, style, disabled, color = Brand.Blue }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; color?: string }) {
   return (
-    <Press onPress={onPress} disabled={disabled} style={[{ borderWidth: 1.2, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 50, minHeight: 46, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button">
+    <Press onPress={onPress} disabled={disabled} style={[{ borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.22)', borderRadius: 50, minHeight: 46, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: 'rgba(15,32,56,0.8)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button">
       {icon ? <Icon name={icon} size={18} color={color} style={{ marginRight: 6 }} /> : null}<Txt k="labelLarge" color={color}>{text}</Txt>
     </Press>
   );
@@ -323,7 +327,7 @@ export function Notice({ text, tone = 'info', style }: { text: string; tone?: st
   const [bg, fg] = TONES[tone === 'info' ? 'infoN' : tone] || [Brand.Sky, Brand.BlueDark];
   return <View style={[{ backgroundColor: bg, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 3, borderLeftColor: fg }, style]}><Txt color={fg}>{text}</Txt></View>;
 }
-TONES.infoN = ['rgba(255,255,255,0.75)', Brand.InkSoft];
+TONES.infoN = ['rgba(15,32,56,0.75)', Brand.InkSoft];
 
 export function KeyValue({ k, v }: { k: string; v: string }) {
   return <View style={[st.row, { paddingVertical: 4, alignItems: 'flex-start' }]}><Txt color={Brand.InkSoft} style={{ width: 120 }}>{k}</Txt><Txt style={{ flex: 1 }}>{v}</Txt></View>;
@@ -332,12 +336,12 @@ export function Avatar({ initials, size = 44, color = Brand.Blue }: { initials: 
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color="#fff">{initials.slice(0, 2).toUpperCase()}</Txt></View>;
 }
 export function Bordered({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
-  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#fff', padding: 12 }, style]}>{children}</View>;
+  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#0F2038', padding: 12 }, style]}>{children}</View>;
   return onPress ? <Pressable onPress={onPress}>{v}</Pressable> : v;
 }
 /** A round white button on top of a photo (back, share, save). */
 export function RoundAction({ icon, label, onPress, tint = Brand.Ink }: { icon: string; label: string; onPress: () => void; tint?: string }) {
-  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={21} color={tint} /></Pressable>;
+  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0F2038', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={21} color={tint} /></Pressable>;
 }
 /** Share a page with the phone's share sheet (WhatsApp, messages…). */
 export function shareLink(title: string, url: string) { Share.share({ message: url ? `${title} — ${url}` : title }).catch(() => {}); }
@@ -348,14 +352,14 @@ export function ChipChoice<V extends string | number>({ options, value, onChange
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, l]) => {
         const on = v === value;
-        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? (tone === 'ink' ? Brand.Ink : Brand.Blue) : 'rgba(255,255,255,0.75)', borderWidth: 1, borderColor: on ? 'transparent' : 'rgba(255,255,255,0.95)' }}><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{l}</Txt></Pressable>;
+        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? (tone === 'ink' ? Brand.Sun : Brand.Blue) : 'rgba(15,32,56,0.75)', borderWidth: 1, borderColor: on ? 'transparent' : 'rgba(148,163,184,0.22)' }}><Txt k="labelLarge" color={on ? (tone === 'ink' ? '#061121' : '#fff') : Brand.InkSoft}>{l}</Txt></Pressable>;
       })}
     </View>
   );
 }
 
 /** The safe-area spacer at the top (status bar), the page colour by default. */
-export function StatusSpace({ color = '#C8242B' }: { color?: string }) {
+export function StatusSpace({ color = '#BACEE8' }: { color?: string }) {
   const i = useSafeAreaInsets();
   return <View style={{ height: i.top, backgroundColor: color }} />;
 }
@@ -364,12 +368,12 @@ export const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  barRound: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)' },
-  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', shadowColor: '#D93338', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#F3E6E1', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  glass: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  barRound: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15,32,56,0.2)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)' },
+  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  card: { backgroundColor: '#0F2038', borderRadius: 24, borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  glass: { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', shadowColor: '#8A3A2E', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   shadow: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
   sunShadow: { shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  redShadow: { shadowColor: '#D93338', shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  redShadow: { shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   page: { flex: 1, backgroundColor: 'transparent' },
 });

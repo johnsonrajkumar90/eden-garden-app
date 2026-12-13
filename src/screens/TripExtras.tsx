@@ -39,7 +39,7 @@ function PulseDot({ active }: { active: boolean }) {
   return (
     <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
       {active ? <Animated.View style={{ position: 'absolute', width: 44, height: 44, borderRadius: 22, backgroundColor: '#D7192A55', opacity: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.1] }) }] }} /> : null}
-      <LinearGradient colors={['#B3122A', '#FF5A5A']} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}><Icon name="my-location" size={18} color="#fff" /></LinearGradient>
+      <LinearGradient colors={['#BB0022', '#FF5A5A']} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}><Icon name="my-location" size={18} color="#fff" /></LinearGradient>
     </View>
   );
 }
@@ -73,7 +73,7 @@ export function LiveSpot({ onSpot }: { onSpot: (name: string, lat: number, lng: 
   const title = ({ locating: 'Finding where you are…', start: 'Finding where you are…', naming: 'Getting the name from Google…', named: "You're here", unnamed: 'Got your location', denied: "Location isn't allowed", off: 'Location is switched off' } as Record<string, string>)[state] || "Couldn't find your location";
   const sub = ({ named: 'Pick the right place — or change the name below.', unnamed: "Google couldn't name this spot. Type its name below — it's pinned on the map.", denied: 'Allow location for TripArro, or search for the place instead.', off: 'Turn on location on your phone, then try again.', notfound: 'Step outside or try again — or search for the place.' } as Record<string, string>)[state] || "Uses your phone's live location.";
   return (
-    <LinearGradient colors={['#FFF1EE', '#FFF8F0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D7192A22', padding: 14 }}>
+    <LinearGradient colors={['#211F2F', '#21262F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, borderWidth: 1, borderColor: '#D7192A22', padding: 14 }}>
       <View style={st.row}>
         <PulseDot active={state === 'locating' || state === 'naming'} />
         <View style={{ flex: 1, paddingLeft: 12 }}><Txt k="titleSmall" bold>{title}</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{sub}</Txt></View>
@@ -90,7 +90,7 @@ export function LiveSpot({ onSpot }: { onSpot: (name: string, lat: number, lng: 
             const s = [text(p, 'type'), text(p, 'address')].filter(Boolean).join(' · ');
             return (
               <Pressable key={i} onPress={() => { setChosen(i); onSpot(text(p, 'name'), num(p, 'lat') || 0, num(p, 'lng') || 0); }}
-                style={[st.row, { marginTop: 6, borderRadius: 14, backgroundColor: on ? '#fff' : '#FFFFFF80', borderWidth: on ? 1.5 : 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 12, paddingVertical: 10 }]}>
+                style={[st.row, { marginTop: 6, borderRadius: 14, backgroundColor: on ? '#0F2038' : '#0F203880', borderWidth: on ? 1.5 : 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 12, paddingVertical: 10 }]}>
                 <Icon name={on ? 'check-circle' : 'place'} size={20} color={on ? Brand.Matte : Brand.Muted} />
                 <View style={{ flex: 1, paddingLeft: 10 }}>
                   <Txt semi numberOfLines={1}>{text(p, 'name')}</Txt>
@@ -119,7 +119,7 @@ export function PlaceSource({ here, onHere, services, onServices }: { here: bool
         const on = v === cur;
         return (
           <Pressable key={v} onPress={() => { if (v === 'svc') onServices?.(true); else { onServices?.(false); onHere(v === 'here'); } }} accessibilityRole="tab" accessibilityState={{ selected: on }}
-            style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: on ? '#fff' : 'transparent', paddingVertical: 9, paddingHorizontal: 2 }]}>
+            style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: on ? '#0F2038' : 'transparent', paddingVertical: 9, paddingHorizontal: 2 }]}>
             <Icon name={ic} size={16} color={on ? Brand.Matte : Brand.InkSoft} /><Txt k="labelMedium" semi={on} numberOfLines={1} color={on ? Brand.Matte : Brand.InkSoft}> {l}</Txt>
           </Pressable>
         );
@@ -187,7 +187,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
   };
   const chip = (label: string, icon: string, onPress: () => void, on = false) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="button"
-      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? Brand.Blue : pressed ? '#FFE1DA' : '#FFF1EE', borderWidth: 1, borderColor: on ? Brand.Blue : '#F6D3CD' }]}>
+      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? Brand.Blue : pressed ? '#3D1F21' : '#211F2F', borderWidth: 1, borderColor: on ? Brand.Blue : '#22395C' }]}>
       <Icon name={icon} size={16} color={on ? '#fff' : Brand.Blue} /><Txt k="labelMedium" bold color={on ? '#fff' : Brand.Blue} style={{ marginLeft: 4 }}>{label}</Txt>
     </Pressable>
   );
@@ -195,13 +195,13 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
     <View>
       {/* where: the location the services are searched around */}
       {!picking && loc ? (
-        <LinearGradient colors={['#FFF1EC', '#FFE6E0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, padding: 12, borderWidth: 1, borderColor: '#F6D3CD' }]}>
+        <LinearGradient colors={['#21212F', '#21202F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, padding: 12, borderWidth: 1, borderColor: '#22395C' }]}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="location-on" size={20} color="#fff" /></View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Txt k="labelSmall" color={Brand.Muted}>Services near</Txt>
             <Txt k="titleSmall" numberOfLines={1}>{loc.name}</Txt>
           </View>
-          <Pressable onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="Change the location" style={({ pressed }) => ({ borderRadius: 50, backgroundColor: pressed ? '#FFE1DA' : '#fff', paddingHorizontal: 14, paddingVertical: 8 })}>
+          <Pressable onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="Change the location" style={({ pressed }) => ({ borderRadius: 50, backgroundColor: pressed ? '#3D1F21' : '#0F2038', paddingHorizontal: 14, paddingVertical: 8 })}>
             <Txt k="labelLarge" bold color={Brand.Blue}>Change</Txt>
           </Pressable>
         </LinearGradient>
@@ -241,7 +241,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
             {list.slice(0, 30).map((s) => {
               const st8 = added[int(s, 'id')]; const km = num(s, 'km');
               return (
-                <View key={int(s, 'id')} style={[st.row, { borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#fff', padding: 8, marginBottom: 8 }]}>
+                <View key={int(s, 'id')} style={[st.row, { borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#0F2038', padding: 8, marginBottom: 8 }]}>
                   <View style={{ width: 66, height: 66, borderRadius: 14, backgroundColor: Brand.Sky, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
                     {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="storefront" color={Brand.Coral} />}
                   </View>
@@ -249,8 +249,8 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
                     <Txt k="titleSmall" numberOfLines={1}>{text(s, 'title')}</Txt>
                     <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
                     {km !== null ? (
-                      <View style={[st.row, { alignSelf: 'flex-start', marginTop: 3, borderRadius: 50, backgroundColor: '#E7F7EE', paddingHorizontal: 8, paddingVertical: 2 }]}>
-                        <Icon name="near-me" size={12} color="#0E8A4F" /><Txt k="labelSmall" bold color="#0E8A4F" style={{ marginLeft: 3 }}>{kmText(km)} away</Txt>
+                      <View style={[st.row, { alignSelf: 'flex-start', marginTop: 3, borderRadius: 50, backgroundColor: '#122B37', paddingHorizontal: 8, paddingVertical: 2 }]}>
+                        <Icon name="near-me" size={12} color="#B7EBD2" /><Txt k="labelSmall" bold color="#B7EBD2" style={{ marginLeft: 3 }}>{kmText(km)} away</Txt>
                       </View>
                     ) : <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>}
                   </View>
@@ -270,7 +270,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
 
 function SourceTile({ icon, label, colors, enabled, onPress }: { icon: string; label: string; colors: string[]; enabled: boolean; onPress: () => void }) {
   return (
-    <Press onPress={onPress} disabled={!enabled} style={{ flex: 1, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, alignItems: 'center' }}>
+    <Press onPress={onPress} disabled={!enabled} style={{ flex: 1, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, alignItems: 'center' }}>
       <LinearGradient colors={colors as any} style={{ width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color="#fff" /></LinearGradient>
       <Txt k="labelLarge" semi numberOfLines={1} style={{ marginTop: 8 }}>{label}</Txt>
     </Press>
@@ -300,7 +300,7 @@ export function CoverSheet({ id, g, busy, onAlbum, onCamera, onWeb, onDesign }: 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
         <SourceTile icon="photo-library" label="Upload from gallery" colors={['#7C3AED', '#C084FC']} enabled={!busy} onPress={onAlbum} />
         <SourceTile icon="photo-camera" label="Camera" colors={['#0E7490', '#22D3EE']} enabled={!busy} onPress={onCamera} />
-        <SourceTile icon="auto-awesome" label="Auto from web" colors={['#B3122A', '#FF8A3D']} enabled={!busy} onPress={() => onWeb(null)} />
+        <SourceTile icon="auto-awesome" label="Auto from web" colors={['#BB0022', '#FF8A3D']} enabled={!busy} onPress={() => onWeb(null)} />
       </View>
       {objs(g, 'cover_designs').length ? (
         <>
@@ -312,7 +312,7 @@ export function CoverSheet({ id, g, busy, onAlbum, onCamera, onWeb, onDesign }: 
                 <Pressable key={text(d, 'key')} disabled={busy} onPress={() => onDesign(text(d, 'key'))} style={{ width: '31.8%' }} accessibilityLabel={`Cover design: ${text(d, 'label')}`}>
                   <View style={{ aspectRatio: 1.45, borderRadius: 14, overflow: 'hidden', borderWidth: current ? 3 : 0, borderColor: Brand.Ink, backgroundColor: Brand.Field }}>
                     <Image source={{ uri: str(d, 'url') || undefined }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-                    {current ? <View style={{ position: 'absolute', top: 4, right: 4, borderRadius: 12, backgroundColor: Brand.Ink }}><Icon name="check-circle" size={20} color={Brand.Sun} /></View> : null}
+                    {current ? <View style={{ position: 'absolute', top: 4, right: 4, borderRadius: 12, backgroundColor: '#061121' }}><Icon name="check-circle" size={20} color={Brand.Sun} /></View> : null}
                   </View>
                   <Txt k="labelSmall" numberOfLines={1} style={{ marginTop: 3 }}>{text(d, 'label')}</Txt>
                 </Pressable>
@@ -334,7 +334,7 @@ export function CoverSheet({ id, g, busy, onAlbum, onCamera, onWeb, onDesign }: 
                   <View key={i} style={{ width: 150 }}>
                     <Pressable disabled={busy} onPress={() => onWeb(text(it, 'photo'))} style={{ height: 110, borderRadius: 18, overflow: 'hidden', borderWidth: current ? 3 : 0, borderColor: Brand.Matte, backgroundColor: Brand.Sky }}>
                       <Image source={{ uri: str(it, 'photo_url') || undefined }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(it, 'label')} />
-                      {current ? <View style={{ position: 'absolute', top: 6, right: 6, borderRadius: 12, backgroundColor: Brand.Matte }}><Icon name="check-circle" color="#fff" /></View> : null}
+                      {current ? <View style={{ position: 'absolute', top: 6, right: 6, borderRadius: 12, backgroundColor: Brand.Matte }}><Icon name="check-circle" color="#061121" /></View> : null}
                     </Pressable>
                     <Txt k="labelMedium" numberOfLines={1} style={{ marginTop: 4 }}>{text(it, 'label')}</Txt>
                     {text(it, 'credit') ? <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>Photo: {text(it, 'credit')}</Txt> : null}

@@ -14,7 +14,7 @@ export const ROUTES = [
   'checkin?url={url}', 'chat/{kind}/{id}', 'pdf?url={url}&title={title}', 'photo?url={url}&title={title}', 'video?url={url}', 'petreceipt/{ref}', 'pay',
 ] as const;
 export type RouteName = (typeof ROUTES)[number];
-export const TABS = ['explore', 'pets', 'trips', 'ai', 'account'] as const;
+export const TABS = ['explore', 'trips', 'groups', 'ai', 'account'] as const;
 
 type Compiled = { name: RouteName; segs: string[]; query: string[] };
 const COMPILED: Compiled[] = ROUTES.map((r) => {

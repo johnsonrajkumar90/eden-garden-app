@@ -17,11 +17,11 @@ const Native = requireOptionalNativeModule<{ upiApps?(link: string): Promise<Upi
 /** The best-known UPI apps first, in the order most people in India use them. */
 const KNOWN: { pkg: string; name: string; scheme: string; color: string }[] = [
   { pkg: 'com.google.android.apps.nbu.paisa.user', name: 'Google Pay', scheme: 'tez://upi/pay', color: '#1A73E8' },
-  { pkg: 'com.phonepe.app', name: 'PhonePe', scheme: 'phonepe://pay', color: '#5F259F' },
+  { pkg: 'com.phonepe.app', name: 'PhonePe', scheme: 'phonepe://pay', color: '#AB7BE0' },
   { pkg: 'net.one97.paytm', name: 'Paytm', scheme: 'paytmmp://pay', color: '#00BAF2' },
   { pkg: 'in.org.npci.upiapp', name: 'BHIM', scheme: 'upi://pay', color: '#F47920' },
   { pkg: 'in.amazon.mShop.android.shopping', name: 'Amazon Pay', scheme: 'upi://pay', color: '#FF9900' },
-  { pkg: 'com.dreamplug.androidapp', name: 'CRED', scheme: 'upi://pay', color: '#1B1B1B' },
+  { pkg: 'com.dreamplug.androidapp', name: 'CRED', scheme: 'upi://pay', color: '#EDEDED' },
 ];
 const rank = (pkg: string) => { const i = KNOWN.findIndex((k) => k.pkg === pkg); return i < 0 ? 99 : i; };
 const query = (link: string) => link.slice(link.indexOf('?'));
@@ -58,15 +58,15 @@ export function UpiAppPicker({ link, onOpened, onFail }: { link: string; onOpene
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {tiles.map((t) => (
           <Pressable key={t.key} onPress={t.onPress} accessibilityRole="button" accessibilityLabel={'Pay with ' + t.name}
-            style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: pressed ? '#BFE8D6' : '#EDE5E1', backgroundColor: pressed ? '#F2FBF7' : '#fff', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+            style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: pressed ? '#295E5D' : '#22395C', backgroundColor: pressed ? '#122C39' : '#0F2038', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
             {t.icon ? <Image source={{ uri: 'data:image/png;base64,' + t.icon }} style={{ width: 40, height: 40, borderRadius: 10 }} contentFit="contain" />
               : <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.color || Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" bold color="#fff">{t.name.slice(0, 1)}</Txt></View>}
             <Txt k="labelSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{t.name}</Txt>
           </Pressable>
         ))}
         <Pressable onPress={() => open('')} accessibilityRole="button" accessibilityLabel="Pay with another UPI app"
-          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#EDE5E1', backgroundColor: pressed ? '#F7F2EF' : '#fff', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#F1ECE9', alignItems: 'center', justifyContent: 'center' }}><Icon name="apps" size={22} color={Brand.InkSoft} /></View>
+          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#22395C', backgroundColor: pressed ? '#1C2434' : '#0F2038', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2C2C31', alignItems: 'center', justifyContent: 'center' }}><Icon name="apps" size={22} color={Brand.InkSoft} /></View>
           <Txt k="labelSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{native ? 'Choose app' : 'Other UPI app'}</Txt>
         </Pressable>
       </View>

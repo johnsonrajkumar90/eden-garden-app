@@ -32,7 +32,7 @@ export function AlbumsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J
       </View>
       <Gap h={12} />
       {!albums.length ? (
-        <Press onPress={() => setMaking(true)} style={{ borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#DAD7D2', padding: 24, alignItems: 'center' }}>
+        <Press onPress={() => setMaking(true)} style={{ borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#22395C', padding: 24, alignItems: 'center' }}>
           <View style={{ width: 64, height: 56, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}><Icon name="photo-library" size={28} color={Brand.Blue} /></View>
           <Txt k="titleSmall" style={{ marginTop: 10 }}>Make the first album</Txt>
           <Txt k="bodySmall" color={Brand.Muted} center>Everyone in the trip can add their photos to it.</Txt>

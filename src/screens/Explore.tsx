@@ -80,7 +80,7 @@ export default function ExploreScreen() {
       {holiday ? <HolidayStrip h={holiday} /> : null}
       <View>
         {/* the logo's arch, faint, behind the greeting */}
-        <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 8, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#FFE4E1' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 8, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#211E2F' }} />
         {holiday ? <HolidayLayer h={holiday} height={210} /> : null}
         <View style={{ paddingHorizontal: 16, paddingTop: holiday ? 12 : 18 }}>
           {holiday ? <HolidayGreeting h={holiday} /> : null}
@@ -99,17 +99,17 @@ export default function ExploreScreen() {
                 </View>
               </TicketRow>
               {typing && (sugg.places.length || sugg.listings.length) ? (
-                <View style={{ paddingBottom: 4, backgroundColor: '#FFFBFA' }}>
+                <View style={{ paddingBottom: 4, backgroundColor: '#0F2038' }}>
                   {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
                   {sugg.places.map((d, i) => (
-                    <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
-                      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FDECEC', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
+                    <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#211F2F' : 'transparent' }]}>
+                      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#211C2F', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
                       <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(d, 'name')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(d, 'location')}</Txt></View>
                       <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
                     </Pressable>
                   ))}
                   {sugg.listings.map((x, i) => (
-                    <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: pressed ? '#FFF3F1' : 'transparent' }]}>
+                    <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: pressed ? '#211F2F' : 'transparent' }]}>
                       <Photo url={str(x, 'image')} corner={10} style={{ width: 34, height: 34 }} />
                       <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall" numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(x, 'kind') === 'resort' ? 'Resort' : 'Stay'} · {text(x, 'place')}</Txt></View>
                       <Icon name="chevron-right" size={18} color={Brand.Muted} />
@@ -128,10 +128,10 @@ export default function ExploreScreen() {
         <Shortcut icon="cottage" label="Homestays" tint={Brand.Blue} bg={Brand.Sky} i={2} onPress={() => { setKind('stay'); search(1, 'stay'); }} />
         <Shortcut icon="pool" label="Resorts" tint={Brand.TealDark} bg={Brand.TealSoft} i={3} onPress={() => { setKind('resort'); search(1, 'resort'); }} />
         {hourlyOn ? <Shortcut icon="schedule" label="By the hour" tint={Brand.Blue} bg={Brand.SunSoft} i={4} onPress={() => { setKind('hourly'); search(1, 'hourly'); }} /> : null}
-        <Shortcut icon="room-service" label="Services" tint={Brand.Blue} bg="#FFF1EE" i={4} onPress={() => Nav.navigate('services')} />
+        <Shortcut icon="room-service" label="Services" tint={Brand.Blue} bg="#211F2F" i={4} onPress={() => Nav.navigate('services')} />
         <Shortcut icon="pets" label="Pet services" tint={Brand.CoralDark} bg={Brand.Sky} i={4} onPress={() => Nav.navigate('pets')} />
-        <Shortcut icon="auto-awesome" label="Ask AI" tint={Brand.SunInk} bg={Brand.SunSoft} i={5} onPress={() => Nav.navigate('ai')} />
-        <Shortcut icon="ev-station" label="EV chargers" tint="#00704A" bg={Brand.TealSoft} i={6} onPress={() => Nav.navigate('chargers')} />
+        <Shortcut icon="auto-awesome" label="Ask AI" tint={Brand.Sun} bg={Brand.SunSoft} i={5} onPress={() => Nav.navigate('ai')} />
+        <Shortcut icon="ev-station" label="EV chargers" tint="#B1F1DB" bg={Brand.TealSoft} i={6} onPress={() => Nav.navigate('chargers')} />
       </ScrollView>
     </View>
   ) }];
@@ -205,7 +205,7 @@ function Shortcut({ icon, label, tint, bg, i, onPress }: { icon: string; label: 
   return (
     <Appear index={i}>
       <Press onPress={onPress} style={{ width: 82, alignItems: 'center', paddingVertical: 4 }} accessibilityLabel={label}>
-        <View style={{ width: 60, height: 56, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.95)', overflow: 'hidden', shadowColor: tint, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
+        <View style={{ width: 60, height: 56, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.22)', overflow: 'hidden', shadowColor: tint, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
           <GlassSheen radius={30} />
           <Icon name={icon} size={26} color={tint} />
         </View>

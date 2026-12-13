@@ -64,7 +64,7 @@ export function WebView2({ url, title, payment, onBack, onAppRoute }: { url: str
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+    <View style={{ flex: 1, backgroundColor: '#0F2038' }}>
       <BackBar title={pageTitle} onBack={onBack} />
       {progress > 0 && progress < 1 ? <View style={{ height: 3, width: `${progress * 100}%`, backgroundColor: Brand.Coral }} /> : null}
       <WebView

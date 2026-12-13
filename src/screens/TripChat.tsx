@@ -15,7 +15,7 @@ import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
 
-const Wallpaper = 'rgba(255,255,255,0.35)', Mine = '#FFE1DE', WaGreen = '#D93338', TimeGrey = '#8A7F7A';   // glass theme: the app's backdrop shows through; my messages in soft red
+const Wallpaper = 'rgba(15,32,56,0.35)', Mine = '#211E2F', WaGreen = '#E12435', TimeGrey = '#8A7F7A';   // glass theme: the app's backdrop shows through; my messages in soft red
 const NameColors = ['#1F7AEC', '#D62976', '#0E9F6E', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FULL_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -41,7 +41,7 @@ function Doodles() {
   const step = 62; const out: React.ReactElement[] = [];
   for (let row = 0, y = 0; y < height + step; row++, y += step)
     for (let col = 0, x = row % 2 === 0 ? 0 : step / 2; x < width + step; col++, x += step)
-      out.push(<MaterialIcons key={`${row}-${col}`} name={icons[(row * 3 + col) % icons.length] as any} size={22} color="#00000014" style={{ position: 'absolute', left: x, top: y }} />);
+      out.push(<MaterialIcons key={`${row}-${col}`} name={icons[(row * 3 + col) % icons.length] as any} size={22} color="#EDEDED14" style={{ position: 'absolute', left: x, top: y }} />);
   return <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: Wallpaper }}>{out}</View>;
 }
 
@@ -102,20 +102,20 @@ export default function TripChatScreen() {
           <FlatList ref={list} data={rows} keyExtractor={(r, i) => ('day' in r ? 'd' + r.day : 'm' + (int(r.m, 'id') || 'p' + i))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListHeaderComponent={<>
-              <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#FFF3C4', padding: 10 }}><Txt k="labelSmall" center color="#54656F">Messages here are seen only by the people in this trip.</Txt></View>
+              <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#3D3B21', padding: 10 }}><Txt k="labelSmall" center color="#A2B0B9">Messages here are seen only by the people in this trip.</Txt></View>
               {!msgs.length && !pending.length ? <Txt center color={TimeGrey} style={{ padding: 24 }}>Say hello 👋 — plan who brings what, where to meet and when to leave.</Txt> : null}
             </>}
             renderItem={({ item: r }) => {
-              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 8, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" color="#54656F">{r.day}</Txt></View></View>;
+              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 8, backgroundColor: '#0F2038', paddingHorizontal: 12, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" color="#A2B0B9">{r.day}</Txt></View></View>;
               const m = r.m; const mine = bool(m, 'mine');
               return (
                 <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', marginTop: r.first ? 6 : 2 }}>
-                  {!mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderLeftWidth: 10, borderTopColor: '#fff', borderLeftColor: 'transparent', marginRight: -1 }} /> : !mine ? <View style={{ width: 9 }} /> : null}
+                  {!mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderLeftWidth: 10, borderTopColor: '#22395C', borderLeftColor: 'transparent', marginRight: -1 }} /> : !mine ? <View style={{ width: 9 }} /> : null}
                   <Pressable onLongPress={() => { if (mine && !r.pending && bool(m, 'can_delete')) setDeleting(m); }} delayLongPress={350}
-                    style={{ minWidth: 90, maxWidth: 300, backgroundColor: mine ? Mine : '#fff', borderRadius: 11, borderTopLeftRadius: !mine && r.first ? 0 : 11, borderTopRightRadius: mine && r.first ? 0 : 11,
+                    style={{ minWidth: 90, maxWidth: 300, backgroundColor: mine ? Mine : '#0F2038', borderRadius: 11, borderTopLeftRadius: !mine && r.first ? 0 : 11, borderTopRightRadius: mine && r.first ? 0 : 11,
                       paddingHorizontal: 10, paddingTop: 6, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
                     {!mine && r.first ? <Txt k="labelMedium" semi color={colorOf[int(m, 'uid')] || NameColors[0]}>{text(m, 'by')}</Txt> : null}
-                    <Txt style={{ fontSize: 15.5, lineHeight: 21, color: '#111B21' }}>{text(m, 'body')}</Txt>
+                    <Txt style={{ fontSize: 15.5, lineHeight: 21, color: '#C7D4DB' }}>{text(m, 'body')}</Txt>
                     <View style={[st.row, { alignSelf: 'flex-end' }]}>
                       <Txt style={{ fontSize: 11, color: TimeGrey }}>{r.pending ? '' : timeOf(text(m, 'at'))}</Txt>
                       {mine ? <Icon name={r.pending ? 'access-time' : 'done'} size={14} color={TimeGrey} style={{ marginLeft: 3 }} /> : null}
@@ -127,23 +127,23 @@ export default function TripChatScreen() {
             }} />
         )}
       </View>
-      <View style={[st.row, { backgroundColor: '#FFFFFF', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#F3E6E1', elevation: 12, shadowColor: '#C8242B', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+      <View style={[st.row, { backgroundColor: '#0F2038', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#22395C', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
         <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message" placeholderTextColor={TimeGrey} multiline cursorColor={WaGreen}
-          style={{ flex: 1, maxHeight: 130, borderRadius: 26, backgroundColor: '#FBF6F3', paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: '#111B21', elevation: 1 }} accessibilityLabel="Message" />
-        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 6, width: 50, height: 50, borderRadius: 25, backgroundColor: body.trim() ? WaGreen : '#F2B8B5', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
+          style={{ flex: 1, maxHeight: 130, borderRadius: 26, backgroundColor: '#1E2432', paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: '#C7D4DB', elevation: 1 }} accessibilityLabel="Message" />
+        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 6, width: 50, height: 50, borderRadius: 25, backgroundColor: body.trim() ? WaGreen : '#3B1A22', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
           <Icon name="send" size={22} color="#fff" style={{ marginLeft: 3 }} />
         </Pressable>
       </View>
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setMenu(false)}>
-          <View style={[st.shadow, { position: 'absolute', top: 60, right: 10, backgroundColor: '#fff', borderRadius: 8, paddingVertical: 6, minWidth: 180 }]}>
+          <View style={[st.shadow, { position: 'absolute', top: 60, right: 10, backgroundColor: '#0F2038', borderRadius: 8, paddingVertical: 6, minWidth: 180 }]}>
             <Pressable onPress={() => { setMenu(false); setClearing(true); }} style={[st.row, { paddingHorizontal: 16, paddingVertical: 12 }]}><Icon name="delete-sweep" /><Txt>  Clear chat</Txt></Pressable>
           </View>
         </Pressable>
       </Modal>
       <Dialog open={clearing} onClose={() => setClearing(false)} title="Clear this chat?"
         text={owner ? 'Clear it just for you — or, as the person who made the trip, delete all messages for everyone.' : 'The messages are cleared just for you. Others in the trip still see them.'}
-        actions={[['Cancel', () => setClearing(false), Brand.InkSoft], ['Clear for me', () => clear(false)], ...(owner ? [['Clear for everyone', () => clear(true), '#D7192A'] as [string, () => void, string]] : [])]} />
+        actions={[['Cancel', () => setClearing(false), Brand.InkSoft], ['Clear for me', () => clear(false)], ...(owner ? [['Clear for everyone', () => clear(true), '#E12435'] as [string, () => void, string]] : [])]} />
       <Dialog open={!!deleting} onClose={() => setDeleting(null)} title="Delete message?" text="It is removed for everyone in the trip."
         actions={[['Cancel', () => setDeleting(null), Brand.InkSoft], ['Delete', async () => { const m = deleting; setDeleting(null); if (m) { try { setG(await Api.post(`trip-groups/${id}/items/${int(m, 'id')}/delete`)); } catch (e) { setErr(errorText(e)); } } }, Brand.Danger]]} />
     </KeyboardAvoidingView>

@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 
-const COLORS = ['#FFD54A', '#FF5A5F', '#FF9F1C', '#2EC4B6', '#FFFFFF', '#FF6AD5', '#7CFF6B', '#5AB8FF'];
+const COLORS = ['#FFD54A', '#FF5A5F', '#FF9F1C', '#2EC4B6', '#0F2038', '#FF6AD5', '#7CFF6B', '#5AB8FF'];
 const PARTS = 22;
 
 function Burst({ x, y, delay, color2 }: { x: number; y: number; delay: number; color2: number }) {
@@ -27,7 +27,7 @@ function Burst({ x, y, delay, color2 }: { x: number; y: number; delay: number; c
   }), [color2]);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y }}>
-      <Animated.View style={{ position: 'absolute', left: -40, top: -40, width: 80, height: 80, borderRadius: 40, backgroundColor: '#FFF6C8',
+      <Animated.View style={{ position: 'absolute', left: -40, top: -40, width: 80, height: 80, borderRadius: 40, backgroundColor: '#3D3D21',
         opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }), transform: [{ scale: flash.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1.2] }) }] }} />
       {parts.map((p, i) => (
         <Animated.View key={i} style={{ position: 'absolute', width: p.s, height: p.s, borderRadius: p.s / 2, backgroundColor: p.c,

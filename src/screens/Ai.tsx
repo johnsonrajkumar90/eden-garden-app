@@ -64,7 +64,7 @@ export default function AiScreen() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
         <View style={st.row}>
-          <View style={{ width: 44, height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color={Brand.Sun} /></View>
+          <View style={{ width: 44, height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color={Brand.Sun} /></View>
           <View style={{ paddingLeft: 10 }}>
             <Txt k="headlineSmall" color="#fff">TripArro AI</Txt>
             <Txt k="bodySmall" color="#FFE3E1">{mode === 'pets' ? 'Verified pet hosts only · not veterinary advice' : 'Real listings at live prices'}</Txt>
@@ -86,7 +86,7 @@ export default function AiScreen() {
             <Txt k="titleLarge">{mode === 'pets' ? 'Ask about pet services' : 'How can I help with your trip?'}</Txt>
             <Txt color={Brand.InkSoft}>{mode === 'pets' ? "Tell me the city, dates and your pet — I'll find verified hosts." : 'Ask in your own words — places, dates, guests, budget.'}</Txt>
             {ideas.map((idea) => (
-              <Pressable key={idea} onPress={() => send(idea)} style={[st.row, { borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
+              <Pressable key={idea} onPress={() => send(idea)} style={[st.row, { borderRadius: 16, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
                 <Icon name={mode === 'pets' ? 'pets' : 'travel-explore'} size={20} color={Brand.Blue} />
                 <Txt style={{ flex: 1, paddingHorizontal: 12 }}>{idea}</Txt>
                 <Icon name="arrow-forward" size={18} color={Brand.Muted} />
@@ -95,19 +95,19 @@ export default function AiScreen() {
           </View>
         }
         ListFooterComponent={busy ? (
-          <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 20, backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 }]}>
+          <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 20, backgroundColor: '#0F2038', paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 }]}>
             <ActivityIndicator size="small" color={Brand.Blue} /><Txt color={Brand.InkSoft}>  Thinking…</Txt>
           </View>
         ) : undefined}
         renderItem={({ item: m }: { item: Msg }) => (
           <View style={{ alignItems: m.user ? 'flex-end' : 'flex-start' }}>
-            <View style={{ maxWidth: 320, backgroundColor: m.user ? Brand.Blue : '#fff', borderRadius: 20, borderBottomRightRadius: m.user ? 6 : 20, borderBottomLeftRadius: m.user ? 20 : 6, paddingHorizontal: 14, paddingVertical: 11, elevation: m.user ? 0 : 1 }}>
+            <View style={{ maxWidth: 320, backgroundColor: m.user ? Brand.Blue : '#0F2038', borderRadius: 20, borderBottomRightRadius: m.user ? 6 : 20, borderBottomLeftRadius: m.user ? 20 : 6, paddingHorizontal: 14, paddingVertical: 11, elevation: m.user ? 0 : 1 }}>
               <Txt color={m.user ? '#fff' : Brand.Ink}>{m.text}</Txt>
             </View>
             {(m.stays || []).slice(0, 5).map((s, i) => <View key={'s' + i} style={{ alignSelf: 'stretch', marginHorizontal: -16 }}><PropertyCard p={s} onPress={() => Nav.navigate(`property/${text(s, 'kind', 'stay')}/${int(s, 'id')}`)} /></View>)}
             {(m.pets || []).slice(0, 5).map((c, i) => <View key={'p' + i} style={{ alignSelf: 'stretch', marginTop: 8 }}><PetHostCard c={c} compact onPress={() => Nav.navigate(`petlisting/${int(c, 'id')}`)} /></View>)}
             {(m.exps || []).slice(0, 3).map((x, i) => (
-              <Press card key={'x' + i} onPress={() => Nav.navigate(`service/${int(x, 'id')}`)} style={[st.row, { alignSelf: 'stretch', marginTop: 8, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 10 }]}>
+              <Press card key={'x' + i} onPress={() => Nav.navigate(`service/${int(x, 'id')}`)} style={[st.row, { alignSelf: 'stretch', marginTop: 8, borderRadius: 18, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, padding: 10 }]}>
                 <Photo url={str(x, 'image')} corner={14} style={{ width: 84, height: 84 }} label={text(x, 'title')} />
                 <View style={{ flex: 1, paddingLeft: 12 }}>
                   <Txt k="labelMedium" color={Brand.Muted}>{text(x, 'category')}</Txt>
@@ -122,7 +122,7 @@ export default function AiScreen() {
                 const code = text(a, 'code');
                 return (
                   <View key={'a' + i} style={{ marginTop: 8, maxWidth: 320, borderRadius: 18, backgroundColor: Brand.SunSoft, padding: 12 }}>
-                    <Txt color={Brand.SunInk}>{text(a, 'summary')}</Txt>
+                    <Txt color={Brand.Sun}>{text(a, 'summary')}</Txt>
                     {!answered.has(code) ? (
                       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                         <Pressable disabled={busy} onPress={() => decide(code, true)} style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 18, paddingVertical: 10, opacity: busy ? 0.5 : 1 }}><Txt k="labelLarge" color="#fff">{text(a, 'yes', 'Yes')}</Txt></Pressable>
@@ -136,10 +136,10 @@ export default function AiScreen() {
             })}
           </View>
         )} />
-      <View style={[st.row, { backgroundColor: '#FFFFFF', marginHorizontal: 12, marginBottom: 6, marginTop: 4, borderRadius: 30, padding: 8, borderWidth: 1.5, borderColor: '#F3E6E1', elevation: 12, shadowColor: '#C8242B', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+      <View style={[st.row, { backgroundColor: '#0F2038', marginHorizontal: 12, marginBottom: 6, marginTop: 4, borderRadius: 30, padding: 8, borderWidth: 1.5, borderColor: '#22395C', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
         <TextInput value={body} onChangeText={setBody} placeholder={mode === 'pets' ? 'e.g. Boarding for 2 cats in Ooty' : 'Ask TripArro AI…'} placeholderTextColor="#A59C97" multiline cursorColor={Brand.Blue}
           style={{ flex: 1, maxHeight: 110, borderWidth: 1, borderColor: Brand.Line, borderRadius: 24, backgroundColor: Brand.Page, paddingHorizontal: 16, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} accessibilityLabel="Ask TripArro AI" />
-        <Pressable onPress={() => send(body)} disabled={!body.trim() || busy} style={{ marginLeft: 8, width: 48, height: 48, borderRadius: 24, backgroundColor: !body.trim() || busy ? '#E6DCD3' : Brand.CoralDark, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
+        <Pressable onPress={() => send(body)} disabled={!body.trim() || busy} style={{ marginLeft: 8, width: 48, height: 48, borderRadius: 24, backgroundColor: !body.trim() || busy ? '#2E2D30' : Brand.CoralDark, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
           <Icon name="send" color="#fff" />
         </Pressable>
       </View>

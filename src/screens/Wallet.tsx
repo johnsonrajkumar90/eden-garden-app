@@ -31,7 +31,7 @@ export function WalletScreen() {
             </LinearGradient>
             <ReferCard />
             {bool(w, 'on') ? (
-              <View style={{ borderRadius: 18, backgroundColor: '#fff', padding: 16 }}>
+              <View style={{ borderRadius: 18, backgroundColor: '#0F2038', padding: 16 }}>
                 <Txt bold>How you earn</Txt>
                 {(num(r, 'signup') || 0) > 0 ? <Txt>🎁 {money(num(r, 'signup'))} when you sign up (after confirming your email)</Txt> : null}
                 {(num(r, 'refer') || 0) > 0 ? <Txt>🤝 {money(num(r, 'refer'))} for every friend you invite who completes a stay</Txt> : null}
@@ -46,7 +46,7 @@ export function WalletScreen() {
           renderItem={({ item: i }) => {
             const amt = num(i, 'amount') || 0;
             return (
-              <View style={[st.row, { borderRadius: 16, backgroundColor: '#fff', padding: 14 }]}>
+              <View style={[st.row, { borderRadius: 16, backgroundColor: '#0F2038', padding: 14 }]}>
                 <View style={{ flex: 1 }}>
                   <Txt bold>{text(i, 'label')}</Txt>
                   <Txt k="bodySmall" color={Brand.Muted}>{[str(i, 'note'), text(i, 'date').slice(0, 16).replace('T', ' ')].filter(Boolean).join(' · ')}</Txt>
@@ -68,8 +68,8 @@ function ReferCard() {
   const friendTotal = (num(r, 'signup_reward') || 0) + (num(r, 'friend_gets') || 0);
   return (
     <View style={{ borderRadius: 20, backgroundColor: Brand.SunSoft, padding: 16 }}>
-      <Txt k="titleMedium" bold color={Brand.SunInk}>🎁 Refer & earn {money(num(r, 'you_get'))}</Txt>
-      <Txt color={Brand.SunInk}>Invite friends with your link. They start with {money(friendTotal)} in their wallet, and you get {money(num(r, 'you_get'))} when they complete their first stay.</Txt>
+      <Txt k="titleMedium" bold color={Brand.Sun}>🎁 Refer & earn {money(num(r, 'you_get'))}</Txt>
+      <Txt color={Brand.Sun}>Invite friends with your link. They start with {money(friendTotal)} in their wallet, and you get {money(num(r, 'you_get'))} when they complete their first stay.</Txt>
       <Gap h={8} />
       <Txt bold>Your code: {text(r, 'code')}</Txt>
       <Gap h={8} />
@@ -99,17 +99,17 @@ export function NotifyPrefsScreen() {
       {!list && l.loading ? <Loading /> : !list ? <ErrorBox message={l.error || 'Could not load your settings.'} onRetry={l.reload} /> : (
         <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: DOCK_SPACE }}>
           {!allowed ? <Notice tone="warn" text="Notifications are switched off for TripArro on this phone — allow them in the phone's settings to get these." /> : null}
-          <View style={{ borderRadius: 18, backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 12 }}>
+          <View style={{ borderRadius: 18, backgroundColor: '#0F2038', paddingHorizontal: 16, paddingVertical: 12 }}>
             <Txt semi>Notifications when the app is closed</Txt>
             <Txt k="labelSmall" color={!push ? Brand.Muted : push[0] ? Brand.TealDark : Brand.Warn}>{!push ? 'Checking…' : push[0] ? '✓ This phone is registered — notifications arrive even when TripArro is closed.' : (push[1] || 'Not working on this phone yet.')}</Txt>
             {push && !push[0] ? <Pressable onPress={checkPush} style={{ marginTop: 6 }}><Txt k="labelLarge" color={Brand.Blue}>Try again</Txt></Pressable> : null}
           </View>
           <Txt k="bodySmall" color={Brand.Muted}>Choose what reaches your phone. Everything still shows in Notifications in the app.</Txt>
-          <View style={[st.row, { borderRadius: 18, backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 10 }]}>
+          <View style={[st.row, { borderRadius: 18, backgroundColor: '#0F2038', paddingHorizontal: 16, paddingVertical: 10 }]}>
             <View style={{ flex: 1 }}><Txt semi>Sound</Txt><Txt k="labelSmall" color={Brand.Muted}>Play a sound for new messages and updates</Txt></View>
             <Switch value={snd} onValueChange={async (v) => { setSnd(v); await Notifier.setSound(v); if (v) Notifier.chime(); }} trackColor={{ true: Brand.Teal }} />
           </View>
-          <View style={{ borderRadius: 18, backgroundColor: '#fff' }}>
+          <View style={{ borderRadius: 18, backgroundColor: '#0F2038' }}>
             {list.map((t, i) => (
               <View key={text(t, 'key')}>
                 {i > 0 ? <View style={{ height: 1, backgroundColor: Brand.Line }} /> : null}

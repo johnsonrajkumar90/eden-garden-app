@@ -72,7 +72,7 @@ export function GroupTripsList() {
           <>
             <View style={[st.row, { paddingLeft: 4, paddingBottom: 12 }]}>
               <Txt k="titleLarge" bold style={{ flex: 1 }}>Your trips</Txt>
-              <Pressable onPress={() => setJoining(true)} style={[st.row, { marginRight: 8, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel="Join a trip with a code"><Icon name="vpn-key" size={15} color={Brand.Blue} /><Txt k="labelMedium" semi color={Brand.Blue}> Join with code</Txt></Pressable>
+              <Pressable onPress={() => setJoining(true)} style={[st.row, { marginRight: 8, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.85)', borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel="Join a trip with a code"><Icon name="vpn-key" size={15} color={Brand.Blue} /><Txt k="labelMedium" semi color={Brand.Blue}> Join with code</Txt></Pressable>
               <View style={{ borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold>{objs(data, 'items').length}</Txt></View>
             </View>
             {objs(data, 'items').map((g) => <TripCard key={int(g, 'id')} g={g} onOpen={() => Nav.navigate(`group/${int(g, 'id')}`)} onShare={() => setSharing(g)} onRemove={() => { setRemoveErr(null); setRemoving(g); }} />)}
@@ -109,16 +109,16 @@ const HOW_STEPS: [string, string, string][] = [
 function HowGroupTrips() {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3E6E1', overflow: 'hidden' }}>
+    <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', overflow: 'hidden' }}>
       <Pressable onPress={() => setOpen(!open)} style={[st.row, { padding: 14, gap: 10 }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF6D6', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20 }}>💡</Txt></View>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#3D3A21', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20 }}>💡</Txt></View>
         <View style={{ flex: 1 }}><Txt k="titleSmall">How group trips work</Txt><Txt k="bodySmall" color={Brand.Muted}>Plan, chat and split costs with your travel group</Txt></View>
         <Icon name={open ? 'expand-less' : 'expand-more'} color={Brand.Muted} />
       </Pressable>
       {open ? (
         <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
           {HOW_STEPS.map(([e, t, d], i) => (
-            <View key={t} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F5EEEA' }}>
+            <View key={t} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#22395C' }}>
               <View style={{ alignItems: 'center' }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="labelLarge" bold color="#fff">{i + 1}</Txt></View>
               </View>
@@ -348,7 +348,7 @@ export function InviteByEmail({ g }: { g: J }) {
 function InvitationCard({ inv, onJoin, onDecline }: { inv: J; onJoin: () => void; onDecline: () => void }) {
   const sub = [text(inv, 'destination'), text(inv, 'dates')].filter(Boolean).join(' · ');
   return (
-    <LinearGradient colors={['#FFF4D6', '#FFE3DE']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginBottom: 10, borderRadius: 22, borderWidth: 1, borderColor: '#B81D2B33', padding: 16 }}>
+    <LinearGradient colors={['#3D3821', '#211F2F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginBottom: 10, borderRadius: 22, borderWidth: 1, borderColor: '#B81D2B33', padding: 16 }}>
       <Txt k="labelLarge" color={Brand.Blue}>{text(inv, 'by')} invited you</Txt>
       <Txt k="titleLarge">{text(inv, 'trip')}</Txt>
       {sub ? <Txt k="bodySmall" color={Brand.InkSoft}>{sub}</Txt> : null}
@@ -367,7 +367,7 @@ function mapPins(g: J): J[] {
   const d = arr<number>(g, 'dest');
   return d.length === 2 ? [{ lat: d[0], lng: d[1], label: text(g, 'destination') || text(g, 'title'), kind: 'destination' }] : [];
 }
-const pinColour = (k: string) => (k === 'destination' ? '#D7192A' : k === 'booking' ? '#1F6FEB' : k === 'fav' ? '#E8452F' : '#0E9F6E');
+const pinColour = (k: string) => (k === 'destination' ? '#E12435' : k === 'booking' ? '#1F6FEB' : k === 'fav' ? '#E8452F' : '#0E9F6E');
 const hasMapsKey = Platform.OS === 'ios';   // Android: the Google map in a web view (the website's Maps key) — the native one needs its own key
 
 /** Google Map of the trip (the destination, places to visit, booked stays) with buttons to open it in Google Maps. */
@@ -381,10 +381,10 @@ export function GroupMap({ g, tall }: { g: J; tall: boolean }) {
     latitudeDelta: Math.max(0.05, (Math.max(...lats) - Math.min(...lats)) * 1.6), longitudeDelta: Math.max(0.05, (Math.max(...lngs) - Math.min(...lngs)) * 1.6),
   } : null;
   return (
-    <View style={{ backgroundColor: '#fff' }}>
+    <View style={{ backgroundColor: '#0F2038' }}>
       <View style={{ height: tall ? 420 : 220 }}>
         {!region ? (
-          <View style={{ flex: 1, backgroundColor: '#F4F1EF', alignItems: 'center', justifyContent: 'center' }}><Txt color={Brand.Muted} center style={{ padding: 24 }}>Add places to the plan (or a destination) to see them on the map.</Txt></View>
+          <View style={{ flex: 1, backgroundColor: '#1A2536', alignItems: 'center', justifyContent: 'center' }}><Txt color={Brand.Muted} center style={{ padding: 24 }}>Add places to the plan (or a destination) to see them on the map.</Txt></View>
         ) : hasMapsKey ? (
           <MapView style={{ flex: 1 }} provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : PROVIDER_DEFAULT} initialRegion={region} toolbarEnabled zoomControlEnabled>
             {pins.map((p, i) => (
@@ -437,7 +437,7 @@ export function TripActivity({ g }: { g: J }) {
   const adders = objs(a, 'adders'); const members = int(a, 'members') || 1; const openers = int(a, 'openers');
   if (!adders.length) return null;
   return (
-    <View style={{ borderRadius: 20, backgroundColor: '#FFF6F2', borderWidth: 1, borderColor: '#F6DDD5', padding: 12, marginBottom: 12 }}>
+    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: '#22395C', padding: 12, marginBottom: 12 }}>
       <View style={st.row}>
         <View style={{ flex: 1 }}>
           <Txt k="titleSmall">{int(a, 'added')} {int(a, 'added') === 1 ? 'place' : 'places'} added by {adders.length} of {members} {members === 1 ? 'traveller' : 'travellers'}</Txt>
@@ -447,8 +447,8 @@ export function TripActivity({ g }: { g: J }) {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
         {adders.map((x) => (
-          <View key={int(x, 'id')} style={[st.row, { borderRadius: 50, backgroundColor: '#fff', paddingRight: 10, paddingLeft: 3, paddingVertical: 3, borderWidth: 1, borderColor: '#F3E6E1' }]}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: bool(x, 'you') ? Brand.Teal : '#FFE1DA', alignItems: 'center', justifyContent: 'center' }}>
+          <View key={int(x, 'id')} style={[st.row, { borderRadius: 50, backgroundColor: '#0F2038', paddingRight: 10, paddingLeft: 3, paddingVertical: 3, borderWidth: 1, borderColor: '#22395C' }]}>
+            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: bool(x, 'you') ? Brand.Teal : '#3D1F21', alignItems: 'center', justifyContent: 'center' }}>
               <Txt k="labelSmall" bold color={bool(x, 'you') ? '#fff' : Brand.Blue}>{text(x, 'initial')}</Txt>
             </View>
             <Txt k="labelMedium" style={{ marginLeft: 5 }}>{bool(x, 'you') ? 'You' : text(x, 'name').split(' ')[0]} · {int(x, 'count')}</Txt>
@@ -481,7 +481,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
     else if (kind === 'todo' && bool(item, 'can_edit')) toggle();
   };
   return (
-    <Press card scaleTo={0.98} onPress={onPress} style={[st.row, { marginBottom: 8, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line, padding: 12, overflow: 'hidden' }]}>
+    <Press card scaleTo={0.98} onPress={onPress} style={[st.row, { marginBottom: 8, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, padding: 12, overflow: 'hidden' }]}>
       {kind === 'booking' ? <Photo url={str(b, 'image')} corner={12} style={{ width: 64, height: 64 }} />
         : str(item, 'photo') ? <Photo url={str(item, 'photo')} corner={12} style={{ width: 64, height: 64 }} />
         : <Icon name={kind === 'todo' ? (bool(item, 'done') ? 'check-box' : 'check-box-outline-blank') : kind === 'place' ? 'place' : kind === 'plan' ? 'route' : 'description'} color={kind === 'place' ? Brand.Coral : kind === 'note' ? Brand.Muted : Brand.Blue} />}
@@ -577,7 +577,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
   const shownPhoto = photo ? photo.uri : !dropPhoto ? oldPhoto : null;
   return (
     <View>
-      <TabHero colors={['#FF8A5C', '#E8474B', '#C8242B']} emoji={editing ? '✏️' : KIND_LOOK[kind]?.[0] || '➕'}
+      <TabHero colors={['#FF8A5C', '#E12435', '#BB0022']} emoji={editing ? '✏️' : KIND_LOOK[kind]?.[0] || '➕'}
         title={editing ? 'Change ' + (kind === 'todo' ? 'to-do' : kind) : 'Add to the plan'}
         sub={editing ? 'Everyone in the trip sees the change.' : 'Shared with everyone in the trip, and posted for them.'} />
       {!editing ? (
@@ -593,7 +593,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
                     <Pressable key={v} onPress={() => { setKind(v); setErr(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
                       style={({ pressed }) => ({ flex: 1, alignItems: 'center', borderRadius: 20, paddingVertical: 12, backgroundColor: on ? ink : soft, transform: [{ scale: pressed ? 0.96 : 1 }],
                         shadowColor: ink, shadowOpacity: on ? 0.3 : 0, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: on ? 4 : 0 })}>
-                      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: on ? 'rgba(255,255,255,0.25)' : '#fff', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20, lineHeight: 26 }}>{e}</Txt></View>
+                      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: on ? 'rgba(15,32,56,0.25)' : '#0F2038', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 20, lineHeight: 26 }}>{e}</Txt></View>
                       <Txt k="labelMedium" bold color={on ? '#fff' : ink} style={{ marginTop: 6 }}>{label}</Txt>
                     </Pressable>
                   );
@@ -607,7 +607,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
       {['booking', 'ticket', 'plan'].includes(kind) ? (
         <>
           {kind === 'plan' && onAiPlan ? (
-            <Pressable onPress={onAiPlan} accessibilityRole="button" style={({ pressed }) => [st.row, { marginBottom: 10, borderRadius: 20, backgroundColor: pressed ? '#EAE1FF' : '#F4EFFF', borderWidth: 1.5, borderColor: '#DCCFFF', padding: 12 }]}>
+            <Pressable onPress={onAiPlan} accessibilityRole="button" style={({ pressed }) => [st.row, { marginBottom: 10, borderRadius: 20, backgroundColor: pressed ? '#141C41' : '#151C41', borderWidth: 1.5, borderColor: '#22395C', padding: 12 }]}>
               <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#6A3FE0', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color="#fff" /></View>
               <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">Plan the drive with TripArro AI</Txt><Txt k="bodySmall" color={Brand.InkSoft}>Breaks, meals, fuel and EV charging, timed along your road.</Txt></View>
               <Icon name="chevron-right" color="#6A3FE0" />
@@ -615,7 +615,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
           ) : null}
           {!s && share.loading ? <Loading /> : !list.length ? <Txt color={Brand.InkSoft} center style={{ borderRadius: 20, backgroundColor: KIND_LOOK[kind][3], padding: 18 }}>{kind === 'plan' ? 'No saved trip plans yet — make one in the Trip planner, save it, then share it here.' : kind === 'booking' ? 'You have no upcoming stay or resort bookings to share.' : 'No tickets yet — add them in My trips → Tickets (from Gmail or by hand).'}</Txt>
             : list.map((x, i) => (
-              <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={({ pressed }) => [st.row, { marginVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: '#EFE5E1', backgroundColor: pressed ? KIND_LOOK[kind][3] : '#fff', padding: 12 }]}>
+              <Pressable key={i} disabled={busy} onPress={() => post({ kind, ref: text(x, 'ref') })} style={({ pressed }) => [st.row, { marginVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: '#22395C', backgroundColor: pressed ? KIND_LOOK[kind][3] : '#0F2038', padding: 12 }]}>
                 <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: KIND_LOOK[kind][3], alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={kind === 'booking' ? 'hotel' : kind === 'plan' ? 'route' : kindIcon(text(x, 'kind'))} size={21} color={KIND_LOOK[kind][2]} />
                 </View>
@@ -646,7 +646,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
             )
           ) : null}
           {kind === 'place' && svc ? <ServicesFinder groupId={id} dest={dest} destName={destName} onAdded={(g) => onUpdate?.(g)} /> : <>
-          <View style={{ borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F1E6E2', padding: 14 }}>
+          <View style={{ borderRadius: 24, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 14 }}>
           <Field label={kind === 'todo' ? 'What needs doing' : kind === 'place' ? 'Place name' : 'Title'} value={title} onChange={(v) => setTitle(v.slice(0, 160))} placeholder={kind === 'place' ? 'e.g. Doddabetta Peak' : ''} />
           <Gap h={8} />
           {kind !== 'todo' ? <><Field label="Details (optional)" value={body} onChange={(v) => setBody(v.slice(0, 2000))} lines={3} /><Gap h={8} /></> : null}
@@ -662,7 +662,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
           <DateRangeSheet open={dayOpen} single allowPast start={day} end={day} title="Which day?" onClose={() => setDayOpen(false)} onPick={(a) => setDay(a)} onDone={() => setDayOpen(false)} />
           <Gap h={8} />
           {/* a photo (optional) */}
-          <View style={[st.row, { gap: 10, borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#EBCFCB', backgroundColor: '#FFFFFF', padding: 10 }]}>
+          <View style={[st.row, { gap: 10, borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#513A47', backgroundColor: '#0F2038', padding: 10 }]}>
             {shownPhoto ? (
               <View>
                 <Image source={{ uri: shownPhoto }} style={{ width: 72, height: 72, borderRadius: 14 }} contentFit="cover" />
@@ -688,7 +688,7 @@ export function GroupsHub() {
   const [tab, setTab] = useState('trips');
   return (
     <View style={{ flex: 1 }}>
-      <BackBar title="Group trips" onBack={Nav.back} />
+      <BackBar title="Group trips" />
       <HubTabs tab={tab} onTab={setTab} />
       <View style={{ flex: 1 }}>{tab === 'tickets' ? <TicketsList /> : <GroupTripsList />}</View>
     </View>

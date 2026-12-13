@@ -50,14 +50,14 @@ export default function AccountScreen() {
       <View style={{ margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: Brand.Blue, overflow: 'hidden', padding: 18 }}>
         <View pointerEvents="none" style={{ position: 'absolute', right: -50, bottom: -70, width: 150, height: 130, borderTopLeftRadius: 75, borderTopRightRadius: 75, backgroundColor: '#FF7A6E' }} />
         <View pointerEvents="none" style={{ position: 'absolute', right: 18, top: 16, width: 14, height: 14, borderRadius: 7, backgroundColor: Brand.Sun }} />
-        {!u ? <Txt color="#ffffffcc" style={{ paddingRight: 70 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
+        {!u ? <Txt color="#0F2038CC" style={{ paddingRight: 70 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
           <>
             <View style={st.row}>
               <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleLarge" color={Brand.Ink}>{u.initials.slice(0, 2).toUpperCase()}</Txt></View>
               <View style={{ flex: 1, paddingLeft: 14 }}>
                 <Txt k="titleLarge" color="#fff">{u.name}</Txt>
                 <Txt k="bodySmall" color="#ffffffb3">{u.email}</Txt>
-                <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" color={Brand.Sun}>{roleNames[u.role] || u.role}</Txt></View>
+                <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.14)', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" color={Brand.Sun}>{roleNames[u.role] || u.role}</Txt></View>
               </View>
             </View>
             {u.role === 'provider' ? (

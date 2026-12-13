@@ -207,7 +207,7 @@ export default function ListingFormScreen() {
           <Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
             {objs(f, 'options').map((o) => { const val = text(o, 'value'); const sel = on.includes(val); return (
-              <Pressable key={val} onPress={() => set(n, (sel ? on.filter((x) => x !== val) : [...on, val]).join(','))} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: sel ? Brand.Blue : Brand.Line, backgroundColor: sel ? Brand.Blue : '#fff', paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Pressable key={val} onPress={() => set(n, (sel ? on.filter((x) => x !== val) : [...on, val]).join(','))} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: sel ? Brand.Blue : Brand.Line, backgroundColor: sel ? Brand.Blue : '#0F2038', paddingHorizontal: 12, paddingVertical: 7 }}>
                 <Txt k="labelMedium" color={sel ? '#fff' : Brand.InkSoft}>{text(o, 'label')}</Txt>
               </Pressable>
             ); })}
@@ -231,7 +231,7 @@ export default function ListingFormScreen() {
         const have = (v[n] || '').split(',').map((x) => x.trim()).filter(Boolean);
         input = <>{input}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
           {arrOf(f, 'suggest').map((a) => { const sel = have.some((h) => h.toLowerCase() === a.toLowerCase()); return (
-            <Pressable key={a} onPress={() => set(n, (sel ? have.filter((h) => h.toLowerCase() !== a.toLowerCase()) : [...have, a]).join(', '))} style={{ borderRadius: 50, borderWidth: 1, borderColor: sel ? Brand.Blue : Brand.Line, backgroundColor: sel ? '#FDECEC' : '#fff', paddingHorizontal: 10, paddingVertical: 5 }}>
+            <Pressable key={a} onPress={() => set(n, (sel ? have.filter((h) => h.toLowerCase() !== a.toLowerCase()) : [...have, a]).join(', '))} style={{ borderRadius: 50, borderWidth: 1, borderColor: sel ? Brand.Blue : Brand.Line, backgroundColor: sel ? '#211C2F' : '#0F2038', paddingHorizontal: 10, paddingVertical: 5 }}>
               <Txt k="labelSmall" color={sel ? Brand.BlueDark : Brand.InkSoft}>{sel ? '✓ ' : '+ '}{a}</Txt>
             </Pressable>
           ); })}
@@ -248,7 +248,7 @@ export default function ListingFormScreen() {
       {/* the steps */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, minHeight: 50 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, alignItems: 'center' }}>
         {steps.map((s, i) => (
-          <Pressable key={i} onPress={() => setStep(i)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: i === step ? Brand.Blue : i < step ? '#FDECEC' : '#fff', borderWidth: 1, borderColor: i === step ? Brand.Blue : Brand.Line }}>
+          <Pressable key={i} onPress={() => setStep(i)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: i === step ? Brand.Blue : i < step ? '#211C2F' : '#0F2038', borderWidth: 1, borderColor: i === step ? Brand.Blue : Brand.Line }}>
             <Txt k="labelMedium" color={i === step ? '#fff' : Brand.InkSoft}>{i + 1}. {s.title}</Txt>
           </Pressable>
         ))}
@@ -274,9 +274,9 @@ export default function ListingFormScreen() {
                   <Photo url={p.url} style={{ width: '100%', height: '100%' }} corner={14} />
                   {p.busy ? <View style={{ position: 'absolute', inset: 0, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' } as any}><Txt k="labelSmall" color="#fff">Uploading…</Txt></View> : null}
                   {p.failed ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: 'rgba(163,20,29,0.85)', padding: 4 }}><Txt k="labelSmall" color="#fff" numberOfLines={2}>{p.failed}</Txt></View> : null}
-                  {i === 0 && !p.busy ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 8, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#4A3400">Cover</Txt></View> : null}
+                  {i === 0 && !p.busy ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 8, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#F1DEB1">Cover</Txt></View> : null}
                   <Pressable onPress={() => setPics((o) => o.filter((_, j) => j !== i))} hitSlop={6} accessibilityLabel="Remove photo" style={{ position: 'absolute', right: 4, top: 4, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} color="#fff" /></Pressable>
-                  {i > 0 && !p.busy && p.path ? <Pressable onPress={() => setPics((o) => [o[i], ...o.filter((_, j) => j !== i)])} accessibilityLabel="Make cover photo" style={{ position: 'absolute', left: 4, bottom: 4, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" color={Brand.Ink}>Make cover</Txt></Pressable> : null}
+                  {i > 0 && !p.busy && p.path ? <Pressable onPress={() => setPics((o) => [o[i], ...o.filter((_, j) => j !== i)])} accessibilityLabel="Make cover photo" style={{ position: 'absolute', left: 4, bottom: 4, borderRadius: 8, backgroundColor: 'rgba(15,32,56,0.9)', paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" color={Brand.Ink}>Make cover</Txt></Pressable> : null}
                 </View>
               ))}
             </View>
@@ -289,7 +289,7 @@ export default function ListingFormScreen() {
           </View>
         ) : cur.fields.filter((f) => shows(f, v)).map(fieldView)}
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: Brand.Line, padding: 12, paddingBottom: 18, flexDirection: 'row', gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#0F2038', borderTopWidth: 1, borderTopColor: Brand.Line, padding: 12, paddingBottom: 18, flexDirection: 'row', gap: 10 }}>
         {step > 0 ? <View style={{ flex: 1 }}><OutlineButton text="Back" onPress={() => setStep(step - 1)} /></View> : null}
         <View style={{ flex: 2 }}>{last ? <PrimaryButton text={id ? 'Save changes' : kind === 'pet' ? 'Save listing' : 'Add listing'} onPress={save} loading={saving} />
           : <PrimaryButton text="Next" onPress={next} />}</View>
@@ -314,7 +314,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
   };
   const j = res?.j;
   return (
-    <View style={{ borderRadius: 20, backgroundColor: '#FFF6F2', borderWidth: 1, borderColor: '#F6DCD4', padding: 12 }}>
+    <View style={{ borderRadius: 20, backgroundColor: '#21222F', borderWidth: 1, borderColor: '#22395C', padding: 12 }}>
       <View style={[st.row, { marginBottom: 8 }]}>
         <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color="#fff" /></View>
         <Txt k="titleSmall" style={{ marginLeft: 8, flex: 1 }}>{label}</Txt>
@@ -324,7 +324,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
       <PrimaryButton text={busy ? 'Reading Google Maps…' : 'Fetch details & photos'} icon="travel-explore" onPress={() => fetchIt()} loading={busy} disabled={busy} />
       {res ? <Txt k="bodySmall" color={res.ok ? Brand.TealDark : Brand.Danger} style={{ marginTop: 8 }}>{res.text}</Txt> : null}
       {j && ((j as any).lat != null || str(j, 'name')) ? (
-        <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: '#F3E2DC', padding: 10 }}>
+        <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C', padding: 10 }}>
           {str(j, 'name') ? <Txt k="titleSmall">{str(j, 'name')}{str(j, 'type') ? '  ·  ' + str(j, 'type') : ''}</Txt> : null}
           {(j as any).rating ? <Txt k="bodySmall" color={Brand.InkSoft}>★ {(j as any).rating}{(j as any).rating_count ? ` (${(j as any).rating_count} on Google)` : ''}</Txt> : null}
           {str(j, 'closed') ? <Txt k="bodySmall" bold color={Brand.Danger}>Google lists this place as {str(j, 'closed') === 'CLOSED_PERMANENTLY' ? 'permanently' : 'temporarily'} closed.</Txt> : null}
@@ -426,7 +426,7 @@ function BedsInput({ v, set, types }: { v: V; set: (k: string, x: string) => voi
     <View>
       <Txt k="labelMedium" color={Brand.InkSoft}>Bedrooms & bathrooms</Txt>
       {rooms.map((r, i) => (
-        <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: '#EFDCD5', backgroundColor: '#FFFAF7', padding: 12 }}>
+        <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: '#22395C', backgroundColor: '#21232F', padding: 12 }}>
           <View style={st.row}>
             <Txt k="titleSmall" bold style={{ flex: 1 }}>Bedroom {i + 1}</Txt>
             <Pressable onPress={() => put(rooms.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Remove bedroom ${i + 1}`}><Icon name="close" size={20} color={Brand.Muted} /></Pressable>
@@ -437,7 +437,7 @@ function BedsInput({ v, set, types }: { v: V; set: (k: string, x: string) => voi
               onChange={(n) => put(rooms.map((x, j) => { if (j !== i) return x; const y = { ...x, [k]: n }; if (!n) delete y[k]; return y; }))} />
           ); })}
           <Pressable onPress={() => put(rooms.map((x, j) => { if (j !== i) return x; const y = { ...x }; if (y.bath) delete y.bath; else y.bath = 1; return y; }))}
-            style={[st.row, { marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#ECD9D2' }]} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.bath }}>
+            style={[st.row, { marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#22395C' }]} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.bath }}>
             <Icon name={r.bath ? 'check-box' : 'check-box-outline-blank'} size={22} color={r.bath ? Brand.Blue : Brand.Muted} />
             <Txt k="titleSmall" style={{ marginLeft: 8 }}>🚿 Attached bathroom</Txt>
           </Pressable>

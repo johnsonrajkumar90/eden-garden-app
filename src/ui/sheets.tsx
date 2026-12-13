@@ -47,9 +47,9 @@ export function Sheet({ open, onClose, title, children, scroll = true, style }: 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.38)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
         <Animated.View {...pan.panHandlers} onLayout={(e) => { h.current = e.nativeEvent.layout.height; }}
-          style={[{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
+          style={[{ backgroundColor: '#0F2038', borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
           <View {...handlePan.panHandlers} style={{ paddingTop: 10, paddingBottom: 8, alignItems: 'center' }} accessibilityRole="adjustable" accessibilityLabel="Swipe down to close" accessibilityHint="Closes this panel">
-            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#DAD7D2' }} />
+            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#142845' }} />
           </View>
           {title ? <Txt k="titleLarge" style={{ paddingHorizontal: 18, paddingBottom: 8 }}>{title}</Txt> : null}
           {scroll ? <ScrollView keyboardShouldPersistTaps="handled" scrollEventThrottle={16} onScroll={(e) => { top.current = e.nativeEvent.contentOffset.y <= 2; }}
@@ -66,14 +66,14 @@ export function Dialog({ open, onClose, title, text, children, actions }: { open
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
-          <Pressable style={{ backgroundColor: '#fff', borderRadius: 28, padding: 22 }} onPress={() => {}}>
+          <Pressable style={{ backgroundColor: '#0F2038', borderRadius: 28, padding: 22 }} onPress={() => {}}>
             {title ? <Txt k="titleLarge" style={{ marginBottom: 8 }}>{title}</Txt> : null}
             {text ? <Txt color={Brand.InkSoft}>{text}</Txt> : null}
             {children}
             {actions ? (
               <View style={[st.row, { justifyContent: 'flex-end', marginTop: 12, flexWrap: 'wrap' }]}>
                 {actions.map(([l, f, c], i) => i === actions.length - 1
-                  ? <Pressable key={i} onPress={f} accessibilityRole="button" style={{ marginLeft: 6, borderRadius: 50, backgroundColor: c || Brand.Ink, paddingHorizontal: 18, paddingVertical: 11 }}><Txt k="labelLarge" color="#fff">{l}</Txt></Pressable>
+                  ? <Pressable key={i} onPress={f} accessibilityRole="button" style={{ marginLeft: 6, borderRadius: 50, backgroundColor: c || Brand.Blue, paddingHorizontal: 18, paddingVertical: 11 }}><Txt k="labelLarge" color="#fff">{l}</Txt></Pressable>
                   : <LinkButton key={i} text={l} onPress={f} color={c || Brand.InkSoft} />)}
               </View>
             ) : null}
