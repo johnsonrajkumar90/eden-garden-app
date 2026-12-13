@@ -119,7 +119,7 @@ export default function BookGuestScreen() {
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
           <Card>
             <View style={[st.row, { gap: 12 }]}>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#173C34', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" color="#B7EBD1" size={28} /></View>
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#E5FAF6', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" color="#21784D" size={28} /></View>
               <View style={{ flex: 1 }}><Txt k="titleLarge" mono>{text(done, 'ref')}</Txt><Txt color={Brand.InkSoft}>{text(done, 'guest')} · {text(done, 'stay')}</Txt></View>
             </View>
             <Gap />
@@ -162,14 +162,14 @@ export default function BookGuestScreen() {
             {loadErr ? <Notice tone="bad" text={loadErr} /> : !stays ? <Loading /> : !stays.length ? <Notice text="No stays found." /> : stays.slice(0, 40).map((x, i, all) => (
               <React.Fragment key={x.id}>
                 {/* agents: a heading over their connected hosts' stays, and one where the other stays start */}
-                {agent && i === 0 && x.mine ? <Txt k="labelLarge" color="#0B6B3A" style={{ marginBottom: 6 }}>Your connected hosts</Txt> : null}
+                {agent && i === 0 && x.mine ? <Txt k="labelLarge" color="#E0FFEF" style={{ marginBottom: 6 }}>Your connected hosts</Txt> : null}
                 {agent && !x.mine && (i === 0 || all[i - 1].mine) ? <Txt k="labelLarge" color={Brand.Muted} style={{ marginTop: i ? 10 : 0, marginBottom: 6 }}>{i ? 'Other stays (not connected to you)' : 'No connected hosts yet — stays open to all agents'}</Txt> : null}
-                <Pressable onPress={() => choose(x)} style={[st.row, { gap: 12, padding: 10, marginBottom: 8, borderRadius: 18, backgroundColor: x.mine ? '#122C36' : 'rgba(15,32,56,0.92)', borderWidth: 1, borderColor: x.mine ? '#2A5D54' : Brand.Line }]}>
+                <Pressable onPress={() => choose(x)} style={[st.row, { gap: 12, padding: 10, marginBottom: 8, borderRadius: 18, backgroundColor: x.mine ? '#E4F5FB' : 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: x.mine ? '#E6F9F6' : Brand.Line }]}>
                   <Photo url={x.image} style={{ width: 54, height: 54 }} corner={12} />
                   <View style={{ flex: 1 }}>
                     <Txt k="titleSmall" numberOfLines={1}>{x.title}</Txt>
                     <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{x.sub}</Txt>
-                    {agent && x.mine ? <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="handshake" size={13} color="#B7EBD1" /><Txt k="labelSmall" color="#B7EBD1">Your host</Txt></View> : null}
+                    {agent && x.mine ? <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="handshake" size={13} color="#21784D" /><Txt k="labelSmall" color="#21784D">Your host</Txt></View> : null}
                   </View>
                   <Txt k="labelLarge" color={Brand.Blue}>{x.price}</Txt>
                 </Pressable>
@@ -201,10 +201,10 @@ export default function BookGuestScreen() {
                   <View key={i} style={[st.row, { justifyContent: 'space-between', paddingVertical: 3 }]}><Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{text(l, 'label')}</Txt><Txt k="bodySmall">{(num(l, 'amount') || 0) < 0 ? '− ' : ''}{money(Math.abs(num(l, 'amount') || 0))}</Txt></View>
                 ))}
                 <View style={[st.row, { justifyContent: 'space-between', marginTop: 6 }]}><Txt k="titleSmall">Guest pays{pricing ? ' · updating…' : ''}</Txt><Txt k="titleMedium" style={{ opacity: pricing ? 0.5 : 1 }}>{money(num(quote, 'total') || 0)}</Txt></View>
-                {agent && obj(quote, 'partner') ? <Txt k="labelMedium" color="#0B6B3A" style={{ marginTop: 4 }}>Your commission {money(num(obj(quote, 'partner'), 'commission') || 0)}</Txt> : null}
+                {agent && obj(quote, 'partner') ? <Txt k="labelMedium" color="#E0FFEF" style={{ marginTop: 4 }}>Your commission {money(num(obj(quote, 'partner'), 'commission') || 0)}</Txt> : null}
                 {objs(quote, 'lines').some((l) => /GST/.test(text(l, 'label')))
-                  ? <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#F1DEB1">🧾 Includes GST{obj(quote, 'host') ? ' ' + money(num(obj(quote, 'host'), 'gst') || 0) : ''}</Txt></View>
-                  : !agent ? <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: '#132B38', borderWidth: 1, borderColor: '#2A5D5A', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#B7EBD1">🚫 No GST — this stay is "Pay at property"</Txt></View> : null}
+                  ? <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#826217">🧾 Includes GST{obj(quote, 'host') ? ' ' + money(num(obj(quote, 'host'), 'gst') || 0) : ''}</Txt></View>
+                  : !agent ? <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: '#E4F3FB', borderWidth: 1, borderColor: '#E6F9F8', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#21784D">🚫 No GST — this stay is "Pay at property"</Txt></View> : null}
                 {!agent ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Worked out from the price per night above — change it and the total updates.</Txt> : null}
               </>}
             </Card>

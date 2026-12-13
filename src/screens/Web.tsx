@@ -37,7 +37,7 @@ export function appRouteFor(url: string): string | null {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function paymentHtml(p: PaymentForm) {
   const inputs = Object.entries(p.fields || {}).map(([k, v]) => `<input type=hidden name='${esc(k)}' value='${esc(String(v ?? ''))}'>`).join('');
-  return `<!doctype html><html><head><meta name=viewport content='width=device-width'></head><body style='font-family:sans-serif;padding:24px;color:#4a5663'>`
+  return `<!doctype html><html><head><meta name=viewport content='width=device-width'></head><body style='font-family:sans-serif;padding:24px;color:#E9EFF6'>`
     + `<p>Opening the secure payment page…</p><form id=f method=post action='${esc(p.action)}'>${inputs}</form><script>document.getElementById('f').submit()</script></body></html>`;
 }
 
@@ -64,7 +64,7 @@ export function WebView2({ url, title, payment, onBack, onAppRoute }: { url: str
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#173561' }}>
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackBar title={pageTitle} onBack={onBack} />
       {progress > 0 && progress < 1 ? <View style={{ height: 3, width: `${progress * 100}%`, backgroundColor: Brand.Coral }} /> : null}
       <WebView

@@ -4,7 +4,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 // @ts-ignore — plain JS library without types
 import qrcode from 'qrcode-generator';
 
-export function QrCode({ value, size = 200, color = '#1A1410' }: { value: string; size?: number; color?: string }) {
+export function QrCode({ value, size = 200, color = '#F8EEE8' }: { value: string; size?: number; color?: string }) {
   const { d, n } = useMemo(() => {
     const q = qrcode(0, 'M');
     q.addData(value);

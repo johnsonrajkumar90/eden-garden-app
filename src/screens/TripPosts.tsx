@@ -15,7 +15,7 @@ import { Icon, LinkButton, Notice, Txt, parseIso, st, MONTHS , HeadButton, LIST_
 import { Dialog } from '../ui/sheets';
 import { openGroupUrl } from './Groups';
 
-const Faces = ['#FFC72C', '#FF8A7A', '#8C9BF2', '#5CC29A', '#7CC8F0', '#F0A3D0'];
+const Faces = ['#FFC72C', '#FF8A7A', '#8C9BF2', '#5CC29A', '#7CC8F0', '#841556'];
 
 /** The same check as the website, so the person sees why before sending. */
 export function contactProblem(t: string): string | null {
@@ -63,11 +63,11 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
   const posts = objs(g, 'posts');
   return (
     <View>
-      <View style={{ borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
+      <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
         <View style={{ flexDirection: 'row' }}>
           <Face name={text(me, 'name') || 'You'} id={int(me, 'id')} />
           <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Share a moment from the trip…" placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
-            style={{ flex: 1, marginLeft: 10, borderRadius: 18, backgroundColor: '#1A2536', paddingHorizontal: 14, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, maxHeight: 180 }} accessibilityLabel="Write a post" />
+            style={{ flex: 1, marginLeft: 10, borderRadius: 18, backgroundColor: '#E6EEF9', paddingHorizontal: 14, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, maxHeight: 180 }} accessibilityLabel="Write a post" />
         </View>
         {photos.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
@@ -90,8 +90,8 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable disabled={!can} onPress={send} style={{ borderRadius: 50, overflow: 'hidden' }}>
-            <LinearGradient colors={can ? [Brand.Blue, Brand.Blue] : ['#1E406E', '#1E406E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
-              {busy ? <ActivityIndicator size="small" color="#173561" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
+            <LinearGradient colors={can ? [Brand.Blue, Brand.Blue] : ['#F1F5F9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
+              {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
             </LinearGradient>
           </Pressable>
         </View>
@@ -114,7 +114,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
   const problem = contactProblem(comment);
   const rows: string[][] = []; photos.slice(0, 4).forEach((u, i) => { if (i % 2 === 0) rows.push([u]); else rows[rows.length - 1].push(u); });
   return (
-    <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+    <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
       <View style={[st.row, { paddingLeft: 14, paddingRight: 4, paddingTop: 12 }]}>
         <Face name={text(p, 'by')} id={int(p, 'by_id')} />
         <View style={{ flex: 1, paddingLeft: 10 }}>
@@ -166,7 +166,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
           {comments.map((c) => (
             <View key={int(c, 'id')} style={{ flexDirection: 'row', marginTop: 8 }}>
               <Face name={text(c, 'by')} id={int(c, 'by_id')} size={30} />
-              <View style={{ flex: 1, marginLeft: 8, borderRadius: 16, backgroundColor: '#1A2536', paddingHorizontal: 12, paddingVertical: 8 }}>
+              <View style={{ flex: 1, marginLeft: 8, borderRadius: 16, backgroundColor: '#E6EEF9', paddingHorizontal: 12, paddingVertical: 8 }}>
                 <Txt k="labelLarge" bold>{bool(c, 'mine') ? 'You' : text(c, 'by')}</Txt>
                 <Txt>{text(c, 'body')}</Txt>
                 <Txt k="labelSmall" color={Brand.Muted}>{ago(text(c, 'at'))}</Txt>
@@ -176,7 +176,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
           ))}
           <View style={[st.row, { marginTop: 10 }]}>
             <TextInput value={comment} onChangeText={(v) => setComment(v.slice(0, 1000))} placeholder="Write a comment…" placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
-              style={{ flex: 1, borderRadius: 20, backgroundColor: '#1A2536', paddingHorizontal: 14, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink, maxHeight: 110 }} accessibilityLabel="Write a comment" />
+              style={{ flex: 1, borderRadius: 20, backgroundColor: '#E6EEF9', paddingHorizontal: 14, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink, maxHeight: 110 }} accessibilityLabel="Write a comment" />
             <LinkButton text="Send" disabled={!comment.trim() || !!problem} onPress={() => { act(`trip-groups/${id}/posts/${int(p, 'id')}/comments`, { body: comment.trim() }); setComment(''); }} />
           </View>
           {problem ? <Txt k="labelSmall" color={Brand.Matte} style={{ marginTop: 4 }}>{problem.replace('Posts', 'Comments')}</Txt> : null}
@@ -189,7 +189,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
 
 /** What was added to the plan, as a card in the post: what kind, its name, details and photo. */
 function AutoCard({ a, view }: { a: J; view: (u: string) => void }) {
-  const [icon, colour] = ({ place: ['place', '#0E9F6E'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['description', '#54656F'];
+  const [icon, colour] = ({ place: ['place', '#E0FFF5'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['description', '#54656F'];
   const coords = arr<number>(a, 'coords');
   const photo = str(a, 'photo');
   return (
@@ -221,7 +221,7 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
         <FlatList {...LIST_PERF} data={urls} horizontal pagingEnabled initialScrollIndex={start} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
           keyExtractor={(_, i) => String(i)} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item, index }) => <Image source={{ uri: item }} style={{ width, height }} contentFit="contain" accessibilityLabel={`Photo ${index + 1} of ${urls.length}`} />} />
-        {urls.length > 1 ? <Txt color="#173561" center style={{ position: 'absolute', bottom: 24, left: 0, right: 0 }}>{page + 1} / {urls.length}</Txt> : null}
+        {urls.length > 1 ? <Txt color="#FFFFFF" center style={{ position: 'absolute', bottom: 24, left: 0, right: 0 }}>{page + 1} / {urls.length}</Txt> : null}
         <Pressable onPress={onClose} style={{ position: 'absolute', top: 40, right: 12, padding: 12 }} accessibilityLabel="Close"><Icon name="close" size={28} color="#fff" /></Pressable>
       </View>
     </Modal>

@@ -31,8 +31,8 @@ export default function TripsScreen() {
   return (
     <View style={{ flex: 1 }}>
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
-        <Txt k="displaySmall" color="#fff">My trips</Txt>
-        <Txt color="#FFE3E1" style={{ marginTop: 2 }}>Trips with family & friends, bookings and tickets</Txt>
+        <Txt k="displaySmall" color={Brand.Ink}>My trips</Txt>
+        <Txt color="#990A00" style={{ marginTop: 2 }}>Trips with family & friends, bookings and tickets</Txt>
       </TopBar>
       {!session?.user ? <EmptyBox title="Sign in to see your trips" text="Your stays, resorts and pet services bookings appear here." action="Sign in" icon="luggage" onAction={() => Nav.navigate('login')} />
         : <TripsList tab={tab} setTab={setTab} l={l} />}
@@ -85,7 +85,7 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
   }
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor: '#173561' }}>
+      <View style={{ backgroundColor: '#FFFFFF' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
           {tabs.map(([i, t]) => (
             <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}>
@@ -256,7 +256,7 @@ export function BookingScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {(reasons.length ? reasons : ['Change of plans', 'Found another stay', 'Booked by mistake / wrong dates', 'Other']).map((r) => (
             <Pressable key={r} onPress={() => { setWhy(r); setMsg(null); }} accessibilityRole="radio" accessibilityState={{ checked: why === r }}
-              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Sun : Brand.Line, backgroundColor: why === r ? Brand.Sun : '#173561', paddingHorizontal: 12, paddingVertical: 7 }}>
+              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Sun : Brand.Line, backgroundColor: why === r ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}>
               <Txt k="labelMedium" color={why === r ? '#061121' : Brand.InkSoft}>{r}</Txt>
             </Pressable>
           ))}

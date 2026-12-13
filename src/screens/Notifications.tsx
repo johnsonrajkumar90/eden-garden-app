@@ -25,7 +25,7 @@ export default function NotificationsScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ColorHeader title="Notifications" sub="Booking updates, check-in and Pet Stay Diary" onBack={Nav.back}
-        actions={int(l.data, 'unread') > 0 ? <LinkButton text="Mark all read" color="#173561" onPress={async () => { try { Notifier.setUnread(int(await Api.post('notifications/read', { all: true }), 'unread')); setTick((t) => t + 1); } catch {} }} /> : null} />
+        actions={int(l.data, 'unread') > 0 ? <LinkButton text="Mark all read" color="#FFFFFF" onPress={async () => { try { Notifier.setUnread(int(await Api.post('notifications/read', { all: true }), 'unread')); setTick((t) => t + 1); } catch {} }} /> : null} />
       {!session?.user ? <EmptyBox title="Sign in to see your notifications" text="Booking confirmations, check-in news and Pet Stay Diary updates appear here and on your phone." action="Sign in" onAction={() => Nav.navigate('login')} />
         : l.loading && !l.data ? <Loading />
         : l.error ? <ErrorBox message={l.error} onRetry={() => setTick((t) => t + 1)} />
@@ -47,8 +47,8 @@ export default function NotificationsScreen() {
                   if (unread) Api.post('notifications/read', { id: int(n, 'id') }).then((j) => Notifier.setUnread(int(j, 'unread'))).catch(() => {});
                   const link = text(n, 'link');
                   if (link.startsWith('http') || link.startsWith('/')) Nav.openLink(link); else setTick((t) => t + 1);
-                }} style={{ flexDirection: 'row', backgroundColor: unread ? '#2D2C47' : '#173561', borderRadius: 20, padding: 14, borderWidth: 1, borderColor: unread ? '#33557F' : '#33557F', overflow: 'hidden' }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: unread ? '#173561' : '#2D2C47', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={Brand.Blue} /></View>
+                }} style={{ flexDirection: 'row', backgroundColor: unread ? '#E8E8F8' : '#FFFFFF', borderRadius: 20, padding: 14, borderWidth: 1, borderColor: unread ? '#E2E8F0' : '#E2E8F0', overflow: 'hidden' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: unread ? '#FFFFFF' : '#E8E8F8', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={Brand.Blue} /></View>
                   <View style={{ flex: 1, paddingLeft: 12 }}>
                     <Txt semi={unread}>{text(n, 'title')}</Txt>
                     {text(n, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(n, 'body')}</Txt> : null}

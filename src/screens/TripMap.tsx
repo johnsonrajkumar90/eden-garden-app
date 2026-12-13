@@ -12,14 +12,14 @@ import { WebMap } from '../ui/webmap';
 import { markSeen, openGroupUrl } from './Groups';
 import { DayHeader, HeroButton, TabHero } from './TripUi';
 
-const GREEN = '#0E9F6E';
+const GREEN = '#E0FFF5';
 
 function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   const shown = people.slice(0, 5);
   return (
     <View style={{ flexDirection: 'row', height: size, width: size + Math.max(0, shown.length - 1) * size * 0.6 }}>
       {shown.map((p, i) => (
-        <View key={i} style={{ position: 'absolute', left: i * size * 0.6, width: size, height: size, borderRadius: size / 2, backgroundColor: bool(p, 'you') ? GREEN : '#58282B', borderWidth: 2, borderColor: 'rgba(180,198,222,0.26)', alignItems: 'center', justifyContent: 'center' }}>
+        <View key={i} style={{ position: 'absolute', left: i * size * 0.6, width: size, height: size, borderRadius: size / 2, backgroundColor: bool(p, 'you') ? GREEN : '#F9E6E7', borderWidth: 2, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
           <Txt k="labelSmall" bold color={bool(p, 'you') ? '#fff' : Brand.Blue} style={{ fontSize: size * 0.42 }}>{text(p, 'initial')}</Txt>
         </View>
       ))}
@@ -27,7 +27,7 @@ function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   );
 }
 
-const TEAL = '#0B8A72';
+const TEAL = '#E0FFF9';
 
 export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => void; visit: (itemId: number) => void; unmap: (itemId: number) => void }) {
   const map = obj(g, 'map') || {};
@@ -36,7 +36,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
   const stops = pins.filter((p) => text(p, 'kind') !== 'destination');
   const members = objs(g, 'members').length || 1;
   const mapPins = [
-    ...(dest ? [{ lat: num(dest, 'lat')!, lng: num(dest, 'lng')!, label: 'Trip location: ' + text(dest, 'label'), color: '#EBB7BC', big: true }] : []),
+    ...(dest ? [{ lat: num(dest, 'lat')!, lng: num(dest, 'lng')!, label: 'Trip location: ' + text(dest, 'label'), color: '#78212A', big: true }] : []),
     ...stops.map((p, i) => ({ lat: num(p, 'lat')!, lng: num(p, 'lng')!, label: text(p, 'label'), n: String(i + 1), color: bool(p, 'visited') ? GREEN : Brand.Blue })),
   ];
   // stops grouped by day, numbers kept from the map
@@ -55,7 +55,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
 
   return (
     <View style={{ marginHorizontal: 16 }}>
-      <TabHero colors={['#34C3A4', '#12957D', '#0A6B60']} emoji="🗺️" title="Trip map"
+      <TabHero colors={['#34C3A4', '#E0FFF9', '#E0FFFC']} emoji="🗺️" title="Trip map"
         sub={`${dest ? text(dest, 'label') : 'No trip location yet'} · ${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}${finished ? ` · ${finished} finished by you` : ''}`}
         actions={<>
           {dest ? <HeroButton icon="directions" label="Directions to the trip location" color={TEAL} onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(dest, 'lat')},${num(dest, 'lng')}`)} /> : null}
@@ -63,7 +63,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
         </>} />
       <Gap h={12} />
       {mapPins.length ? (
-        <View style={{ borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(180,198,222,0.26)', shadowColor: '#0A6B60', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4, backgroundColor: '#173561' }}>
+        <View style={{ borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: '#E2E8F0', shadowColor: '#E0FFFC', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4, backgroundColor: '#FFFFFF' }}>
           <WebMap height={340} pins={mapPins} route radius={0} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, bottom: 10, flexDirection: 'row', gap: 8 }}>
             {str(map, 'open') ? <MapPill icon="map" label="Google Maps" onPress={() => openGroupUrl(text(map, 'open'))} /> : null}
@@ -71,7 +71,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
           </View>
         </View>
       ) : (
-        <Pressable onPress={onAdd} style={{ height: 200, borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: '#2A5C63', backgroundColor: '#112C39', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Pressable onPress={onAdd} style={{ height: 200, borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: '#E6F7FA', backgroundColor: '#E4F4FC', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <Icon name="add-road" size={34} color={TEAL} /><Txt color={Brand.InkSoft} center style={{ marginTop: 6 }}>Add a trip plan, or tick favourite places in Places — they show here on the Google map, in order.</Txt>
         </Pressable>
       )}
@@ -92,13 +92,13 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                   <Appear key={`${int(p, 'item_id')}-${n}`} index={n} style={{ flexDirection: 'row' }}>
                     {/* the route rail */}
                     <View style={{ width: 36, alignItems: 'center' }}>
-                      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: mine ? GREEN : isFav ? '#E0245E' : TEAL, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(180,198,222,0.26)', zIndex: 1,
+                      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: mine ? GREEN : isFav ? '#E0245E' : TEAL, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#E2E8F0', zIndex: 1,
                         shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
-                        {mine ? <Icon name="check" size={16} color="#173561" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
+                        {mine ? <Icon name="check" size={16} color="#FFFFFF" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
                       </View>
-                      {!last ? <View style={{ position: 'absolute', top: 30, bottom: -2, width: 3, borderRadius: 2, backgroundColor: '#163D3F' }} /> : null}
+                      {!last ? <View style={{ position: 'absolute', top: 30, bottom: -2, width: 3, borderRadius: 2, backgroundColor: '#E4FAFB' }} /> : null}
                     </View>
-                    <View style={{ flex: 1, marginLeft: 10, marginBottom: 12, borderRadius: 20, backgroundColor: mine ? '#122B38' : '#173561', borderWidth: 1, borderColor: mine ? '#295E5D' : '#33557F', padding: 12 }}>
+                    <View style={{ flex: 1, marginLeft: 10, marginBottom: 12, borderRadius: 20, backgroundColor: mine ? '#E4F3FB' : '#FFFFFF', borderWidth: 1, borderColor: mine ? '#E6FAF9' : '#E2E8F0', padding: 12 }}>
                       <View style={st.row}>
                         <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${num(p, 'lat')},${num(p, 'lng')}`); }} style={{ flex: 1 }}>
                           <Txt k="titleSmall" numberOfLines={1}>{text(p, 'label')}</Txt>
@@ -108,12 +108,12 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                           </View>
                         </Pressable>
                         <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`); }} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')}
-                          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#122B3A', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
+                          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4F3FC', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
                           <Icon name="directions" size={19} color={TEAL} />
                         </Pressable>
                         {bool(p, 'can_delete') && isFav ? (
                           <Pressable onPress={() => confirmUnmap(p)} hitSlop={6} accessibilityLabel={'Take ' + text(p, 'label') + ' off the map (it stays in Places)'}
-                            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#243350', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
+                            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E6EDFA', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
                             <Icon name="wrong-location" size={18} color={Brand.InkSoft} />
                           </Pressable>
                         ) : null}
@@ -125,7 +125,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                             {all ? 'Everyone has finished' : vs.length ? `${vs.length} of ${members} finished` : 'Nobody has finished yet'}
                           </Txt>
                           <Pressable onPress={() => visit(int(p, 'item_id'))} accessibilityRole="button" accessibilityState={{ checked: mine }} accessibilityLabel={mine ? 'Undo finished' : "I've finished this place"}
-                            style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: mine ? GREEN : pressed ? '#163C3C' : '#122B3A' }]}>
+                            style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: mine ? GREEN : pressed ? '#E5FBFB' : '#E4F3FC' }]}>
                             <Icon name={mine ? 'check-circle' : 'flag'} size={15} color={mine ? '#fff' : TEAL} />
                             <Txt k="labelMedium" bold color={mine ? '#fff' : TEAL} style={{ marginLeft: 4 }}>{mine ? 'Finished' : "I've finished"}</Txt>
                           </Pressable>
@@ -145,7 +145,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
 
 function MapPill({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: pressed ? '#132B39' : '#173561', paddingHorizontal: 13, paddingVertical: 8,
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: pressed ? '#E4F3FB' : '#FFFFFF', paddingHorizontal: 13, paddingVertical: 8,
       shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 }]}>
       <Icon name={icon} size={16} color={TEAL} /><Txt k="labelMedium" bold color={Brand.Ink} style={{ marginLeft: 5 }}>{label}</Txt>
     </Pressable>

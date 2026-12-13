@@ -67,9 +67,9 @@ export default function PetSearchScreen() {
     <View>
       <TopBar style={[st.row, { paddingHorizontal: 12, paddingVertical: 10 }]}>
         <HeadButton icon="arrow-back" label="Back" onPress={() => Nav.back()} />
-        <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+        <Image source={require('../../assets/logo_full.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
       </TopBar>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 70, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#3D3921' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 70, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#F8F6E7' }} />
       <Floaty distance={6} ms={2400} style={{ position: 'absolute', right: 40, top: 70, opacity: 0.8, transform: [{ rotate: '18deg' }] }}><Text style={{ fontSize: 40 }}>🐾</Text></Floaty>
       <Floaty distance={5} ms={2100} style={{ position: 'absolute', right: 110, top: 140, opacity: 0.6 }}><Text style={{ fontSize: 24 }}>🦴</Text></Floaty>
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
@@ -140,7 +140,7 @@ export default function PetSearchScreen() {
 function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: string; bg: string; i: number; onPress: () => void }) {
   return (
     <Appear index={i} style={{ flex: 1 }}>
-      <Press card onPress={onPress} style={{ borderRadius: 20, backgroundColor: '#173561', paddingVertical: 12, alignItems: 'center', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
+      <Press card onPress={onPress} style={{ borderRadius: 20, backgroundColor: '#FFFFFF', paddingVertical: 12, alignItems: 'center', elevation: 3, shadowColor: '#F8EEE8', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
         <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22 }}>{emoji}</Text></View>
         <Txt k="labelMedium" numberOfLines={1} style={{ marginTop: 6 }}>{label}</Txt>
       </Press>
@@ -148,5 +148,5 @@ function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: strin
   );
 }
 function FChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#173561', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{label}</Txt></Press>;
+  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{label}</Txt></Press>;
 }

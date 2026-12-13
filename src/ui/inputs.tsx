@@ -12,7 +12,7 @@ export function Field({ label, value, onChange, error, lines = 1, keyboard, pass
   const [focus, setFocus] = useState(false);
   return (
     <View style={style}>
-      <View style={{ borderWidth: 1.5, borderColor: error ? '#B42318' : focus ? Brand.Blue : '#33557F', borderRadius: 16, backgroundColor: focus ? '#173561' : Brand.Field, paddingHorizontal: 14, paddingTop: 7, paddingBottom: lines > 1 ? 8 : 4 }}>
+      <View style={{ borderWidth: 1.5, borderColor: error ? '#B42318' : focus ? Brand.Blue : '#E2E8F0', borderRadius: 16, backgroundColor: focus ? '#FFFFFF' : Brand.Field, paddingHorizontal: 14, paddingTop: 7, paddingBottom: lines > 1 ? 8 : 4 }}>
         <Txt k="labelMedium" color={focus ? Brand.Blue : Brand.Muted}>{label}</Txt>
         <TextInput value={value} onChangeText={onChange} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} placeholder={placeholder} placeholderTextColor="#A59C97"
           multiline={lines > 1} numberOfLines={lines} keyboardType={keyboard} secureTextEntry={password} maxLength={maxLength} autoCapitalize={autoCapitalize}
@@ -39,13 +39,13 @@ export function Choice({ label, value, options, onChange, style }: { label: stri
   const shown = options.find(([v]) => v === value)?.[1] ?? value;
   return (
     <View style={style}>
-      <Pressable onPress={() => setOpen(true)} style={[st.row, { borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.3)', borderRadius: 16, backgroundColor: Brand.Field, paddingHorizontal: 14, paddingVertical: 8 }]} accessibilityRole="button" accessibilityLabel={label}>
+      <Pressable onPress={() => setOpen(true)} style={[st.row, { borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 16, backgroundColor: Brand.Field, paddingHorizontal: 14, paddingVertical: 8 }]} accessibilityRole="button" accessibilityLabel={label}>
         <View style={{ flex: 1 }}><Txt k="labelMedium" color={Brand.Muted}>{label}</Txt><Txt k="bodyLarge">{shown || 'Choose'}</Txt></View>
         <Icon name="arrow-drop-down" color={Brand.Muted} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', padding: 24 }} onPress={() => setOpen(false)}>
-          <View style={{ backgroundColor: '#173561', borderRadius: 24, paddingVertical: 8, maxHeight: '75%' }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 24, paddingVertical: 8, maxHeight: '75%' }}>
             <Txt k="titleMedium" style={{ paddingHorizontal: 18, paddingVertical: 10 }}>{label}</Txt>
             <ScrollView>
               {options.map(([v, l]) => (
@@ -64,7 +64,7 @@ export function Choice({ label, value, options, onChange, style }: { label: stri
 
 export function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (v: string) => void }) {
   return (
-    <View style={[st.row, { borderWidth: 1, borderColor: '#3D5F8C', borderRadius: 50, padding: 4, backgroundColor: '#173561' }]}>
+    <View style={[st.row, { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 50, padding: 4, backgroundColor: '#FFFFFF' }]}>
       {options.map(([v, l]) => (
         <Pressable key={v} onPress={() => onChange(v)} style={{ flex: 1, paddingVertical: 8, borderRadius: 50, alignItems: 'center', backgroundColor: v === value ? Brand.Sun : 'transparent' }}>
           <Txt k="labelLarge" bold={v === value} color={v === value ? '#061121' : Brand.InkSoft} numberOfLines={1}>{l}</Txt>
@@ -76,7 +76,7 @@ export function Segmented({ options, value, onChange }: { options: [string, stri
 
 export function Stepper({ label, value, onChange, min = 0, max = 20, note }: { label: string; value: number; onChange: (n: number) => void; min?: number; max?: number; note?: string }) {
   const btn = (icon: string, on: boolean, f: () => void, a: string) => (
-    <Pressable onPress={f} disabled={!on} accessibilityLabel={a} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: on ? '#173561' : Brand.Field, borderWidth: 1, borderColor: on ? '#33557F' : Brand.Field, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={on ? Brand.Ink : Brand.Muted} size={20} /></Pressable>
+    <Pressable onPress={f} disabled={!on} accessibilityLabel={a} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: on ? '#FFFFFF' : Brand.Field, borderWidth: 1, borderColor: on ? '#E2E8F0' : Brand.Field, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} color={on ? Brand.Ink : Brand.Muted} size={20} /></Pressable>
   );
   return (
     <View style={[st.row, { paddingVertical: 4 }]}>
@@ -130,7 +130,7 @@ export function Calendar({ start, end, onPick, single, allowPast, booked, onNote
           const inside = start && end && d > start && d < end;
           return (
             <Pressable key={i} disabled={off} onPress={() => tap(d)} accessibilityLabel={`${d}${booked?.has(d) ? ', booked' : ''}`} style={{ width: `${100 / 7}%`, height: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: inside ? Brand.Sky : 'transparent' }}>
-              <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: edge ? Brand.Blue : taken ? '#2F2748' : 'transparent', borderWidth: taken ? 1 : 0, borderColor: '#5D2A3B' }}>
+              <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: edge ? Brand.Blue : taken ? '#EBE7F8' : 'transparent', borderWidth: taken ? 1 : 0, borderColor: '#F9E6EC' }}>
                 <Txt k="bodyMedium" color={off ? '#C9C1BB' : edge ? '#fff' : taken ? '#E4767F' : Brand.Ink} semi={edge || taken}>{Number(d.slice(8))}</Txt>
               </View>
             </Pressable>
@@ -169,15 +169,15 @@ export function DateRangeSheet({ open, start, end, title, onClose, onPick, onDon
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: '#173561', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28 }}>
+        <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28 }}>
           <Txt k="titleLarge">{title}</Txt>
           <Txt k="bodySmall" color={Brand.Muted}>{start ? `${shortDate(start)}${single ? '' : ' → ' + (end ? shortDate(end) : 'pick the last day')}` : single ? 'Pick a day' : 'Pick the first day'}</Txt>
           <Gap />
           <Calendar start={start} end={end} onPick={onPick} single={single} allowPast={allowPast} booked={booked} onNote={setNote} />
-          {full || note ? <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#2F2748', padding: 10 }}><Txt k="bodyMedium" semi center color="#ED6E76">{full ? 'Sorry — this stay is fully booked. Please choose another stay.' : note}</Txt></View> : null}
+          {full || note ? <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#EBE7F8', padding: 10 }}><Txt k="bodyMedium" semi center color="#ED6E76">{full ? 'Sorry — this stay is fully booked. Please choose another stay.' : note}</Txt></View> : null}
           {booked ? (
             <View style={[st.row, { gap: 14, marginTop: 8 }]}>
-              {[['#2F2748', '#3D1621', 'Booked'], ['#173561', '#2D2C31', 'Free'], [Brand.Blue, Brand.Blue, 'Your dates']].map(([bg, bd, l]) => (
+              {[['#EBE7F8', '#FBE5EB', 'Booked'], ['#FFFFFF', '#2D2C31', 'Free'], [Brand.Blue, Brand.Blue, 'Your dates']].map(([bg, bd, l]) => (
                 <View key={l} style={st.row}><View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: bg, borderWidth: 1, borderColor: bd, marginRight: 5 }} /><Txt k="labelSmall" color={Brand.Muted}>{l}</Txt></View>
               ))}
             </View>

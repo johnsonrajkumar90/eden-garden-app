@@ -25,7 +25,7 @@ const CHECKOUT = '#9E9E9E';
 export function MonthTitle({ label, pct, month, onMonth }: { label: string; pct?: number | null; month: string; onMonth: (m: string) => void }) {
   const canBack = month > addMonths(thisMonth(), -24);   // past months too (up to two years back) — past stays are shown, not changed
   const arrow = (icon: string, on: boolean, f: () => void, a: string) => (
-    <Pressable onPress={f} disabled={!on} accessibilityLabel={a} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#2D2D47', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.35 }}>
+    <Pressable onPress={f} disabled={!on} accessibilityLabel={a} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#E8E8F7', alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.35 }}>
       <Icon name={icon} size={20} color={Brand.Ink} />
     </Pressable>
   );
@@ -42,7 +42,7 @@ export function MonthTitle({ label, pct, month, onMonth }: { label: string; pct?
 export const DayPills = () => (
   <View style={{ flexDirection: 'row', gap: 4, marginBottom: 6 }}>
     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-      <View key={d} style={{ flex: 1, borderRadius: 10, backgroundColor: '#173561', paddingVertical: 6 }}><Txt k="labelMedium" color={Brand.InkSoft} center>{d}</Txt></View>
+      <View key={d} style={{ flex: 1, borderRadius: 10, backgroundColor: '#FFFFFF', paddingVertical: 6 }}><Txt k="labelMedium" color={Brand.InkSoft} center>{d}</Txt></View>
     ))}
   </View>
 );
@@ -81,8 +81,8 @@ export function LaneMonth({ days, colors, onDay, selected, prevLast }: { days: C
             const dn = parseIso(c.date)?.getDate();
             return (
               <Pressable key={i} onPress={() => onDay(c)} style={({ pressed }) => ({ flex: 1, height: cellH, borderRadius: 12, overflow: 'visible', opacity: pressed ? 0.75 : 1,
-                backgroundColor: sel ? '#3D3821' : isToday ? '#163D2F' : 'rgba(23,53,97,0.88)', borderWidth: isToday || sel ? 2 : 1,
-                borderColor: sel ? Brand.SunDark : isToday ? '#1D1B1A' : '#33557F' })}
+                backgroundColor: sel ? '#F8F5E7' : isToday ? '#E5FBF3' : 'rgba(255,255,255,0.88)', borderWidth: isToday || sel ? 2 : 1,
+                borderColor: sel ? Brand.SunDark : isToday ? '#1D1B1A' : '#E2E8F0' })}
                 accessibilityLabel={`${dn}${isToday ? ', today' : ''}`}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 6, paddingTop: 5, height: 28 }}>
                   <Txt k="labelLarge" bold color={past ? '#A99D98' : Brand.Ink}>{dn}</Txt>
@@ -105,7 +105,7 @@ export function LaneMonth({ days, colors, onDay, selected, prevLast }: { days: C
                       {/* this night: a full bar, or from the middle when the stay starts here (with a dot) */}
                       {on ? <View style={{ position: 'absolute', left: startsHere ? '50%' : -3, right: goesOn || !startsHere ? -3 : -3, top, height: laneH,
                         borderTopLeftRadius: startsHere ? 3 : 0, borderBottomLeftRadius: startsHere ? 3 : 0, backgroundColor: color(l.state), opacity: fade(l.state) }} /> : null}
-                      {startsHere ? <View style={{ position: 'absolute', left: '50%', marginLeft: endsHere ? 6 : -2, top: top - 2, width: laneH + 5, height: laneH + 4, borderRadius: 5, backgroundColor: l.state === 'closed' ? '#A99D98' : col === '#F2C94C' ? '#D8A80F' : col, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }} /> : null}
+                      {startsHere ? <View style={{ position: 'absolute', left: '50%', marginLeft: endsHere ? 6 : -2, top: top - 2, width: laneH + 5, height: laneH + 4, borderRadius: 5, backgroundColor: l.state === 'closed' ? '#A99D98' : col === '#F2C94C' ? '#D8A80F' : col, borderWidth: 1, borderColor: '#E2E8F0' }} /> : null}
                     </React.Fragment>
                   );
                 })}
@@ -177,19 +177,19 @@ export function NightMonth({ days, color, onDay, selected }: { days: NightDay[];
                     borderTopLeftRadius: selPrev ? 0 : 14, borderBottomLeftRadius: selPrev ? 0 : 14, borderTopRightRadius: selNext ? 0 : 14, borderBottomRightRadius: selNext ? 0 : 14 }} />
                 ) : null}
                 <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 4,
-                  backgroundColor: sel && !freeNow ? Brand.Sun : isToday && !sel ? '#173561' : 'transparent', borderWidth: isToday && !sel ? 2 : 0, borderColor: Brand.Blue }}>
-                  <Txt k="titleSmall" color={sel ? (freeNow ? '#fff' : '#F1DEB1') : isToday ? Brand.Blue : past ? '#BDB3AE' : Brand.Ink}>{dn}</Txt>
+                  backgroundColor: sel && !freeNow ? Brand.Sun : isToday && !sel ? '#FFFFFF' : 'transparent', borderWidth: isToday && !sel ? 2 : 0, borderColor: Brand.Blue }}>
+                  <Txt k="titleSmall" color={sel ? (freeNow ? '#fff' : '#826217') : isToday ? Brand.Blue : past ? '#BDB3AE' : Brand.Ink}>{dn}</Txt>
                 </View>
                 {on(c) ? (
                   <View style={{ alignSelf: 'stretch', height: 22, marginTop: 4, marginLeft: startHere ? 3 : 0, marginRight: endHere ? 3 : 0, justifyContent: 'center',
                     backgroundColor: bandColor(c.state, color), opacity: past ? fade * 0.55 : fade,
                     borderTopLeftRadius: startHere ? 11 : 0, borderBottomLeftRadius: startHere ? 11 : 0, borderTopRightRadius: endHere ? 11 : 0, borderBottomRightRadius: endHere ? 11 : 0 }}>
-                    {startHere ? <Txt k="labelSmall" color={c.state === 'closed' ? '#5E5450' : '#2B211D'} numberOfLines={1} style={{ paddingLeft: 7, fontSize: 10 }}>
+                    {startHere ? <Txt k="labelSmall" color={c.state === 'closed' ? '#F5EDEA' : '#F7EDE8'} numberOfLines={1} style={{ paddingLeft: 7, fontSize: 10 }}>
                       {c.state === 'closed' ? 'Closed' : c.state === 'request' ? 'Request' : shortName(c.label) || 'Booked'}
                     </Txt> : null}
                   </View>
                 ) : (
-                  <Txt k="labelSmall" color={sel ? '#FFE9A8' : past ? '#CFC6C2' : '#6EECBF'} style={{ marginTop: 6, fontSize: 10, fontWeight: '600' }} numberOfLines={1}>{past ? '' : c.price || (isToday ? 'Today' : 'Free')}</Txt>
+                  <Txt k="labelSmall" color={sel ? '#997200' : past ? '#CFC6C2' : '#6EECBF'} style={{ marginTop: 6, fontSize: 10, fontWeight: '600' }} numberOfLines={1}>{past ? '' : c.price || (isToday ? 'Today' : 'Free')}</Txt>
                 )}
               </Pressable>
             );
@@ -206,12 +206,12 @@ export function MonthMeter({ days, color }: { days: NightDay[]; color: string })
   const busy = open.filter((d) => d.state !== 'free').length;
   const pct = open.length ? Math.round((busy / open.length) * 100) : 0;
   return (
-    <View style={{ borderRadius: 18, backgroundColor: '#173561', padding: 12, marginBottom: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', padding: 12, marginBottom: 12 }}>
       <View style={[st.row, { marginBottom: 8 }]}>
         <Txt k="titleSmall" style={{ flex: 1 }}>🛏️ {busy} booked · {open.length - busy} free{days.length - open.length ? ` · ${days.length - open.length} closed` : ''}</Txt>
         <Txt k="titleSmall" color={Brand.Blue}>{pct}%</Txt>
       </View>
-      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#26334E', overflow: 'hidden' }}><View style={{ width: `${pct}%`, height: 8, borderRadius: 4, backgroundColor: color }} /></View>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E6ECF9', overflow: 'hidden' }}><View style={{ width: `${pct}%`, height: 8, borderRadius: 4, backgroundColor: color }} /></View>
     </View>
   );
 }
@@ -219,11 +219,11 @@ export function MonthMeter({ days, color }: { days: NightDay[]; color: string })
 export const NightKey = ({ color }: { color: string }) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
     {[[color, 1, 'Booked'], [color, 0.5, 'Request'], ['#CFC6C2', 1, 'Closed']].map(([c, o, l]) => (
-      <View key={l as string} style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 10, paddingVertical: 5 }]}>
+      <View key={l as string} style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}>
         <View style={{ width: 16, height: 8, borderRadius: 4, backgroundColor: c as string, opacity: o as number }} /><Txt k="labelSmall" color={Brand.InkSoft}>{l as string}</Txt>
       </View>
     ))}
-    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: 'rgba(18,140,96,0.12)', borderWidth: 1, borderColor: 'rgba(18,140,96,0.3)' }} /><Txt k="labelSmall" color="#6EECBF">Free · price a night</Txt></View>
-    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: Brand.Blue }} /><Txt k="labelSmall" color={Brand.InkSoft}>Picked</Txt></View>
+    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: 'rgba(18,140,96,0.12)', borderWidth: 1, borderColor: 'rgba(18,140,96,0.3)' }} /><Txt k="labelSmall" color="#6EECBF">Free · price a night</Txt></View>
+    <View style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 5 }]}><View style={{ width: 14, height: 10, borderRadius: 4, backgroundColor: Brand.Blue }} /><Txt k="labelSmall" color={Brand.InkSoft}>Picked</Txt></View>
   </View>
 );

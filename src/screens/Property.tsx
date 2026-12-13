@@ -8,7 +8,7 @@ import { Api, errorText } from '../core/api';
 import { AppState, useLoader } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, priceLines, str, strings, text } from '../core/json';
 import { Brand } from '../theme';
-import { Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, Photo, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st, today } from '../ui/kit';
+import { Appear, HeadButton, Press, TopBar, Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, Photo, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st, today } from '../ui/kit';
 import { CheckRow, DateRangeField, DateRangeSheet, Field, Segmented, Stepper } from '../ui/inputs';
 import { AmenityGrid, DetailSection, ExpandRow, FlipFacts, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, RefundTimeline, TimeTiles, TitleCard } from '../ui/detail';
 import { RefundTag, isRefundable } from '../ui/cards';
@@ -50,32 +50,56 @@ export default function PropertyScreen() {
     <View style={{ flex: 1 }}>
       {obj(price, 'offer') ? <ListingOfferDialog k={`${kind}-${id}`} title={text(p, 'title')} price={price} o={obj(price, 'offer')!} book={() => setSheet(true)} /> : null}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: PRICE_BAR_SPACE }}>
-        <HeroGallery urls={photos} onOpen={(u) => Nav.navigate('photo?url=' + enc(u) + '&title=' + enc(text(p, 'title')))} actions={<>
-          <RoundAction icon="arrow-back" label="Back" onPress={Nav.back} />
-          <View style={{ flex: 1 }} />
-          <RoundAction icon="share" label="Share" onPress={() => shareLink(text(p, 'title'), Api.url((kind === 'resort' ? 'resorts/' : 'stays/') + id))} />
-        </>} />
-        <View style={{ marginTop: -30 }}>
-          <TitleCard>
-            <View style={st.row}>
-              <Icon name="place" size={16} color={Brand.Teal} />
-              <Txt color={Brand.InkSoft} numberOfLines={1} style={{ flex: 1 }}> {[str(p, 'area'), str(p, 'location')].filter(Boolean).join(', ')}</Txt>
+        <TopBar extend={110} style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
+          <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+          <View style={{ flex: 1 }}>
+            <Txt k="titleMedium" bold numberOfLines={1}>{kind === 'resort' ? 'Resort details' : 'Stay details'}</Txt>
+            <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{[str(p, 'type'), str(p, 'place') || str(p, 'location')].filter(Boolean).join(' · ')}</Txt>
+          </View>
+          <HeadButton icon="share" label="Share" onPress={() => shareLink(text(p, 'title'), Api.url((kind === 'resort' ? 'resorts/' : 'stays/') + id))} />
+        </TopBar>
+        <Appear><HeroGallery inset={14} ratio={1.55} urls={photos} onOpen={(u) => Nav.navigate('photo?url=' + enc(u) + '&title=' + enc(text(p, 'title')))} /></Appear>
+        <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
+          <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
+            {bool(badges, 'verified') ? <View style={{ borderRadius: 6, backgroundColor: '#E8F7EF', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#0E8A5F">GROUND VERIFIED</Txt></View> : null}
+            {str(p, 'type') ? <View style={{ borderRadius: 6, backgroundColor: '#EEF1F6', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#4A5468">{text(p, 'type').toUpperCase()}</Txt></View> : null}
+            {bool(badges, 'favourite') ? <View style={{ borderRadius: 6, backgroundColor: '#FFF4E0', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#8A4B00">GUEST FAVOURITE</Txt></View> : null}
+          </View>
+          <Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(p, 'title')}</Txt>
+          <View style={[st.row, { marginTop: 4 }]}>
+            <Icon name="place" size={15} color={Brand.Muted} />
+            <Txt color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1 }}> {[str(p, 'area'), str(p, 'location')].filter(Boolean).join(', ')}</Txt>
+            {coords.length === 2 ? <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} hitSlop={6} accessibilityRole="link"><Txt bold color="#0B6BD6"> · View on map</Txt></Pressable> : null}
+          </View>
+          <View style={{ marginTop: 8 }}><RatingBadge rating={num(p, 'rating')} count={int(p, 'reviews')} /></View>
+          {canc && canc.refundable === false ? <View style={{ marginTop: 8, alignSelf: 'flex-start' }}><Pill text="🚫 Non-refundable" tone="bad" /></View> : null}
+          {obj(price, 'offer') ? (
+            <View style={[st.row, { marginTop: 12, borderRadius: 12, backgroundColor: '#FFF6E5', padding: 12, gap: 10 }]}>
+              <Icon name="local-offer" size={20} color="#C26A00" />
+              <View style={{ flex: 1 }}>
+                <Txt k="titleSmall" color="#8A4B00">{text(obj(price, 'offer'), 'badge')} applied automatically</Txt>
+                <Txt k="bodySmall" color="#8A4B00">Code <Txt k="bodySmall" mono color="#8A4B00">{text(obj(price, 'offer'), 'code')}</Txt>{str(obj(price, 'offer'), 'terms') ? ` · ${text(obj(price, 'offer'), 'terms').toLowerCase()}` : ''}</Txt>
+              </View>
             </View>
-            <Txt k="headlineSmall" style={{ marginTop: 4, marginBottom: 10 }}>{text(p, 'title')}</Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              <RatingBadge rating={num(p, 'rating')} count={int(p, 'reviews')} />
-              {bool(badges, 'verified') ? <Pill text="✓ Verified" tone="ok" /> : null}
-              {bool(badges, 'favourite') ? <View accessibilityLabel="Guest favourite" style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Icon name="star" size={16} color="#F1DEB1" /></View> : null}
-              <RefundTag refundable={canc ? isRefundable(canc) : true} />
-              {canc && canc.refundable === false ? <Pill text="🚫 Non-refundable" tone="bad" /> : null}
-            </View>
-            {text(p, 'booking_mode') === 'request' ? <><Gap h={8} /><Notice text="The host approves each request — you pay only after they accept." tone="warn" /></> : null}
-            {facts.length ? <><Gap h={14} /><FlipFacts items={facts.map((f) => {
-              const label = text(f, 'label'), value = text(f, 'value'), l = label.toLowerCase();
-              return { label, value, icon: /type/.test(l) ? 'home' : /bedroom/.test(l) ? 'bed' : /guest/.test(l) ? 'people' : /room/.test(l) ? 'meeting-room' : factIcon(value),
-                note: /type/.test(l) ? `A ${value.toLowerCase()} stay` : /bedroom/.test(l) ? 'Beds in each room below' : /guest/.test(l) ? `${value.replace(/^up to /i, '')} people can stay` : value };
-            })} /></> : null}
-          </TitleCard>
+          ) : null}
+          {text(p, 'booking_mode') === 'request' ? <><Gap h={8} /><Notice text="The host approves each request — you pay only after they accept." tone="warn" /></> : null}
+          {facts.length ? <><Gap h={14} /><FlipFacts items={facts.map((f) => {
+            const label = text(f, 'label'), value = text(f, 'value'), l = label.toLowerCase();
+            return { label, value, icon: /type/.test(l) ? 'home' : /bedroom/.test(l) ? 'bed' : /guest/.test(l) ? 'people' : /room/.test(l) ? 'meeting-room' : factIcon(value),
+              note: /type/.test(l) ? `A ${value.toLowerCase()} stay` : /bedroom/.test(l) ? 'Beds in each room below' : /guest/.test(l) ? `${value.replace(/^up to /i, '')} people can stay` : value };
+          })} /></> : null}
+          {/* pick dates: opens the booking sheet (dates, guests, price) */}
+          <Txt k="titleMedium" bold style={{ marginTop: 18 }}>Select dates</Txt>
+          <Press onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel="Select dates" style={[st.row, { marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: '#E2E6EC', backgroundColor: '#FFFFFF' }]}>
+            {(['CHECK-IN', 'CHECK-OUT'] as const).map((l, i) => (
+              <View key={l} style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: i ? 1 : 0, borderLeftColor: '#E2E6EC' }}>
+                <Txt k="labelSmall" color={Brand.Muted} style={{ letterSpacing: 0.4 }}>{l}</Txt>
+                <Txt k="titleSmall" bold color="#0B6BD6">Choose date</Txt>
+              </View>
+            ))}
+          </Press>
+          {str(p, 'cancellation') || str(canc, 'label') ? <Txt k="labelMedium" color="#0E8A5F" style={{ marginTop: 8 }}>✓ {str(p, 'cancellation') || str(canc, 'label')}</Txt> : null}
+          <Gap h={8} />
         </View>
         <View style={{ marginTop: 6 }}>
           {g || extraPolicy ? (
@@ -190,12 +214,12 @@ export default function PropertyScreen() {
             <Gap />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {bool(p, 'chat') ? (
-                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#26467A', borderWidth: 1, borderColor: '#3D5F8C', paddingVertical: 13 }]}>
+                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#EFF4FF', borderWidth: 1, borderColor: '#CBD5E1', paddingVertical: 13 }]}>
                   <Icon name="chat-bubble-outline" size={18} color={Brand.Sun} /><Txt k="labelLarge" color="#fff">  Chat</Txt>
                 </Pressable>
               ) : null}
               {coords.length === 2 ? (
-                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: 'rgba(180,198,222,0.26)', backgroundColor: '#173561', paddingVertical: 13 }]}>
+                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF', paddingVertical: 13 }]}>
                   <Icon name="directions" size={18} color={Brand.Ink} /><Txt k="labelLarge">  Directions</Txt>
                 </Pressable>
               ) : null}
@@ -207,9 +231,11 @@ export default function PropertyScreen() {
       <PriceBar price={money(offer ?? nightly)} unit={kind === 'resort' ? '/ room night' : '/ night'} was={offer !== null && nightly !== null && offer < nightly ? money(nightly) : null}
         note={obj(p, 'hourly_booking') ? `Also by the hour · ${money(num(obj(p, 'hourly_booking'), 'price_guest'))}/hour` : str(p, 'cancellation') || str(canc, 'label')}
         button={(
-          <Pressable onPress={() => setSheet(true)} style={[st.redShadow, { borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 26, paddingVertical: 15 }]}>
-            <Txt k="labelLarge" bold color="#fff">{text(p, 'booking_mode') === 'request' ? 'Request to book' : 'Reserve'}</Txt>
-          </Pressable>
+          <Press onPress={() => setSheet(true)} style={[st.redShadow, { borderRadius: 50, overflow: 'hidden' }]} accessibilityRole="button" accessibilityLabel="Book now">
+            <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ paddingHorizontal: 26, paddingVertical: 15 }}>
+              <Txt k="titleSmall" bold color="#fff" style={{ letterSpacing: 0.6 }}>{text(p, 'booking_mode') === 'request' ? 'REQUEST TO BOOK' : 'BOOK NOW'}</Txt>
+            </LinearGradient>
+          </Press>
         )} />
       {sheet ? <BookingSheet kind={kind} id={id} p={p} onClose={() => setSheet(false)} /> : null}
     </View>
@@ -272,7 +298,7 @@ function HourlyPart({ kind, id, p, h, onClose }: { kind: string; id: number; p: 
       {starts === null ? <Loading /> : starts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {starts.map((t) => (
-            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#173561', paddingVertical: 9 }}>
+            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#FFFFFF', paddingVertical: 9 }}>
               <Txt k="labelMedium" bold color={start === t ? '#061121' : Brand.Ink}>{hm12(t)}</Txt>
             </Pressable>
           ))}
@@ -347,9 +373,9 @@ function BookingSheet({ kind, id, p, onClose }: { kind: string; id: number; p: J
         </View>
       ) : null}
       {bool(p, 'pay_at_property') ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, backgroundColor: '#57542A', borderWidth: 1, borderColor: '#F5D36B', padding: 12, marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, backgroundColor: '#F9F8E6', borderWidth: 1, borderColor: '#F5D36B', padding: 12, marginBottom: 10 }}>
           <Txt k="titleLarge">💵</Txt>
-          <View style={{ flex: 1 }}><Txt k="titleSmall" bold color="#F1DEB1">Pay at property available</Txt><Txt k="bodySmall" color="#F1E2B1">Book now and pay the host in cash or UPI when you arrive — nothing to pay online.</Txt></View>
+          <View style={{ flex: 1 }}><Txt k="titleSmall" bold color="#826217">Pay at property available</Txt><Txt k="bodySmall" color="#826917">Book now and pay the host in cash or UPI when you arrive — nothing to pay online.</Txt></View>
         </View>
       ) : null}
       <DateRangeField checkIn={checkIn} checkOut={checkOut} booked={strings(p, 'booked_dates')} onChange={(a, b) => { setCheckIn(a); setCheckOut(b); reset(); }} />
@@ -413,7 +439,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
   const code = text(o, 'code'); const nightly = num(price, 'offer_nightly') || 0;
   return (
     <Dialog open={open} onClose={() => setOpen(false)}>
-      <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
+      <LinearGradient colors={['#BB0022', '#E12435', '#FF4D5A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
         <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
         <Txt k="labelLarge" color="#FFFFFFE6">✨ We have a special offer for you</Txt>
         <Txt k="headlineMedium" color="#fff" style={{ marginTop: 6 }}>{text(o, 'badge')}</Txt>
@@ -441,7 +467,7 @@ function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string 
     <View>
       <WebMap height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
       <Pressable onPress={() => openMaps(lat, lng, title)} accessibilityRole="button" accessibilityLabel="Open in Google Maps"
-        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 12, paddingVertical: 7 }]}>
+        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }]}>
         <Icon name="open-in-new" size={15} color={Brand.Blue} /><Txt k="labelMedium" bold color={Brand.Blue} style={{ marginLeft: 4 }}>Google Maps</Txt>
       </Pressable>
     </View>

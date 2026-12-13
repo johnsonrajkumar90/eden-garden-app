@@ -10,8 +10,8 @@ import { Brand } from '../theme';
 export const GLASS = {
   fill: 'rgba(20,40,69,0.62)',
   fillStrong: 'rgba(27,51,86,0.85)',
-  edge: 'rgba(180,198,222,0.26)',
-  text: '#13253D',
+  edge: '#E2E8F0',
+  text: '#E4EEFC',
   soft: 'rgba(29,45,64,0.85)',
 };
 
@@ -22,7 +22,7 @@ export function WaterGlass({ children, style }: { children: React.ReactNode; sty
   const { w, h } = size;
   return (
     <View onLayout={(e) => setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}
-      style={[{ borderRadius: 30, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', backgroundColor: '#E2373C', shadowColor: '#B3141B', shadowOpacity: 0.35, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 10 }, style]}>
+      style={[{ borderRadius: 30, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#E2373C', shadowColor: '#B3141B', shadowOpacity: 0.35, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 10 }, style]}>
       <LinearGradient pointerEvents="none" colors={['#FF7A59', '#F0454B', '#C81E2C']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       {/* soft light blobs, like sun through water */}
       <View pointerEvents="none" style={{ position: 'absolute', top: -60, right: -40, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(255,199,44,0.28)' }} />
@@ -85,7 +85,7 @@ export function GlassDates({ checkIn, checkOut, onChange }: { checkIn: string; c
 export function GlassGuests({ value, onChange, min = 1, max = 30 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const btn = (icon: string, on: boolean, f: () => void, a: string) => (
     <Pressable onPress={f} disabled={!on} accessibilityLabel={a} hitSlop={6}
-      style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (pressed ? '#173561' : 'rgba(15,32,56,0.92)') : 'rgba(15,32,56,0.2)' })}>
+      style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (pressed ? '#FFFFFF' : 'rgba(255,255,255,0.92)') : 'rgba(15,32,56,0.2)' })}>
       <Icon name={icon} size={18} color={on ? '#E12435' : 'rgba(255,255,255,0.6)'} />
     </Pressable>
   );
@@ -107,7 +107,7 @@ export function GlassGuests({ value, onChange, min = 1, max = 30 }: { value: num
 export function GlassChip({ label, icon, on, onPress }: { label: string; icon?: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? Brand.Sun : '#3D5F8C', backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', paddingHorizontal: 13, paddingVertical: 7 }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? Brand.Sun : '#CBD5E1', backgroundColor: on ? Brand.Sun : 'rgba(255,255,255,0.8)', paddingHorizontal: 13, paddingVertical: 7 }}>
       {icon ? <Icon name={icon} size={16} color={on ? '#061121' : Brand.InkSoft} /> : null}
       <Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{label}</Txt>
     </Pressable>

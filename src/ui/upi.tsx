@@ -58,14 +58,14 @@ export function UpiAppPicker({ link, onOpened, onFail }: { link: string; onOpene
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {tiles.map((t) => (
           <Pressable key={t.key} onPress={t.onPress} accessibilityRole="button" accessibilityLabel={'Pay with ' + t.name}
-            style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: pressed ? '#295E5D' : '#33557F', backgroundColor: pressed ? '#122C39' : '#173561', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+            style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: pressed ? '#E6FAF9' : '#E2E8F0', backgroundColor: pressed ? '#E4F4FB' : '#FFFFFF', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
             {t.icon ? <Image source={{ uri: 'data:image/png;base64,' + t.icon }} style={{ width: 40, height: 40, borderRadius: 10 }} contentFit="contain" />
               : <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.color || Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" bold color="#fff">{t.name.slice(0, 1)}</Txt></View>}
             <Txt k="labelSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{t.name}</Txt>
           </Pressable>
         ))}
         <Pressable onPress={() => open('')} accessibilityRole="button" accessibilityLabel="Pay with another UPI app"
-          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', backgroundColor: pressed ? '#26334E' : '#173561', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+          style={({ pressed }) => [{ width: 86, alignItems: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: pressed ? '#E6ECF9' : '#FFFFFF', paddingVertical: 10, paddingHorizontal: 4, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2C2C31', alignItems: 'center', justifyContent: 'center' }}><Icon name="apps" size={22} color={Brand.InkSoft} /></View>
           <Txt k="labelSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{native ? 'Choose app' : 'Other UPI app'}</Txt>
         </Pressable>

@@ -51,7 +51,7 @@ export function HolidayStrip({ h }: { h: J }) {
       {row(0)}
       {twinkle ? <Animated.View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 0.85] }) }}>{row(-w / 2)}</Animated.View>
         : still ? null : <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: 120, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-140, width + 20] }) }] }}>
-          <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(15,32,56,0.7)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+          <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(255,255,255,0.7)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
         </Animated.View>}
     </View>
   );
@@ -71,7 +71,7 @@ function Particle({ i, h, height, width }: { i: number; h: J; height: number; wi
     return () => v.stopAnimation();
   }, []);
   const drift = (i % 2 ? 1 : -1) * (12 + (i % 4) * 6);
-  const c = onLight(cols[i % Math.max(1, cols.length)] || '#173561', i);
+  const c = onLight(cols[i % Math.max(1, cols.length)] || '#FFFFFF', i);
   return (
     <Animated.View style={{ position: 'absolute', left: ((i * 61) % 100) / 100 * width, top: -16, width: size, height: effect === 'confetti' ? size / 2.2 : size,
       backgroundColor: c, opacity: effect === 'colours' ? 0.6 : 0.9,
@@ -111,7 +111,7 @@ export function HolidayLayer({ h, height }: { h: J; height: number }) {
 /** The greeting pill. */
 export function HolidayGreeting({ h }: { h: J }) {
   return (
-    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#2E2A47', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingHorizontal: 12, paddingVertical: 5 }}>
+    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#EAE8F8', borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 12, paddingVertical: 5 }}>
       <Txt k="labelMedium" bold color="#F06B7F">{text(h, 'greeting')}</Txt>
     </View>
   );

@@ -13,7 +13,7 @@ import { J, int, num, objs, str, text } from '../core/json';
 import { Picked, pickPhoto, shrinkPhoto } from '../core/files';
 import { readId } from '../core/reader';
 import { Brand } from '../theme';
-import { Appear, Card, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, prettyDate, st, today } from '../ui/kit';
+import { LightCard, Appear, Card, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, Txt, money, parseIso, prettyDate, st, today } from '../ui/kit';
 import { CheckRow, Choice, Field } from '../ui/inputs';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -44,7 +44,7 @@ export function HostToolsTab() {
                   <View key={ri} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                     {row.map((t) => (
                       <Appear key={text(t, 'key') + text(t, 'path')} index={n++} style={{ flex: 1 }}>
-                        <Press onPress={() => Nav.openSite(text(t, 'path'), text(t, 'label'))} style={{ borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center' }}>
+                        <Press onPress={() => Nav.openSite(text(t, 'path'), text(t, 'label'))} style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center' }}>
                           <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}><Icon name={toolIcon(text(t, 'key'))} size={22} color={Brand.Blue} /></View>
                           <Txt k="labelMedium" center numberOfLines={2} style={{ marginTop: 8 }}>{text(t, 'label')}</Txt>
                         </Press>
@@ -64,7 +64,7 @@ export function HostToolsTab() {
 }
 
 /* ---------- Every listing on one calendar ---------- */
-export const stateColor = (s: string) => ({ booked: Brand.Blue, request: '#FFB020', platform: '#7E57C2', closed: '#B8B1AC', some: Brand.Sun } as Record<string, string>)[s] || '#173561';
+export const stateColor = (s: string) => ({ booked: Brand.Blue, request: '#FFB020', platform: '#7E57C2', closed: '#B8B1AC', some: Brand.Sun } as Record<string, string>)[s] || '#FFFFFF';
 export const addMonths = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 export const thisMonth = () => today().slice(0, 7);
 export const leadDays = (iso: string) => { const d = parseIso(iso); return d ? (d.getDay() + 6) % 7 : 0; };   // Monday first
@@ -72,11 +72,11 @@ export const leadDays = (iso: string) => { const d = parseIso(iso); return d ? (
 export function MonthHead({ label, sub, month, onMonth }: { label: string; sub?: string; month: string; onMonth: (m: string) => void }) {
   const canBack = month > addMonths(thisMonth(), -24);   // past months too (up to two years back)
   return (
-    <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, paddingHorizontal: 6, paddingVertical: 6, marginBottom: 10 }]}>
+    <LightCard colors={['#E5EEFF', '#F1F5F9', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { borderRadius: 20, paddingHorizontal: 6, paddingVertical: 6, marginBottom: 10 }]}>
       <Pressable disabled={!canBack} onPress={() => onMonth(addMonths(month, -1))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }} accessibilityLabel="Previous month"><Icon name="chevron-left" color="#fff" /></Pressable>
-      <View style={{ flex: 1, alignItems: 'center' }}><Txt k="titleMedium" color="#fff">{label}</Txt>{sub ? <Txt k="labelSmall" color="#FFE3E1">{sub}</Txt> : null}</View>
+      <View style={{ flex: 1, alignItems: 'center' }}><Txt k="titleMedium" color="#fff">{label}</Txt>{sub ? <Txt k="labelSmall" color="#990A00">{sub}</Txt> : null}</View>
       <Pressable onPress={() => onMonth(addMonths(month, 1))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Next month"><Icon name="chevron-right" color="#fff" /></Pressable>
-    </LinearGradient>
+    </LightCard>
   );
 }
 export const WeekHead = () => <View style={{ flexDirection: 'row', marginBottom: 4 }}>{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => <Txt key={d} k="labelMedium" semi color={i >= 5 ? Brand.Blue : Brand.Muted} center style={{ flex: 1 }}>{d}</Txt>)}</View>;
@@ -110,7 +110,7 @@ export function AllListingsCalendar({ d, month, onMonth, onListing }: { d: J; mo
                 <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: laneColor(Math.max(0, li)) }} />
                 <View style={{ flex: 1, paddingLeft: 10 }}>
                   <Txt numberOfLines={1}>{text(x, 'title')}</Txt>
-                  <Txt k="labelSmall" color={text(x, 'state') === 'free' ? '#B7EBD1' : Brand.Muted} numberOfLines={1}>{str(x, 'label') || ({ free: 'Free', closed: 'Closed', booked: 'Booked', request: 'Request', platform: 'Other platform' } as Record<string, string>)[text(x, 'state')] || text(x, 'state')}</Txt>
+                  <Txt k="labelSmall" color={text(x, 'state') === 'free' ? '#21784D' : Brand.Muted} numberOfLines={1}>{str(x, 'label') || ({ free: 'Free', closed: 'Closed', booked: 'Booked', request: 'Request', platform: 'Other platform' } as Record<string, string>)[text(x, 'state')] || text(x, 'state')}</Txt>
                 </View>
                 <Icon name="chevron-right" color={Brand.Muted} />
               </Pressable>

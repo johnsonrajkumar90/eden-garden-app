@@ -12,7 +12,7 @@ import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF } from '../ui/kit';
+import { OffBar, Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
@@ -56,7 +56,7 @@ export default function ServiceScreen() {
         <View>
           <HeroGallery urls={photos} actions={actions} ratio={photos.length === 1 ? 1.3 : 1.08} onOpen={(u) => setViewer(Math.max(0, photos.indexOf(u)))} />
           {photos.length > 1 ? (
-            <Pressable onPress={() => setViewer(0)} style={[st.row, { position: 'absolute', right: 12, bottom: 12, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.95)', paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel={`See all ${photos.length} photos`}>
+            <Pressable onPress={() => setViewer(0)} style={[st.row, { position: 'absolute', right: 12, bottom: 12, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel={`See all ${photos.length} photos`}>
               <Icon name="photo-library" size={15} color={Brand.Ink} /><Txt k="labelMedium" bold style={{ marginLeft: 4 }}>{photos.length} photos</Txt>
             </Pressable>
           ) : null}
@@ -69,7 +69,7 @@ export default function ServiceScreen() {
       )}
       <PhotoViewer urls={photos} index={viewer} onClose={() => setViewer(null)} />
       {/* the details on a glass sheet that overlaps the photo */}
-      <View style={{ marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#173561', borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 16, paddingTop: 20 }}>
+      <View style={{ marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E2E8F0', padding: 16, paddingTop: 20 }}>
         <Appear><View style={[st.row, { gap: 8 }]}>
           <View style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#fff">{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt></View>
           {num(s, 'rating') !== null ? <Stars rating={num(s, 'rating')} /> : null}
@@ -95,11 +95,11 @@ export default function ServiceScreen() {
         {str(s, 'order_url') ? (
           <Appear index={4} style={{ marginTop: 14 }}>
             <Press onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} accessibilityRole="link" accessibilityLabel="Order online"
-              style={[st.row, { borderRadius: 22, backgroundColor: '#0B7A44', paddingVertical: 14, paddingHorizontal: 16, overflow: 'hidden' }]}>
+              style={[st.row, { borderRadius: 22, backgroundColor: '#E0FFF0', paddingVertical: 14, paddingHorizontal: 16, overflow: 'hidden' }]}>
               <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,32,56,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Txt k="titleMedium" bold color="#fff">Order online</Txt>
-                <Txt k="labelSmall" color="#D7F5E4">Opens their ordering page</Txt>
+                <Txt k="labelSmall" color="#1F7A46">Opens their ordering page</Txt>
               </View>
               <Icon name="open-in-new" size={20} color="#fff" />
             </Press>
@@ -115,7 +115,7 @@ export default function ServiceScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
             {facts.map(([icon, label, v], i) => (
               <Appear key={label} index={i} style={{ flexBasis: '47%', flexGrow: 1 }}>
-                <View style={{ borderRadius: 18, backgroundColor: '#2D2F47', padding: 12, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }}>
+                <View style={{ borderRadius: 18, backgroundColor: '#E8E9F7', padding: 12, borderWidth: 1, borderColor: '#E2E8F0' }}>
                   <View style={st.row}><Icon name={icon} size={16} color={Brand.Coral} /><Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 4 }}>{label}</Txt></View>
                   <Txt k="bodyMedium" semi style={{ marginTop: 2 }}>{v}</Txt>
                 </View>
@@ -135,10 +135,10 @@ export default function ServiceScreen() {
           <>
             <Gap h={18} /><Txt k="titleMedium">Price list</Txt>
             {prices.map((g, gi) => (
-              <Appear key={gi} index={gi} style={{ marginTop: 10, borderRadius: 20, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#173561', overflow: 'hidden' }}>
-                {str(g, 'category') ? <View style={{ backgroundColor: '#2D2F47', paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={Brand.Blue}>{str(g, 'category')}</Txt></View> : null}
+              <Appear key={gi} index={gi} style={{ marginTop: 10, borderRadius: 20, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+                {str(g, 'category') ? <View style={{ backgroundColor: '#E8E9F7', paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={Brand.Blue}>{str(g, 'category')}</Txt></View> : null}
                 {objs(g, 'items').map((it, i) => (
-                  <View key={i} style={[st.row, { paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F' }]}>
+                  <View key={i} style={[st.row, { paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: '#E2E8F0' }]}>
                     <Txt style={{ flex: 1 }}>{text(it, 'name')}</Txt>
                     <Txt semi>{num(it, 'price') !== null && (num(it, 'price') || 0) > 0 ? money(num(it, 'price')) + (str(it, 'unit') ? ' ' + str(it, 'unit') : '') : 'Ask'}</Txt>
                   </View>
@@ -182,7 +182,7 @@ function PhotoViewer({ urls, index, onClose }: { urls: string[]; index: number |
   if (index === null) return null;
   return (
     <Modal visible animationType="fade" transparent={false} onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: '#0B0B0D' }}>
+      <View style={{ flex: 1, backgroundColor: '#EAEAF5' }}>
         <FlatList {...LIST_PERF} data={urls} horizontal pagingEnabled initialScrollIndex={index} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
           keyExtractor={(u, i) => u + i} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => <View style={{ width, height, justifyContent: 'center' }}><Image source={{ uri: item }} style={{ width, height: height * 0.8 }} contentFit="contain" /></View>} />
@@ -198,7 +198,7 @@ function PhotoViewer({ urls, index, onClose }: { urls: string[]; index: number |
 /** A small service card (photo, name, place, from-price) that opens the service in the app. */
 export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: number; width?: number }) {
   return (
-    <Press card index={index} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ width, borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+    <Press card index={index} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ width, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
       <View style={{ height: 120, backgroundColor: Brand.Sky }}>
         {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={34} color={Brand.Coral} /></View>}
         {str(s, 'order_url') ? <View style={{ position: 'absolute', left: 8, bottom: 8 }}><OrderBadge solid /></View> : null}
@@ -219,13 +219,13 @@ function ContactCard({ c, title }: { c: Record<string, string>; title: string })
     </Press></View>
   );
   return (
-    <View style={{ borderRadius: 24, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 14 }}>
+    <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 14 }}>
       <Txt k="titleSmall">Contact {title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
         {c.phone ? btn('call', 'Call', () => Linking.openURL('tel:' + c.phone.replace(/[^\d+]/g, '')).catch(() => {}), Brand.Blue) : null}
         {c.whatsapp ? btn('chat', 'WhatsApp', () => Linking.openURL(waLink(c.whatsapp) + '?text=' + encodeURIComponent(`Hi, I found ${title} on TripArro.`)).catch(() => {}), '#1FA855') : null}
         {c.email ? btn('mail', 'Email', () => Linking.openURL('mailto:' + c.email + '?subject=' + encodeURIComponent(title + ' — from TripArro')).catch(() => {}), '#5B6774') : null}
-        {c.website ? btn('language', 'Website', () => Linking.openURL(/^https?:\/\//.test(c.website) ? c.website : 'https://' + c.website).catch(() => {}), '#7A0C18') : null}
+        {c.website ? btn('language', 'Website', () => Linking.openURL(/^https?:\/\//.test(c.website) ? c.website : 'https://' + c.website).catch(() => {}), '#FFE0E4') : null}
       </View>
     </View>
   );
@@ -238,12 +238,12 @@ export function AddToTripButton({ serviceId, title, compact }: { serviceId: numb
     <>
       {compact ? (
         <Pressable onPress={() => setOpen(true)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Add ${title} to a group trip`}
-          style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 19, backgroundColor: pressed ? '#58282B' : '#2E2A47', alignItems: 'center', justifyContent: 'center', marginLeft: 6 })}>
+          style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 19, backgroundColor: pressed ? '#F9E6E7' : '#EAE8F8', alignItems: 'center', justifyContent: 'center', marginLeft: 6 })}>
           <Icon name="group-add" size={20} color={Brand.Blue} />
         </Pressable>
       ) : (
         <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Add ${title} to a group trip`}
-          style={({ pressed }) => [st.row, { alignSelf: 'flex-start', marginTop: 12, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: pressed ? '#58282B' : '#2E2A47', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }]}>
+          style={({ pressed }) => [st.row, { alignSelf: 'flex-start', marginTop: 12, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: pressed ? '#F9E6E7' : '#EAE8F8', borderWidth: 1, borderColor: '#E2E8F0' }]}>
           <Icon name="group-add" size={18} color={Brand.Blue} /><Txt k="labelLarge" bold color={Brand.Blue} style={{ marginLeft: 6 }}>Add to a group trip</Txt>
         </Pressable>
       )}
@@ -286,15 +286,15 @@ function AddToTripDialog({ serviceId, title, onClose }: { serviceId: number; tit
           return (
             <View key={gid}>
               <Pressable onPress={() => (!st8 || (st8 !== 'adding' && !done) ? add(gid) : undefined)} disabled={st8 === 'adding' || done} accessibilityRole="button" accessibilityState={{ selected: done }}
-                style={({ pressed }) => [st.row, { marginVertical: 4, borderRadius: 18, borderWidth: 1.5, borderColor: done ? '#295E5D' : '#33557F', backgroundColor: done ? '#122B38' : pressed ? '#2D2D47' : '#173561', padding: 10 }]}>
-                <View style={{ width: 46, height: 46, borderRadius: 14, overflow: 'hidden', backgroundColor: '#2E2A47', alignItems: 'center', justifyContent: 'center' }}>
+                style={({ pressed }) => [st.row, { marginVertical: 4, borderRadius: 18, borderWidth: 1.5, borderColor: done ? '#E6FAF9' : '#E2E8F0', backgroundColor: done ? '#E4F3FB' : pressed ? '#E8E8F7' : '#FFFFFF', padding: 10 }]}>
+                <View style={{ width: 46, height: 46, borderRadius: 14, overflow: 'hidden', backgroundColor: '#EAE8F8', alignItems: 'center', justifyContent: 'center' }}>
                   {str(g, 'cover') ? <Image source={{ uri: str(g, 'cover')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="groups" color={Brand.Blue} />}
                 </View>
                 <View style={{ flex: 1, paddingHorizontal: 10 }}>
                   <Txt k="titleSmall" numberOfLines={1}>{text(g, 'title')}</Txt>
                   <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[text(g, 'destination'), text(g, 'dates'), int(g, 'members') ? `${int(g, 'members')} people` : ''].filter(Boolean).join(' · ')}</Txt>
                 </View>
-                <View style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: done ? '#0E9F6E' : Brand.Blue }]}>
+                <View style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: done ? '#E0FFF5' : Brand.Blue }]}>
                   <Icon name={done ? 'check' : 'add'} size={15} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ marginLeft: 3 }}>{done ? 'Added' : st8 === 'adding' ? '…' : 'Add'}</Txt>
                 </View>
               </Pressable>
@@ -323,9 +323,9 @@ function EnquiryCard({ id, provider }: { id: number; provider: string | null }) 
   const quick = ['Is it available on my dates?', 'What is the price?', 'Pickup needed', 'For a group'];
   const addQuick = (q: string) => setMsg((m) => (m.includes(q) ? m : (m.trim() ? m.trim() + (/[.?!]$/.test(m.trim()) ? ' ' : '. ') : '') + q).slice(0, 1000));
   return (
-    <View style={{ borderRadius: 26, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 16, shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 }}>
+    <View style={{ borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 16, shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 }}>
       <View style={st.row}>
-        <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: '#2E2A47', alignItems: 'center', justifyContent: 'center' }}><Icon name="phone-callback" color={Brand.Blue} /></View>
+        <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: '#EAE8F8', alignItems: 'center', justifyContent: 'center' }}><Icon name="phone-callback" color={Brand.Blue} /></View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Txt k="titleMedium">Ask {provider || 'the provider'}</Txt>
           <Txt k="bodySmall" color={Brand.InkSoft}>They call you back, usually within a few hours.</Txt>
@@ -342,7 +342,7 @@ function EnquiryCard({ id, provider }: { id: number; provider: string | null }) 
               const on = msg.includes(q);
               return (
                 <Pressable key={q} onPress={() => addQuick(q)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                  style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: on ? '#2E2A47' : pressed ? '#26334E' : '#1D2433', borderWidth: 1, borderColor: on ? '#5D333B' : '#33557F' }]}>
+                  style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: on ? '#EAE8F8' : pressed ? '#E6ECF9' : '#E7EDF8', borderWidth: 1, borderColor: on ? '#F8E7EA' : '#E2E8F0' }]}>
                   <Icon name={on ? 'check' : 'add'} size={14} color={on ? Brand.Blue : Brand.InkSoft} /><Txt k="labelMedium" color={on ? Brand.Blue : Brand.InkSoft} style={{ marginLeft: 3 }}>{q}</Txt>
                 </Pressable>
               );
@@ -422,7 +422,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   const list = Array.from(new Set([...allCats, ...Object.keys(counts)]));
   const pill = (icon: string, label: string, value: string, on: boolean, onPress: () => void) => (
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}
-      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? 'rgba(251,188,14,0.14)' : '#173561', borderWidth: 1, borderColor: on ? 'rgba(251,188,14,0.55)' : 'rgba(180,198,222,0.26)' }]}>
+      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? 'rgba(251,188,14,0.14)' : '#FFFFFF', borderWidth: 1, borderColor: on ? 'rgba(251,188,14,0.55)' : '#E2E8F0' }]}>
       <Icon name={icon} size={18} color={on ? Brand.Sun : Brand.InkSoft} />
       <View style={{ flex: 1, marginLeft: 7 }}>
         <Txt k="labelSmall" color={Brand.Muted}>{label}</Txt>
@@ -433,7 +433,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   );
   const row = (icon: string, title: string, sub: string | null, on: boolean, onPress: () => void, right?: string) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
-      style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? Brand.Sun : pressed ? '#26467A' : '#1E406E', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(148,163,184,0.14)' }]}>
+      style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? Brand.Sun : pressed ? '#EFF4FF' : '#F1F5F9', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(148,163,184,0.14)' }]}>
       <Icon name={icon} size={19} color={on ? '#061121' : Brand.InkSoft} />
       <View style={{ flex: 1, marginLeft: 10 }}>
         <Txt k="titleSmall" color={on ? '#061121' : Brand.Ink}>{title}</Txt>
@@ -448,13 +448,13 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
       <View style={st.row}>
         <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
         <View style={{ marginLeft: 10, flex: 1 }}>
-          <Txt k="headlineSmall" color="#fff">Services</Txt>
+          <Txt k="headlineSmall" color={Brand.Ink}>Services</Txt>
           <Txt k="labelMedium" color={Brand.Sun}>Cabs, guides, restaurants, chefs, photographers…</Txt>
         </View>
       </View>
       {/* the floating search capsule */}
-      <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingLeft: 14, paddingRight: 5, paddingVertical: 5,
-        shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }]}>
+      <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingLeft: 14, paddingRight: 5, paddingVertical: 5,
+        shadowColor: '#94A3B8', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }]}>
         <Icon name="search" size={20} color={Brand.Blue} />
         <TextInput value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" placeholder="Search cab, guide, chef…" placeholderTextColor={Brand.Muted}
           style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink, paddingVertical: 8 }} accessibilityLabel="What do you need" />
@@ -464,10 +464,10 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
         </Press>
       </View>
       {/* the two dropdowns */}
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+      <OffBar><View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
         {pill('category', 'Category', cat || 'All categories', !!cat, () => setOpen('cat'))}
         {pill(place === 'Near me' ? 'my-location' : 'location-on', 'Location', locating ? 'Finding you…' : place || 'Everywhere', !!place, () => setOpen('place'))}
-      </View>
+      </View></OffBar>
       <Sheet open={open === 'cat'} onClose={() => setOpen('')} title="Category">
         {row('apps', 'All categories', null, !cat, () => { setCat(''); setOpen(''); }, counts[''] !== undefined ? String(int(cats[0], 'count')) : undefined)}
         {list.map((c) => row('label', c, null, cat === c, () => { setCat(c); setOpen(''); }, counts[c] ? String(counts[c]) : undefined))}
@@ -475,7 +475,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
       <Sheet open={open === 'place'} onClose={() => setOpen('')} title="Location">
         {row('my-location', 'Near me', 'Services within 40 km of you', place === 'Near me', () => { setOpen(''); nearMe(); })}
         {row('public', 'Everywhere', 'All towns', !place, () => { onPlace(''); setOpen(''); })}
-        <View style={[st.row, { borderRadius: 16, backgroundColor: '#1E406E', borderWidth: 1, borderColor: 'rgba(148,163,184,0.14)', paddingLeft: 12, paddingRight: 5, marginVertical: 6 }]}>
+        <View style={[st.row, { borderRadius: 16, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: 'rgba(148,163,184,0.14)', paddingLeft: 12, paddingRight: 5, marginVertical: 6 }]}>
           <Icon name="edit-location-alt" size={19} color={Brand.InkSoft} />
           <TextInput value={town} onChangeText={setTown} placeholder="Type a town or area" placeholderTextColor={Brand.Muted} returnKeyType="done"
             onSubmitEditing={() => { if (town.trim()) { onPlace(town.trim()); setOpen(''); } }} style={{ flex: 1, marginLeft: 8, fontSize: 15, color: Brand.Ink, paddingVertical: 11 }} />
@@ -493,12 +493,12 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
   const phone = str(s, 'phone'); const wa = str(s, 'whatsapp');
   const [trip, setTrip] = useState(false);
   return (
-    <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ borderRadius: 24, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', marginBottom: 12, overflow: 'hidden' }}>
+    <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 12, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', padding: 10 }}>
         <View style={{ width: 96, height: 96, borderRadius: 18, overflow: 'hidden', backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
           {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <Icon name="room-service" size={34} color={Brand.Coral} />}
           {bool(s, 'featured') ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 1 }}><Txt k="labelSmall" bold color={Brand.SunInk}>Top</Txt></View> : null}
-          {str(s, 'order_url') ? <View style={{ position: 'absolute', right: 6, bottom: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: '#0B7A44', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(180,198,222,0.26)' }}><Icon name="delivery-dining" size={16} color="#fff" /></View> : null}
+          {str(s, 'order_url') ? <View style={{ position: 'absolute', right: 6, bottom: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: '#E0FFF0', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#E2E8F0' }}><Icon name="delivery-dining" size={16} color="#fff" /></View> : null}
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={st.row}>
@@ -507,8 +507,8 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           </View>
           <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
           {num(s, 'km') !== null ? (
-            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#184155', paddingHorizontal: 8, paddingVertical: 2 }]}>
-              <Icon name="near-me" size={12} color="#B7EBD2" /><Txt k="labelSmall" bold color="#B7EBD2" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
+            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#E3F4FC', paddingHorizontal: 8, paddingVertical: 2 }]}>
+              <Icon name="near-me" size={12} color="#21784E" /><Txt k="labelSmall" bold color="#21784E" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
             </View>
           ) : null}
           <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>
@@ -516,8 +516,8 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           {str(s, 'order_url') ? <View style={{ marginTop: 4, alignSelf: 'flex-start' }}><OrderBadge /></View> : null}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#33557F' }}>
-        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#0B7A44" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#E2E8F0' }}>
+        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#E0FFF0" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
         {phone ? <Quick icon="call" label="Call" onPress={() => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})} /> : null}
         {wa ? <Quick icon="chat" label="WhatsApp" color="#1FA855" onPress={() => Linking.openURL(waLink(wa)).catch(() => {})} /> : null}
         {str(s, 'directions') ? <Quick icon="directions" label="Directions" onPress={() => Linking.openURL(str(s, 'directions')!).catch(() => {})} /> : null}
@@ -532,8 +532,8 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
 /** "Order online" mark: the business takes orders online (Swiggy, Zomato, its own ordering page). */
 export function OrderBadge({ solid }: { solid?: boolean }) {
   return (
-    <View style={[st.row, { borderRadius: 50, backgroundColor: solid ? '#0B7A44' : '#174355', borderWidth: solid ? 0 : 1, borderColor: '#295E57', paddingHorizontal: 8, paddingVertical: 3 }]} accessibilityLabel="Order online available">
-      <Icon name="delivery-dining" size={14} color={solid ? '#fff' : '#B6ECD2'} /><Txt k="labelSmall" bold color={solid ? '#fff' : '#B6ECD2'} style={{ marginLeft: 3 }}>Order online</Txt>
+    <View style={[st.row, { borderRadius: 50, backgroundColor: solid ? '#E0FFF0' : '#E3F5FC', borderWidth: solid ? 0 : 1, borderColor: '#E6FAF7', paddingHorizontal: 8, paddingVertical: 3 }]} accessibilityLabel="Order online available">
+      <Icon name="delivery-dining" size={14} color={solid ? '#fff' : '#20794E'} /><Txt k="labelSmall" bold color={solid ? '#fff' : '#20794E'} style={{ marginLeft: 3 }}>Order online</Txt>
     </View>
   );
 }

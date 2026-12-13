@@ -3,8 +3,9 @@
  * Today · Bookings (requests to approve, check-in / check-out) · Calendar (close dates, prices) ·
  * Listings (price, live / paused) · Money · Messages with guests. TripArro Agents see their portal.
  */
-import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
 import { MoneyInsights } from './HostMoney';
@@ -13,7 +14,7 @@ import { ForceHostCard } from './ForceSearch';
 import { useAppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
-import { Appear, Card, HeadButton, ColorHeader, EmptyBox, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Photo, Pill, Press, PrimaryButton, SectionTitle, Txt, addDays, money, parseIso, plural, shortDate, st, today, TopBar, GlassSheen } from '../ui/kit';
+import { LightCard, Appear, Card, HeadButton, ColorHeader, EmptyBox, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Photo, Pill, Press, PrimaryButton, SectionTitle, Txt, addDays, money, parseIso, plural, shortDate, st, today, TopBar, GlassSheen } from '../ui/kit';
 import { fxShort } from '../core/fx';
 import { Field, Stepper } from '../ui/inputs';
 import { Dialog, Sheet, dial } from '../ui/sheets';
@@ -46,8 +47,8 @@ import { DOCK_SPACE } from '../ui/dock';
 
 /** Soft colours for the dashboard's tiles (one per idea, the same everywhere). */
 export const PASTEL = {
-  peach: ['#46304A', '#FFB088'], mint: ['#164A45', '#4ADE9F'], lavender: ['#2E3470', '#B9A6FF'], sky: ['#1B4580', '#7CB8FF'],
-  butter: ['#4F4220', '#FFD15C'], rose: ['#4D2445', '#FF8FA3'],
+  peach: ['#FFF4E0', '#C26A00'], mint: ['#E8F7EF', '#0E8A5F'], lavender: ['#F1ECFF', '#6D4AD6'], sky: ['#EAF3FF', '#0B6BD6'],
+  butter: ['#FFF4E0', '#C26A00'], rose: ['#FFEDEE', '#E12435'],
 } as const;
 /** The dashboard uses icons, not emoji, so it reads the same on every phone. */
 const EMO_ICON: Record<string, string> = {
@@ -62,7 +63,7 @@ function greet() { const h = new Date().getHours(); return h < 12 ? 'Good mornin
 function StatTile({ emoji, value, label, tone }: { emoji: string; value: string; label: string; tone: Tone }) {
   const [bg, fg] = PASTEL[tone];
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: bg, paddingHorizontal: 12, paddingVertical: 11, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)' }}>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: bg, paddingHorizontal: 12, paddingVertical: 11, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0' }}>
       <LiquidLayer waves={[{ color: fg + '14', h: 0.5, amp: 5, ms: 8000, reverse: true }, { color: fg + '1F', h: 0.32, amp: 5, ms: 5600 }]} />
       <Txt style={{ fontSize: 18 }}>{emoji}</Txt>
       <Txt k="titleLarge" color={fg} numberOfLines={1} style={{ marginTop: 2 }}>{value}</Txt>
@@ -87,53 +88,38 @@ function HostDashboard({ role }: { role: string }) {
   const title = pets ? 'Pet hosting' : role === 'resort' ? 'My resort' : role === 'admin' ? 'Admin dashboard' : 'My hosting';
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+      <TopBar extend={62} style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
         <View style={st.row}>
-          <Pressable onPress={Nav.back} accessibilityLabel="Back" hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Card, borderWidth: 1, borderColor: Brand.Line, alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-back" size={20} color="#fff" /></Pressable>
+          <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
           <View style={{ flex: 1, paddingHorizontal: 12 }}>
             <Txt k="labelMedium" color={Brand.Muted}>{greet()}{name ? `, ${name}` : ''}</Txt>
-            <Txt k="headlineSmall" color="#fff" numberOfLines={1}>{title}</Txt>
+            <Txt k="headlineSmall" numberOfLines={1}>{title}</Txt>
           </View>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt k="titleMedium" bold color="#fff">{(name || '?').slice(0, 1).toUpperCase()}</Txt>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}>
+            <Txt k="titleMedium" bold color="#3A2600">{(name || '?').slice(0, 1).toUpperCase()}</Txt>
           </View>
         </View>
-        {/* this month, at a glance: four tiles — label, big number, what it means */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 14, marginHorizontal: -5 }}>
-          {([
-            [`Earned · ${text(m, 'label', 'this month').split(' ')[0].slice(0, 3)}`, money(num(m, 'earnings') || 0), `${plural(int(m, 'bookings'), 'booking')} this month`, Brand.TealDark],
-            [pets ? 'Pets staying' : 'Staying now', String(int(h, 'staying')), pets ? 'in your care today' : 'guests in today', Brand.InkSoft],
-            ['Today', String(objs(h, 'today').length), pets ? 'drop-offs & pick-ups' : 'check-ins & check-outs', '#7CB8FF'],
-            ['Waiting for you', String(objs(h, 'requests').length), objs(h, 'requests').length ? 'requests to answer' : 'nothing to approve', objs(h, 'requests').length ? Brand.Sun : Brand.InkSoft],
-          ] as [string, string, string, string][]).map(([l, v, sub, c]) => (
-            <View key={l} style={{ width: '50%', padding: 5 }}>
-              <View style={{ borderRadius: 16, backgroundColor: Brand.Card, borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 14, paddingVertical: 12 }}>
-                <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>{l}</Txt>
-                <Txt k="headlineSmall" color="#fff" numberOfLines={1} style={{ marginTop: 4 }}>{v}</Txt>
-                <Txt k="bodySmall" color={c} numberOfLines={1}>{sub}</Txt>
-              </View>
+      </TopBar>
+      {/* today at a glance — the month's money is on the Money tab */}
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14, marginTop: 4 }}>
+        {([
+          ['Today', String(objs(h, 'today').length), pets ? 'drop-offs & pick-ups' : 'check-ins & outs', '#0B6BD6'],
+          [pets ? 'Pets staying' : 'Staying now', String(int(h, 'staying')), pets ? 'in your care' : 'guests in', Brand.Muted],
+          ['Waiting', String(objs(h, 'requests').length), objs(h, 'requests').length ? 'to approve' : 'nothing to approve', objs(h, 'requests').length ? '#C26A00' : Brand.Muted],
+        ] as [string, string, string, string][]).map(([l, v, sub, c], i) => (
+          <Appear key={l} index={i} style={{ flex: 1 }}>
+            <View style={[st.card8, { paddingHorizontal: 12, paddingVertical: 11 }]}>
+              <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>{l}</Txt>
+              <Txt k="headlineSmall" numberOfLines={1} style={{ marginTop: 2, fontSize: 24 }}>{v}</Txt>
+              <Txt k="labelSmall" color={c} numberOfLines={1}>{sub}</Txt>
             </View>
-          ))}
-        </View>
+          </Appear>
+        ))}
       </View>
+      <Gap h={10} />
       {role === 'host' ? <KycBanner /> : null}
-      {/* the sections: readable pills — icon and name — the open one in amber */}
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
-          {tabs.map(([k, label, icon]) => {
-            const on = tab === k;
-            const badge = k === 'bookings' ? objs(h, 'requests').length : k === 'chats' ? int(h, 'unread_chats') : 0;
-            return (
-              <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
-                style={{ flexDirection: 'row', alignItems: 'center', height: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: on ? Brand.Sun : Brand.Card, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line }}>
-                <Icon name={icon} size={18} color={on ? '#061121' : Brand.InkSoft} />
-                <Txt k="labelLarge" bold={on} color={on ? '#061121' : Brand.Ink} style={{ marginLeft: 6 }}>{label}</Txt>
-                {badge > 0 ? <View style={{ marginLeft: 6, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: on ? '#061121' : Brand.Blue, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Txt k="labelSmall" bold color="#fff" style={{ fontSize: 11, lineHeight: 13 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {/* the sections: underlined tabs; a red line glides to the open one */}
+      <SectionTabs tabs={tabs.map(([k, l]) => [k, l, k === 'bookings' ? objs(h, 'requests').length : k === 'chats' ? int(h, 'unread_chats') : 0])} value={tab} onChange={setTab} />
       <View style={{ flex: 1 }}>
         {tab === 'today' ? <TodayTab home={home} pets={pets} changed={changed} go={setTab} />
           : tab === 'bookings' ? <BookingsTab pets={pets} changed={changed} />
@@ -144,6 +130,63 @@ function HostDashboard({ role }: { role: string }) {
           : <HostToolsTab />}
       </View>
     </View>
+  );
+}
+
+/** Underlined section tabs; the red line glides to the open tab (spring), counts as small red badges. */
+function SectionTabs({ tabs, value, onChange }: { tabs: [string, string, number][]; value: string; onChange: (k: string) => void }) {
+  const [lay, setLay] = useState<Record<string, { x: number; w: number }>>({});
+  const x = useRef(new Animated.Value(0)).current; const w = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const L = lay[value]; if (!L) return;
+    Animated.parallel([Animated.spring(x, { toValue: L.x, useNativeDriver: false, speed: 18, bounciness: 5 }), Animated.spring(w, { toValue: L.w, useNativeDriver: false, speed: 18, bounciness: 5 })]).start();
+  }, [value, lay, x, w]);
+  return (
+    <View style={{ borderBottomWidth: 1, borderBottomColor: '#EEF0F4' }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 22 }}>
+        {tabs.map(([k, label, badge]) => {
+          const on = value === k;
+          return (
+            <Pressable key={k} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); onChange(k); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
+              onLayout={(e) => { const { x: lx, width } = e.nativeEvent.layout; setLay((o) => (o[k]?.x === lx && o[k]?.w === width ? o : { ...o, [k]: { x: lx, w: width } })); }}
+              style={[st.row, { paddingVertical: 12 }]}>
+              <Txt k="titleSmall" bold={on} color={on ? Brand.Blue : Brand.Muted}>{label}</Txt>
+              {badge > 0 ? <View style={{ marginLeft: 5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt k="labelSmall" bold color="#fff" style={{ fontSize: 10, lineHeight: 12 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
+            </Pressable>
+          );
+        })}
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: x, width: w, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: Brand.Blue }} />
+      </ScrollView>
+    </View>
+  );
+}
+
+/** "This month" at the top of Money: what you earned, from how many bookings, and who is staying now. */
+export function ThisMonthCard() {
+  const l = useLoader(() => Api.get('hostapp/home'));
+  const h = l.data; const m = obj(h, 'month');
+  if (!h || !m) return null;
+  const live = objs(h, 'listings').filter((x) => bool(x, 'active') || bool(x, 'is_active') || bool(x, 'live')).length || objs(h, 'listings').length;
+  return (
+    <Appear style={{ marginBottom: 12 }}>
+      <View style={[st.card8, { padding: 16 }]}>
+        <View style={st.row}>
+          <Txt k="titleMedium" bold style={{ flex: 1 }}>This month</Txt>
+          <View style={{ borderRadius: 20, borderWidth: 1, borderColor: '#DCE1E8', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium">{text(m, 'label')}</Txt></View>
+        </View>
+        <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 10, letterSpacing: 0.6 }}>YOU EARNED</Txt>
+        <Txt k="displaySmall" style={{ fontSize: 30, lineHeight: 36 }}>{money(num(m, 'earnings') || 0)}</Txt>
+        <Txt k="labelMedium" color="#0E8A5F">{plural(int(m, 'bookings'), 'booking')} this month</Txt>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          {([['BOOKINGS', String(int(m, 'bookings')), '#EAF3FF', '#0B6BD6'], ['STAYING NOW', String(int(h, 'staying')), '#E8F7EF', '#0E8A5F'], ['LISTINGS', String(live), '#FFF4E0', '#C26A00']] as [string, string, string, string][]).map(([lb, v, bg, c]) => (
+            <View key={lb} style={{ flex: 1, borderRadius: 10, backgroundColor: bg, paddingHorizontal: 10, paddingVertical: 8 }}>
+              <Txt k="labelSmall" bold color={c} style={{ letterSpacing: 0.4 }}>{lb}</Txt>
+              <Txt k="titleMedium" bold>{v}</Txt>
+            </View>
+          ))}
+        </View>
+      </View>
+    </Appear>
   );
 }
 
@@ -160,7 +203,7 @@ function Head({ emoji, text: t, sub, tone = 'butter' }: { emoji: string; text: s
 /** Nothing to show — said kindly. */
 function Quiet({ emoji, text: t }: { emoji: string; text: string }) {
   return (
-    <View style={[st.row, { borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', borderStyle: 'dashed', padding: 14, marginBottom: 6 }]}>
+    <View style={[st.row, { borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', borderStyle: 'dashed', padding: 14, marginBottom: 6 }]}>
       <Icon name={iconFor(emoji)} size={22} color={Brand.Muted} /><Txt k="bodyMedium" color={Brand.InkSoft} style={{ flex: 1, paddingLeft: 12 }}>{t}</Txt>
     </View>
   );
@@ -191,7 +234,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 10, paddingBottom: DOCK_SPACE }}>
       {/* quick things a host does every day */}
-      <View style={{ flexDirection: 'row', marginBottom: 14, borderRadius: 24, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingVertical: 12, paddingHorizontal: 4, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', marginBottom: 14, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingVertical: 12, paddingHorizontal: 4, overflow: 'hidden' }}>
         <GlassSheen />
         {!pets && ['host', 'admin'].includes(role) ? <QuickAction emoji="🙋" label="Book a guest" tone="rose" onPress={() => Nav.navigate('bookguest')} /> : null}
         {!pets ? <QuickAction emoji="📅" label="Close dates" tone="mint" onPress={() => go('calendar')} /> : null}
@@ -215,7 +258,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
       {list(up)}
       {!pets && role === 'host' ? <><Gap h={8} /><Head emoji="📡" text="Force search" sub="Guests who need a stay tonight" tone="rose" /><ForceHostCard /></> : null}
       {/* every other page of the dashboard (was the "More" tab) */}
-      <Press onPress={() => go('more')} style={[st.row, { marginTop: 14, borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 14 }]}>
+      <Press onPress={() => go('more')} style={[st.row, { marginTop: 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 14 }]}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: PASTEL.sky[0], alignItems: 'center', justifyContent: 'center' }}><Icon name="widgets" color={PASTEL.sky[1]} /></View>
         <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">All dashboard tools</Txt><Txt k="bodySmall" color={Brand.Muted}>Reports, coupons, pricing, invoices, subscription…</Txt></View>
         <Icon name="chevron-right" color={Brand.Muted} />
@@ -241,9 +284,9 @@ function AdminCards({ a }: { a: J }) {
       {waiting.length ? (
         <>
           <Gap h={12} /><Head emoji="📝" text="Waiting for you" sub="Opens the website's admin page" tone="butter" />
-          <View style={{ borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', overflow: 'hidden' }}>
+          <View style={{ borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden' }}>
             {waiting.map((x, i) => (
-              <Pressable key={i} onPress={() => Linking.openURL(Api.url(text(x, 'link'))).catch(() => {})} style={[st.row, { padding: 13, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F' }]}>
+              <Pressable key={i} onPress={() => Linking.openURL(Api.url(text(x, 'link'))).catch(() => {})} style={[st.row, { padding: 13, borderTopWidth: i ? 1 : 0, borderTopColor: '#E2E8F0' }]}>
                 <Txt semi style={{ flex: 1 }}>{text(x, 'label')}</Txt>
                 <View style={{ minWidth: 28, borderRadius: 14, backgroundColor: PASTEL.butter[0], paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center' }}><Txt bold color={PASTEL.butter[1]}>{int(x, 'count')}</Txt></View>
                 <Icon name="chevron-right" size={18} color={Brand.Muted} />
@@ -290,7 +333,7 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
     : state === 'checked_out' ? THEMES.done : ota ? { ...THEMES.ota, grad: [str(b, 'platform_color') || '#FF5A5F', shade(str(b, 'platform_color') || '#FF5A5F')] } : THEMES.upcoming;
   const nights = int(b, 'nights');
   return (
-    <View style={{ borderRadius: 24, backgroundColor: '#173561', overflow: 'hidden', elevation: 3, shadowColor: th.grad[1], shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+    <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', overflow: 'hidden', elevation: 3, shadowColor: th.grad[1], shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
       <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
         <View style={{ flexDirection: 'row' }}>
           {/* the date, like a colourful ticket stub */}
@@ -300,8 +343,8 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
             <Txt k="labelMedium" bold color="#fff">{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }) : ''}</Txt>
             {!obj(b, 'hourly') && nights ? <View style={{ marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.25)', paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff">🌙 {nights}</Txt></View> : null}
             {/* ticket notches */}
-            <View style={{ position: 'absolute', right: -7, top: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#173561' }} />
-            <View style={{ position: 'absolute', right: -7, bottom: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#173561' }} />
+            <View style={{ position: 'absolute', right: -7, top: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF' }} />
+            <View style={{ position: 'absolute', right: -7, bottom: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF' }} />
           </LinearGradient>
           <View style={{ flex: 1, minWidth: 0, padding: 13, backgroundColor: th.soft }}>
             <View style={st.row}>
@@ -313,29 +356,29 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
             <Txt k="labelMedium" color={th.ink} numberOfLines={1} style={{ marginTop: 2 }}>{ota ? '🔗 ' : pet ? '🐾 ' : '🏡 '}{text(b, 'listing')}</Txt>
             <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
               {obj(b, 'hourly')
-                ? <Chip bg="#4F4220" fg="#FFE3A1">⏱️ {text(obj(b, 'hourly'), 'label')}</Chip>
-                : <Chip bg="#1B4580" fg="#D6E6FF">📅 {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Chip>}
-              {int(b, 'guests') ? <Chip bg="#4D2445" fg="#FFC4D0">{pet ? '🐾' : '👥'} {who}</Chip> : null}
-              {str(b, 'arrival_time') ? <Chip bg="#4F4220" fg="#FFE3A1">🕑 {str(b, 'arrival_time')}</Chip> : null}
+                ? <Chip bg="#FAF4E5" fg="#996B00">⏱️ {text(obj(b, 'hourly'), 'label')}</Chip>
+                : <Chip bg="#E2EDFD" fg="#003C99">📅 {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Chip>}
+              {int(b, 'guests') ? <Chip bg="#F9E6F6" fg="#99001F">{pet ? '🐾' : '👥'} {who}</Chip> : null}
+              {str(b, 'arrival_time') ? <Chip bg="#FAF4E5" fg="#996B00">🕑 {str(b, 'arrival_time')}</Chip> : null}
             </View>
             <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
               {ota ? (
                 <>
-                  <Chip bg="#2E3470" fg="#D9D0FF">#{text(b, 'ref')}{str(b, 'phone_last4') ? ` · 📞 ••${str(b, 'phone_last4')}` : ''}</Chip>
-                  {num(b, 'payout') ? <Chip bg="#164A45" fg="#B7F5D6" bold>💰 {money(num(b, 'payout'))}</Chip> : null}
+                  <Chip bg="#E5E7FA" fg="#1D0099">#{text(b, 'ref')}{str(b, 'phone_last4') ? ` · 📞 ••${str(b, 'phone_last4')}` : ''}</Chip>
+                  {num(b, 'payout') ? <Chip bg="#E4FCF9" fg="#13864D" bold>💰 {money(num(b, 'payout'))}</Chip> : null}
                 </>
               ) : (
                 due
-                  ? <Chip bg="#5A3A14" fg="#FFD7A3" bold>💵 Collect {money(num(b, 'balance') || 0)}</Chip>
-                  : <Chip bg="#164A45" fg="#B7F5D6" bold>✅ Paid {money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
+                  ? <Chip bg="#FDF1E2" fg="#995600" bold>💵 Collect {money(num(b, 'balance') || 0)}</Chip>
+                  : <Chip bg="#E4FCF9" fg="#13864D" bold>✅ Paid {money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
               )}
             </View>
-            {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: 'rgba(15,32,56,0.8)', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
+            {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.8)', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
           </View>
         </View>
       </Pressable>
       {acts.length || phone ? (
-        <View style={[st.row, { gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: '#33557F' }]}>
+        <View style={[st.row, { gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
           {phone ? <Press onPress={() => dial(phone)} accessibilityLabel={`Call ${text(b, 'guest')}`} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: Brand.TealSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="call" color={Brand.TealDark} /></Press> : null}
           {acts.map((a) => {
             const idCheckin = a === 'check_in' && text(b, 'kind') === 'stay';   // stays: with the guest's ID (camera or photo)
@@ -374,20 +417,20 @@ function PayoutBreakdown({ b }: { b: J }) {
   const other = Math.round((total - lines.reduce((a, [, , v]) => a + v, 0) - payout) * 100) / 100;
   if (Math.abs(other) >= 1) lines.push(['➖', other > 0 ? 'Other charges' : 'Adjustment', other]);
   return (
-    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', marginTop: 6 }}>
-      <View style={[st.row, { padding: 12, backgroundColor: '#132A61' }]}>
+    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0', marginTop: 6 }}>
+      <View style={[st.row, { padding: 12, backgroundColor: '#E2EAFE' }]}>
         <Txt style={{ fontSize: 16, width: 26 }}>💳</Txt>
         <Txt semi style={{ flex: 1 }}>Total from the guest</Txt>
         <Txt k="titleSmall" color="#8091DB">{money(total)}</Txt>
       </View>
       {lines.map(([e, l, v]) => (
-        <View key={l} style={[st.row, { paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#33557F', backgroundColor: '#173561' }]}>
+        <View key={l} style={[st.row, { paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#E2E8F0', backgroundColor: '#FFFFFF' }]}>
           <Txt style={{ fontSize: 15, width: 26 }}>{e}</Txt>
           <Txt color={Brand.InkSoft} style={{ flex: 1 }}>{l}</Txt>
           <Txt semi color="#EC786F">− {money(Math.abs(v))}</Txt>
         </View>
       ))}
-      <LinearGradient colors={['#16A865', '#0B7A48']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14 }]}>
+      <LinearGradient colors={['#16A865', '#E0FFF1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14 }]}>
         <Txt style={{ fontSize: 18, width: 26 }}>💰</Txt>
         <Txt k="titleSmall" color="#fff" style={{ flex: 1 }}>Your payout</Txt>
         <Txt k="titleLarge" color="#fff">{money(payout)}</Txt>
@@ -398,12 +441,12 @@ function PayoutBreakdown({ b }: { b: J }) {
 
 type CardTheme = { grad: [string, string]; soft: string; ink: string };
 const THEMES: Record<string, CardTheme> = {
-  staying: { grad: ['#16A865', '#0B7A48'], soft: '#15403F', ink: '#B7F5D6' },
-  request: { grad: ['#FFB238', '#F07C00'], soft: '#3A3424', ink: '#FFD9AE' },
-  upcoming: { grad: ['#5B7CFF', '#7B4DFF'], soft: '#1B3566', ink: '#C3CEFF' },
-  ota: { grad: ['#FF5A5F', '#C8353A'], soft: '#3A2440', ink: '#FFB3B5' },
-  done: { grad: ['#A16BFF', '#6E45D8'], soft: '#2A2A5E', ink: '#C8B5FF' },
-  cancelled: { grad: ['#A3A8B3', '#7B8190'], soft: '#22344F', ink: '#C9CDD5' },
+  staying: { grad: ['#16A865', '#E0FFF1'], soft: '#E4FBFB', ink: '#13864D' },
+  request: { grad: ['#FFB238', '#F07C00'], soft: '#F8F3E8', ink: '#995100' },
+  upcoming: { grad: ['#5B7CFF', '#7B4DFF'], soft: '#E3ECFC', ink: '#001C99' },
+  ota: { grad: ['#FF5A5F', '#C8353A'], soft: '#F5E7F8', ink: '#990004' },
+  done: { grad: ['#A16BFF', '#6E45D8'], soft: '#E6E6FA', ink: '#270099' },
+  cancelled: { grad: ['#A3A8B3', '#7B8190'], soft: '#E6EEFA', ink: '#C9CDD5' },
 };
 /** A darker shade of a colour, for the gradient's end. */
 function shade(hex: string): string {
@@ -417,7 +460,7 @@ function Chip({ bg, fg, bold, children }: { bg: string; fg: string; bold?: boole
 }
 
 /** Staying guests are shown in green. */
-const STAY_GREEN = { ink: '#B7EBD2', line: '#27605B', bg: '#184155', card: '#112C36' };
+const STAY_GREEN = { ink: '#21784E', line: '#E5FAF8', bg: '#E3F4FC', card: '#E4F5FB' };
 
 /** The host cancels a booking — only before the check-in date, with a reason the guest receives; the guest gets a full refund. */
 function HostCancel({ b, done }: { b: J; done: () => void }) {
@@ -430,7 +473,7 @@ function HostCancel({ b, done }: { b: J; done: () => void }) {
     setBusy(false);
   };
   return (
-    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#2E2A47', padding: 12, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }}>
+    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#EAE8F8', padding: 12, borderWidth: 1, borderColor: '#E2E8F0' }}>
       <Txt k="titleSmall">Cancel this booking</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Possible until {shortDate(str(b, 'cancel_until'))} — not on the check-in day or later. The guest gets a full refund and the dates open again everywhere.</Txt>
       {open ? <><Gap h={8} /><Field label="Reason (sent to the guest)" value={why} onChange={setWhy} lines={2} /></> : null}
@@ -456,7 +499,7 @@ function OtaRestore({ b, done }: { b: J; done: () => void }) {
     setBusy(false); setAsk(false);
   };
   return (
-    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#2E2A47', padding: 12, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }}>
+    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#EAE8F8', padding: 12, borderWidth: 1, borderColor: '#E2E8F0' }}>
       <Txt k="titleSmall">Cancelled on {text(b, 'platform')}</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Guest coming after all? Restore it: the nights are blocked again here and on the other OTAs, and it stays even if {text(b, 'platform')}'s calendar no longer lists it.</Txt>
       {msg ? <Txt k="labelMedium" color={msg[1] ? Brand.TealDark : Brand.Matte} style={{ marginTop: 6 }}>{msg[0]}</Txt> : null}
@@ -476,7 +519,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
   const pet = text(b, 'kind') === 'pet';
   const phone = str(b, 'phone'); const email = str(b, 'email');
   const row = (icon: string, label: string, value: string | null | undefined) => value ? (
-    <View style={[st.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#33557F' }]}>
+    <View style={[st.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
       <Icon name={icon} size={18} color={Brand.Blue} />
       <Txt k="bodyMedium" color={Brand.Muted} style={{ width: 120, marginLeft: 10 }}>{label}</Txt>
       <Txt k="bodyMedium" semi style={{ flex: 1, textAlign: 'right' }}>{value}</Txt>
@@ -498,7 +541,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'platform')} tone="info" />
           </View>
           <Gap h={12} />
-          <View style={{ borderRadius: 18, backgroundColor: '#182660', padding: 14 }}>
+          <View style={{ borderRadius: 18, backgroundColor: '#E3E8FD', padding: 14 }}>
             <Txt k="labelMedium" color="#9286D5">Booked on {text(b, 'platform')}</Txt>
             <Txt k="titleMedium" style={{ marginTop: 2 }}>{shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))} · {int(b, 'nights')} night{int(b, 'nights') === 1 ? '' : 's'}</Txt>
             <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>{text(b, 'state_label')}{bool(b, 'removed') ? ' · cancelled on the platform' : ''}</Txt>
@@ -511,7 +554,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           {row('payments', 'Your payout', num(b, 'payout') ? money(num(b, 'payout')) : null)}
           {row('sync', 'Also on', strings(b, 'also_on').join(', ') || null)}
           {row('notes', 'Calendar note', str(b, 'summary'))}
-          {str(b, 'requests') ? <><Gap h={8} /><View style={{ borderRadius: 16, backgroundColor: '#57532A', padding: 12 }}><Txt>📝 {str(b, 'requests')}</Txt></View></> : null}
+          {str(b, 'requests') ? <><Gap h={8} /><View style={{ borderRadius: 16, backgroundColor: '#F9F7E6', padding: 12 }}><Txt>📝 {str(b, 'requests')}</Txt></View></> : null}
           <Gap h={12} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {str(b, 'link') ? <PrimaryButton text={`Open on ${text(b, 'platform')}`} icon="open-in-new" style={{ flex: 1 }} onPress={() => Linking.openURL(str(b, 'link')!).catch(() => {})} /> : null}
@@ -536,20 +579,20 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'state_label')} tone={text(b, 'state') === 'cancelled' ? 'bad' : text(b, 'state') === 'request' ? 'warn' : 'info'} />
           </View>
           <Gap h={12} />
-          <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
+          <LightCard colors={['#E5EEFF', '#F1F5F9', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.12)', h: 0.45, amp: 7, ms: 9000, reverse: true }, { color: 'rgba(237,181,187,0.16)', h: 0.3, amp: 7, ms: 6200 }]} bubbles={4} />
-            <Txt k="labelMedium" color="#FFE3E1">Total amount from the guest</Txt>
+            <Txt k="labelMedium" color="#990A00">Total amount from the guest</Txt>
             <Txt k="displaySmall" color="#fff">{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
             <Txt k="bodyMedium" color="#fff" style={{ marginTop: 2 }}>{due ? `You collect ${money(num(b, 'balance') || 0)} from the guest` : text(b, 'guest_pays_note') || text(b, 'payment')}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               {[['Paid', money(num(b, 'paid') || 0)], ['Balance', money(num(b, 'balance') || 0)]].map(([l, v]) => (
                 <View key={l} style={{ flex: 1, borderRadius: 14, backgroundColor: 'rgba(15,32,56,0.18)', padding: 8 }}>
-                  <Txt k="labelSmall" color="#FFE3E1">{l}</Txt>
+                  <Txt k="labelSmall" color="#990A00">{l}</Txt>
                   <Txt k="titleSmall" color={l === 'Balance' && due ? Brand.Sun : '#fff'}>{v}</Txt>
                 </View>
               ))}
             </View>
-          </LinearGradient>
+          </LightCard>
           <Gap h={12} />
           <Txt k="titleSmall">Stay</Txt>
           {obj(b, 'hourly') ? <>
@@ -573,7 +616,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           {row('public', 'Booked on', bool(b, 'by_agent') ? 'A TripArro Agent' : ({ website: 'TripArro website / app', host: 'You (dashboard)', referral: 'A TripArro Agent', admin: 'TripArro team' } as Record<string, string>)[text(b, 'source')] || text(b, 'source'))}
           {row('schedule', 'Booked at', str(b, 'booked_on') ? shortDate(str(b, 'booked_on')!.slice(0, 10)) + ' · ' + str(b, 'booked_on')!.slice(11, 16) : null)}
           {row('info-outline', 'Cancelled because', str(b, 'cancel_reason'))}
-          {str(b, 'requests') ? <><Gap h={10} /><Txt k="titleSmall">Guest's note</Txt><View style={{ marginTop: 6, borderRadius: 16, backgroundColor: '#57532A', padding: 12 }}><Txt>“{str(b, 'requests')}”</Txt></View></> : null}
+          {str(b, 'requests') ? <><Gap h={10} /><Txt k="titleSmall">Guest's note</Txt><View style={{ marginTop: 6, borderRadius: 16, backgroundColor: '#F9F7E6', padding: 12 }}><Txt>“{str(b, 'requests')}”</Txt></View></> : null}
           {phone || email ? (
             <>
               <Gap h={12} />
@@ -629,7 +672,7 @@ function BookingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8 }}>
           {opts.map(([k, lab]) => {
             const on = which === k;
-            return <Press key={k} onPress={() => setWhich(k)} style={{ borderRadius: 50, backgroundColor: on ? PASTEL.sky[1] : '#173561', borderWidth: 1, borderColor: on ? PASTEL.sky[1] : '#33557F', paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{lab}</Txt></Press>;
+            return <Press key={k} onPress={() => setWhich(k)} style={{ borderRadius: 50, backgroundColor: on ? PASTEL.sky[1] : '#FFFFFF', borderWidth: 1, borderColor: on ? PASTEL.sky[1] : '#E2E8F0', paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{lab}</Txt></Press>;
           })}
         </ScrollView>
       </View>
@@ -657,7 +700,7 @@ function BookingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
             </View>
           ))}
         {d && !pets ? (
-          <Press onPress={syncOta} style={[st.row, { alignSelf: 'center', gap: 6, marginTop: 6, borderRadius: 50, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#173561', paddingHorizontal: 14, paddingVertical: 8 }]}>
+          <Press onPress={syncOta} style={[st.row, { alignSelf: 'center', gap: 6, marginTop: 6, borderRadius: 50, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8 }]}>
             <Icon name="sync" size={18} color={Brand.Blue} /><Txt k="labelLarge" color={Brand.Blue}>{syncing ? 'Syncing Airbnb / Booking.com…' : 'Sync Airbnb / Booking.com now'}</Txt>
           </Press>
         ) : null}
@@ -696,7 +739,7 @@ function CalendarTab() {
   const pick = (t: string) => { setListing(t); setFirst(null); setLast(null); };
   const chip = (key: string, label: string, on: boolean, onPress: () => void, dot?: string) => (
     <Press key={key} onPress={onPress}>
-      <View style={[st.row, { gap: 7, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: on ? '#1D1B1A' : '#173561', borderWidth: 1, borderColor: on ? '#1D1B1A' : '#33557F' }]}>
+      <View style={[st.row, { gap: 7, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: on ? '#1D1B1A' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#1D1B1A' : '#E2E8F0' }]}>
         <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: dot || (on ? '#061121' : Brand.Ink) }} />
         <Txt k="labelLarge" color={on ? '#fff' : Brand.Ink} numberOfLines={1} style={{ maxWidth: 140 }}>{label}</Txt>
       </View>
@@ -725,7 +768,7 @@ function CalendarTab() {
               <>
                 <MonthTitle label={text(d, 'label')} month={month} onMonth={setMonth} />
                 <MonthMeter days={nd} color={col} />
-                <View style={{ borderRadius: 24, backgroundColor: '#173561', paddingHorizontal: 6, paddingTop: 8, paddingBottom: 2 }}>
+                <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', paddingHorizontal: 6, paddingTop: 8, paddingBottom: 2 }}>
                   <View style={{ flexDirection: 'row', marginBottom: 2 }}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => <Txt key={i} k="labelSmall" color={i === 0 || i === 6 ? Brand.Blue : Brand.Muted} center style={{ flex: 1 }}>{x}</Txt>)}</View>
                   <NightMonth days={nd} color={col} selected={(x) => !!first && x >= first && x <= (last || first)}
                     onDay={(cd) => {
@@ -749,14 +792,14 @@ function CalendarTab() {
             const stayId = parseInt(tag.split(':')[1] || '', 10);
             const out = addDays(end, 1);   // the morning after the last night
             return (
-              <View style={{ borderRadius: 24, backgroundColor: '#173561', borderWidth: 1.2, borderColor: 'rgba(180,198,222,0.26)', padding: 14, overflow: 'hidden', shadowColor: Brand.Blue, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 }}>
+              <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1.2, borderColor: '#E2E8F0', padding: 14, overflow: 'hidden', shadowColor: Brand.Blue, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 }}>
                 <View style={st.row}>
                   <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.Blue, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleMedium" bold color="#fff">{nights}</Txt></View>
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Txt k="titleSmall">{nights === 1 ? '1 night' : `${nights} nights`} picked</Txt>
                     <Txt k="bodySmall" color={Brand.Muted}>Check-in {shortDate(first)} · check-out {shortDate(out)}</Txt>
                   </View>
-                  <Pressable onPress={() => { setFirst(null); setLast(null); }} hitSlop={8} accessibilityLabel="Clear" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#26334E', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={18} color={Brand.InkSoft} /></Pressable>
+                  <Pressable onPress={() => { setFirst(null); setLast(null); }} hitSlop={8} accessibilityLabel="Clear" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#E6ECF9', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={18} color={Brand.InkSoft} /></Pressable>
                 </View>
                 {!last ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>👆 Tap another night to make it longer</Txt> : null}
                 <Gap h={12} />
@@ -768,10 +811,10 @@ function CalendarTab() {
               </View>
             );
           })() : kind === 'stay' ? (
-            <View style={{ borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12, gap: 8 }}>
+            <View style={{ borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12, gap: 8 }}>
               {[['touch-app', 'Tap a green night, then another, to pick dates'], ['person-add-alt', 'Book a guest, close the nights or change the price'], ['event-busy', 'Tap a coloured band to see the guest; a grey one to open it again']].map(([ic, t]) => (
                 <View key={t} style={[st.row, { gap: 10 }]}>
-                  <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#2E2948', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={Brand.Blue} /></View>
+                  <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EAE7F8', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={Brand.Blue} /></View>
                   <Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{t}</Txt>
                 </View>
               ))}
@@ -820,7 +863,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
   const fm = useLoader(() => Api.get('hostapp/forms').catch(() => null), [tick]);
   const can = obj(fm.data, 'can') || {};
   const addBtn = (k: string, label: string, icon: string) => (
-    <Press key={k} onPress={() => Nav.navigate(`listingform/${k}`)} style={{ flexGrow: 1, flexBasis: '45%', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, borderWidth: 1.5, borderColor: Brand.Blue, borderStyle: 'dashed', backgroundColor: '#2E2948', paddingHorizontal: 12, paddingVertical: 11 }}>
+    <Press key={k} onPress={() => Nav.navigate(`listingform/${k}`)} style={{ flexGrow: 1, flexBasis: '45%', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, borderWidth: 1.5, borderColor: Brand.Blue, borderStyle: 'dashed', backgroundColor: '#EAE7F8', paddingHorizontal: 12, paddingVertical: 11 }}>
       <Icon name={icon} size={20} color={Brand.Blue} /><Txt k="titleSmall" bold color={Brand.BlueDark}>{label}</Txt>
     </Press>
   );
@@ -841,7 +884,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           const p = num(x, 'price');
           return (
             <Appear key={text(x, 'kind') + int(x, 'id')} index={i} style={{ marginBottom: 12 }}>
-              <View style={{ borderRadius: 22, backgroundColor: '#173561', borderWidth: 1.2, borderColor: 'rgba(180,198,222,0.26)', overflow: 'hidden', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+              <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1.2, borderColor: '#E2E8F0', overflow: 'hidden', elevation: 3, shadowColor: '#F8EEE8', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
                 <View>
                   <Photo url={str(x, 'image')} style={{ width: '100%', aspectRatio: 3.2 }} corner={0} />
                   <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 }}>
@@ -887,7 +930,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
                     </Press>
                   ) : null}
                   {obj(x, 'hourly') ? (() => { const h = obj(x, 'hourly')!; const on = bool(h, 'on'); return (
-                    <View style={[st.row, { marginTop: 10, borderRadius: 14, backgroundColor: on ? '#2F2748' : Brand.Page, paddingHorizontal: 12, paddingVertical: 8 }]}>
+                    <View style={[st.row, { marginTop: 10, borderRadius: 14, backgroundColor: on ? '#EBE7F8' : Brand.Page, paddingHorizontal: 12, paddingVertical: 8 }]}>
                       <Press onPress={() => openHourly(x)} style={{ flex: 1 }}>
                         <Txt k="titleSmall" bold color={on ? Brand.BlueDark : Brand.InkSoft}>⏱️ Hourly booking{on ? ` · ${money(num(h, 'price') || 0)} / hour` : ''}</Txt>
                         {/* the price per hour and gap show only once hourly booking is on */}
@@ -907,7 +950,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
           <Txt k="titleLarge">Your services</Txt>
           <Gap h={8} />
           {objs(fm.data, 'services').map((sv) => (
-            <Press card key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
+            <Press card key={int(sv, 'id')} onPress={() => Nav.navigate(`listingform/service?id=${int(sv, 'id')}`)} style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 10, marginBottom: 8, elevation: 2, shadowColor: '#F8EEE8', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
               <Photo url={str(sv, 'image')} style={{ width: 56, height: 56 }} corner={12} />
               <View style={{ flex: 1, paddingLeft: 10 }}>
                 <Txt k="titleSmall" numberOfLines={1}>{text(sv, 'title')}</Txt>
@@ -925,7 +968,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
             <Txt k="bodySmall" color={Brand.Muted}>{text(bEdit, 'title')} — e.g. Bedroom 1: 1 double cot bed, Bedroom 2: 2 single cot beds.</Txt>
             <Gap h={8} />
             {bRooms.map((r, i) => (
-              <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', backgroundColor: '#21232F', padding: 12 }}>
+              <View key={i} style={{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#E9EBF7', padding: 12 }}>
                 <View style={st.row}>
                   <Txt k="titleSmall" bold style={{ flex: 1 }}>Bedroom {i + 1}</Txt>
                   <Pressable onPress={() => setBRooms((l) => l.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Remove bedroom ${i + 1}`}><Icon name="close" size={20} color={Brand.Muted} /></Pressable>
@@ -936,7 +979,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
                     onChange={(n) => setBRooms((l) => l.map((x, j) => { if (j !== i) return x; const y = { ...x, [k]: n }; if (!n) delete y[k]; return y; }))} />
                 ); })}
                 <Pressable onPress={() => setBRooms((l) => l.map((x, j) => { if (j !== i) return x; const y = { ...x }; if (y.bath) delete y.bath; else y.bath = 1; return y; }))}
-                  style={[st.row, { marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#33557F' }]} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.bath }}>
+                  style={[st.row, { marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.bath }}>
                   <Icon name={r.bath ? 'check-box' : 'check-box-outline-blank'} size={22} color={r.bath ? Brand.Blue : Brand.Muted} />
                   <Txt k="titleSmall" style={{ marginLeft: 8 }}>🚿 Attached bathroom</Txt>
                 </Pressable>
@@ -959,7 +1002,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
         <Txt k="labelMedium" color={Brand.InkSoft}>Cleaning gap between bookings</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
           {[['0', 'None'], ['30', '30 min'], ['60', '1 h'], ['90', '1½ h'], ['120', '2 h'], ['180', '3 h']].map(([v, l]) => (
-            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? Brand.Sun : Brand.Line, backgroundColor: hGap === v ? Brand.Sun : '#173561', paddingHorizontal: 12, paddingVertical: 6 }}>
+            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? Brand.Sun : Brand.Line, backgroundColor: hGap === v ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 6 }}>
               <Txt k="labelMedium" color={hGap === v ? '#061121' : Brand.InkSoft}>{l}</Txt>
             </Pressable>
           ))}
@@ -981,6 +1024,7 @@ function MoneyTab() {
   const d = l.data;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
+      <ThisMonthCard />
       {!d && l.loading ? <Loading /> : !d ? <ErrorBox message={l.error || 'Could not load your money summary.'} onRetry={l.reload} /> : (
         <>
           {objs(d, 'cards').map((c, i) => {
@@ -1025,7 +1069,7 @@ function ChatsTab() {
   useEffect(() => { const t = setInterval(l.reload, 15000); return () => clearInterval(t); }, []);
   const d = l.data;
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }} style={{ flex: 1, backgroundColor: '#173561' }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       {!d && l.loading ? <Loading /> : !d ? <View style={{ padding: 16 }}><ErrorBox message={l.error || 'Could not load your chats.'} onRetry={l.reload} /></View>
         : <ChatList chats={objs(d, 'chats')} host open={(c) => Nav.navigate(`hostchat/${int(c, 'id')}`)} />}
     </ScrollView>
@@ -1165,7 +1209,7 @@ function AgentPortal() {
                   <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(h, 'name')}</Txt>{text(h, 'phone') ? <Txt k="bodySmall" color={Brand.Muted}>{text(h, 'phone')}</Txt> : null}</View>
                 </View>
                 {objs(h, 'stays').map((p, j) => (
-                  <View key={j} style={[st.row, { marginTop: 10, borderRadius: 16, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 8 }]}>
+                  <View key={j} style={[st.row, { marginTop: 10, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 8 }]}>
                     <Photo url={str(p, 'image')} corner={12} style={{ width: 64, height: 64 }} />
                     <View style={{ flex: 1, paddingHorizontal: 10 }}>
                       <Txt k="titleSmall" numberOfLines={1}>{text(p, 'title')}</Txt>

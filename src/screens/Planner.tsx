@@ -13,7 +13,7 @@ import { J, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Picked, pickPhotos, uploadOf } from '../core/files';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
+import { LightCard, Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { weatherEmoji } from '../ui/cards';
 import { RestaurantsRow } from './Restaurants';
@@ -55,7 +55,7 @@ function SpotSearch({ label, chosen, onChoose, showBookings }: { label: string; 
       <Field label={label} value={q} onChange={setQ} placeholder="Stay, EV station, pet services, town…" onSubmit={() => Keyboard.dismiss()} />
       {busy && !items.length ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 6 }}>Searching…</Txt> : null}
       {items.length ? (
-        <View style={{ marginTop: 6, borderRadius: 16, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#173561', overflow: 'hidden' }}>
+        <View style={{ marginTop: 6, borderRadius: 16, borderWidth: 1, borderColor: Brand.Line, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
           {items.slice(0, 10).map((d, i) => (
             <Pressable key={i} onPress={() => { onChoose(toSpot(d)); Keyboard.dismiss(); }} style={[st.row, { paddingHorizontal: 12, paddingVertical: 10 }]}>
               <Text style={{ width: 30 }}>{({ stay: '🏡', resort: '🏝️', ev: '🔌', pet: '🐾', place: '📸', booking: '🧳' } as Record<string, string>)[text(d, 'kind')] || '📍'}</Text>
@@ -99,11 +99,11 @@ export default function PlannerScreen() {
       <BackBar title="Travel planner" onBack={Nav.back} actions={<Pressable onPress={() => Nav.navigate('myplaces')} style={st.barBtn} accessibilityLabel="My places"><Icon name="star" color="#fff" /></Pressable>} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
-          <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 18 , overflow: 'hidden' }}>
+          <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 , overflow: 'hidden' }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
             <Txt k="headlineSmall" bold color="#fff">Plan your drive</Txt>
-            <Txt color="#FFE3DE">Restaurants, coffee, petrol pumps and EV chargers on the way — each with directions, and TripArro AI to guide you.</Txt>
-          </LinearGradient>
+            <Txt color="#991700">Restaurants, coffee, petrol pumps and EV chargers on the way — each with directions, and TripArro AI to guide you.</Txt>
+          </LightCard>
           <Gap h={16} />
           {typeStart ? (
             <>
@@ -112,7 +112,7 @@ export default function PlannerScreen() {
             </>
           ) : (
             <>
-              <View style={[st.row, { borderRadius: 16, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 12 }]}>
+              <View style={[st.row, { borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 12 }]}>
                 <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: Brand.SunSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="my-location" color={Brand.Sun} /></View>
                 <View style={{ flex: 1, paddingHorizontal: 10 }}><Txt k="labelSmall" color={Brand.Muted}>Starting from</Txt><Txt bold>{from ? 'Your location' : 'Not found yet'}</Txt></View>
                 <LinkButton text="Type a place" onPress={() => { setTypeStart(true); setFrom(null); }} />
@@ -192,7 +192,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
 
   return (
     <View style={{ flex: 1 }}>
-      <BackBar title={title} onBack={onBack} actions={saved !== null && onDeleted ? <Pressable onPress={() => Api.post(`trip/plans/${saved}/delete`).then(onDeleted).catch(() => {})} style={st.barBtn} accessibilityLabel="Delete plan"><Icon name="delete-outline" color="#173561" /></Pressable> : null} />
+      <BackBar title={title} onBack={onBack} actions={saved !== null && onDeleted ? <Pressable onPress={() => Api.post(`trip/plans/${saved}/delete`).then(onDeleted).catch(() => {})} style={st.barBtn} accessibilityLabel="Delete plan"><Icon name="delete-outline" color="#FFFFFF" /></Pressable> : null} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList {...LIST_PERF} data={stops} keyExtractor={(s, i) => stopKey(s) + i} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
@@ -207,15 +207,15 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                   <Txt bold color={Brand.Blue}>{text(ti, 'status') === 'finished' ? 'View' : 'Go'}</Txt>
                 </Press>
               ) : null}
-              <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 18 , overflow: 'hidden' }}>
+              <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 , overflow: 'hidden' }}>
                 <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
                 <Txt k="titleMedium" bold color="#fff">{text(obj(plan, 'from'), 'name')}  →  {text(to, 'name')}</Txt>
-                {str(to, 'kind_label') ? <Txt k="labelMedium" color="#2E2A47">{str(to, 'kind_label')}</Txt> : null}
+                {str(to, 'kind_label') ? <Txt k="labelMedium" color="#EAE8F8">{str(to, 'kind_label')}</Txt> : null}
                 <View style={{ flexDirection: 'row', gap: 18, marginTop: 10 }}>
-                  <View><Txt k="headlineSmall" bold color="#fff">{num(route, 'km') || 0} km</Txt><Txt k="labelSmall" color="#FFE3DE">distance</Txt></View>
-                  <View><Txt k="headlineSmall" bold color="#fff">{hm(int(route, 'minutes'))}</Txt><Txt k="labelSmall" color="#FFE3DE">driving</Txt></View>
+                  <View><Txt k="headlineSmall" bold color="#fff">{num(route, 'km') || 0} km</Txt><Txt k="labelSmall" color="#991700">distance</Txt></View>
+                  <View><Txt k="headlineSmall" bold color="#fff">{hm(int(route, 'minutes'))}</Txt><Txt k="labelSmall" color="#991700">driving</Txt></View>
                 </View>
-                <Txt k="labelSmall" color="#FFE3DE" style={{ marginTop: 6 }}>{text(route, 'note')}</Txt>
+                <Txt k="labelSmall" color="#991700" style={{ marginTop: 6 }}>{text(route, 'note')}</Txt>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   <Press onPress={() => openUrl(text(plan, 'directions_url'))} style={{ borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color={Brand.SunInk}>Open route in Maps</Txt></Press>
                   {saved === null ? (
@@ -224,18 +224,18 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                       setSaving(true);
                       try { setSaved(int(await Api.post('trip/plans', { token: text(plan, 'token') }), 'id')); setSaveMsg('Saved — find it in My trips → Trip plans.'); } catch (e) { setSaveMsg(errorText(e)); }
                       setSaving(false);
-                    }} style={{ borderRadius: 50, borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color="#fff">{saving ? 'Saving…' : 'Save to My trips'}</Txt></Press>
+                    }} style={{ borderRadius: 50, borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color="#fff">{saving ? 'Saving…' : 'Save to My trips'}</Txt></Press>
                   ) : <Txt bold color="#fff" style={{ paddingHorizontal: 6, paddingVertical: 9 }}>✓ Saved</Txt>}
                 </View>
-                {saveMsg ? <Txt k="bodySmall" color="#173561" style={{ marginTop: 6 }}>{saveMsg}</Txt> : null}
-              </LinearGradient>
+                {saveMsg ? <Txt k="bodySmall" color="#FFFFFF" style={{ marginTop: 6 }}>{saveMsg}</Txt> : null}
+              </LightCard>
               {w ? (
                 <View style={{ borderRadius: 18, backgroundColor: text(w, 'verdict') === 'bad' ? Brand.DangerSoft : text(w, 'verdict') === 'caution' ? Brand.WarnSoft : Brand.TealSoft, padding: 14 }}>
                   <Txt bold>{weatherEmoji(str(obj(w, 'now'), 'icon'))}  {text(w, 'headline')}</Txt>
                   <Txt k="bodySmall" color={Brand.InkSoft}>{text(w, 'advice')}</Txt>
                 </View>
               ) : null}
-              <View style={{ borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
+              <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
                 <View style={st.row}><Icon name="auto-awesome" size={20} color={Brand.Blue} /><Txt bold>  {text(g, 'source') === 'ai' ? 'TripArro AI guide' : 'Your trip at a glance'}</Txt></View>
                 <Gap h={6} />
                 <Txt>{text(g, 'text')}</Txt>
@@ -245,7 +245,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                 {objs(plan, 'categories').map((c) => {
                   const on = cat === text(c, 'key'); const off = int(c, 'count') === 0;
-                  return <Pressable key={text(c, 'key')} disabled={off} onPress={() => setCat(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#173561', paddingHorizontal: 12, paddingVertical: 7, opacity: off ? 0.45 : 1 }}>
+                  return <Pressable key={text(c, 'key')} disabled={off} onPress={() => setCat(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7, opacity: off ? 0.45 : 1 }}>
                     <Txt k="labelLarge" color={on ? Brand.SunInk : Brand.InkSoft}>{text(c, 'icon')} {text(c, 'label')} ({int(c, 'count')})</Txt>
                   </Pressable>;
                 })}
@@ -257,7 +257,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
           renderItem={({ item: s, index: i }) => <Appear index={Math.min(i, 8)}><StopRow s={s} picked={pickedKeys.includes(stopKey(s))} onToggle={() => toggle(s)} onOpen={() => setOpenStop(s)} /></Appear>}
           ListFooterComponent={
             <View style={{ marginTop: 18 }}>
-              <View style={{ borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
+              <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
                 <Txt bold>Ask TripArro AI about this trip</Txt>
                 <Txt k="bodySmall" color={Brand.Muted}>Where to stop for lunch, where to charge, what's open near the destination…</Txt>
                 {chat.map(([role, t], i) => (
@@ -268,7 +268,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                 {asking ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 6 }}>TripArro AI is thinking…</Txt> : null}
                 <View style={[st.row, { marginTop: 8 }]}>
                   <TextInput value={q} onChangeText={setQ} placeholder="Ask a question" placeholderTextColor="#A59C97" returnKeyType="send" onSubmitEditing={ask}
-                    style={{ flex: 1, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', borderRadius: 50, paddingHorizontal: 16, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} />
+                    style={{ flex: 1, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 50, paddingHorizontal: 16, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} />
                   <Pressable onPress={ask} disabled={asking} style={{ padding: 10 }} accessibilityLabel="Ask"><Icon name="send" color={Brand.Blue} /></Pressable>
                 </View>
               </View>
@@ -288,7 +288,7 @@ function StopRow({ s, picked, onToggle, onOpen }: { s: J; picked: boolean; onTog
   const where = s.near_destination ? `Near your destination · ${num(s, 'to_destination_km')} km away` : `At km ${num(s, 'km_from_start')} · ${num(s, 'off_route_km')} km off the road`;
   const info = [str(s, 'info'), str(s, 'opening_hours') ? `Hours ${str(s, 'opening_hours')}` : null, str(s, 'by') ? `Shared by ${str(s, 'by')}` : null].filter(Boolean).join(' · ');
   return (
-    <Press card onPress={onOpen} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: picked ? Brand.SunSoft : '#173561', borderWidth: 1.5, borderColor: picked ? Brand.Sun : Brand.Line, padding: 10 }]}>
+    <Press card onPress={onOpen} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: picked ? Brand.SunSoft : '#FFFFFF', borderWidth: 1.5, borderColor: picked ? Brand.Sun : Brand.Line, padding: 10 }]}>
       <View>
         {photo ? <Photo url={photo} corner={14} style={{ width: 72, height: 72 }} /> : <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26 }}>{stopEmoji(str(s, 'category'))}</Text></View>}
         {n > 1 ? <View style={{ position: 'absolute', right: 4, bottom: 4, borderRadius: 50, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 6 }}><Txt k="labelSmall" color="#fff">{n}</Txt></View> : null}
@@ -322,8 +322,8 @@ export function SavedPlansList() {
         const stt = text(p, 'status');
         return (
           <Appear index={Math.min(i, 8)}>
-            <Press onPress={() => Nav.navigate(stt === 'ready' || stt === 'on_the_way' ? `triprun/${int(p, 'id')}` : `tripplan/${int(p, 'id')}`)} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
-              <LinearGradient colors={RUN_GRAD as any} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}><Icon name="map" color="#fff" /></LinearGradient>
+            <Press onPress={() => Nav.navigate(stt === 'ready' || stt === 'on_the_way' ? `triprun/${int(p, 'id')}` : `tripplan/${int(p, 'id')}`)} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
+              <LightCard colors={RUN_GRAD as any} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }}><Icon name="map" color="#fff" /></LightCard>
               <View style={{ flex: 1, paddingLeft: 12 }}>
                 <Txt bold numberOfLines={1}>{text(p, 'title')}</Txt>
                 <Txt k="bodySmall" color={Brand.Muted}>{num(p, 'km')} km · {hm(int(p, 'minutes'))}{int(p, 'stops') > 0 ? ` · ${int(p, 'stops')} stops` : ''} · saved {text(p, 'created_at').slice(0, 10)}</Txt>
@@ -379,7 +379,7 @@ export function MyPlacesScreen() {
   return (
     <View style={{ flex: 1 }}>
       <BackBar title="Favourite places" onBack={Nav.back} />
-      <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#173561', paddingHorizontal: 16, paddingVertical: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10 }}>
         {['My places', 'Shared by travellers'].map((t, i) => <Pressable key={t} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}><Txt k="labelLarge" color={tab === i ? '#061121' : Brand.InkSoft}>{t}</Txt></Pressable>)}
       </View>
       <View style={{ flex: 1 }}>{body}</View>
@@ -397,7 +397,7 @@ function PlaceList({ items, mine }: { items: J[]; mine: boolean }) {
         const pub = text(p, 'visibility') === 'public';
         return (
           <Appear index={Math.min(i, 8)}>
-            <Pressable disabled={!mine} onPress={() => Nav.navigate(`placeedit/${id}`)} style={{ borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+            <Pressable disabled={!mine} onPress={() => Nav.navigate(`placeedit/${id}`)} style={{ borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
               {photos.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false}>{photos.map((u, j) => <Photo key={j} url={u} corner={0} style={{ width: photos.length === 1 ? 400 : 220, aspectRatio: 4 / 3, marginRight: 2 }} />)}</ScrollView> : null}
               <View style={{ padding: 14 }}>
                 <View style={st.row}>
@@ -465,7 +465,7 @@ export function PlaceEditScreen() {
   return (
     <View style={{ flex: 1 }}>
       <BackBar title={id === 0 ? 'Add a favourite place' : 'Edit place'} onBack={Nav.back}
-        actions={id !== 0 ? <Pressable onPress={() => Api.post(`places/${id}/delete`).then(() => { AppState.bump(); Nav.back(); }).catch((e) => setErr(errorText(e)))} style={st.barBtn} accessibilityLabel="Delete"><Icon name="delete-outline" color="#173561" /></Pressable> : null} />
+        actions={id !== 0 ? <Pressable onPress={() => Api.post(`places/${id}/delete`).then(() => { AppState.bump(); Nav.back(); }).catch((e) => setErr(errorText(e)))} style={st.barBtn} accessibilityLabel="Delete"><Icon name="delete-outline" color="#FFFFFF" /></Pressable> : null} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
           <Txt bold>Photos</Txt>
@@ -484,14 +484,14 @@ export function PlaceEditScreen() {
           <Gap h={8} />
           <Txt k="labelMedium" color={Brand.Muted}>Type</Txt>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }}>
-            {cats.map((c) => <Pressable key={text(c, 'key')} onPress={() => setCategory(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: category === text(c, 'key') ? Brand.Sun : Brand.Line, backgroundColor: category === text(c, 'key') ? Brand.Sun : '#173561', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={category === text(c, 'key') ? Brand.SunInk : Brand.InkSoft}>{text(c, 'label')}</Txt></Pressable>)}
+            {cats.map((c) => <Pressable key={text(c, 'key')} onPress={() => setCategory(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: category === text(c, 'key') ? Brand.Sun : Brand.Line, backgroundColor: category === text(c, 'key') ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={category === text(c, 'key') ? Brand.SunInk : Brand.InkSoft}>{text(c, 'label')}</Txt></Pressable>)}
           </ScrollView>
           <Gap h={8} />
           <Field label="What's special here" value={details} onChange={setDetails} lines={4} placeholder="Best time to go, what to try, parking…" />
           <Gap h={8} />
           <Field label="Address or landmark (optional)" value={address} onChange={setAddress} />
           <Gap />
-          <View style={[st.row, { borderRadius: 16, backgroundColor: '#173561', borderWidth: 1, borderColor: errs.location ? Brand.Danger : Brand.Line, padding: 12 }]}>
+          <View style={[st.row, { borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: errs.location ? Brand.Danger : Brand.Line, padding: 12 }]}>
             <Icon name="place" color={Brand.Blue} />
             <View style={{ flex: 1, paddingHorizontal: 10 }}>
               <Txt k="labelSmall" color={Brand.Muted}>Location</Txt>
@@ -505,7 +505,7 @@ export function PlaceEditScreen() {
           <Txt bold>Who can see it?</Txt>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
             {([[false, 'Only me', 'lock-outline'], [true, 'Everyone', 'public']] as [boolean, string, string][]).map(([v, l, ic]) => (
-              <Pressable key={l} onPress={() => setPub(v)} style={[st.row, { flex: 1, borderRadius: 16, backgroundColor: pub === v ? Brand.SunSoft : '#173561', borderWidth: 1.5, borderColor: pub === v ? Brand.Sun : Brand.Line, padding: 12 }]}>
+              <Pressable key={l} onPress={() => setPub(v)} style={[st.row, { flex: 1, borderRadius: 16, backgroundColor: pub === v ? Brand.SunSoft : '#FFFFFF', borderWidth: 1.5, borderColor: pub === v ? Brand.Sun : Brand.Line, padding: 12 }]}>
                 <Icon name={ic} size={20} color={Brand.InkSoft} /><Txt semi>  {l}</Txt>
               </Pressable>
             ))}

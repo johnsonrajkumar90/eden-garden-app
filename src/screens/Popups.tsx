@@ -12,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { J, int, num, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
-import { Gap, Icon, LinkButton, PrimaryButton, Txt } from '../ui/kit';
+import { LightCard, Gap, Icon, LinkButton, PrimaryButton, Txt } from '../ui/kit';
 
 export function OfferPopup({ offer, open }: { offer: J | null; open: (link: string) => void }) {
   const [visible, setVisible] = useState(false);
@@ -50,7 +50,7 @@ export function OfferPopup({ offer, open }: { offer: J | null; open: (link: stri
                 style={{ borderRadius: 26, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 16 }}>
                 <Image source={{ uri: text(offer, 'image') }} onLoad={(e) => e.source.width && setRatio(e.source.width / e.source.height)} style={{ width: '100%', aspectRatio: ratio, maxHeight: 640 }} contentFit="contain" />
               </Pressable>
-              <Pressable onPress={close} hitSlop={10} style={{ position: 'absolute', top: -12, right: -8, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 2, borderColor: 'rgba(180,198,222,0.26)', alignItems: 'center', justifyContent: 'center', elevation: 18 }} accessibilityLabel="Close">
+              <Pressable onPress={close} hitSlop={10} style={{ position: 'absolute', top: -12, right: -8, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 2, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center', elevation: 18 }} accessibilityLabel="Close">
                 <Icon name="close" color="#fff" size={18} />
               </Pressable>
             </View>
@@ -105,26 +105,26 @@ export function RewardPopup({ reward, openWallet }: { reward: J | null; openWall
       <BlurView intensity={30} tint="dark" style={{ flex: 1 }}>
         <View style={{ flex: 1, backgroundColor: 'rgba(30,8,10,0.45)', justifyContent: 'center', padding: 22 }}>
           <PopIn>
-            <View style={{ borderRadius: 34, backgroundColor: '#173561', borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.26)', overflow: 'hidden', shadowColor: '#BB0022', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
+            <View style={{ borderRadius: 34, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0', overflow: 'hidden', shadowColor: '#BB0022', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
               {/* red-to-sun top with falling confetti and the gold coin */}
-              <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
+              <LightCard colors={['#E5EEFF', '#F1F5F9', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
                   {bits.map(([x, sp, c], i) => (
-                    <Animated.View key={i} style={{ position: 'absolute', left: `${x * 100}%`, top: 0, width: 6, height: 10, borderRadius: 2, backgroundColor: ['#FFE27A', '#173561', '#FFC72C', '#3D1A21'][c], opacity: 0.9,
+                    <Animated.View key={i} style={{ position: 'absolute', left: `${x * 100}%`, top: 0, width: 6, height: 10, borderRadius: 2, backgroundColor: ['#FFE27A', '#FFFFFF', '#FFC72C', '#FAE6EA'][c], opacity: 0.9,
                       transform: [{ translateY: fall.interpolate({ inputRange: [0, 1 - sp, Math.min(1, 1 - sp + 0.001), 1], outputRange: [sp * 200, 200, 0, sp * 200] }) },
                         { rotate: fall.interpolate({ inputRange: [0, 1], outputRange: [`${sp * 360}deg`, `${sp * 360 + 540}deg`] }) }] }} />
                   ))}
                 </View>
                 <View pointerEvents="none" style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(15,32,56,0.14)' }} />
                 <Animated.View style={{ transform: [{ scale: coin }, { rotate: coin.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] }) }] }}>
-                  <LinearGradient colors={['#3D3C21', Brand.Sun, Brand.SunDark]} style={{ width: 118, height: 118, borderRadius: 59, alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: 'rgba(180,198,222,0.3)' }}>
+                  <LinearGradient colors={['#F8F8E7', Brand.Sun, Brand.SunDark]} style={{ width: 118, height: 118, borderRadius: 59, alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#E2E8F0' }}>
                     <Text style={{ fontSize: 58, fontFamily: Fonts.b, color: Brand.SunInk, marginTop: -4 }}>₹</Text>
                   </LinearGradient>
                 </Animated.View>
-                <Pressable onPress={close} hitSlop={8} style={{ position: 'absolute', top: 14, right: 14, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(15,32,56,0.25)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Close">
+                <Pressable onPress={close} hitSlop={8} style={{ position: 'absolute', top: 14, right: 14, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(15,32,56,0.25)', borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Close">
                   <Icon name="close" color="#fff" size={20} />
                 </Pressable>
-              </LinearGradient>
+              </LightCard>
               <View style={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 18, alignItems: 'center' }}>
                 <View style={{ borderRadius: 50, backgroundColor: Brand.SunSoft, paddingHorizontal: 12, paddingVertical: 4 }}><Txt k="labelMedium" bold color={Brand.Sun}>🎁 {text(reward, 'title') || 'Added to your TripArro wallet'}</Txt></View>
                 <Text style={{ fontFamily: Fonts.b, fontSize: 52, lineHeight: 60, color: Brand.Ink, marginTop: 10 }}>₹{count}</Text>
@@ -203,12 +203,12 @@ export function UpdatePrompt() {
     <Modal visible transparent animationType="fade" onRequestClose={info.must ? () => {} : later}>
       <View style={{ flex: 1, backgroundColor: 'rgba(30,8,10,0.55)', justifyContent: 'center', padding: 24 }}>
         <PopIn>
-          <View style={{ borderRadius: 28, backgroundColor: '#173561', overflow: 'hidden' }}>
-            <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 22, alignItems: 'center' }}>
-              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center' }}><Icon name="system-update" color="#F1DEB1" size={32} /></View>
+          <View style={{ borderRadius: 28, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+            <LightCard colors={['#E5EEFF', '#F1F5F9', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 22, alignItems: 'center' }}>
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center' }}><Icon name="system-update" color="#826217" size={32} /></View>
               <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 10 }}>{info.must ? 'Please update TripArro' : 'A new version is ready'}</Txt>
-              <Txt k="bodySmall" color="#FFE3DC">{info.latest ? `Version ${info.latest} on Google Play` : 'On Google Play'}</Txt>
-            </LinearGradient>
+              <Txt k="bodySmall" color="#991F00">{info.latest ? `Version ${info.latest} on Google Play` : 'On Google Play'}</Txt>
+            </LightCard>
             <View style={{ padding: 20 }}>
               <Txt k="bodyMedium" color={Brand.InkSoft} center>{info.must ? 'This version of the app no longer works with TripArro. Update to keep booking and managing your trips.' : info.viaPlay ? 'It downloads in the background while you keep using the app, then TripArro restarts on the new version.' : 'Update for the newest features and fixes.'}</Txt>
               {info.note ? <Txt k="bodySmall" center color={Brand.Ink} style={{ marginTop: 8 }}>{info.note}</Txt> : null}

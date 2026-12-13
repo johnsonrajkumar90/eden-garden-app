@@ -9,7 +9,7 @@ import { J, arr, int, objs, strings, text } from '../core/json';
 import { Picked, pickPhoto, uploadOf } from '../core/files';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Card, ColorHeader, Gap, Icon, LinkButton, Notice, Photo, PrimaryButton, Txt, st } from '../ui/kit';
+import { LightCard, Card, ColorHeader, Gap, Icon, LinkButton, Notice, Photo, PrimaryButton, Txt, st } from '../ui/kit';
 import { CheckRow, Choice, Field, Stepper } from '../ui/inputs';
 import { Dialog } from '../ui/sheets';
 import { Nav } from '../nav';
@@ -256,7 +256,7 @@ export function BecomePetHostScreen() {
 function ZeroCommissionOffer({ days, commission, onClose }: { days: number; commission: string; onClose: () => void }) {
   return (
     <Dialog open onClose={onClose}>
-      <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22 }}>
+      <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22 }}>
         <Txt k="labelLarge" color="#FFFFFFD9">WELCOME OFFER</Txt>
         <Text style={{ color: '#fff', fontSize: 64, lineHeight: 70, fontFamily: Fonts.b }}>0%</Text>
         <Txt k="titleMedium" color="#fff">commission for your first {days} days</Txt>

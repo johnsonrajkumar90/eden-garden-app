@@ -13,12 +13,12 @@ import { AppState } from '../core/state';
 import { J, int, num, obj, objs, str, strings, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand } from '../theme';
-import { BackBar, ErrorBox, Gap, Icon, LinkButton, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
+import { LightCard, BackBar, ErrorBox, Gap, Icon, LinkButton, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
 import { Sheet, dial } from '../ui/sheets';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-export const RUN_GRAD = ['#27507F', '#1E406E', '#173561'] as const;   // navy glass hero
+export const RUN_GRAD = ['#E5EEFF', '#F1F5F9', '#FFFFFF'] as const;   // navy glass hero
 export const stopKey = (s: J) => `${text(s, 'category')}:${(num(s, 'lat') || 0).toFixed(4)}:${(num(s, 'lng') || 0).toFixed(4)}`;
 export const stopEmoji = (cat?: string | null) => ({ coffee: '☕', petrol: '⛽', ev: '🔌', community: '⭐', restaurant: '🍽️' } as Record<string, string>)[cat || ''] || '📍';
 export const hmText = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
@@ -93,7 +93,7 @@ export function StopSheet({ s, picked, onToggle, onClose }: { s: J; picked: bool
 /** Bottom bar of a plan once stops are added: stops, km, hours and Start. */
 export function TripTotalsBar({ count, trip, busy, starting, onStart }: { count: number; trip: J | null; busy: boolean; starting: boolean; onStart: () => void }) {
   return (
-    <View style={[st.row, { backgroundColor: '#173561', marginHorizontal: 12, marginBottom: 6, borderRadius: 26, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.26)', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+    <View style={[st.row, { backgroundColor: '#FFFFFF', marginHorizontal: 12, marginBottom: 6, borderRadius: 26, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: '#E2E8F0', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
       <View style={{ flex: 1 }}>
         <Txt bold>{count} stop{count === 1 ? '' : 's'} in your trip</Txt>
         <Txt k="labelLarge" color={Brand.Blue}>{!trip ? (busy ? 'Working out km and hours…' : '') : `${num(trip, 'km')} km · ${hmText(int(trip, 'total_minutes'))} in all`}</Txt>
@@ -126,7 +126,7 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
     return () => { a.stop(); b.stop(); c.stop(); clearInterval(t); clearInterval(d); };
   }, []);
   return (
-    <LinearGradient colors={RUN_GRAD as any} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+    <LightCard colors={RUN_GRAD as any} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
       <Animated.View style={{ transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.985, 1.015] }) }] }}>
         <Image source={require('../../assets/logo_white.png')} style={{ height: 40, width: 160 }} contentFit="contain" />
       </Animated.View>
@@ -134,7 +134,7 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
       <View style={{ alignSelf: 'stretch', height: 86, marginTop: 26 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
         <Svg width={w} height={86} style={{ position: 'absolute' }}>
           <Line x1={18} y1={53} x2={w - 18} y2={53} stroke="#22395C55" strokeWidth={16} strokeLinecap="round" />
-          <Line x1={30} y1={53} x2={w - 30} y2={53} stroke="#33557F" strokeWidth={2.5} strokeDasharray="10,10" strokeDashoffset={-dash} />
+          <Line x1={30} y1={53} x2={w - 30} y2={53} stroke="#E2E8F0" strokeWidth={2.5} strokeDasharray="10,10" strokeDashoffset={-dash} />
         </Svg>
         <Icon name="place" size={28} color={Brand.Sun} style={{ position: 'absolute', left: 0, top: 8 }} />
         <Animated.View style={{ position: 'absolute', right: 0, top: 4, transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.15] }) }] }}><Icon name="place" size={32} color="#fff" /></Animated.View>
@@ -144,15 +144,15 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
         </Animated.View>
       </View>
       <View style={[st.row, { alignSelf: 'stretch', marginTop: 6 }]}>
-        <Txt k="labelMedium" color="#FFE3DE" numberOfLines={1} style={{ flex: 1 }}>{from || 'You'}</Txt>
+        <Txt k="labelMedium" color="#991700" numberOfLines={1} style={{ flex: 1 }}>{from || 'You'}</Txt>
         <Txt k="labelMedium" bold color="#fff" numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>{to || ''}</Txt>
       </View>
       <View style={[st.row, { marginTop: 26, borderRadius: 50, backgroundColor: '#0F203833', paddingHorizontal: 16, paddingVertical: 10 }]}>
         <Icon name={LOAD_STEPS[step][0]} size={20} color={Brand.Sun} /><Txt semi color="#fff">  {LOAD_STEPS[step][1]}</Txt>
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>{LOAD_STEPS.map((_, i) => <View key={i} style={{ width: i === step ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === step ? Brand.Sun : '#0F203866' }} />)}</View>
-      <Txt k="bodySmall" color="#FFE3DE" center style={{ marginTop: 22 }}>TripArro AI is reading the real places along your route — this takes a few seconds.</Txt>
-    </LinearGradient>
+      <Txt k="bodySmall" color="#991700" center style={{ marginTop: 22 }}>TripArro AI is reading the real places along your route — this takes a few seconds.</Txt>
+    </LightCard>
   );
 }
 
@@ -226,18 +226,18 @@ export default function TripRunScreen() {
       <FlatList {...LIST_PERF} data={all} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
-            <LinearGradient colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 18 }}>
-              <Txt k="labelLarge" color="#FFE3DE">{finished ? 'Trip finished' : done === 0 ? 'Ready to go' : 'On the way'}</Txt>
+            <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 }}>
+              <Txt k="labelLarge" color="#991700">{finished ? 'Trip finished' : done === 0 ? 'Ready to go' : 'On the way'}</Txt>
               <Txt k="headlineSmall" bold color="#fff">{num(t, 'km')} km · {hmText(int(t, 'total_minutes'))}</Txt>
-              <Txt k="bodySmall" color="#FFE3DE">{stops.length} stop{stops.length === 1 ? '' : 's'} · {text(t, 'note')}</Txt>
+              <Txt k="bodySmall" color="#991700">{stops.length} stop{stops.length === 1 ? '' : 's'} · {text(t, 'note')}</Txt>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(15,32,56,0.25)', marginTop: 10, overflow: 'hidden' }}><View style={{ width: `${(done / steps) * 100}%`, height: 8, backgroundColor: Brand.Sun }} /></View>
               <Txt k="labelMedium" color="#fff" style={{ marginTop: 4 }}>{Math.min(done, steps)} of {steps} done</Txt>
-              {id === 0 ? <Txt k="labelSmall" color="#2E2A47" style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
-            </LinearGradient>
+              {id === 0 ? <Txt k="labelSmall" color="#EAE8F8" style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
+            </LightCard>
             {banner ? <View style={{ borderRadius: 16, backgroundColor: Brand.TealSoft, padding: 14 }}><Txt bold color={Brand.TealDark}>{banner}</Txt></View> : null}
             {err ? <ErrorBox message={err} /> : null}
             {finished ? (
-              <View style={{ borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 22, alignItems: 'center' }}>
+              <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 22, alignItems: 'center' }}>
                 <Text style={{ fontSize: 44 }}>🎉</Text>
                 <Txt k="titleLarge" bold>You have finished this trip!</Txt>
                 <Txt color={Brand.Muted} center>You reached {text(dest, 'name')} — {num(t, 'km')} km with {stops.length} stop{stops.length === 1 ? '' : 's'}.</Txt>
@@ -249,7 +249,7 @@ export default function TripRunScreen() {
               const isDest = done >= stops.length;
               const photo = strings(target, 'photos')[0] || str(target, 'photo');
               return (
-                <View style={{ borderRadius: 22, backgroundColor: '#173561', borderWidth: 2, borderColor: reachedNear ? Brand.Teal : Brand.Sun, overflow: 'hidden' }}>
+                <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: reachedNear ? Brand.Teal : Brand.Sun, overflow: 'hidden' }}>
                   {photo ? <Pressable onPress={() => setSheet(target)}><Photo url={photo} corner={0} style={{ width: '100%', aspectRatio: 16 / 9 }} /></Pressable> : null}
                   <View style={{ padding: 16 }}>
                     <Txt k="labelLarge" color={Brand.Blue}>{isDest ? 'Your destination' : `Next stop · ${done + 1} of ${stops.length}`}</Txt>
@@ -278,9 +278,9 @@ export default function TripRunScreen() {
           const photo = strings(s, 'photos')[0] || str(s, 'photo');
           const leg = isDest ? obj(t, 'final_leg') : obj(s, 'leg');
           return (
-            <Press card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#173561', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
+            <Press card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#FFFFFF', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: state === 'done' ? Brand.Teal : state === 'now' ? Brand.Sun : Brand.Page, alignItems: 'center', justifyContent: 'center' }}>
-                {state === 'done' ? <Icon name="check" size={18} color="#173561" /> : <Txt bold>{isDest ? '🏁' : i + 1}</Txt>}
+                {state === 'done' ? <Icon name="check" size={18} color="#FFFFFF" /> : <Txt bold>{isDest ? '🏁' : i + 1}</Txt>}
               </View>
               {photo ? <Photo url={photo} corner={10} style={{ width: 48, height: 48, marginLeft: 10 }} /> : null}
               <View style={{ flex: 1, paddingHorizontal: 10 }}>

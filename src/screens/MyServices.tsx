@@ -14,11 +14,11 @@ import { Appear, BackBar, ErrorBox, Gap, Icon, Loading, OutlineButton, PrimaryBu
 import { DOCK_SPACE } from '../ui/dock';
 import { Nav } from '../nav';
 
-const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#163D3B', '#0B6B3A'], hidden: ['Hidden', '#1A2636', '#6B625D'], waiting: ['Waiting for approval', '#2D3A47', '#A35C00'] };
+const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#E5FBFA', '#E0FFEF'], hidden: ['Hidden', '#E6EEF9', '#6B625D'], waiting: ['Waiting for approval', '#E8F0F7', '#FFF2E0'] };
 
 function Stat({ icon, n, label }: { icon: string; n: number; label: string }) {
   return (
-    <View style={{ flex: 1, borderRadius: 18, backgroundColor: '#2E2A47', padding: 10, alignItems: 'center' }}>
+    <View style={{ flex: 1, borderRadius: 18, backgroundColor: '#EAE8F8', padding: 10, alignItems: 'center' }}>
       <Icon name={icon} size={20} color={Brand.Blue} />
       <Txt k="titleMedium" bold style={{ marginTop: 2 }}>{n}</Txt>
       <Txt k="labelSmall" color={Brand.InkSoft} center numberOfLines={2}>{label}</Txt>
@@ -33,7 +33,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
   const by = objs(stt, 'added_by');
   return (
     <Appear index={index}>
-      <View style={{ borderRadius: 24, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12, marginBottom: 12 }}>
+      <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12, marginBottom: 12 }}>
         <View style={st.row}>
           <View style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: Brand.Sky, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="storefront" color={Brand.Coral} />}
@@ -51,7 +51,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         </View>
         <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>{plural(int(stt, 'views_30'), 'page view')} in 30 days · {int(stt, 'visitors_all')} visitors in all</Txt>
         {int(stt, 'trips') ? (
-          <View style={[st.row, { marginTop: 8, borderRadius: 14, backgroundColor: '#2D2F47', padding: 10 }]}>
+          <View style={[st.row, { marginTop: 8, borderRadius: 14, backgroundColor: '#E8E9F7', padding: 10 }]}>
             <Icon name="luggage" size={18} color={Brand.Coral} />
             <Txt k="bodySmall" style={{ marginLeft: 8, flex: 1 }}>
               In {plural(int(stt, 'trips'), 'group trip')} with {plural(int(stt, 'travellers'), 'traveller')} · {int(stt, 'trip_clickers') ? `${int(stt, 'trip_clickers')} opened it from the trip (${plural(int(stt, 'trip_clicks'), 'tap')})` : 'not opened from the trip yet'}
@@ -66,7 +66,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         ) : null}
         {open ? by.map((b, i) => (
           <View key={i} style={[st.row, { paddingVertical: 4, paddingLeft: 6 }]}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#58282B', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color={Brand.Blue}>{text(b, 'name').slice(0, 1)}</Txt></View>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#F9E6E7', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color={Brand.Blue}>{text(b, 'name').slice(0, 1)}</Txt></View>
             <Txt k="bodySmall" style={{ marginLeft: 8, flex: 1 }}>{text(b, 'name')}</Txt>
             <Txt k="labelSmall" color={Brand.Muted}>{text(b, 'when')}</Txt>
           </View>
@@ -100,7 +100,7 @@ export function MyServicesScreen() {
           {int(t, 'enquiries') ? <><Gap h={8} /><OutlineButton text="Enquiries" icon="mail" onPress={() => Nav.openSite(text(d, 'enquiries_page'), 'Enquiries')} /></> : null}
           <Gap h={14} />
           {!items.length ? (
-            <View style={{ borderRadius: 24, backgroundColor: '#173561', padding: 18, alignItems: 'center' }}>
+            <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', padding: 18, alignItems: 'center' }}>
               <Icon name="storefront" size={40} color={Brand.Coral} />
               <Txt k="titleMedium" center style={{ marginTop: 6 }}>Add your first service</Txt>
               <Txt color={Brand.InkSoft} center style={{ marginTop: 4 }}>Cab, guide, restaurant, cooking class, photo shoot — travellers near you find it, save it to their group trips and contact you.</Txt>

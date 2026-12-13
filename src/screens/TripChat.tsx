@@ -15,8 +15,8 @@ import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
 
-const Wallpaper = 'rgba(15,32,56,0.35)', Mine = '#2E2948', WaGreen = '#E12435', TimeGrey = '#8A7F7A';   // glass theme: the app's backdrop shows through; my messages in soft red
-const NameColors = ['#1F7AEC', '#D62976', '#0E9F6E', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
+const Wallpaper = 'rgba(15,32,56,0.35)', Mine = '#EAE7F8', WaGreen = '#E12435', TimeGrey = '#8A7F7A';   // glass theme: the app's backdrop shows through; my messages in soft red
+const NameColors = ['#1F7AEC', '#D62976', '#E0FFF5', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#F2FFE0'];
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FULL_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -92,7 +92,7 @@ export default function TripChatScreen() {
         <View style={{ width: 42, height: 42, borderRadius: 21, overflow: 'hidden', marginLeft: 10 }}><TripCover cover={str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ flex: 1 }} iconSize={26} /></View>
         <View style={{ flex: 1, paddingLeft: 10 }}>
           <Txt k="titleMedium" semi color="#fff" numberOfLines={1}>{text(g, 'title') || 'Trip chat'}</Txt>
-          <Txt k="bodySmall" color="#FFE3E1" numberOfLines={1}>{names.join(', ') || 'Everyone in the trip'}</Txt>
+          <Txt k="bodySmall" color="#990A00" numberOfLines={1}>{names.join(', ') || 'Everyone in the trip'}</Txt>
         </View>
         <HeadButton icon="more-vert" label="More" onPress={() => setMenu(true)} />
       </TopBar>
@@ -102,17 +102,17 @@ export default function TripChatScreen() {
           <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r, i) => ('day' in r ? 'd' + r.day : 'm' + (int(r.m, 'id') || 'p' + i))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListHeaderComponent={<>
-              <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#57542A', padding: 10 }}><Txt k="labelSmall" center color="#A2B0B9">Messages here are seen only by the people in this trip.</Txt></View>
+              <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#F9F8E6', padding: 10 }}><Txt k="labelSmall" center color="#A2B0B9">Messages here are seen only by the people in this trip.</Txt></View>
               {!msgs.length && !pending.length ? <Txt center color={TimeGrey} style={{ padding: 24 }}>Say hello 👋 — plan who brings what, where to meet and when to leave.</Txt> : null}
             </>}
             renderItem={({ item: r }) => {
-              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 8, backgroundColor: '#173561', paddingHorizontal: 12, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" color="#A2B0B9">{r.day}</Txt></View></View>;
+              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" color="#A2B0B9">{r.day}</Txt></View></View>;
               const m = r.m; const mine = bool(m, 'mine');
               return (
                 <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', marginTop: r.first ? 6 : 2 }}>
-                  {!mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderLeftWidth: 10, borderTopColor: '#33557F', borderLeftColor: 'transparent', marginRight: -1 }} /> : !mine ? <View style={{ width: 9 }} /> : null}
+                  {!mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderLeftWidth: 10, borderTopColor: '#E2E8F0', borderLeftColor: 'transparent', marginRight: -1 }} /> : !mine ? <View style={{ width: 9 }} /> : null}
                   <Pressable onLongPress={() => { if (mine && !r.pending && bool(m, 'can_delete')) setDeleting(m); }} delayLongPress={350}
-                    style={{ minWidth: 90, maxWidth: 300, backgroundColor: mine ? Mine : '#173561', borderRadius: 11, borderTopLeftRadius: !mine && r.first ? 0 : 11, borderTopRightRadius: mine && r.first ? 0 : 11,
+                    style={{ minWidth: 90, maxWidth: 300, backgroundColor: mine ? Mine : '#FFFFFF', borderRadius: 11, borderTopLeftRadius: !mine && r.first ? 0 : 11, borderTopRightRadius: mine && r.first ? 0 : 11,
                       paddingHorizontal: 10, paddingTop: 6, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
                     {!mine && r.first ? <Txt k="labelMedium" semi color={colorOf[int(m, 'uid')] || NameColors[0]}>{text(m, 'by')}</Txt> : null}
                     <Txt style={{ fontSize: 15.5, lineHeight: 21, color: '#C7D4DB' }}>{text(m, 'body')}</Txt>
@@ -127,16 +127,16 @@ export default function TripChatScreen() {
             }} />
         )}
       </View>
-      <View style={[st.row, { backgroundColor: '#173561', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.26)', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+      <View style={[st.row, { backgroundColor: '#FFFFFF', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#E2E8F0', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
         <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message" placeholderTextColor={TimeGrey} multiline cursorColor={WaGreen}
-          style={{ flex: 1, maxHeight: 130, borderRadius: 26, backgroundColor: '#1E2432', paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: '#C7D4DB', elevation: 1 }} accessibilityLabel="Message" />
-        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 6, width: 50, height: 50, borderRadius: 25, backgroundColor: body.trim() ? WaGreen : '#3B1A22', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
+          style={{ flex: 1, maxHeight: 130, borderRadius: 26, backgroundColor: '#E8ECF8', paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: '#C7D4DB', elevation: 1 }} accessibilityLabel="Message" />
+        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 6, width: 50, height: 50, borderRadius: 25, backgroundColor: body.trim() ? WaGreen : '#FAE6EB', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
           <Icon name="send" size={22} color="#fff" style={{ marginLeft: 3 }} />
         </Pressable>
       </View>
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setMenu(false)}>
-          <View style={[st.shadow, { position: 'absolute', top: 60, right: 10, backgroundColor: '#173561', borderRadius: 8, paddingVertical: 6, minWidth: 180 }]}>
+          <View style={[st.shadow, { position: 'absolute', top: 60, right: 10, backgroundColor: '#FFFFFF', borderRadius: 8, paddingVertical: 6, minWidth: 180 }]}>
             <Pressable onPress={() => { setMenu(false); setClearing(true); }} style={[st.row, { paddingHorizontal: 16, paddingVertical: 12 }]}><Icon name="delete-sweep" /><Txt>  Clear chat</Txt></Pressable>
           </View>
         </Pressable>

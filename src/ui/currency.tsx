@@ -27,7 +27,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
         const on = c.code === fxCurrency();
         return (
           <Pressable key={c.code} onPress={() => pick(c.code)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: on }}
-            style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#E12435' : Brand.Line, backgroundColor: on ? '#211D2F' : '#173561' }]}>
+            style={[st.row, { padding: 13, marginVertical: 3, borderRadius: 14, borderWidth: 1, borderColor: on ? '#E12435' : Brand.Line, backgroundColor: on ? '#EBE8F8' : '#FFFFFF' }]}>
             <View style={{ marginRight: 12 }}><CurrencyFlag code={c.code} size={32} /></View>
             <View style={{ flex: 1 }}>
               <Txt k="titleSmall">{c.code} <Txt k="bodyMedium" color={Brand.Muted}>{c.name}</Txt></Txt>
@@ -52,9 +52,9 @@ export function CurrencyFlag({ code, size = 22 }: { code?: string; size?: number
   const flat = c.flag.replace(/^\//, '').replace('/3d/', '/');   // the plain rectangle flag
   const ring = Math.max(1.5, size * 0.07);
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#173561', padding: ring,
-      shadowColor: '#3A0A10', shadowOpacity: 0.35, shadowRadius: size * 0.12, shadowOffset: { width: 0, height: size * 0.06 }, elevation: 4 }}>
-      <View style={{ flex: 1, borderRadius: size / 2, overflow: 'hidden', backgroundColor: '#1E406E' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFFFFF', padding: ring,
+      shadowColor: '#FEE1E5', shadowOpacity: 0.35, shadowRadius: size * 0.12, shadowOffset: { width: 0, height: size * 0.06 }, elevation: 4 }}>
+      <View style={{ flex: 1, borderRadius: size / 2, overflow: 'hidden', backgroundColor: '#F1F5F9' }}>
         <Image source={{ uri: Api.url(flat) }} style={{ position: 'absolute', top: 0, bottom: 0, left: -size * 0.2, right: -size * 0.2 }} contentFit="cover" accessibilityIgnoresInvertColors />
         <LinearGradient pointerEvents="none" colors={['rgba(15,32,56,0.65)', 'rgba(15,32,56,0.08)', 'rgba(15,32,56,0)']} locations={[0, 0.45, 0.55]}
           style={{ position: 'absolute', left: '8%', right: '8%', top: '2%', height: '52%', borderRadius: size }} />

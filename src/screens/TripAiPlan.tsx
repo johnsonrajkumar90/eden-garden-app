@@ -17,8 +17,8 @@ import { openGroupUrl } from './Groups';
 import { TabHero } from './TripUi';
 
 const TYPES: Record<string, [string, string, string, string]> = {   // label, emoji, colour, soft
-  break: ['Break', '☕', '#B7791F', '#2D3A47'], meal: ['Meal', '🍽️', '#E2453C', '#2E2A47'], fuel: ['Fuel', '⛽', '#1A8BD6', '#0F2641'],
-  ev: ['EV charging', '🔌', '#12A150', '#174355'], sight: ['Sightseeing', '📸', '#7B4DFF', '#19265F'], own: ['My stop', '📍', '#0E7490', '#123A4C'],
+  break: ['Break', '☕', '#B7791F', '#E8F0F7'], meal: ['Meal', '🍽️', '#E2453C', '#EAE8F8'], fuel: ['Fuel', '⛽', '#1A8BD6', '#E3EFFD'],
+  ev: ['EV charging', '🔌', '#E0FFEE', '#E3F5FC'], sight: ['Sightseeing', '📸', '#7B4DFF', '#E3E8FC'], own: ['My stop', '📍', '#E0F8FF', '#E3F5FD'],
 };
 const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev: 40, sight: 30, own: 30 };
 const BREAKY = /caf|coffee|\btea\b|chai|bakery|bakes|cake|juice|sweet|dessert|ice ?cream|snack/i;
@@ -59,14 +59,14 @@ function SpotPicker({ label, value, onPick, tripSpot }: { label: string; value: 
   const here = async () => { setBusy(true); setErr(null); const r = await Loc.current(15000, true); setBusy(false); if (r.kind === 'found') pick({ name: 'My location', lat: r.lat, lng: r.lng }); else setErr(Loc.locMessage(r)); };
   if (!editing && value) return (
     <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${value.name}. Change`}
-      style={[st.row, { borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12 }]}>
+      style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12 }]}>
       <Icon name={label === 'From' ? 'trip-origin' : 'flag'} size={20} color={label === 'From' ? Brand.Teal : Brand.Blue} />
       <View style={{ flex: 1, marginLeft: 10 }}><Txt k="labelSmall" color={Brand.Muted}>{label}</Txt><Txt k="titleSmall" numberOfLines={1}>{value.name}</Txt></View>
       <Txt k="labelLarge" color={Brand.Blue}>Change</Txt>
     </Pressable>
   );
   return (
-    <View style={{ borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12 }}>
       <Field label={label} value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Town, area or address" />
       {sugg.slice(0, 6).map((it, i) => (
         <Pressable key={i} onPress={() => pick({ name: text(it, 'name'), lat: num(it, 'lat')!, lng: num(it, 'lng')! })} style={({ pressed }) => [st.row, { paddingVertical: 9, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? Brand.Sky : 'transparent' }]}>
@@ -87,8 +87,8 @@ function SpotPicker({ label, value, onPick, tripSpot }: { label: string; value: 
 function Chip({ label, icon, onPress, on, color = Brand.Blue }: { label: string; icon?: string; onPress: () => void; on?: boolean; color?: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}
-      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? color : pressed ? '#58282B' : '#173561', borderWidth: 1, borderColor: on ? color : '#33557F' }]}>
-      {icon ? <Icon name={icon} size={16} color={on ? '#173561' : color} /> : null}
+      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? color : pressed ? '#F9E6E7' : '#FFFFFF', borderWidth: 1, borderColor: on ? color : '#E2E8F0' }]}>
+      {icon ? <Icon name={icon} size={16} color={on ? '#FFFFFF' : color} /> : null}
       <Txt k="labelLarge" color={on ? '#fff' : Brand.Ink} style={{ marginLeft: icon ? 5 : 0 }}>{label}</Txt>
     </Pressable>
   );
@@ -197,7 +197,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   };
 
   const when = (
-    <View style={{ borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12 }}>
+    <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12 }}>
       <Txt k="labelSmall" color={Brand.Muted}>Leaving</Txt>
       <View style={[st.row, { marginTop: 6, gap: 8 }]}>
         <Pressable onPress={() => setDayOpen(true)} accessibilityRole="button" accessibilityLabel="Choose the day" style={[st.row, { flex: 1, borderRadius: 14, backgroundColor: Brand.Field, paddingHorizontal: 12, paddingVertical: 10 }]}>
@@ -277,7 +277,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       <Gap h={14} />
 
       {/* start */}
-      <TimelineRow time={clock(depart)} dot={['🚗', Brand.Teal, '#122B3A']} title={`Leave ${text(obj(plan, 'from'), 'name')}`} sub="Start of the drive" last={false} />
+      <TimelineRow time={clock(depart)} dot={['🚗', Brand.Teal, '#E4F3FC']} title={`Leave ${text(obj(plan, 'from'), 'name')}`} sub="Start of the drive" last={false} />
       {timed.map((s, i) => {
         const [baseLabel, emoji, col, soft] = TYPES[s.type] || TYPES.break;
         const label = s.type === 'meal' ? mealName(s.arrive) : s.type === 'break' && kinds(s.c).includes('break') ? 'Tea / coffee break' : baseLabel;
@@ -302,10 +302,10 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
               </View>
               {ownEdit === s.cid ? <OwnPlaceForm initial={{ name: text(s.c, 'name'), lat: num(s.c, 'lat') || 0, lng: num(s.c, 'lng') || 0 }} type={s.type} button="Save changes" onDone={(sp, nm, ty) => putOwn(s.cid, sp, nm, ty)} /> : null}
               {swap === i ? (
-                <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#26334E', padding: 8 }}>
+                <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#E6ECF9', padding: 8 }}>
                   <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 4 }}>Other places for {label.toLowerCase()} near km {Math.round(s.km)} — TripArro services first</Txt>
                   {near(s.type, s.km, used).map((c) => (
-                    <Pressable key={text(c, 'cid')} onPress={() => { setStops((xs) => xs.map((x) => (x.cid === s.cid ? { ...x, cid: text(c, 'cid'), why: 'Changed by you' } : x))); setSwap(null); }} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 6, borderRadius: 12, backgroundColor: pressed ? '#19265F' : 'transparent' }]}>
+                    <Pressable key={text(c, 'cid')} onPress={() => { setStops((xs) => xs.map((x) => (x.cid === s.cid ? { ...x, cid: text(c, 'cid'), why: 'Changed by you' } : x))); setSwap(null); }} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 6, borderRadius: 12, backgroundColor: pressed ? '#E3E8FC' : 'transparent' }]}>
                       <Txt style={{ fontSize: 16 }}>{(TYPES[text(c, 'type')] || TYPES.break)[1]}</Txt>
                       <View style={{ flex: 1, marginLeft: 8 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={bool(c, 'triparro') ? Brand.Blue : Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ''}{bool(c, 'triparro') ? ' · TripArro · ' + (arr<string>(c, 'cats').join(', ') || str(c, 'info') || '') : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
                       <Icon name="chevron-right" size={18} color={Brand.Muted} />
@@ -320,7 +320,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       })}
       <AddHere onPress={() => { setAdding(adding === timed.length ? null : timed.length); setSwap(null); }} open={adding === timed.length} />
       {adding === timed.length ? <AddPicker type={addType} setType={setAddType} list={near(addType, timed.length ? (timed[timed.length - 1].km + routeKm) / 2 : routeKm / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} onOwn={(sp, nm, ty) => putOwn(null, sp, nm, ty)} /> : null}
-      <TimelineRow time={clock(arrive)} dot={['🏁', Brand.Blue, '#2E2A47']} title={`Arrive in ${text(obj(plan, 'to'), 'name')}`} sub={arrive.toDateString() !== depart.toDateString() ? 'The next day' : 'End of the drive'} last />
+      <TimelineRow time={clock(arrive)} dot={['🏁', Brand.Blue, '#EAE8F8']} title={`Arrive in ${text(obj(plan, 'to'), 'name')}`} sub={arrive.toDateString() !== depart.toDateString() ? 'The next day' : 'End of the drive'} last />
 
       <Gap h={12} />
       <Field label="Name of this plan" value={title} onChange={(v) => setTitle(v.slice(0, 120))} />
@@ -335,7 +335,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
 
 function SmallBtn({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: pressed ? '#19265F' : '#1B2535', paddingHorizontal: 10, paddingVertical: 6 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.row, { borderRadius: 50, backgroundColor: pressed ? '#E3E8FC' : '#E7EEF9', paddingHorizontal: 10, paddingVertical: 6 }]}>
       <Icon name={icon} size={15} color={Brand.InkSoft} /><Txt k="labelMedium" color={Brand.InkSoft} style={{ marginLeft: 3 }}>{label}</Txt>
     </Pressable>
   );
@@ -345,8 +345,8 @@ function AddHere({ onPress, open }: { onPress: () => void; open: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
       <View style={{ width: 64 }} />
-      <View style={{ width: 36, alignSelf: 'stretch', alignItems: 'center' }}><View style={{ width: 2, flex: 1, backgroundColor: '#1E1A4B' }} /></View>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Add a stop here" style={[st.row, { alignSelf: 'center', marginLeft: 6, marginVertical: 4, borderRadius: 50, borderWidth: 1, borderStyle: 'dashed', borderColor: '#302A7A', paddingHorizontal: 10, paddingVertical: 4 }]}>
+      <View style={{ width: 36, alignSelf: 'stretch', alignItems: 'center' }}><View style={{ width: 2, flex: 1, backgroundColor: '#E6E4FB' }} /></View>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Add a stop here" style={[st.row, { alignSelf: 'center', marginLeft: 6, marginVertical: 4, borderRadius: 50, borderWidth: 1, borderStyle: 'dashed', borderColor: '#E6E4FB', paddingHorizontal: 10, paddingVertical: 4 }]}>
         <Icon name={open ? 'close' : 'add'} size={14} color="#6A3FE0" /><Txt k="labelMedium" color="#6A3FE0" style={{ marginLeft: 3 }}>{open ? 'Close' : 'Add a stop here'}</Txt>
       </Pressable>
     </View>
@@ -359,7 +359,7 @@ function OwnPlaceForm({ initial, type: t0, button, onDone }: { initial?: Spot | 
   const [name, setName] = useState(initial?.name || '');
   const [type, setType] = useState(t0 && ['own', 'break', 'meal', 'sight'].includes(t0) ? t0 : 'own');
   return (
-    <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#102A40', padding: 10, gap: 8 }}>
+    <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#E3F1FD', padding: 10, gap: 8 }}>
       <SpotPicker label="Place" value={spot} onPick={(sp) => { setSpot(sp); if (!name.trim() || name === spot?.name) setName(sp.name); }} />
       <Field label="Name of the stop" value={name} onChange={(v) => setName(v.slice(0, 120))} placeholder="e.g. Aunt's house, our favourite tea stall" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -372,13 +372,13 @@ function OwnPlaceForm({ initial, type: t0, button, onDone }: { initial?: Spot | 
 
 function AddPicker({ type, setType, list, onPick, onOwn }: { type: string; setType: (t: string) => void; list: J[]; onPick: (c: J) => void; onOwn: (s: Spot, name: string, type: string) => void }) {
   return (
-    <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 10 }}>
+    <View style={{ marginLeft: 70, marginBottom: 8, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 10 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {Object.entries(TYPES).map(([k, [l, e, col]]) => <Chip key={k} label={`${e} ${l}`} on={type === k} color={col} onPress={() => setType(k)} />)}
       </ScrollView>
       <Gap h={6} />
       {type === 'own' ? <OwnPlaceForm button="Add my stop" onDone={onOwn} /> : list.map((c) => (
-        <Pressable key={text(c, 'cid')} onPress={() => onPick(c)} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? '#19265F' : 'transparent' }]}>
+        <Pressable key={text(c, 'cid')} onPress={() => onPick(c)} style={({ pressed }) => [st.row, { paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: pressed ? '#E3E8FC' : 'transparent' }]}>
           <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(c, 'name')}</Txt><Txt k="labelSmall" color={bool(c, 'triparro') ? Brand.Blue : Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ''}{bool(c, 'triparro') ? ' · TripArro · ' + (arr<string>(c, 'cats').join(', ') || str(c, 'info') || '') : str(c, 'info') ? ' · ' + str(c, 'info') : ''}</Txt></View>
           <Icon name="add-circle" size={22} color="#6A3FE0" />
         </Pressable>
@@ -394,12 +394,12 @@ function TimelineRow({ time, dot, title, sub, badge, why, last, children }: { ti
       <View style={{ width: 64, paddingTop: 8 }}><Txt k="labelLarge" bold color={Brand.Ink}>{time}</Txt></View>
       <View style={{ width: 36, alignItems: 'center' }}>
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: dot[2], borderWidth: 2, borderColor: dot[1], alignItems: 'center', justifyContent: 'center', zIndex: 1 }}><Txt style={{ fontSize: 15, lineHeight: 20 }}>{dot[0]}</Txt></View>
-        {!last ? <View style={{ position: 'absolute', top: 34, bottom: 0, width: 2, backgroundColor: '#1E1A4B' }} /> : null}
+        {!last ? <View style={{ position: 'absolute', top: 34, bottom: 0, width: 2, backgroundColor: '#E6E4FB' }} /> : null}
       </View>
-      <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 12 }}>
+      <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12 }}>
         <View style={st.row}>
           <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
-          {badge ? <View style={{ borderRadius: 50, backgroundColor: '#2E2A47', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
+          {badge ? <View style={{ borderRadius: 50, backgroundColor: '#EAE8F8', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
         </View>
         <Txt k="labelSmall" color={Brand.Muted}>{sub}</Txt>
         {why ? <Txt k="bodySmall" color="#5B3CC4" style={{ marginTop: 4 }}>✨ {why}</Txt> : null}
@@ -415,7 +415,7 @@ export function DaySchedule({ schedule }: { schedule: J }) {
   const d0 = new Date(text(schedule, 'depart')); const d1 = new Date(text(schedule, 'arrive'));
   const ok = !isNaN(d0.getTime());
   return (
-    <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#19265F', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 10 }}>
+    <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#E3E8FC', borderWidth: 1, borderColor: '#E2E8F0', padding: 10 }}>
       <View style={st.row}>
         <Txt k="labelMedium" bold color="#5B3CC4" style={{ flex: 1 }}>{text(schedule, 'source') === 'ai' ? '✨ Day plan by TripArro AI' : '🧭 Day plan'}</Txt>
         {ok ? <Txt k="labelSmall" color={Brand.InkSoft}>{clock(d0)} → {isNaN(d1.getTime()) ? '' : clock(d1)}</Txt> : null}

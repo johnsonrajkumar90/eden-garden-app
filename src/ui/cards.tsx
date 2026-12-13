@@ -1,4 +1,5 @@
 // Listing cards shared by several screens: stays and resorts, tourist places, tags on photos, the wallet chip, loading placeholders.
+import { MaterialIcons } from '@expo/vector-icons';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,7 +12,7 @@ import { Nav } from '../nav';
 import { useReduceMotion } from './liquid';
 
 /** The logo's coral arch as a gradient (brand moments only). */
-export const RED_GRAD = ['#27507F', '#1E406E', '#173561'] as const;   // navy glass (red is only for buttons and badges)
+export const RED_GRAD = ['#E5EEFF', '#F1F5F9', '#FFFFFF'] as const;   // navy glass (red is only for buttons and badges)
 export const SUN_GRAD = ['#FFD54A', '#FFC22E', '#FFA81F'] as const;
 
 /** True unless the listing says it is non-refundable (older servers don't say: refundable). */
@@ -20,13 +21,13 @@ export const isRefundable = (p: J) => !(p && p.refundable !== undefined && p.ref
 export function RefundTag({ refundable }: { refundable: boolean }) {
   // only refundable listings carry a tag (the host or admin switches it on); non-refundable ones show nothing
   if (!refundable) return null;
-  return <View style={{ alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#0B6B3AE6', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#fff">Refundable</Txt></View>;
+  return <Txt k="labelMedium" color="#0E8A5F">✓ Free cancellation before check-in</Txt>;
 }
 export function OverlayTag({ text: t }: { text: string }) {
-  return <View style={{ alignSelf: 'flex-start', borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.94)', paddingHorizontal: 10, paddingVertical: 5 }}><Txt k="labelMedium" semi>{t}</Txt></View>;
+  return <View style={{ alignSelf: 'flex-start', borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 5 }}><Txt k="labelMedium" semi>{t}</Txt></View>;
 }
 type Tag = { text: string; bg: string; fg: string; icon?: string };
-const T_VERIFIED: Tag = { text: '', bg: '#0F2038F2', fg: '#B7EBD1', icon: 'verified' };
+const T_VERIFIED: Tag = { text: '', bg: '#0F2038F2', fg: '#21784D', icon: 'verified' };
 const T_REFUND: Tag = { text: 'Refundable', bg: '#0B6B3AE6', fg: '#fff' };
 const T_PROPERTY: Tag = { text: '', bg: Brand.Sun, fg: Brand.Ink, icon: 'payments' };
 
@@ -57,7 +58,7 @@ function Gleam({ delay = 0 }: { delay?: number }) {
   if (still) return null;
   return (
     <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -20, bottom: -20, width: 70, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-120, 460] }) }, { rotate: '18deg' }] }}>
-      <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(15,32,56,0.75)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+      <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(255,255,255,0.75)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
     </Animated.View>
   );
 }
@@ -72,30 +73,30 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
   offer?: string | null; note?: string | null; noteTone?: 'ok' | 'warn'; onPress: () => void; wide?: boolean; index?: number;
 }) {
   return (
-    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#173561', padding: 6, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)',
-      shadowColor: '#7A1E24', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 4 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
+    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#FFFFFF', padding: 6, borderWidth: 1, borderColor: '#E2E8F0',
+      shadowColor: '#FDE3E4', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 4 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
       <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: Brand.Field, aspectRatio: wide ? 1.55 : 0.95 }}>
         <LivePhoto url={image} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} label={title} />
         <LinearGradient pointerEvents="none" colors={['#00000050', '#00000000', '#00000000', '#3A0A1033']} locations={[0, 0.3, 0.7, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', top: 8, left: 8, right: 56, flexDirection: 'row', gap: 4, overflow: 'hidden' }}>{(wide ? tags : tags.slice(0, 3)).map((t, i) => <TagChip key={i} t={t} compact={!wide} />)}</View>
         {rating && rating > 0 ? (
-          <View style={[st.row, { position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.94)', paddingHorizontal: 7, paddingVertical: 3.5 }]}>
+          <View style={[st.row, { position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 7, paddingVertical: 3.5 }]}>
             <Icon name="star" size={13} color={Brand.SunDark} /><Txt k="labelSmall" bold> {rating.toFixed(1)}</Txt>
           </View>
         ) : (
-          <View style={{ position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3.5 }}><Txt k="labelSmall" bold color="#F1DEB1">New</Txt></View>
+          <View style={{ position: 'absolute', top: 8, right: 8, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3.5 }}><Txt k="labelSmall" bold color="#826217">New</Txt></View>
         )}
         {offer ? <View style={{ position: 'absolute', left: 8, bottom: 30, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color={Brand.Ink}>{offer}</Txt></View> : null}
       </View>
       {/* the glass panel, floating up over the photo's lower edge */}
-      <View style={{ marginTop: -24, marginHorizontal: wide ? 10 : 4, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(15,32,56,0.97)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)',
-        shadowColor: '#7A1E24', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: -2 }, elevation: 3, paddingHorizontal: wide ? 12 : 9, paddingTop: wide ? 10 : 8, paddingBottom: wide ? 10 : 8 }}>
-        <LinearGradient pointerEvents="none" colors={['#2D2D47', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+      <View style={{ marginTop: -24, marginHorizontal: wide ? 10 : 4, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.97)', borderWidth: 1, borderColor: '#E2E8F0',
+        shadowColor: '#FDE3E4', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: -2 }, elevation: 3, paddingHorizontal: wide ? 12 : 9, paddingTop: wide ? 10 : 8, paddingBottom: wide ? 10 : 8 }}>
+        <LinearGradient pointerEvents="none" colors={['#E8E8F7', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
         <Gleam delay={index} />
         <View style={st.row}><Icon name="place" size={12} color={Brand.Blue} /><Txt k="labelSmall" bold color={Brand.Blue} numberOfLines={1} style={{ flex: 1 }}> {place}</Txt></View>
         <Txt k={wide ? 'titleMedium' : 'titleSmall'} color={Brand.Ink} numberOfLines={2} style={{ marginTop: 2, minHeight: wide ? undefined : 36 }}>{title}</Txt>
         {price ? (
-          <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#33557F' }]}>
+          <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
             <View style={{ flex: 1, minWidth: 0 }}>
               {was ? <Txt k="labelSmall" bold color="#C2410C" numberOfLines={1}>Offer price</Txt> : null}
               <Txt numberOfLines={1}><Txt k={wide ? 'titleMedium' : 'titleSmall'} bold color={Brand.Ink}>{price}</Txt><Txt k="labelSmall" color={Brand.InkSoft}> {unit}</Txt></Txt>
@@ -105,7 +106,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
             </LinearGradient>
           </View>
         ) : null}
-        {note ? <Txt k="labelSmall" bold color={noteTone === 'warn' ? '#9A5B00' : '#0B6B3A'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
+        {note ? <Txt k="labelSmall" bold color={noteTone === 'warn' ? '#FFF2E0' : '#E0FFEF'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
       </View>
     </Press>
   );
@@ -117,9 +118,9 @@ export function listingTags(p: J): Tag[] {
   const out: Tag[] = [];
   if (bool(badges, 'sponsored')) out.push({ text: 'Sponsored', bg: '#000000AA', fg: '#fff' });
   if (bool(badges, 'verified')) out.push(T_VERIFIED);
-  if (bool(badges, 'favourite')) out.push({ text: '★', bg: Brand.Sun, fg: '#F1DEB1' });   // guest favourite: just the star
+  if (bool(badges, 'favourite')) out.push({ text: '★', bg: Brand.Sun, fg: '#826217' });   // guest favourite: just the star
   if (bool(p, 'pay_at_property')) out.push(T_PROPERTY);
-  if (obj(p, 'hourly')) out.push({ text: `${money(num(obj(p, 'hourly'), 'price'))}/hr`, bg: '#173561', fg: '#ED6E76', icon: 'schedule' });   // book by the hour
+  if (obj(p, 'hourly')) out.push({ text: `${money(num(obj(p, 'hourly'), 'price'))}/hr`, bg: '#FFFFFF', fg: '#ED6E76', icon: 'schedule' });   // book by the hour
   return out.slice(0, 5);
 }
 export { T_VERIFIED, T_REFUND, T_PROPERTY };
@@ -146,9 +147,9 @@ export function Shimmer({ style }: { style: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { const l = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1300, easing: Easing.linear, useNativeDriver: true })); l.start(); return () => l.stop(); }, []);
   return (
-    <View style={[{ backgroundColor: '#1E406E', overflow: 'hidden' }, style]}>
+    <View style={[{ backgroundColor: '#F1F5F9', overflow: 'hidden' }, style]}>
       <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: 160, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-200, 500] }) }] }}>
-        <LinearGradient colors={['#1E406E', '#1B2636', '#1E406E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ flex: 1 }} />
+        <LinearGradient colors={['#F1F5F9', '#E7EEF9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ flex: 1 }} />
       </Animated.View>
     </View>
   );
@@ -222,11 +223,11 @@ export const weatherEmoji = (icon?: string | null) => ({ sun: '☀️', cloud_su
 export function PlaceCard({ p, onPress, style }: { p: J; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <Press card onPress={onPress} style={[{ height: 230, borderRadius: 24, overflow: 'hidden', backgroundColor: Brand.Field,
-      shadowColor: '#1A1410', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 }, style]} accessibilityLabel={text(p, 'title')}>
+      shadowColor: '#F8EEE8', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 }, style]} accessibilityLabel={text(p, 'title')}>
       {str(p, 'image') ? <LivePhoto url={str(p, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
         : <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Floaty><Text style={{ fontSize: 50 }}>{catEmoji[text(p, 'cat')] || '📍'}</Text></Floaty></LinearGradient>}
       <LinearGradient pointerEvents="none" colors={['#00000000', '#00000000', '#000000D9']} locations={[0, 0.4, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-      <View style={{ position: 'absolute', top: 10, left: 10, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.94)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold>{text(p, 'category')}</Txt></View>
+      <View style={{ position: 'absolute', top: 10, left: 10, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold>{text(p, 'category')}</Txt></View>
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
         <Txt k="titleMedium" color="#fff" numberOfLines={2} style={{ textShadowColor: '#00000080', textShadowRadius: 4 }}>{text(p, 'title')}</Txt>
         <View style={[st.row, { marginTop: 2 }]}><Icon name="place" size={12} color={Brand.Sun} /><Txt k="labelSmall" color="#FFFFFFE6" numberOfLines={1} style={{ flex: 1 }}> {str(p, 'distance_note') || text(p, 'location')}</Txt></View>
@@ -251,9 +252,61 @@ export function WalletChip() {
   const label = u && bal !== null ? money(bal) : !u ? 'Rewards' : null;
   if (!label) return null;
   return (
-    <Pressable onPress={() => Nav.navigate(u ? 'wallet' : 'signup')} style={[st.row, { marginRight: 6, borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 12, height: 44 }]} accessibilityLabel="Rewards wallet">
-      <Icon name="account-balance-wallet" size={18} color={Brand.Sun} />
-      <Text style={{ fontFamily: Fonts.bold, fontSize: 14, color: '#fff' }}> {label}</Text>
+    <Pressable onPress={() => Nav.navigate(u ? 'wallet' : 'signup')} style={[st.row, { marginRight: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 12, height: 38 }]} accessibilityLabel="Rewards wallet">
+      <MaterialIcons name="account-balance-wallet" size={17} color="#3A2600" />
+      <Text style={{ fontFamily: Fonts.bold, fontSize: 14, color: '#3A2600' }}> {label}</Text>
     </Pressable>
+  );
+}
+
+/** A stay in the search results, MakeMyTrip style: big photo with the verified tag, name, place and type,
+ *  the green rating badge, free cancellation, the price on the right and the host's offer as a yellow strip. */
+export function StayListCard({ p, index = 0, onPress }: { p: J; index?: number; onPress?: () => void }) {
+  const price = obj(p, 'price') || {};
+  const nightly = num(price, 'nightly'); const offer = num(price, 'offer_nightly');
+  const o = obj(price, 'offer');
+  const rating = num(p, 'rating') || 0; const reviews = int(p, 'reviews');
+  const word = rating >= 4.5 ? 'Excellent' : rating >= 4 ? 'Very good' : rating >= 3.5 ? 'Good' : '';
+  const sub = [str(p, 'place') || str(p, 'location'), str(p, 'type'), int(p, 'bedrooms') ? `${int(p, 'bedrooms')} bedroom${int(p, 'bedrooms') === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ');
+  return (
+    <Appear index={index} style={{ paddingHorizontal: 14, marginBottom: 14 }}>
+      <Press card onPress={onPress || (() => openProperty(p))} accessibilityLabel={text(p, 'title')}
+        style={[st.card8, { overflow: 'hidden' }]}>
+        <View>
+          <LivePhoto url={str(p, 'image')} corner={0} style={{ width: '100%', height: 168 }} />
+          {bool(obj(p, 'badges'), 'verified') ? (
+            <View style={[st.row, { position: 'absolute', left: 10, top: 10, borderRadius: 6, backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 3 }]}>
+              <Icon name="verified" size={14} color="#0E8A5F" /><Txt k="labelSmall" bold color="#0E8A5F"> Ground verified</Txt>
+            </View>
+          ) : null}
+          {bool(obj(p, 'badges'), 'sponsored') ? <View style={{ position: 'absolute', right: 10, top: 10, borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">Ad</Txt></View> : null}
+        </View>
+        <View style={{ flexDirection: 'row', padding: 12, gap: 10 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Txt k="titleMedium" bold numberOfLines={2}>{text(p, 'title')}</Txt>
+            {sub ? <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1} style={{ marginTop: 2 }}>{sub}</Txt> : null}
+            {rating > 0 ? (
+              <View style={[st.row, { marginTop: 6, gap: 6 }]}>
+                <View style={[st.row, { borderRadius: 6, backgroundColor: '#0E9F6E', paddingHorizontal: 6, paddingVertical: 2 }]}><Txt k="labelSmall" bold color="#fff">{rating.toFixed(1)} </Txt><Icon name="star" size={11} color="#fff" /></View>
+                {word ? <Txt k="labelMedium" bold>{word}</Txt> : null}
+                {reviews ? <Txt k="labelSmall" color={Brand.Muted}>({reviews})</Txt> : null}
+              </View>
+            ) : <View style={{ marginTop: 6, alignSelf: 'flex-start', borderRadius: 6, backgroundColor: '#E8F7EF', paddingHorizontal: 7, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#0E8A5F">New</Txt></View>}
+            {bool(p, 'refundable') ? <Txt k="labelMedium" color="#0E8A5F" style={{ marginTop: 6 }}>✓ {text(p, 'cancellation', 'Free cancellation')}</Txt> : null}
+          </View>
+          <View style={{ alignItems: 'flex-end', justifyContent: 'flex-end' }}>
+            {offer !== null && nightly !== null && offer < nightly ? <Txt k="bodySmall" color={Brand.Muted} style={{ textDecorationLine: 'line-through' }}>{money(nightly)}</Txt> : null}
+            <Txt k="headlineSmall" style={{ fontSize: 19 }}>{money(offer ?? nightly)}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted}>per night</Txt>
+          </View>
+        </View>
+        {o ? (
+          <View style={[st.row, { backgroundColor: '#FFF6E5', paddingHorizontal: 12, paddingVertical: 7, gap: 6 }]}>
+            <Icon name="local-offer" size={14} color="#C26A00" />
+            <Txt k="labelMedium" color="#8A4B00" numberOfLines={1} style={{ flex: 1 }}>{text(o, 'badge')} applied — <Txt k="labelMedium" mono color="#8A4B00">{text(o, 'code')}</Txt></Txt>
+          </View>
+        ) : null}
+      </Press>
+    </Appear>
   );
 }

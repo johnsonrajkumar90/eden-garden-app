@@ -1,5 +1,5 @@
 // The shared look of the app: text, cards, buttons, notices, headers, photos and money / date formatting.
-import React, { ReactNode, useEffect, useRef } from 'react';
+import React, { ReactNode, createContext, useContext, useEffect, useRef } from 'react';
 import {
   ActivityIndicator, Animated, Easing, Pressable, PressableProps, Share, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
 } from 'react-native';
@@ -39,17 +39,40 @@ export const initialsOf = (name: string) => name.replace(/\(.*?\)/g, ' ').split(
 
 /* ---------- Text & icons ---------- */
 type Kind = keyof typeof T;
-/** On the navy page the brand's deep reds are too dark to read as text: text and icons use a brighter red (and prices the amber). */
-const READ: Record<string, string> = { [Brand.Blue]: '#FF5F6B', [Brand.BlueDark]: Brand.Sun, '#BB0022': '#FF5F6B', [Brand.Danger]: '#FF7B7B' };
-export const readable = (c?: string) => (c && READ[c]) || c;
+/** Text and icons placed on the navy-to-red top bar turn white (the page's dark ink would not read there). */
+/** 'bar' = on the navy-to-red top bar (dark ink turns white); 'light' = inside a white card (white text turns dark). */
+export const OnBar = createContext<boolean | 'light'>(false);
+const ON_BAR: Record<string, string> = {
+  [Brand.Ink]: '#FFFFFF', '#0B1C30': '#FFFFFF', [Brand.InkSoft]: 'rgba(255,255,255,0.92)', [Brand.Muted]: 'rgba(255,255,255,0.8)',
+  [Brand.Blue]: '#FFD15C', [Brand.BlueDark]: '#FFD15C', '#BB0022': '#FFD15C', '#2E4D6B': '#FFFFFF',
+};
+export const readable = (c?: string) => c;
+/** Keeps text dark inside a white card that sits on the top bar. */
+export const OffBar = ({ children }: { children: ReactNode }) => <OnBar.Provider value={false}>{children}</OnBar.Provider>;
+const lightInk = (c?: string) => {
+  if (!c) return c;
+  const s = c.replace(/\s/g, '').toLowerCase();
+  if (s === '#fff' || s === '#ffffff' || s === 'white') return Brand.Ink;
+  const m = /^#ffffff([0-9a-f]{2})$/.exec(s) || /^rgba\(255,255,255,(0?\.\d+|1)\)$/.exec(s);
+  if (m) { const a = m[1].startsWith('0') || m[1].startsWith('.') || m[1] === '1' ? parseFloat(m[1]) : parseInt(m[1], 16) / 255; return a > 0.85 ? Brand.InkSoft : Brand.Muted; }
+  return c;
+};
+/** A light hero card (was a dark glass card): white with a hairline edge; text written white for the old dark card reads dark here. */
+export function LightCard({ style, children }: { style?: StyleProp<ViewStyle>; children?: ReactNode; colors?: unknown; start?: unknown; end?: unknown; locations?: unknown }) {
+  return <View style={[{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF' }, style]}><OnBar.Provider value="light">{children}</OnBar.Provider></View>;
+}
 export function Txt({ k = 'bodyMedium', color, bold, semi, center, mono, style, ...p }: TextProps & { k?: Kind; color?: string; bold?: boolean; semi?: boolean; center?: boolean; mono?: boolean }) {
-  return <Text {...p} style={[T[k], color ? { color: readable(color) } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, mono ? { fontFamily: Mono, letterSpacing: 0.5 } : null, center ? { textAlign: 'center' } : null, style]} />;
+  const bar = useContext(OnBar);
+  const c = bar === 'light' ? lightInk(color) : bar ? (color ? ON_BAR[color] || color : '#FFFFFF') : color;
+  return <Text {...p} style={[T[k], c ? { color: c } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, mono ? { fontFamily: Mono, letterSpacing: 0.5 } : null, center ? { textAlign: 'center' } : null, style]} />;
 }
 
 /** Material icon by name ("mc:" prefix = community set, for outlines Material doesn't have). */
 export function Icon({ name, size = 22, color = Brand.Ink, style }: { name: string; size?: number; color?: string; style?: StyleProp<TextStyle> }) {
-  if (name.startsWith('mc:')) return <MaterialCommunityIcons name={name.slice(3) as any} size={size} color={readable(color)} style={style} />;
-  return <MaterialIcons name={name as any} size={size} color={readable(color)} style={style} />;
+  const bar = useContext(OnBar);
+  const c = bar === 'light' ? lightInk(color) || color : bar ? ON_BAR[color] || color : color;
+  if (name.startsWith('mc:')) return <MaterialCommunityIcons name={name.slice(3) as any} size={size} color={c} style={style} />;
+  return <MaterialIcons name={name as any} size={size} color={c} style={style} />;
 }
 
 export const Gap = ({ h = 12, w }: { h?: number; w?: number }) => <View style={w ? { width: w } : { height: h }} />;
@@ -146,28 +169,31 @@ export function Appear({ children, index = 0, style }: { children: ReactNode; in
 /* ---------- Layout pieces ---------- */
 /** A round button in the header: back, share, star (white on the light page, hairline ring). */
 /** A round button on the red top bar: back, share, star (frosted white ring, white icon). */
-export function HeadButton({ icon, label, onPress, tint = '#F1F5F9' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
+export function HeadButton({ icon, label, onPress, tint = '#0B1C30' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
+  const bar = useContext(OnBar);
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: '#26467A' } : null]}>
+      style={({ pressed }) => [st.barRound, bar === true ? st.barRoundOn : null, pressed ? { opacity: 0.75 } : null]}>
       <Icon name={icon} size={21} color={tint} />
     </Pressable>
   );
 }
 
 /** The filled top bar every screen has: red with a soft gradient, white text and buttons. */
-export const BAR_GRAD = ['#1B4580', '#0B2140', '#0F2B52'] as const;   // navy hero (cards that still want it)
+export const BAR_GRAD = ['#0B1D38', '#14305E', '#8E1230', '#E12435'] as const;   // the top bar: navy fading into TripArro red
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
-export const GLASS_SURFACE = { backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' } as const;   // frosted navy glass, 1px see-through edge   // one clean surface (see-through white + Android shadows looked patchy)
+export const GLASS_SURFACE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' } as const;   // frosted navy glass, 1px see-through edge   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
   return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
 
-export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function TopBar({ children, style, extend = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; extend?: number }) {
   return (
-    // Editorial Bento: a minimal see-through top bar over the page's ambient glow (no boxed header)
-    <View style={[{ paddingHorizontal: 12, paddingVertical: 8, backgroundColor: 'transparent' }, style]}>
-      {children}
+    // MakeMyTrip-style top bar: navy fading into red, under the status bar too, rounded at the bottom; white text on it
+    <View style={[{ paddingHorizontal: 12, paddingVertical: 8 }, style]}>
+      <LinearGradient pointerEvents="none" colors={BAR_GRAD} locations={[0, 0.42, 0.78, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }}
+        style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: -extend, borderBottomLeftRadius: 22, borderBottomRightRadius: 22 }} />
+      <OnBar.Provider value>{children}</OnBar.Provider>
     </View>
   );
 }
@@ -177,7 +203,7 @@ export function BackBar({ title, onBack, actions }: { title: string; onBack?: ()
   return (
     <TopBar style={[st.row, { minHeight: 60 }]}>
       {onBack ? <HeadButton icon="arrow-back" label="Back" onPress={onBack} /> : <View style={{ width: 4 }} />}
-      <Txt k="titleLarge" color="#fff" numberOfLines={1} style={{ flex: 1, marginLeft: 12, fontSize: 19 }}>{title}</Txt>
+      <Txt k="titleLarge" color={Brand.Ink} numberOfLines={1} style={{ flex: 1, marginLeft: 12, fontSize: 19 }}>{title}</Txt>
       <View style={[st.row, { gap: 4 }]}>{actions}</View>
     </TopBar>
   );
@@ -194,8 +220,8 @@ export function ColorHeader({ title, sub, onBack, actions, children }: { title: 
           <View style={[st.row, { gap: 4 }]}>{actions}</View>
         </View>
       ) : null}
-      <Txt k="headlineMedium" color="#fff">{title}</Txt>
-      {sub ? <Txt k="labelLarge" color={Brand.Sun} style={{ marginTop: 2 }}>{sub}</Txt> : null}
+      <Txt k="headlineMedium" color={Brand.Ink}>{title}</Txt>
+      {sub ? <Txt k="labelLarge" color={Brand.Muted} style={{ marginTop: 2 }}>{sub}</Txt> : null}
       {children}
     </TopBar>
   );
@@ -314,11 +340,11 @@ export function Photo({ url, style, corner = 14, label }: { url?: string | null;
 const PILL = { borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' } as const;
 export const BTN = {
   primary: { backgroundColor: '#E12435' },
-  secondary: { backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: '#3D5F8C' },
+  secondary: { backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: '#CBD5E1' },
   accent: { backgroundColor: '#FBBC0E' },
-  off: { backgroundColor: '#1E406E', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' },
+  off: { backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
 } as const;
-export const BTN_SHADOW = { shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
+export const BTN_SHADOW = { shadowColor: '#94A3B8', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
 
 /** The main action: a solid crimson pill with white text. */
 export function PrimaryButton({ text, onPress, disabled, loading, icon, style }: { text: string; onPress: () => void; disabled?: boolean; loading?: boolean; icon?: string; style?: StyleProp<ViewStyle>; coral?: boolean }) {
@@ -326,7 +352,7 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
     <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      {loading ? <ActivityIndicator color="#173561" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
+      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
     </Press>
   );
 }
@@ -355,7 +381,7 @@ export function Notice({ text, tone = 'info', style }: { text: string; tone?: st
   const [bg, fg] = TONES[tone === 'info' ? 'infoN' : tone] || [Brand.Sky, Brand.BlueDark];
   return <View style={[{ backgroundColor: bg, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 3, borderLeftColor: fg }, style]}><Txt color={fg}>{text}</Txt></View>;
 }
-TONES.infoN = ['rgba(15,32,56,0.75)', Brand.InkSoft];
+TONES.infoN = ['rgba(255,255,255,0.75)', Brand.InkSoft];
 
 export function KeyValue({ k, v }: { k: string; v: string }) {
   return <View style={[st.row, { paddingVertical: 4, alignItems: 'flex-start' }]}><Txt color={Brand.InkSoft} style={{ width: 120 }}>{k}</Txt><Txt style={{ flex: 1 }}>{v}</Txt></View>;
@@ -364,12 +390,12 @@ export function Avatar({ initials, size = 44, color = Brand.Blue }: { initials: 
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color="#fff">{initials.slice(0, 2).toUpperCase()}</Txt></View>;
 }
 export function Bordered({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
-  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#173561', padding: 12 }, style]}>{children}</View>;
+  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#FFFFFF', padding: 12 }, style]}>{children}</View>;
   return onPress ? <Pressable onPress={onPress}>{v}</Pressable> : v;
 }
 /** A round white button on top of a photo (back, share, save). */
 export function RoundAction({ icon, label, onPress, tint = Brand.Ink }: { icon: string; label: string; onPress: () => void; tint?: string }) {
-  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#3D5F8C', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={20} color={tint} /></Pressable>;
+  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={20} color={tint} /></Pressable>;
 }
 /** Share a page with the phone's share sheet (WhatsApp, messages…). */
 export function shareLink(title: string, url: string) { Share.share({ message: url ? `${title} — ${url}` : title }).catch(() => {}); }
@@ -380,7 +406,7 @@ export function ChipChoice<V extends string | number>({ options, value, onChange
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, l]) => {
         const on = v === value;
-        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#3D5F8C' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
+        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#CBD5E1' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
       })}
     </View>
   );
@@ -394,14 +420,17 @@ export function StatusSpace({ color = 'transparent' }: { color?: string }) {
 
 export const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  card8: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#EEF0F4', shadowColor: '#1E2A44', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  field8: { borderRadius: 12, borderWidth: 1, borderColor: '#E2E6EC', paddingHorizontal: 12, paddingVertical: 9 },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#3D5F8C' },
-  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  card: { backgroundColor: '#173561', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  glass: { backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  barRoundOn: { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.3)' },
+  barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#CBD5E1' },
+  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#94A3B8', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  glass: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#94A3B8', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   shadow: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
-  sunShadow: { shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  sunShadow: { shadowColor: '#F8EEE8', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   redShadow: { shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   page: { flex: 1, backgroundColor: 'transparent' },
 });
