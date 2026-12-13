@@ -11,7 +11,7 @@ import { Nav } from '../nav';
 import { useReduceMotion } from './liquid';
 
 /** The logo's coral arch as a gradient (brand moments only). */
-export const RED_GRAD = ['#1D3A63', '#142845', '#0F2038'] as const;   // navy glass (red is only for buttons and badges)
+export const RED_GRAD = ['#27507F', '#1E406E', '#173561'] as const;   // navy glass (red is only for buttons and badges)
 export const SUN_GRAD = ['#FFD54A', '#FFC22E', '#FFA81F'] as const;
 
 /** True unless the listing says it is non-refundable (older servers don't say: refundable). */
@@ -72,7 +72,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
   offer?: string | null; note?: string | null; noteTone?: 'ok' | 'warn'; onPress: () => void; wide?: boolean; index?: number;
 }) {
   return (
-    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#0F2038', padding: 6, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)',
+    <Press card index={index} onPress={onPress} scaleTo={0.97} style={{ borderRadius: 26, backgroundColor: '#173561', padding: 6, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)',
       shadowColor: '#7A1E24', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 4 }} accessibilityLabel={`${title}, ${place}${price ? ', ' + price + ' ' + unit : ''}`}>
       <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: Brand.Field, aspectRatio: wide ? 1.55 : 0.95 }}>
         <LivePhoto url={image} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} label={title} />
@@ -88,14 +88,14 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
         {offer ? <View style={{ position: 'absolute', left: 8, bottom: 30, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color={Brand.Ink}>{offer}</Txt></View> : null}
       </View>
       {/* the glass panel, floating up over the photo's lower edge */}
-      <View style={{ marginTop: -24, marginHorizontal: wide ? 10 : 4, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(15,32,56,0.97)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)',
+      <View style={{ marginTop: -24, marginHorizontal: wide ? 10 : 4, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(15,32,56,0.97)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)',
         shadowColor: '#7A1E24', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: -2 }, elevation: 3, paddingHorizontal: wide ? 12 : 9, paddingTop: wide ? 10 : 8, paddingBottom: wide ? 10 : 8 }}>
-        <LinearGradient pointerEvents="none" colors={['#21212F', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+        <LinearGradient pointerEvents="none" colors={['#2D2D47', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
         <Gleam delay={index} />
         <View style={st.row}><Icon name="place" size={12} color={Brand.Blue} /><Txt k="labelSmall" bold color={Brand.Blue} numberOfLines={1} style={{ flex: 1 }}> {place}</Txt></View>
         <Txt k={wide ? 'titleMedium' : 'titleSmall'} color={Brand.Ink} numberOfLines={2} style={{ marginTop: 2, minHeight: wide ? undefined : 36 }}>{title}</Txt>
         {price ? (
-          <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#22395C' }]}>
+          <View style={[st.row, { marginTop: 7, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#33557F' }]}>
             <View style={{ flex: 1, minWidth: 0 }}>
               {was ? <Txt k="labelSmall" bold color="#C2410C" numberOfLines={1}>Offer price</Txt> : null}
               <Txt numberOfLines={1}><Txt k={wide ? 'titleMedium' : 'titleSmall'} bold color={Brand.Ink}>{price}</Txt><Txt k="labelSmall" color={Brand.InkSoft}> {unit}</Txt></Txt>
@@ -119,7 +119,7 @@ export function listingTags(p: J): Tag[] {
   if (bool(badges, 'verified')) out.push(T_VERIFIED);
   if (bool(badges, 'favourite')) out.push({ text: '★', bg: Brand.Sun, fg: '#F1DEB1' });   // guest favourite: just the star
   if (bool(p, 'pay_at_property')) out.push(T_PROPERTY);
-  if (obj(p, 'hourly')) out.push({ text: `${money(num(obj(p, 'hourly'), 'price'))}/hr`, bg: '#0F2038', fg: '#ED6E76', icon: 'schedule' });   // book by the hour
+  if (obj(p, 'hourly')) out.push({ text: `${money(num(obj(p, 'hourly'), 'price'))}/hr`, bg: '#173561', fg: '#ED6E76', icon: 'schedule' });   // book by the hour
   return out.slice(0, 5);
 }
 export { T_VERIFIED, T_REFUND, T_PROPERTY };
@@ -146,9 +146,9 @@ export function Shimmer({ style }: { style: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { const l = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1300, easing: Easing.linear, useNativeDriver: true })); l.start(); return () => l.stop(); }, []);
   return (
-    <View style={[{ backgroundColor: '#142845', overflow: 'hidden' }, style]}>
+    <View style={[{ backgroundColor: '#1E406E', overflow: 'hidden' }, style]}>
       <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: 160, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-200, 500] }) }] }}>
-        <LinearGradient colors={['#142845', '#1B2636', '#142845']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ flex: 1 }} />
+        <LinearGradient colors={['#1E406E', '#1B2636', '#1E406E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ flex: 1 }} />
       </Animated.View>
     </View>
   );

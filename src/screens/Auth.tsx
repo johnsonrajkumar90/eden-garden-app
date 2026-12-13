@@ -103,15 +103,15 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
 
   const tabbed = step === 'SignIn' || step === 'SignUp';
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#061121' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0D2645' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         {/* TripArro red with the dashed route and the little plane, as on the welcome screen */}
-        <LinearGradient colors={['#0D2B52', '#0A1F3C', '#081A33', '#061121']} locations={[0, 0.4, 0.75, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }}
+        <LinearGradient colors={['#1B4580', '#123462', '#0F2B52', '#0D2645']} locations={[0, 0.4, 0.75, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }}
           style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 56, overflow: 'hidden' }}>
           <AuthRoute />
           <View style={st.row}>
             <Pressable onPress={() => (tabbed ? Nav.back() : go('SignIn'))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back"
-              style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,32,56,0.16)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+              style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,32,56,0.16)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="arrow-back" color="#fff" />
             </Pressable>
             <View style={{ flex: 1 }} />
@@ -123,10 +123,10 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
           </View>
         </LinearGradient>
 
-        <View key={tabbed ? 'tabs' : step} style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#2C456B', paddingHorizontal: 20, paddingTop: 22 }}>
+        <View key={tabbed ? 'tabs' : step} style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#173561', borderWidth: 1, borderColor: '#3D5F8C', paddingHorizontal: 20, paddingTop: 22 }}>
           {step === 'SignIn' || step === 'SignUp' ? (
             <>
-              <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#061121', borderWidth: 1, borderColor: '#2C456B', padding: 4 }} accessibilityRole="tablist">
+              <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#0D2645', borderWidth: 1, borderColor: '#3D5F8C', padding: 4 }} accessibilityRole="tablist">
                 {([['SignIn', 'Sign in'], ['SignUp', 'Create account']] as [Step, string][]).map(([s, l]) => (
                   <Pressable key={s} onPress={() => go(s)} accessibilityRole="tab" accessibilityState={{ selected: step === s }}
                     style={{ flex: 1, borderRadius: 50, backgroundColor: step === s ? Brand.Sun : 'transparent', paddingVertical: 11 }}>
@@ -162,12 +162,12 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
             <>
               {/* guests and hosts sign up separately: this form is for guests; hosts have their own sign-up */}
               <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
-                <View style={{ flex: 1, borderRadius: 18, borderWidth: 2, borderColor: Brand.Blue, backgroundColor: '#211E2F', padding: 12 }}>
+                <View style={{ flex: 1, borderRadius: 18, borderWidth: 2, borderColor: Brand.Blue, backgroundColor: '#2E2948', padding: 12 }}>
                   <Icon name="luggage" color={Brand.Blue} />
                   <Txt k="titleSmall" style={{ marginTop: 4 }}>Guest</Txt>
                   <Txt k="labelSmall" color={Brand.Muted}>Book stays & pet services</Txt>
                 </View>
-                <Press onPress={() => Nav.replace('become-host')} style={{ flex: 1, borderRadius: 18, borderWidth: 1.5, borderColor: Brand.Line, backgroundColor: '#0F2038', padding: 12 }} accessibilityLabel="Host sign up">
+                <Press onPress={() => Nav.replace('become-host')} style={{ flex: 1, borderRadius: 18, borderWidth: 1.5, borderColor: Brand.Line, backgroundColor: '#173561', padding: 12 }} accessibilityLabel="Host sign up">
                   <Icon name="home-work" color={Brand.SunDark} />
                   <Txt k="titleSmall" style={{ marginTop: 4 }}>Host</Txt>
                   <Txt k="labelSmall" color={Brand.Muted}>List your property →</Txt>
@@ -293,14 +293,14 @@ function AuthField({ icon, label, value, onChange, error, keyboard, password, au
   return (
     <Animated.View style={{ transform: [{ translateX: shake }] }}>
       <Animated.View style={{
-        flexDirection: 'row', alignItems: 'center', height: 60, borderRadius: 18, backgroundColor: '#0F2038', paddingLeft: 8, paddingRight: 10,
+        flexDirection: 'row', alignItems: 'center', height: 60, borderRadius: 18, backgroundColor: '#173561', paddingLeft: 8, paddingRight: 10,
         borderWidth: glow.interpolate({ inputRange: [0, 1], outputRange: [1.2, 2] }),
         borderColor: bad ? '#F04438' : glow.interpolate({ inputRange: [0, 1], outputRange: [ok ? '#A6E9C5' : '#31282C', ring] }),
         shadowColor: ring, shadowOpacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.04, 0.22] }) as any, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
         elevation: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 5] }) as any,
       }}>
         <Animated.View style={{ width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: glow.interpolate({ inputRange: [0, 1], outputRange: [bad ? '#211D2F' : '#21202F', bad ? '#F04438' : Brand.Blue] }) }}>
+          backgroundColor: glow.interpolate({ inputRange: [0, 1], outputRange: [bad ? '#211D2F' : '#2D2C47', bad ? '#F04438' : Brand.Blue] }) }}>
           <Icon name={icon} size={20} color={focus ? '#fff' : bad ? '#D92D20' : Brand.Blue} />
         </Animated.View>
         <View style={{ flex: 1, marginLeft: 10, height: '100%', justifyContent: 'center' }}>
@@ -376,7 +376,7 @@ function CodeBoxes({ code, onChange }: { code: string; onChange: (c: string) => 
 /** "Continue with Google": white, with Google's four-colour G. */
 export function GoogleButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Press onPress={onPress} style={[{ alignSelf: 'stretch', height: 52, borderRadius: 16, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, st.shadow]} accessibilityRole="button" accessibilityLabel={label}>
+    <Press onPress={onPress} style={[{ alignSelf: 'stretch', height: 52, borderRadius: 16, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, st.shadow]} accessibilityRole="button" accessibilityLabel={label}>
       <Svg width={20} height={20} viewBox="0 0 48 48">
         <Path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
         <Path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />

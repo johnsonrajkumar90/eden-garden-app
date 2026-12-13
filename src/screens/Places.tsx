@@ -64,7 +64,7 @@ export default function PlaceScreen() {
 
 function InfoTile({ icon, label, text: t }: { icon: string; label: string; text: string }) {
   return (
-    <View style={{ flex: 1, borderRadius: 18, backgroundColor: '#0F2038', padding: 12 }}>
+    <View style={{ flex: 1, borderRadius: 18, backgroundColor: '#173561', padding: 12 }}>
       <View style={st.row}><Icon name={icon} size={17} color={Brand.Blue} /><Txt k="titleSmall">  {label}</Txt></View>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>{t}</Txt>
     </View>
@@ -74,10 +74,10 @@ function InfoTile({ icon, label, text: t }: { icon: string; label: string; text:
 /** Today's weather at the place, the next days, and plain advice: go now, or when to go. */
 export function WeatherCard({ w }: { w: J }) {
   const verdict = text(w, 'verdict');
-  const [top, accent] = verdict === 'bad' ? [['#3A3F55', '#5B6178'], '#3D1C21'] : verdict === 'caution' ? [['#4F6D8F', '#7FA0C2'], Brand.Sun] : [['#FF9A3D', '#FFC42E'], '#0F2038'];
+  const [top, accent] = verdict === 'bad' ? [['#3A3F55', '#5B6178'], '#3D1C21'] : verdict === 'caution' ? [['#4F6D8F', '#7FA0C2'], Brand.Sun] : [['#FF9A3D', '#FFC42E'], '#173561'];
   const now = obj(w, 'now') || {};
   return (
-    <View style={[{ borderRadius: 24, backgroundColor: '#0F2038', overflow: 'hidden' }, st.shadow]}>
+    <View style={[{ borderRadius: 24, backgroundColor: '#173561', overflow: 'hidden' }, st.shadow]}>
       <LinearGradient colors={top as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 , overflow: 'hidden' }}>
         <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
         <View style={st.row}>

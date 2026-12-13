@@ -19,7 +19,7 @@ import { DOCK_SPACE } from '../ui/dock';
 const FILES: [string, string, boolean][] = [['id_front', 'ID proof (front)', true], ['id_back', 'ID proof (back)', false], ['ownership_doc', 'Property ownership / lease proof', true], ['selfie', 'Your photo', false]];
 const TONE: Record<string, [string, string, string]> = {
   none: ['#21272F', '#B26A00', 'badge'], draft: ['#21272F', '#B26A00', 'edit-note'], submitted: ['#21272F', '#B26A00', 'hourglass-top'],
-  approved: ['#122B37', '#0B6B3A', 'verified'], rejected: ['#211C2F', '#C62828', 'error-outline'],
+  approved: ['#184155', '#0B6B3A', 'verified'], rejected: ['#2F2748', '#C62828', 'error-outline'],
 };
 
 /** The banner on the host dashboard until the KYC is approved. */
@@ -124,8 +124,8 @@ export default function HostKycScreen() {
             return (
               <View key={key} style={{ marginBottom: 8 }}>
                 <Pressable disabled={!edit} onPress={async () => { const x = await pickPhoto('album'); if (x) setFiles((o) => ({ ...o, [key]: x })); }}
-                  style={[st.row, { borderRadius: 16, borderWidth: 1.5, borderStyle: p || saved ? 'solid' : 'dashed', borderColor: errs[key] ? Brand.Danger : p || saved ? '#2B5B56' : '#454954', backgroundColor: p || saved ? '#122B36' : '#0F2038', padding: 10 }]}>
-                  <View style={{ width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: p || saved ? '#173C34' : '#211C2F', alignItems: 'center', justifyContent: 'center' }}>
+                  style={[st.row, { borderRadius: 16, borderWidth: 1.5, borderStyle: p || saved ? 'solid' : 'dashed', borderColor: errs[key] ? Brand.Danger : p || saved ? '#2B5B56' : '#454954', backgroundColor: p || saved ? '#122B36' : '#173561', padding: 10 }]}>
+                  <View style={{ width: 52, height: 52, borderRadius: 12, overflow: 'hidden', backgroundColor: p || saved ? '#173C34' : '#2F2748', alignItems: 'center', justifyContent: 'center' }}>
                     {p ? <Image source={{ uri: p.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name={saved ? 'check' : 'add-a-photo'} color={saved ? '#B7EBD1' : Brand.Blue} />}
                   </View>
                   <View style={{ flex: 1, paddingLeft: 12 }}>

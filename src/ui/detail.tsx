@@ -27,7 +27,7 @@ export function HeroGallery({ urls, onOpen, actions, ratio = 1.08 }: { urls: str
       <View style={[st.row, { position: 'absolute', top: 0, left: 0, right: 0, padding: 12, gap: 8 }]}>{actions}</View>
       {list.length > 1 ? (
         <View style={{ position: 'absolute', bottom: 40, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 }} pointerEvents="none">
-          {Array.from({ length: shown }, (_, i) => <View key={i} style={{ height: 7, width: Math.min(page, shown - 1) === i ? 20 : 7, borderRadius: 4, backgroundColor: Math.min(page, shown - 1) === i ? '#0F2038' : 'rgba(15,32,56,0.55)' }} />)}
+          {Array.from({ length: shown }, (_, i) => <View key={i} style={{ height: 7, width: Math.min(page, shown - 1) === i ? 20 : 7, borderRadius: 4, backgroundColor: Math.min(page, shown - 1) === i ? '#173561' : 'rgba(15,32,56,0.55)' }} />)}
         </View>
       ) : null}
     </View>
@@ -38,7 +38,7 @@ export function HeroGallery({ urls, onOpen, actions, ratio = 1.08 }: { urls: str
 export function RatingBadge({ rating, count }: { rating?: number | null; count?: number | null }) {
   if (!rating || rating <= 0) return <View style={{ alignSelf: 'flex-start', borderRadius: 50, backgroundColor: Brand.TealSoft, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelLarge" color={Brand.TealDark}>New</Txt></View>;
   return (
-    <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#21282F', paddingHorizontal: 10, paddingVertical: 4 }]}>
+    <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#2D3A47', paddingHorizontal: 10, paddingVertical: 4 }]}>
       <Icon name="star" size={16} color={Brand.Star} />
       <Txt k="labelLarge" bold> {rating.toFixed(1)}</Txt>
       {count && count > 0 ? <Txt k="labelMedium" color={Brand.InkSoft}> · {count} review{count === 1 ? '' : 's'}</Txt> : null}
@@ -49,7 +49,7 @@ export function RatingBadge({ rating, count }: { rating?: number | null; count?:
 /** The white card with the title that overlaps the photos. */
 /** The glass sheet that overlaps the photo on detail pages (title, place, price). */
 export function TitleCard({ children }: { children: ReactNode }) {
-  return <View style={{ backgroundColor: '#0F2038', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 18, paddingTop: 20, shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 6 }}>{children}</View>;
+  return <View style={{ backgroundColor: '#173561', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 18, paddingTop: 20, shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 6 }}>{children}</View>;
 }
 
 /** Quick facts as tiles (icon + text), wrapped over lines. */
@@ -57,7 +57,7 @@ export function FactTiles({ items }: { items: [string, string][] }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {items.map(([icon, t], i) => (
-        <View key={i} style={[st.row, { borderRadius: 14, backgroundColor: '#142845', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingHorizontal: 12, paddingVertical: 9 }]}>
+        <View key={i} style={[st.row, { borderRadius: 14, backgroundColor: '#1E406E', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingHorizontal: 12, paddingVertical: 9 }]}>
           <Icon name={icon} size={18} color={Brand.Sun} /><Txt k="labelLarge">  {t}</Txt>
         </View>
       ))}
@@ -89,8 +89,8 @@ function FlipTile({ f, i }: { f: FlipFact; i: number }) {
   return (
     <Pressable onPress={flip} style={{ flex: 1, height: 86 }} accessibilityRole="button" accessibilityLabel={`${f.label}: ${f.value}`} accessibilityHint="Turns the card over">
       <Animated.View style={{ flex: 1, opacity: enter, transform: [{ perspective: 800 }, { rotateY: inY }] }}>
-        <Animated.View style={[face, { backgroundColor: '#211F2F', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', transform: [{ perspective: 800 }, { rotateY: frontY }] }]}>
-          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#0F2038', alignItems: 'center', justifyContent: 'center' }}><Icon name={f.icon} size={19} color={Brand.Blue} /></View>
+        <Animated.View style={[face, { backgroundColor: '#2E2A47', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', transform: [{ perspective: 800 }, { rotateY: frontY }] }]}>
+          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#173561', alignItems: 'center', justifyContent: 'center' }}><Icon name={f.icon} size={19} color={Brand.Blue} /></View>
           <Txt k="titleSmall" center numberOfLines={2} style={{ marginTop: 6 }}>{f.value}</Txt>
         </Animated.View>
         <Animated.View style={[face, { backgroundColor: Brand.Blue, transform: [{ perspective: 800 }, { rotateY: backY }] }]}>
@@ -108,7 +108,7 @@ export function FlipFacts({ items }: { items: FlipFact[] }) {
 /** A section of a details page: white rounded card with an icon and a title. */
 export function DetailSection({ title, icon, sub, children }: { title: string; icon?: string; sub?: string | null; children: ReactNode }) {
   return (
-    <View style={{ marginHorizontal: 12, marginVertical: 6, borderRadius: 22, backgroundColor: '#0F2038', padding: 18, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
+    <View style={{ marginHorizontal: 12, marginVertical: 6, borderRadius: 22, backgroundColor: '#173561', padding: 18, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }}>
       <View style={[st.row, { marginBottom: 12 }]}>
         {icon ? <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: Brand.Field, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}><Icon name={icon} size={19} color={Brand.Blue} /></View> : null}
         <View style={{ flex: 1 }}>
@@ -236,7 +236,7 @@ export const PRICE_BAR_SPACE = 100 + DOCK_SPACE;
 export function PriceBar({ price, unit, was, note, button }: { price: string; unit: string; was?: string | null; note?: string | null; button: ReactNode }) {
   return (
     // floats over the page (the page leaves room for it with PRICE_BAR_SPACE), just above the floating menu
-    <View style={[st.row, { position: 'absolute', left: 12, right: 12, bottom: Dock.h + 6, backgroundColor: '#0F2038', borderRadius: 30, paddingLeft: 20, paddingRight: 8, paddingVertical: 8, borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', elevation: 14, shadowColor: '#BB0022', shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } }]}>
+    <View style={[st.row, { position: 'absolute', left: 12, right: 12, bottom: Dock.h + 6, backgroundColor: '#173561', borderRadius: 30, paddingLeft: 20, paddingRight: 8, paddingVertical: 8, borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.26)', elevation: 14, shadowColor: '#BB0022', shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } }]}>
       <View style={{ flex: 1 }}>
         <View style={[st.row, { alignItems: 'flex-end' }]}>
           {was ? <Txt color={Brand.Muted} style={{ textDecorationLine: 'line-through' }}>{was} </Txt> : null}

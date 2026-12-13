@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 
-const COLORS = ['#FFD54A', '#FF5A5F', '#FF9F1C', '#2EC4B6', '#0F2038', '#FF6AD5', '#7CFF6B', '#5AB8FF'];
+const COLORS = ['#FFD54A', '#FF5A5F', '#FF9F1C', '#2EC4B6', '#173561', '#FF6AD5', '#7CFF6B', '#5AB8FF'];
 const PARTS = 22;
 
 function Burst({ x, y, delay, color2 }: { x: number; y: number; delay: number; color2: number }) {

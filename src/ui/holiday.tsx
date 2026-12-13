@@ -71,7 +71,7 @@ function Particle({ i, h, height, width }: { i: number; h: J; height: number; wi
     return () => v.stopAnimation();
   }, []);
   const drift = (i % 2 ? 1 : -1) * (12 + (i % 4) * 6);
-  const c = onLight(cols[i % Math.max(1, cols.length)] || '#0F2038', i);
+  const c = onLight(cols[i % Math.max(1, cols.length)] || '#173561', i);
   return (
     <Animated.View style={{ position: 'absolute', left: ((i * 61) % 100) / 100 * width, top: -16, width: size, height: effect === 'confetti' ? size / 2.2 : size,
       backgroundColor: c, opacity: effect === 'colours' ? 0.6 : 0.9,
@@ -111,7 +111,7 @@ export function HolidayLayer({ h, height }: { h: J; height: number }) {
 /** The greeting pill. */
 export function HolidayGreeting({ h }: { h: J }) {
   return (
-    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#211F2F', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingHorizontal: 12, paddingVertical: 5 }}>
+    <View style={{ alignSelf: 'flex-start', marginBottom: 8, borderRadius: 50, backgroundColor: '#2E2A47', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingHorizontal: 12, paddingVertical: 5 }}>
       <Txt k="labelMedium" bold color="#F06B7F">{text(h, 'greeting')}</Txt>
     </View>
   );

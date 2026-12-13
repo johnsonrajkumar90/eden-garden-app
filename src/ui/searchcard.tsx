@@ -9,7 +9,7 @@ import { DateRangeSheet } from './inputs';
 import { useReduceMotion } from './liquid';
 
 const EDGE = '#32292C';
-const SOFT = '#211F2F';
+const SOFT = '#2E2A47';
 
 /** The card itself. */
 export function SearchTicket({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -26,10 +26,10 @@ export function SearchTicket({ children, style }: { children: React.ReactNode; s
     l.start(); return () => l.stop();
   }, [still]);
   return (
-    <View style={[{ borderRadius: 30, backgroundColor: '#0F2038', borderWidth: 1, borderColor: EDGE, padding: 10,
+    <View style={[{ borderRadius: 30, backgroundColor: '#173561', borderWidth: 1, borderColor: EDGE, padding: 10,
       shadowColor: '#7A1E24', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 90, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden' }}>
-        <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} style={{ flex: 1 }} />
+        <LinearGradient colors={['#27507F', '#1E406E', '#173561']} style={{ flex: 1 }} />
         {!still ? (
           <Animated.View style={{ position: 'absolute', top: -30, bottom: -30, width: 80, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-140, 520] }) }, { rotate: '18deg' }] }}>
             <LinearGradient colors={['rgba(15,32,56,0)', 'rgba(15,32,56,0.9)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
@@ -65,7 +65,7 @@ export function KindTabs({ items, value, onChange }: { items: [string, string, s
 export function TicketRows({ children }: { children: React.ReactNode }) {
   const kids = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ marginTop: 10, borderRadius: 22, borderWidth: 1, borderColor: EDGE, backgroundColor: '#0F2038', overflow: 'hidden' }}>
+    <View style={{ marginTop: 10, borderRadius: 22, borderWidth: 1, borderColor: EDGE, backgroundColor: '#173561', overflow: 'hidden' }}>
       {kids.map((c, i) => <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: EDGE, borderStyle: 'dashed' } : undefined}>{c}</View>)}
     </View>
   );
@@ -105,7 +105,7 @@ export function TicketDates({ checkIn, checkOut, onChange }: { checkIn: string; 
   return (
     <>
       <Pressable onPress={() => { setA(checkIn); setB(checkOut); setOpen(true); }} accessibilityRole="button" accessibilityLabel="Choose dates"
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? '#21202F' : '#0F2038' }]}>
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? '#2D2C47' : '#173561' }]}>
         {cell('login', 'Check-in', checkIn ? shortDate(checkIn) : 'Add date', !!checkIn)}
         <View style={{ alignItems: 'center' }}>
           <View style={{ width: 1, height: 14, backgroundColor: EDGE }} />
@@ -125,7 +125,7 @@ export function TicketDates({ checkIn, checkOut, onChange }: { checkIn: string; 
 export function TicketGuests({ value, onChange, min = 1, max = 30 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const btn = (icon: string, on: boolean, f: () => void, a: string) => (
     <Pressable onPress={f} disabled={!on} accessibilityLabel={a} hitSlop={6}
-      style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? '#22395C' : EDGE, backgroundColor: pressed ? SOFT : '#0F2038' })}>
+      style={({ pressed }) => ({ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? '#33557F' : EDGE, backgroundColor: pressed ? SOFT : '#173561' })}>
       <Icon name={icon} size={18} color={on ? Brand.Blue : '#CFC6C1'} />
     </Pressable>
   );

@@ -52,7 +52,7 @@ export function Sheet({ open, onClose, title, children, scroll = true, style }: 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(4,11,22,0.6)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
         <Animated.View {...pan.panHandlers} onLayout={(e) => { h.current = e.nativeEvent.layout.height; }}
-          style={[{ backgroundColor: '#0F2038', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(148,163,184,0.18)', maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
+          style={[{ backgroundColor: '#173561', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(180,198,222,0.26)', maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
           <View {...handlePan.panHandlers} style={{ paddingTop: 10, paddingBottom: 8, alignItems: 'center' }} accessibilityRole="adjustable" accessibilityLabel="Swipe down to close" accessibilityHint="Closes this panel">
             <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: 'rgba(148,163,184,0.45)' }} />
           </View>
@@ -71,7 +71,7 @@ export function Dialog({ open, onClose, title, text, children, actions }: { open
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
-          <Pressable style={{ backgroundColor: '#0F2038', borderRadius: 28, padding: 22 }} onPress={() => {}}>
+          <Pressable style={{ backgroundColor: '#173561', borderRadius: 28, padding: 22 }} onPress={() => {}}>
             {title ? <Txt k="titleLarge" style={{ marginBottom: 8 }}>{title}</Txt> : null}
             {text ? <Txt color={Brand.InkSoft}>{text}</Txt> : null}
             {children}

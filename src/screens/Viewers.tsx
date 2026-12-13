@@ -61,7 +61,7 @@ export function PhotoScreen() {
         </Animated.View>
       </GestureDetector>
       <Pressable onPress={Nav.back} style={{ position: 'absolute', top: 8, left: 8, padding: 10 }} accessibilityLabel="Back"><Icon name="arrow-back" color="#fff" /></Pressable>
-      {title ? <Txt color="#0F2038" center style={{ position: 'absolute', bottom: 24, left: 24, right: 24 }}>{title}</Txt> : null}
+      {title ? <Txt color="#173561" center style={{ position: 'absolute', bottom: 24, left: 24, right: 24 }}>{title}</Txt> : null}
     </GestureHandlerRootView>
   );
 }
@@ -74,7 +74,7 @@ export function VideoScreen() {
   useEffect(() => { Api.download(url, `video-${hash(url)}.${(url.split('.').pop() || 'mp4').split('?')[0].slice(0, 4)}`).then(setFile).catch((e) => setErr(errorText(e))); }, [url]);
   return (
     <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'center' }}>
-      {err ? <Txt color="#0F2038" center>{err}</Txt> : file ? <Player uri={file} /> : <Loading />}
+      {err ? <Txt color="#173561" center>{err}</Txt> : file ? <Player uri={file} /> : <Loading />}
       <Pressable onPress={Nav.back} style={{ position: 'absolute', top: 8, left: 8, padding: 10 }} accessibilityLabel="Back"><Icon name="arrow-back" color="#fff" /></Pressable>
     </View>
   );

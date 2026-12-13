@@ -149,16 +149,16 @@ export function Appear({ children, index = 0, style }: { children: ReactNode; in
 export function HeadButton({ icon, label, onPress, tint = '#F1F5F9' }: { icon: string; label: string; onPress: () => void; tint?: string }) {
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: '#1B3356' } : null]}>
+      style={({ pressed }) => [st.barRound, pressed ? { backgroundColor: '#26467A' } : null]}>
       <Icon name={icon} size={21} color={tint} />
     </Pressable>
   );
 }
 
 /** The filled top bar every screen has: red with a soft gradient, white text and buttons. */
-export const BAR_GRAD = ['#0D2B52', '#0B2140', '#081A33'] as const;   // navy hero (cards that still want it)
+export const BAR_GRAD = ['#1B4580', '#0B2140', '#0F2B52'] as const;   // navy hero (cards that still want it)
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
-export const GLASS_SURFACE = { backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' } as const;   // frosted navy glass, 1px see-through edge   // one clean surface (see-through white + Android shadows looked patchy)
+export const GLASS_SURFACE = { backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' } as const;   // frosted navy glass, 1px see-through edge   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
   return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
@@ -314,9 +314,9 @@ export function Photo({ url, style, corner = 14, label }: { url?: string | null;
 const PILL = { borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' } as const;
 export const BTN = {
   primary: { backgroundColor: '#E12435' },
-  secondary: { backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: '#2C456B' },
+  secondary: { backgroundColor: 'rgba(20,40,69,0.85)', borderWidth: 1, borderColor: '#3D5F8C' },
   accent: { backgroundColor: '#FBBC0E' },
-  off: { backgroundColor: '#142845', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' },
+  off: { backgroundColor: '#1E406E', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' },
 } as const;
 export const BTN_SHADOW = { shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
 
@@ -326,7 +326,7 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
     <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      {loading ? <ActivityIndicator color="#0F2038" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
+      {loading ? <ActivityIndicator color="#173561" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
     </Press>
   );
 }
@@ -364,12 +364,12 @@ export function Avatar({ initials, size = 44, color = Brand.Blue }: { initials: 
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color="#fff">{initials.slice(0, 2).toUpperCase()}</Txt></View>;
 }
 export function Bordered({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
-  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#0F2038', padding: 12 }, style]}>{children}</View>;
+  const v = <View style={[{ borderWidth: 1, borderColor: Brand.Line, borderRadius: 18, backgroundColor: '#173561', padding: 12 }, style]}>{children}</View>;
   return onPress ? <Pressable onPress={onPress}>{v}</Pressable> : v;
 }
 /** A round white button on top of a photo (back, share, save). */
 export function RoundAction({ icon, label, onPress, tint = Brand.Ink }: { icon: string; label: string; onPress: () => void; tint?: string }) {
-  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#2C456B', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={20} color={tint} /></Pressable>;
+  return <Pressable onPress={onPress} accessibilityLabel={label} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#3D5F8C', alignItems: 'center', justifyContent: 'center' }, st.shadow]}><Icon name={icon} size={20} color={tint} /></Pressable>;
 }
 /** Share a page with the phone's share sheet (WhatsApp, messages…). */
 export function shareLink(title: string, url: string) { Share.share({ message: url ? `${title} — ${url}` : title }).catch(() => {}); }
@@ -380,7 +380,7 @@ export function ChipChoice<V extends string | number>({ options, value, onChange
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, l]) => {
         const on = v === value;
-        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#2C456B' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
+        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(15,32,56,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#3D5F8C' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
       })}
     </View>
   );
@@ -396,10 +396,10 @@ export const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#2C456B' },
-  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  card: { backgroundColor: '#0F2038', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  glass: { backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(20,40,69,0.88)', borderWidth: 1, borderColor: '#3D5F8C' },
+  headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  card: { backgroundColor: '#173561', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  glass: { backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', shadowColor: '#040B16', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   shadow: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
   sunShadow: { shadowColor: '#1A1410', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   redShadow: { shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },

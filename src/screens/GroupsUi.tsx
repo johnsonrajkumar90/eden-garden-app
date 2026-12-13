@@ -18,7 +18,7 @@ export function HubTabs({ tab, onTab }: { tab: string; onTab: (t: string) => voi
   useEffect(() => { Animated.spring(x, { toValue: (w / tabs.length) * i, useNativeDriver: true, friction: 8, tension: 90 }).start(); }, [i, w]);
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }}>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ height: 52, borderRadius: 26, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 4, flexDirection: 'row' }}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ height: 52, borderRadius: 26, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 4, flexDirection: 'row' }}>
         {w > 0 ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: w / tabs.length, borderRadius: 22, backgroundColor: Brand.Sun, transform: [{ translateX: x }] }} /> : null}
         {tabs.map(([v, t, ic]) => {
           const on = v === tab;
@@ -90,12 +90,12 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
           </View>
           <View style={{ position: 'absolute', top: 8, right: 8, flexDirection: 'row', gap: 8 }}>
             {onRemove ? (
-              <Pressable onPress={onRemove} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.88)', alignItems: 'center', justifyContent: 'center' }}
+              <Pressable onPress={onRemove} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(23,53,97,0.88)', alignItems: 'center', justifyContent: 'center' }}
                 accessibilityLabel={text(g, 'role') === 'owner' ? "Delete this trip" : 'Leave this trip'}>
                 <Icon name={text(g, 'role') === 'owner' ? 'delete-outline' : 'logout'} size={20} color={Brand.Danger} />
               </Pressable>
             ) : null}
-            <Pressable onPress={onShare} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(15,32,56,0.88)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Share this trip's link">
+            <Pressable onPress={onShare} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(23,53,97,0.88)', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Share this trip's link">
               <Icon name="share" size={19} color={Brand.Blue} />
             </Pressable>
           </View>
@@ -110,7 +110,7 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
           <View style={[st.row, { marginTop: 12 }]}>
             <View style={{ width: people.length ? 32 + (Math.min(4, people.length) - 1) * 21 : 32, height: 32 }}>
               {people.slice(0, 4).map((n, i) => (
-                <View key={i} style={{ position: 'absolute', left: i * 21, width: 32, height: 32, borderRadius: 16, backgroundColor: '#0F2038', padding: 2 }}>
+                <View key={i} style={{ position: 'absolute', left: i * 21, width: 32, height: 32, borderRadius: 16, backgroundColor: '#173561', padding: 2 }}>
                   <View style={{ flex: 1, borderRadius: 14, backgroundColor: AvatarColors[i % 4], alignItems: 'center', justifyContent: 'center' }}><Txt k="labelMedium" bold>{n.slice(0, 1)}</Txt></View>
                 </View>
               ))}
@@ -131,7 +131,7 @@ export function MakeTripCard({ onNew, onJoin }: { onNew: (idea: string) => void;
       <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: -40, width: 140, height: 120, borderTopLeftRadius: 70, borderTopRightRadius: 70, backgroundColor: '#FFC72C55' }} />
       <Txt k="titleLarge" bold>Where to next?</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft}>Name a trip, share its link — everyone who joins plans it with you.</Txt>
-      <Press onPress={() => onNew('')} style={[st.row, { marginTop: 14, height: 56, borderRadius: 28, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', paddingHorizontal: 6 }]}>
+      <Press onPress={() => onNew('')} style={[st.row, { marginTop: 14, height: 56, borderRadius: 28, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', paddingHorizontal: 6 }]}>
         <LinearGradient colors={['#E12435', '#E12435']} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}><Icon name="add" color={Brand.Sun} /></LinearGradient>
         <Txt k="bodyLarge" color={Brand.Muted} style={{ flex: 1 }}>  Name your trip…</Txt>
       </Press>
@@ -139,7 +139,7 @@ export function MakeTripCard({ onNew, onJoin }: { onNew: (idea: string) => void;
         {['Ooty with family', 'Goa with friends', 'Munnar weekend', 'Tirupati darshan'].map((idea) => {
           const th = tripTheme(idea);
           return (
-            <Pressable key={idea} onPress={() => onNew(idea)} style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.85)', borderWidth: 1, borderColor: th.colors[1] + '40', paddingHorizontal: 12, paddingVertical: 8 }]}>
+            <Pressable key={idea} onPress={() => onNew(idea)} style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(23,53,97,0.85)', borderWidth: 1, borderColor: th.colors[1] + '40', paddingHorizontal: 12, paddingVertical: 8 }]}>
               <Icon name={th.icon} size={16} color={th.colors[1]} /><Txt k="labelLarge"> {idea}</Txt>
             </Pressable>
           );

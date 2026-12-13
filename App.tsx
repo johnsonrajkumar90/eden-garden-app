@@ -120,7 +120,7 @@ function Shell() {
   const showWelcome = !welcomeDone && !!session && !session.user && startLink === null && current === 'explore';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#061121' }}>
+    <View style={{ flex: 1, backgroundColor: '#0D2645' }}>
       <StatusBar style="light" />
       <GlassBackdrop />
       <View style={{ height: insets.top, backgroundColor: darkTop(current) ? '#000' : 'transparent' }} />
@@ -173,7 +173,7 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
   useEffect(() => { if (tw) Animated.spring(x, { toValue: idx * tw, useNativeDriver: true, speed: 18, bounciness: 7 }).start(); }, [idx, tw, x]);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: Math.max(bottom, 10) + 4 }}>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 12)} style={{ flexDirection: 'row', height: 62, borderRadius: 31, padding: 5, backgroundColor: 'rgba(15,32,56,0.95)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.18)',
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width - 12)} style={{ flexDirection: 'row', height: 62, borderRadius: 31, padding: 5, backgroundColor: 'rgba(15,32,56,0.95)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)',
         shadowColor: '#040B16', shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 18 }}>
         {tw && onTab ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 5, top: 5, bottom: 5, width: tw, borderRadius: 26, backgroundColor: Brand.Sun, transform: [{ translateX: x }] }} /> : null}
         {TABS.map((t, i) => {
@@ -183,13 +183,13 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
             <Pressable key={t} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); if (t === 'explore') Nav.home(); else Nav.navigate(t); }}
               style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: !on && pressed ? 'rgba(148,163,184,0.10)' : 'transparent' })}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
-              <Icon name={icon} color={on ? '#061121' : '#94A3B8'} size={22} />
+              <Icon name={icon} color={on ? '#061121' : '#C3D0E2'} size={22} />
               {t === 'account' && unread > 0 ? (
-                <View style={{ position: 'absolute', top: 3, right: '20%', minWidth: 17, height: 17, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#0F2038', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+                <View style={{ position: 'absolute', top: 3, right: '20%', minWidth: 17, height: 17, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#173561', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
                   <Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
                 </View>
               ) : null}
-              <Txt k="labelSmall" numberOfLines={1} color={on ? '#061121' : '#94A3B8'} style={{ fontSize: 10, lineHeight: 12, marginTop: 1, fontFamily: on ? 'dmsans_bold' : 'dmsans_semibold' }}>{label}</Txt>
+              <Txt k="labelSmall" numberOfLines={1} color={on ? '#061121' : '#C3D0E2'} style={{ fontSize: 10, lineHeight: 12, marginTop: 1, fontFamily: on ? 'dmsans_bold' : 'dmsans_semibold' }}>{label}</Txt>
             </Pressable>
           );
         })}
@@ -211,7 +211,7 @@ export function GroupTripsFab({ onPress, bottom = 16 }: { onPress: () => void; b
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Group trips"
         style={{ width: 62, height: 62, borderRadius: 31, elevation: 12, shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
         <LinearGradient colors={['#E12435', '#FF4D5A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={{ flex: 1, borderRadius: 31, borderWidth: 3, borderColor: 'rgba(148,163,184,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+          style={{ flex: 1, borderRadius: 31, borderWidth: 3, borderColor: 'rgba(180,198,222,0.26)', alignItems: 'center', justifyContent: 'center' }}>
           <Image source={require('./assets/logo_mark_white.png')} style={{ width: 46, height: 46 }} contentFit="contain" />
         </LinearGradient>
       </Pressable>
@@ -241,7 +241,7 @@ function GlassBackdrop() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {/* mostly white, with soft red and sun-yellow glows at the edges */}
-      <LinearGradient colors={['#0B1F3B', '#061121', '#061121', '#081629']} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#1B4580', '#0F2B52', '#0D2645', '#11305A']} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
       {blob([0.05, 0.3], [0.06, 0.14], w * 0.75, '#E12435', 0.14, a, b, 1)}
       {blob([1.0, 0.75], [0.3, 0.4], w * 0.7, '#1E4A86', 0.35, b, a, 2)}
       {blob([0.15, 0.4], [0.68, 0.58], w * 0.6, '#FBBC0E', 0.06, b, a, 3)}

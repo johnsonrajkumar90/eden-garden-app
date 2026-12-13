@@ -63,7 +63,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
   const posts = objs(g, 'posts');
   return (
     <View>
-      <View style={{ borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
+      <View style={{ borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
         <View style={{ flexDirection: 'row' }}>
           <Face name={text(me, 'name') || 'You'} id={int(me, 'id')} />
           <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Share a moment from the trip…" placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
@@ -90,8 +90,8 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable disabled={!can} onPress={send} style={{ borderRadius: 50, overflow: 'hidden' }}>
-            <LinearGradient colors={can ? [Brand.Blue, Brand.Blue] : ['#142845', '#142845']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
-              {busy ? <ActivityIndicator size="small" color="#0F2038" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
+            <LinearGradient colors={can ? [Brand.Blue, Brand.Blue] : ['#1E406E', '#1E406E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
+              {busy ? <ActivityIndicator size="small" color="#173561" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
             </LinearGradient>
           </Pressable>
         </View>
@@ -114,7 +114,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
   const problem = contactProblem(comment);
   const rows: string[][] = []; photos.slice(0, 4).forEach((u, i) => { if (i % 2 === 0) rows.push([u]); else rows[rows.length - 1].push(u); });
   return (
-    <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+    <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
       <View style={[st.row, { paddingLeft: 14, paddingRight: 4, paddingTop: 12 }]}>
         <Face name={text(p, 'by')} id={int(p, 'by_id')} />
         <View style={{ flex: 1, paddingLeft: 10 }}>
@@ -221,7 +221,7 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
         <FlatList {...LIST_PERF} data={urls} horizontal pagingEnabled initialScrollIndex={start} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} showsHorizontalScrollIndicator={false}
           keyExtractor={(_, i) => String(i)} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item, index }) => <Image source={{ uri: item }} style={{ width, height }} contentFit="contain" accessibilityLabel={`Photo ${index + 1} of ${urls.length}`} />} />
-        {urls.length > 1 ? <Txt color="#0F2038" center style={{ position: 'absolute', bottom: 24, left: 0, right: 0 }}>{page + 1} / {urls.length}</Txt> : null}
+        {urls.length > 1 ? <Txt color="#173561" center style={{ position: 'absolute', bottom: 24, left: 0, right: 0 }}>{page + 1} / {urls.length}</Txt> : null}
         <Pressable onPress={onClose} style={{ position: 'absolute', top: 40, right: 12, padding: 12 }} accessibilityLabel="Close"><Icon name="close" size={28} color="#fff" /></Pressable>
       </View>
     </Modal>

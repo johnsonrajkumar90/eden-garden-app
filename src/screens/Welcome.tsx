@@ -51,9 +51,9 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
   const cardW = Math.min(width * (short ? 0.5 : 0.58), 260);
   return (
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onExplore}>
-      <View style={{ flex: 1, backgroundColor: '#061121' }}>
+      <View style={{ flex: 1, backgroundColor: '#0D2645' }}>
         {bg ? <Image source={{ uri: bg }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-        <LinearGradient style={StyleSheet.absoluteFill} colors={bg ? ['rgba(6,17,33,0.94)', 'rgba(13,43,82,0.78)', 'rgba(10,31,60,0.86)', 'rgba(6,17,33,0.97)'] : ['#0D2B52', '#0A1F3C', '#081A33', '#061121']}
+        <LinearGradient style={StyleSheet.absoluteFill} colors={bg ? ['rgba(6,17,33,0.94)', 'rgba(13,43,82,0.78)', 'rgba(10,31,60,0.86)', 'rgba(6,17,33,0.97)'] : ['#1B4580', '#123462', '#0F2B52', '#061121']}
           locations={[0, 0.35, 0.7, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} />
         <RouteLine width={width} top={insets.top + 64} fly={fly} calm={calm} />
 
@@ -63,7 +63,7 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
             <Image source={require('../../assets/logo_white.png')} style={{ height: 34, width: 130 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
             <View style={{ flex: 1 }} />
             <Pressable onPress={onExplore} hitSlop={10} accessibilityRole="button"
-              style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.16)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.22)', paddingLeft: 14, paddingRight: 8, paddingVertical: 7 }}>
+              style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.16)', borderWidth: 1, borderColor: 'rgba(180,198,222,0.3)', paddingLeft: 14, paddingRight: 8, paddingVertical: 7 }}>
               <Txt k="labelLarge" bold color="#fff">Look around</Txt><Icon name="chevron-right" size={18} color="#fff" />
             </Pressable>
           </View>
@@ -84,12 +84,12 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
           <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 26, marginTop: 14, marginBottom: 16 }}>
             {slides.map((x, i) => (
               <Pressable key={i} onPress={() => setPage(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Show ${x.tag}`}
-                style={{ height: 6, width: i === page ? 26 : 6, borderRadius: 3, backgroundColor: i === page ? '#0F2038' : 'rgba(15,32,56,0.45)' }} />
+                style={{ height: 6, width: i === page ? 26 : 6, borderRadius: 3, backgroundColor: i === page ? '#173561' : 'rgba(15,32,56,0.45)' }} />
             ))}
           </View>
 
           {/* sign in */}
-          <View style={{ backgroundColor: '#21222F', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 20, paddingBottom: insets.bottom + 14 }}>
+          <View style={{ backgroundColor: '#2D2F47', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 20, paddingBottom: insets.bottom + 14 }}>
             <GoogleButton label="Continue with Google" onPress={async () => setErr(await startGoogleSignIn())} />
             <View style={{ height: 10 }} />
             <Pressable onPress={onEmail} accessibilityRole="button"
@@ -135,12 +135,12 @@ function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; car
         const op = depth === 0 ? deal.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }) : 1;
         return (
           <Animated.View key={idx} style={{ position: 'absolute', opacity: op as any, transform: [{ translateX: tx as any }, { translateY: depth * 6 }, { rotate: rot as any }, { scale: 1 - depth * 0.06 }],
-            width: cardW, height: h, borderRadius: 24, backgroundColor: '#0F2038', padding: 7, elevation: 12 - depth * 3, shadowColor: '#2A0006', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 } }}>
-            <View style={{ flex: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: '#21202F' }}>
+            width: cardW, height: h, borderRadius: 24, backgroundColor: '#173561', padding: 7, elevation: 12 - depth * 3, shadowColor: '#2A0006', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 } }}>
+            <View style={{ flex: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: '#2D2C47' }}>
               {c ? <Image source={{ uri: text(c, 'image') }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : <MiniHills />}
               <LinearGradient colors={['transparent', 'rgba(20,4,6,0.62)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' }} />
               {/* a postmark in the corner */}
-              <View style={{ position: 'absolute', top: 10, right: 10, width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: 'rgba(148,163,184,0.22)', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-14deg' }] }}>
+              <View style={{ position: 'absolute', top: 10, right: 10, width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: 'rgba(180,198,222,0.3)', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-14deg' }] }}>
                 <Icon name="flight" size={20} color="#fff" />
               </View>
               <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center' }}>
@@ -167,7 +167,7 @@ export function RouteLine({ width: w, top, fly, calm }: { width: number; top: nu
   const rot = fly.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['60deg', '90deg', '120deg'] });
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top, height: 64 }}>
-      <Svg width={w} height={64}><Path d={d} stroke="rgba(148,163,184,0.22)" strokeWidth={2} strokeDasharray="6 8" fill="none" /></Svg>
+      <Svg width={w} height={64}><Path d={d} stroke="rgba(180,198,222,0.3)" strokeWidth={2} strokeDasharray="6 8" fill="none" /></Svg>
       {calm ? null : (
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }, { translateY: ty }, { rotate: rot }] }}>
           <Icon name="flight" size={22} color="#FFC42E" />
@@ -183,7 +183,7 @@ function MiniHills() {
     <Svg width="100%" height="100%" viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice">
       <Defs><SvgGrad id="msky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFB199" /><Stop offset="1" stopColor="#3D3021" /></SvgGrad></Defs>
       <Rect width="100" height="130" fill="url(#msky)" />
-      <Circle cx="72" cy="38" r="12" fill="#3D3A21" />
+      <Circle cx="72" cy="38" r="12" fill="#57532A" />
       <Path d="M0 90 L20 70 L38 84 L58 62 L80 80 L100 66 L100 130 L0 130 Z" fill="#E86A5A" />
       <Path d="M0 104 L26 88 L50 100 L74 86 L100 98 L100 130 L0 130 Z" fill="#B3122A" />
     </Svg>

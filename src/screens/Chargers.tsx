@@ -23,7 +23,7 @@ const opState = (c: J) => { const s = obj(c, 'status'); return s && s.is_operati
 const open = (u: string) => Linking.openURL(u).catch(() => {});
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#0F2038', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" numberOfLines={1} color={on ? Brand.SunInk : Brand.InkSoft}>{label}</Txt></Pressable>;
+  return <Pressable onPress={onPress} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#173561', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" numberOfLines={1} color={on ? Brand.SunInk : Brand.InkSoft}>{label}</Txt></Pressable>;
 }
 
 export default function ChargersScreen() {
@@ -79,9 +79,9 @@ export default function ChargersScreen() {
 
   const header = (
     <View style={{ gap: 12 }}>
-      <View style={{ borderRadius: 22, backgroundColor: '#0F2038', padding: 14 }}>
+      <View style={{ borderRadius: 22, backgroundColor: '#173561', padding: 14 }}>
         <View style={st.row}>
-          <View style={[st.row, { flex: 1, borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', borderRadius: 16, paddingLeft: 12 }]}>
+          <View style={[st.row, { flex: 1, borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', borderRadius: 16, paddingLeft: 12 }]}>
             <Icon name="search" color={Brand.Muted} />
             <TextInput value={q} onChangeText={setQ} placeholder="Town or area, e.g. Ooty" placeholderTextColor="#A59C97" returnKeyType="search" onSubmitEditing={findPlace}
               style={{ flex: 1, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, paddingVertical: 13, paddingHorizontal: 8 }} accessibilityLabel="Town or area" />
@@ -121,7 +121,7 @@ export default function ChargersScreen() {
       </View>
       {loading && !items.length ? <Loading /> : error ? <ErrorBox message={error} /> : meta && meta.configured === false ? <Txt color={Brand.Muted}>The charger map is not switched on yet.</Txt>
         : !items.length && !loading ? (
-          <View style={{ borderRadius: 20, backgroundColor: '#0F2038', padding: 24, alignItems: 'center' }}>
+          <View style={{ borderRadius: 20, backgroundColor: '#173561', padding: 24, alignItems: 'center' }}>
             <Text style={{ fontSize: 28 }}>🔌</Text>
             <Txt bold>No chargers found here</Txt>
             <Txt k="bodySmall" color={Brand.Muted}>Choose a bigger distance or remove a filter.</Txt>
@@ -145,7 +145,7 @@ function ChargerCard({ c, onPress }: { c: J; onPress: () => void }) {
   const s = opState(c);
   const types = [...new Set(objs(c, 'connections').map((x) => text(x, 'type')))].slice(0, 4);
   return (
-    <Press card onPress={onPress} scaleTo={0.98} style={{ borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1.5, borderColor: s === 'down' ? '#C6282866' : Brand.Line, padding: 14 }}>
+    <Press card onPress={onPress} scaleTo={0.98} style={{ borderRadius: 20, backgroundColor: '#173561', borderWidth: 1.5, borderColor: s === 'down' ? '#C6282866' : Brand.Line, padding: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <Txt bold numberOfLines={2}>{text(c, 'name', 'EV charging point')}</Txt>
@@ -229,7 +229,7 @@ export function TripArroStations({ lat, lng, km }: { lat: number; lng: number; k
               const free = int(s, 'chargers_free'), total = int(s, 'chargers_total');
               return (
                 <Appear key={int(s, 'id')} index={Math.min(i, 6)}>
-                  <Press card onPress={() => setOpenId(int(s, 'id'))} style={{ width: 250, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+                  <Press card onPress={() => setOpenId(int(s, 'id'))} style={{ width: 250, borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
                     <View>
                       <Photo url={str(s, 'photo')} corner={0} style={{ width: 250, height: 120 }} />
                       <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 50, backgroundColor: free > 0 ? Brand.Teal : Brand.Danger, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" color="#fff">{free > 0 ? `${free} of ${total} free` : 'All in use'}</Txt></View>
@@ -315,7 +315,7 @@ function EvStationSheet({ id, onClose, reserved }: { id: number; onClose: () => 
             const free = text(c, 'state') === 'available'; const on = charger === int(c, 'id');
             const res = objs(c, 'reserved');
             return (
-              <Press card key={int(c, 'id')} onPress={() => { setCharger(int(c, 'id')); setDone(null); }} scaleTo={0.98} style={[st.row, { marginBottom: 8, borderRadius: 16, backgroundColor: on ? Brand.SunSoft : '#0F2038', borderWidth: on ? 2 : 1, borderColor: on ? Brand.Sun : Brand.Line, padding: 12 }]}>
+              <Press card key={int(c, 'id')} onPress={() => { setCharger(int(c, 'id')); setDone(null); }} scaleTo={0.98} style={[st.row, { marginBottom: 8, borderRadius: 16, backgroundColor: on ? Brand.SunSoft : '#173561', borderWidth: on ? 2 : 1, borderColor: on ? Brand.Sun : Brand.Line, padding: 12 }]}>
                 <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: free ? Brand.Teal : text(c, 'state') === 'offline' ? '#9E9E9E' : Brand.Danger }} />
                 <View style={{ flex: 1, paddingLeft: 10 }}>
                   <Txt k="titleSmall">{text(c, 'label')} · {text(c, 'connector')} · {kw(num(c, 'power_kw')) || ''}{bool(c, 'dc') ? ' DC' : ''}</Txt>

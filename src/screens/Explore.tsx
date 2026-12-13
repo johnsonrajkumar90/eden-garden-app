@@ -90,7 +90,7 @@ export default function ExploreScreen() {
           <Gap h={20} />
           {/* the compact floating search capsule: where to, a one-line summary of dates and guests, and the red Search pill */}
           <Appear index={1}>
-            <View style={[st.row, { borderRadius: 999, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.18)', paddingLeft: 14, paddingRight: 6, paddingVertical: 6,
+            <View style={[st.row, { borderRadius: 999, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingLeft: 14, paddingRight: 6, paddingVertical: 6,
               shadowColor: '#040B16', shadowOpacity: 0.55, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 }]}>
               <Icon name="location-on" size={20} color={Brand.Blue} />
               <View style={{ flex: 1, paddingHorizontal: 10 }}>
@@ -109,17 +109,17 @@ export default function ExploreScreen() {
             </View>
           </Appear>
           {typing && (sugg.places.length || sugg.listings.length) ? (
-            <View style={{ marginTop: 8, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', paddingVertical: 4, overflow: 'hidden' }}>
+            <View style={{ marginTop: 8, borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', paddingVertical: 4, overflow: 'hidden' }}>
               {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
               {sugg.places.map((d, i) => (
-                <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#142845' : 'transparent' }]}>
-                  <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#142845', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
+                <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#1E406E' : 'transparent' }]}>
+                  <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#1E406E', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={18} color={Brand.Blue} /></View>
                   <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall">{text(d, 'name')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(d, 'location')}</Txt></View>
                   <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
                 </Pressable>
               ))}
               {sugg.listings.map((x, i) => (
-                <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#142845' : 'transparent' }]}>
+                <Pressable key={'l' + i} onPress={() => { setTyping(false); Nav.navigate(`property/${text(x, 'kind')}/${int(x, 'id')}`); }} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#1E406E' : 'transparent' }]}>
                   <Photo url={str(x, 'image')} corner={10} style={{ width: 34, height: 34 }} />
                   <View style={{ flex: 1, paddingLeft: 10 }}><Txt k="titleSmall" numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="bodySmall" color={Brand.Muted}>{text(x, 'kind') === 'resort' ? 'Resort' : 'Homestay'}</Txt></View>
                   <Icon name="chevron-right" size={18} color={Brand.Muted} />
@@ -143,7 +143,7 @@ export default function ExploreScreen() {
           const on = kind === k;
           return (
             <Pressable key={k} onPress={() => { setKind(k); if (searched) search(1, k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-              style={[st.row, { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: on ? Brand.Sun : '#0F2038', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(148,163,184,0.18)' }]}>
+              style={[st.row, { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: on ? Brand.Sun : '#173561', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(180,198,222,0.26)' }]}>
               <Icon name={ic} size={16} color={on ? '#061121' : Brand.InkSoft} /><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink} style={{ marginLeft: 5 }}>{l}</Txt>
             </Pressable>
           );
@@ -260,7 +260,7 @@ function StaySlides({ stays, i, onPress }: { stays: J[]; i: number; onPress: () 
   if (!list.length) return <Bento big icon="cottage" title="Stays & villas" sub="Full price upfront" tint={Brand.Blue} i={i} onPress={onPress} />;
   return (
     <Appear index={i} style={{ flex: 1 }}>
-      <Press onPress={onPress} accessibilityLabel="Stays and villas" style={{ flex: 1, minHeight: 178, borderRadius: 20, overflow: 'hidden', backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)' }}>
+      <Press onPress={onPress} accessibilityLabel="Stays and villas" style={{ flex: 1, minHeight: 178, borderRadius: 20, overflow: 'hidden', backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)' }}>
         {list.map((x, k) => (
           <Animated.View key={int(x, 'id') + '-' + k} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: fades[k],
             transform: [{ scale: k === cur ? zoom.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) : 1.1 }] }}>
@@ -287,10 +287,10 @@ function StaySlides({ stays, i, onPress }: { stays: J[]; i: number; onPress: () 
 function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; title: string; sub: string; tint: string; i: number; big?: boolean; onPress: () => void }) {
   return (
     <Appear index={i} style={{ flex: 1 }}>
-      <Press onPress={onPress} accessibilityLabel={title} style={{ flex: 1, minHeight: big ? 178 : 84, borderRadius: 20, backgroundColor: '#0F2038', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)', padding: 14, overflow: 'hidden', justifyContent: big ? 'space-between' : 'center' }}>
+      <Press onPress={onPress} accessibilityLabel={title} style={{ flex: 1, minHeight: big ? 178 : 84, borderRadius: 20, backgroundColor: '#173561', borderWidth: 1, borderColor: 'rgba(180,198,222,0.26)', padding: 14, overflow: 'hidden', justifyContent: big ? 'space-between' : 'center' }}>
         <View pointerEvents="none" style={{ position: 'absolute', right: -36, top: -36, width: big ? 150 : 96, height: big ? 150 : 96, borderRadius: 75, backgroundColor: tint, opacity: 0.13 }} />
         <View style={big ? null : st.row}>
-          <View style={{ width: big ? 46 : 38, height: big ? 46 : 38, borderRadius: 14, backgroundColor: '#1B3356', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={big ? 24 : 20} color={tint} /></View>
+          <View style={{ width: big ? 46 : 38, height: big ? 46 : 38, borderRadius: 14, backgroundColor: '#26467A', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={big ? 24 : 20} color={tint} /></View>
           {big ? null : <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall" bold numberOfLines={1}>{title}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{sub}</Txt></View>}
         </View>
         {big ? <View><Txt k="headlineSmall">{title}</Txt><Txt k="labelMedium" color={Brand.Sun} style={{ marginTop: 2 }}>{sub}</Txt></View> : null}

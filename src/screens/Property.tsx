@@ -190,12 +190,12 @@ export default function PropertyScreen() {
             <Gap />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {bool(p, 'chat') ? (
-                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#1B3356', borderWidth: 1, borderColor: '#2C456B', paddingVertical: 13 }]}>
+                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#26467A', borderWidth: 1, borderColor: '#3D5F8C', paddingVertical: 13 }]}>
                   <Icon name="chat-bubble-outline" size={18} color={Brand.Sun} /><Txt k="labelLarge" color="#fff">  Chat</Txt>
                 </Pressable>
               ) : null}
               {coords.length === 2 ? (
-                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: 'rgba(148,163,184,0.16)', backgroundColor: '#0F2038', paddingVertical: 13 }]}>
+                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: 'rgba(180,198,222,0.26)', backgroundColor: '#173561', paddingVertical: 13 }]}>
                   <Icon name="directions" size={18} color={Brand.Ink} /><Txt k="labelLarge">  Directions</Txt>
                 </Pressable>
               ) : null}
@@ -272,7 +272,7 @@ function HourlyPart({ kind, id, p, h, onClose }: { kind: string; id: number; p: 
       {starts === null ? <Loading /> : starts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {starts.map((t) => (
-            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#0F2038', paddingVertical: 9 }}>
+            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#173561', paddingVertical: 9 }}>
               <Txt k="labelMedium" bold color={start === t ? '#061121' : Brand.Ink}>{hm12(t)}</Txt>
             </Pressable>
           ))}
@@ -347,7 +347,7 @@ function BookingSheet({ kind, id, p, onClose }: { kind: string; id: number; p: J
         </View>
       ) : null}
       {bool(p, 'pay_at_property') ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, backgroundColor: '#3D3B21', borderWidth: 1, borderColor: '#F5D36B', padding: 12, marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, backgroundColor: '#57542A', borderWidth: 1, borderColor: '#F5D36B', padding: 12, marginBottom: 10 }}>
           <Txt k="titleLarge">💵</Txt>
           <View style={{ flex: 1 }}><Txt k="titleSmall" bold color="#F1DEB1">Pay at property available</Txt><Txt k="bodySmall" color="#F1E2B1">Book now and pay the host in cash or UPI when you arrive — nothing to pay online.</Txt></View>
         </View>
@@ -413,7 +413,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
   const code = text(o, 'code'); const nightly = num(price, 'offer_nightly') || 0;
   return (
     <Dialog open={open} onClose={() => setOpen(false)}>
-      <LinearGradient colors={['#1D3A63', '#142845', '#0F2038']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
+      <LinearGradient colors={['#27507F', '#1E406E', '#173561']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ margin: -20, marginBottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, overflow: 'hidden' }}>
         <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
         <Txt k="labelLarge" color="#FFFFFFE6">✨ We have a special offer for you</Txt>
         <Txt k="headlineMedium" color="#fff" style={{ marginTop: 6 }}>{text(o, 'badge')}</Txt>
@@ -441,7 +441,7 @@ function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string 
     <View>
       <WebMap height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
       <Pressable onPress={() => openMaps(lat, lng, title)} accessibilityRole="button" accessibilityLabel="Open in Google Maps"
-        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#0F2038', paddingHorizontal: 12, paddingVertical: 7 }]}>
+        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 12, paddingVertical: 7 }]}>
         <Icon name="open-in-new" size={15} color={Brand.Blue} /><Txt k="labelMedium" bold color={Brand.Blue} style={{ marginLeft: 4 }}>Google Maps</Txt>
       </Pressable>
     </View>

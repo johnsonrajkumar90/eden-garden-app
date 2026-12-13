@@ -140,7 +140,7 @@ export default function PetSearchScreen() {
 function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: string; bg: string; i: number; onPress: () => void }) {
   return (
     <Appear index={i} style={{ flex: 1 }}>
-      <Press card onPress={onPress} style={{ borderRadius: 20, backgroundColor: '#0F2038', paddingVertical: 12, alignItems: 'center', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
+      <Press card onPress={onPress} style={{ borderRadius: 20, backgroundColor: '#173561', paddingVertical: 12, alignItems: 'center', elevation: 3, shadowColor: '#1A1410', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
         <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 22 }}>{emoji}</Text></View>
         <Txt k="labelMedium" numberOfLines={1} style={{ marginTop: 6 }}>{label}</Txt>
       </Press>
@@ -148,5 +148,5 @@ function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: strin
   );
 }
 function FChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#0F2038', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{label}</Txt></Press>;
+  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#173561', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{label}</Txt></Press>;
 }

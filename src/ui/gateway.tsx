@@ -24,7 +24,7 @@ export function GatewayPicker() {
           const k = text(g, 'key'); const on = pick === k;
           return (
             <Pressable key={k} onPress={() => { chosen = k; setPick(k); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              style={[st.row, { flex: 1, borderRadius: 18, borderWidth: on ? 2 : 1, borderColor: on ? Brand.Ink : Brand.Line, backgroundColor: on ? '#0F2038' : Brand.Field, padding: 12 }]}>
+              style={[st.row, { flex: 1, borderRadius: 18, borderWidth: on ? 2 : 1, borderColor: on ? Brand.Ink : Brand.Line, backgroundColor: on ? '#173561' : Brand.Field, padding: 12 }]}>
               <Icon name={on ? 'radio-button-checked' : 'radio-button-unchecked'} color={on ? Brand.Blue : Brand.Muted} />
               <View style={{ flex: 1, marginLeft: 8 }}>
                 <Txt k="titleSmall">{text(g, 'label')}</Txt>

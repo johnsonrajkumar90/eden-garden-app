@@ -57,11 +57,11 @@ export function WallpaperBg() {
 /** One message bubble with its time and, on my own messages, the ticks. */
 function Bubble({ m, mine, seenUpTo, sending, otherName }: { m: J; mine: boolean; seenUpTo: number; sending: boolean; otherName: string }) {
   const from = text(m, 'from');
-  if (from === 'system') return <View style={{ alignItems: 'center', paddingHorizontal: 30, paddingVertical: 2 }}><View style={{ borderRadius: 12, backgroundColor: '#3D3A21', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" center color={Brand.InkSoft}>{text(m, 'body')}</Txt></View></View>;
+  if (from === 'system') return <View style={{ alignItems: 'center', paddingHorizontal: 30, paddingVertical: 2 }}><View style={{ borderRadius: 12, backgroundColor: '#57532A', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" center color={Brand.InkSoft}>{text(m, 'body')}</Txt></View></View>;
   const o = obj(m, 'offer');
   return (
     <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
-      <View style={{ maxWidth: 300, backgroundColor: mine ? MineBubble : '#0F2038', borderRadius: 18, borderTopRightRadius: mine ? 4 : 18, borderTopLeftRadius: mine ? 18 : 4, paddingLeft: 12, paddingRight: 10, paddingTop: 7, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
+      <View style={{ maxWidth: 300, backgroundColor: mine ? MineBubble : '#173561', borderRadius: 18, borderTopRightRadius: mine ? 4 : 18, borderTopLeftRadius: mine ? 18 : 4, paddingLeft: 12, paddingRight: 10, paddingTop: 7, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
         {!mine && from === 'ai' ? <Txt k="labelSmall" color={Brand.Blue}>TripArro AI</Txt> : null}
         <Txt>{text(m, 'body')}</Txt>
         {o ? <Txt k="labelMedium" bold color={Brand.TealDark} style={{ marginTop: 4 }}>🏷 {text(o, 'percent').replace(/\.0$/, '')}% off · code {text(o, 'code')}</Txt> : null}
@@ -134,7 +134,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
             const showDay = !m._pending && day && (i === 0 || dayLabel(str(rows[i - 1], 'at')) !== day);
             return (
               <View>
-                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ borderRadius: 10, backgroundColor: '#0F2038', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" color={Brand.InkSoft}>{day}</Txt></View></View> : null}
+                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ borderRadius: 10, backgroundColor: '#173561', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" color={Brand.InkSoft}>{day}</Txt></View></View> : null}
                 <Appear><Bubble m={m} mine={text(m, 'from') === me} seenUpTo={seen} sending={!!m._pending} otherName={otherName} /></Appear>
               </View>
             );
@@ -142,7 +142,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       </View>
       {err ? <Notice text={err} tone="bad" style={{ margin: 8 }} /> : null}
       {footer?.(info, take)}
-      <View style={[st.row, { backgroundColor: '#0F2038', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: 'rgba(148,163,184,0.16)', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
+      <View style={[st.row, { backgroundColor: '#173561', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: 'rgba(180,198,222,0.26)', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
         <TextInput value={body} onChangeText={setBody} placeholder="Message" placeholderTextColor="#A59C97" multiline cursorColor={Brand.Blue}
           style={{ flex: 1, maxHeight: 120, backgroundColor: '#1E2432', borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, elevation: 1 }} accessibilityLabel="Message" />
         <Press onPress={doSend} disabled={!body.trim() || !!pending} style={{ marginLeft: 8, width: 52, height: 52, borderRadius: 26, overflow: 'hidden', elevation: 4 }} accessibilityLabel="Send">
@@ -176,7 +176,7 @@ function GuestChat({ start }: { start: () => Promise<J> }) {
       send={async (body, after) => { const j = await Api.post(`chat/${tok.current}/message`, { body, after }); setHead(j); return j; }}
       footer={(info, take) => info && text(info, 'mode') === 'ai' ? (
         <View style={{ backgroundColor: Wallpaper, paddingHorizontal: 12, alignItems: 'center' }}>
-          <Press onPress={() => { if (tok.current) Api.post(`chat/${tok.current}/human`, {}).then(take).catch(() => {}); }} style={{ borderRadius: 50, backgroundColor: '#0F2038', paddingHorizontal: 16, paddingVertical: 8 }}>
+          <Press onPress={() => { if (tok.current) Api.post(`chat/${tok.current}/human`, {}).then(take).catch(() => {}); }} style={{ borderRadius: 50, backgroundColor: '#173561', paddingHorizontal: 16, paddingVertical: 8 }}>
             <Txt k="labelLarge" color={Brand.BlueDark}>🙋 Talk to the host</Txt>
           </Press>
         </View>

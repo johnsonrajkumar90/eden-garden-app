@@ -39,7 +39,7 @@ function MonthBars({ months }: { months: J[] }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
         {([['revenue', 'Revenue'], ['earn', 'You earn'], ['bookings', 'Bookings']] as const).map(([k, l]) => (
-          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? Brand.Sun : '#1B2435' }}>
+          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? Brand.Sun : '#243350' }}>
             <Txt k="labelMedium" color={what === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
@@ -85,7 +85,7 @@ function Visitors({ v }: { v: J }) {
       {objs(v, 'top').length ? <>
         <Gap h={10} />
         {objs(v, 'top').slice(0, 5).map((t, i) => (
-          <View key={i} style={[st.row, { paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: '#22395C' }]}>
+          <View key={i} style={[st.row, { paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F' }]}>
             <Txt k="bodySmall" style={{ flex: 1 }} numberOfLines={1}>{text(t, 'title')}</Txt>
             <Txt k="labelMedium" color={Brand.InkSoft}>{int(t, 'visitors')} 👤</Txt>
           </View>
@@ -114,7 +114,7 @@ function ReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Bookings, nights, occupancy, earnings and commission as a PDF — sent to {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#1B2435' }}>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#243350' }}>
             <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
@@ -149,7 +149,7 @@ function OtaReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>TripArro bookings and all your OTA bookings (Airbnb, Booking.com, MakeMyTrip…) in one PDF — print it, share it, or get it by email at {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#1B2435' }}>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#243350' }}>
             <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
@@ -185,7 +185,7 @@ function Statement() {
     <Card padding={14}>
       <View style={st.row}>
         <Txt k="titleMedium" style={{ flex: 1 }}>🧾 Statement</Txt>
-        <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#1B2435', padding: 3 }}>
+        <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#243350', padding: 3 }}>
           {([['months', 'Months'], ['years', 'Years']] as const).map(([k, t]) => (
             <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? Brand.Sun : 'transparent' }}>
               <Txt k="labelMedium" color={view === k ? '#061121' : Brand.InkSoft}>{t}</Txt>
@@ -194,15 +194,15 @@ function Statement() {
         </View>
       </View>
       {year && view === 'months' ? (
-        <Pressable onPress={() => setYear(null)} style={[st.row, { alignSelf: 'flex-start', marginTop: 8, borderRadius: 50, backgroundColor: '#211F2F', paddingHorizontal: 10, paddingVertical: 4 }]}>
+        <Pressable onPress={() => setYear(null)} style={[st.row, { alignSelf: 'flex-start', marginTop: 8, borderRadius: 50, backgroundColor: '#2E2A47', paddingHorizontal: 10, paddingVertical: 4 }]}>
           <Txt k="labelMedium" color={Brand.Blue}>{year} ✕</Txt>
         </Pressable>
       ) : null}
       <Gap h={6} />
       {view === 'years' ? (
         !objs(d, 'years').length ? <Txt color={Brand.Muted}>No bookings yet.</Txt> : objs(d, 'years').map((y, i) => (
-          <Pressable key={str(y, 'year')} onPress={() => { setYear(str(y, 'year')); setView('months'); }} style={({ pressed }) => [st.row, { paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: '#22395C', backgroundColor: pressed ? '#21202F' : 'transparent' }]}>
-            <View style={{ width: 54, height: 40, borderRadius: 12, backgroundColor: '#211F2F', alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color={Brand.Blue}>{str(y, 'year')}</Txt></View>
+          <Pressable key={str(y, 'year')} onPress={() => { setYear(str(y, 'year')); setView('months'); }} style={({ pressed }) => [st.row, { paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F', backgroundColor: pressed ? '#2D2C47' : 'transparent' }]}>
+            <View style={{ width: 54, height: 40, borderRadius: 12, backgroundColor: '#2E2A47', alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color={Brand.Blue}>{str(y, 'year')}</Txt></View>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Txt k="titleSmall">{money(num(y, 'gross') || 0)}</Txt>
               <Txt k="labelSmall" color={Brand.Muted}>{int(y, 'bookings')} booking{int(y, 'bookings') === 1 ? '' : 's'} · {int(y, 'months')} month{int(y, 'months') === 1 ? '' : 's'} · fees {money((num(y, 'fee') || 0) + (num(y, 'commission') || 0) + (num(y, 'other') || 0))}</Txt>
@@ -212,7 +212,7 @@ function Statement() {
           </Pressable>
         ))
       ) : !months.length ? <Txt color={Brand.Muted}>No bookings yet.</Txt> : months.map((x, i) => (
-        <Pressable key={str(x, 'month')} onPress={() => setMonth(x)} style={({ pressed }) => [st.row, { paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: '#22395C', backgroundColor: pressed ? '#21202F' : 'transparent' }]}>
+        <Pressable key={str(x, 'month')} onPress={() => setMonth(x)} style={({ pressed }) => [st.row, { paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F', backgroundColor: pressed ? '#2D2C47' : 'transparent' }]}>
           <View style={{ width: 54, alignItems: 'center' }}><Txt k="titleSmall">{text(x, 'label').split(' ')[0]}</Txt><Txt k="labelSmall" color={Brand.Muted}>{str(x, 'year')}</Txt></View>
           <View style={{ flex: 1, marginLeft: 6 }}>
             <Txt k="titleSmall">{money(num(x, 'gross') || 0)}</Txt>
@@ -229,7 +229,7 @@ function Statement() {
             {(() => { const sm = obj(m.data, 'sum') || {}; const line = (lb: string, v: number | null | undefined, bold?: boolean, color?: string) => (
               <View style={[st.row, { paddingVertical: 5 }]}><Txt k="bodyMedium" color={Brand.InkSoft} style={{ flex: 1 }}>{lb}</Txt><Txt k="bodyMedium" bold={bold} color={color}>{money(v || 0)}</Txt></View>
             ); return (
-              <View style={{ borderRadius: 18, backgroundColor: '#21202F', padding: 12 }}>
+              <View style={{ borderRadius: 18, backgroundColor: '#2D2C47', padding: 12 }}>
                 {line('Booking value', num(sm, 'gross'), true)}
                 {line('Paid online (to TripArro)', num(sm, 'online'))}
                 {line('Collected by you', num(sm, 'you_got'))}
@@ -242,7 +242,7 @@ function Statement() {
             ); })()}
             <Gap h={10} />
             {objs(m.data, 'rows').map((b, i) => (
-              <View key={text(b, 'ref') + i} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: '#22395C' }}>
+              <View key={text(b, 'ref') + i} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: '#33557F' }}>
                 <View style={st.row}>
                   <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={1}>{text(b, 'guest')}{bool(b, 'cancelled') ? ' · cancelled' : ''}</Txt>
                   <Txt k="titleSmall">{money(num(b, 'total') || 0)}</Txt>
@@ -250,7 +250,7 @@ function Statement() {
                 <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(b, 'ref')} · {text(b, 'listing')} · {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Txt>
                 <View style={[st.row, { marginTop: 4, gap: 8, flexWrap: 'wrap' }]}>
                   <Txt k="labelSmall" color={Brand.InkSoft}>Online {money(num(b, 'online') || 0)} · you got {money(num(b, 'you_got') || 0)} · fees {money((num(b, 'fee') || 0) + (num(b, 'commission') || 0) + (num(b, 'other') || 0))}</Txt>
-                  <View style={{ borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: /overdue|unpaid/i.test(text(b, 'label')) ? '#211E2F' : /paid|payout/i.test(text(b, 'label')) ? '#173C38' : '#1B2436' }}>
+                  <View style={{ borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: /overdue|unpaid/i.test(text(b, 'label')) ? '#2E2948' : /paid|payout/i.test(text(b, 'label')) ? '#173C38' : '#1B2436' }}>
                     <Txt k="labelSmall" color={/overdue|unpaid/i.test(text(b, 'label')) ? Brand.Danger : /paid|payout/i.test(text(b, 'label')) ? '#B7EBD1' : Brand.InkSoft}>{text(b, 'label')}</Txt>
                   </View>
                 </View>
@@ -291,7 +291,7 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
             </Txt>
           ) : null}
         </View>
-        <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#211F2F', padding: 14 }}>
+        <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#2E2A47', padding: 14 }}>
           <Txt k="labelMedium" color={Brand.Coral}>{admin ? 'Commission earned' : 'TripArro commission so far'}</Txt>
           <Txt k="headlineSmall" color={Brand.BlueDark}>{money(num(d, 'commission_total') || 0)}</Txt>
           <Txt k="labelSmall" color={Brand.Blue}>{admin ? `+ ${money(num(d, 'fees_total') || 0)} guest fees` : 'on completed stays'}</Txt>
@@ -315,7 +315,7 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
       {bool(d, 'can_report') && role !== 'admin' ? <ReportCard email={str(d, 'email')} /> : null}
       {bool(d, 'can_report') && ['host', 'admin'].includes(role) ? <OtaReportCard email={str(d, 'email')} /> : null}
       {['host', 'resort'].includes(role) ? (
-        <Press onPress={() => Nav.navigate('hostads')} style={[st.row, { borderRadius: 20, backgroundColor: '#3D3A21', padding: 14 }]}>
+        <Press onPress={() => Nav.navigate('hostads')} style={[st.row, { borderRadius: 20, backgroundColor: '#57532A', padding: 14 }]}>
           <Txt style={{ fontSize: 26 }}>📣</Txt>
           <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall" color="#F1DEB1">Advertise a listing</Txt><Txt k="bodySmall" color="#F1E2B1">Show first in search and on the home page — pay in the app.</Txt></View>
           <Icon name="chevron-right" color="#F1E2B1" />
@@ -379,7 +379,7 @@ export function HostAdsScreen() {
               <Txt k="labelLarge">Listing</Txt>
               <View style={{ gap: 6, marginTop: 6 }}>
                 {ls.map((x) => (
-                  <Pressable key={int(x, 'id')} onPress={() => setListing(int(x, 'id'))} style={[st.row, { borderRadius: 14, borderWidth: 1.5, borderColor: pick === int(x, 'id') ? Brand.Blue : Brand.Line, padding: 10, backgroundColor: pick === int(x, 'id') ? '#211F2F' : '#0F2038' }]}>
+                  <Pressable key={int(x, 'id')} onPress={() => setListing(int(x, 'id'))} style={[st.row, { borderRadius: 14, borderWidth: 1.5, borderColor: pick === int(x, 'id') ? Brand.Blue : Brand.Line, padding: 10, backgroundColor: pick === int(x, 'id') ? '#2E2A47' : '#173561' }]}>
                     <Icon name={pick === int(x, 'id') ? 'radio-button-checked' : 'radio-button-unchecked'} size={20} color={pick === int(x, 'id') ? Brand.Blue : Brand.Muted} />
                     <Txt k="bodyMedium" style={{ flex: 1, marginLeft: 8 }} numberOfLines={1}>{text(x, 'title')}</Txt>
                   </Pressable>
@@ -390,7 +390,7 @@ export function HostAdsScreen() {
                 <View style={{ flex: 1 }}><Field label={`Days (1–${int(d, 'max_days', 30)})`} value={days} onChange={(v) => setDays(v.replace(/\D/g, '').slice(0, 3))} keyboard="number-pad" /></View>
                 <View style={{ flex: 1 }}><Field label="Starts (YYYY-MM-DD)" value={start} onChange={(v) => setStart(v.replace(/[^\d-]/g, '').slice(0, 10))} /></View>
               </View>
-              <View style={[st.row, { marginTop: 10, borderRadius: 14, backgroundColor: '#3D3A21', padding: 12 }]}>
+              <View style={[st.row, { marginTop: 10, borderRadius: 14, backgroundColor: '#57532A', padding: 12 }]}>
                 <Txt k="bodyMedium" style={{ flex: 1 }}>{n} day{n === 1 ? '' : 's'} × {money(num(d, 'rate') || 0)}</Txt>
                 <Txt k="titleMedium">{money(total)}</Txt>
               </View>
@@ -407,7 +407,7 @@ export function HostAdsScreen() {
                 <Card padding={12}>
                   <View style={st.row}>
                     <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(a, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted}>{text(a, 'ref')} · {shortDate(str(a, 'start'))} → {shortDate(str(a, 'end'))} · {money(num(a, 'amount') || 0)}</Txt></View>
-                    <View style={{ borderRadius: 50, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: text(a, 'state') === 'live' ? '#173C38' : text(a, 'state') === 'pending' ? '#3D3A21' : '#1B2436' }}>
+                    <View style={{ borderRadius: 50, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: text(a, 'state') === 'live' ? '#173C38' : text(a, 'state') === 'pending' ? '#57532A' : '#1B2436' }}>
                       <Txt k="labelSmall" color={text(a, 'state') === 'live' ? '#B7EBD1' : text(a, 'state') === 'pending' ? '#F1E2B1' : Brand.InkSoft}>{text(a, 'label') || text(a, 'state')}</Txt>
                     </View>
                   </View>
