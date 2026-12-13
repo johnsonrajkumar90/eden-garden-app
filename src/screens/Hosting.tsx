@@ -81,8 +81,7 @@ function HostDashboard({ role }: { role: string }) {
   const title = pets ? 'Pet hosting' : role === 'resort' ? 'My resort' : role === 'admin' ? 'Admin dashboard' : 'My hosting';
   return (
     <View style={{ flex: 1 }}>
-      <LinearGradient colors={['#0D2B52', '#0B2140', '#081A33']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', borderBottomWidth: 1, borderColor: 'rgba(148,163,184,0.14)' }}>
-        <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -80, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(225,36,53,0.16)' }} />
+      <LinearGradient colors={['transparent', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', borderBottomWidth: 0 }}>
         {/* soft bubbles */}
         <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: '#0F203822' }} />
         <View pointerEvents="none" style={{ position: 'absolute', right: 70, bottom: -40, width: 90, height: 90, borderRadius: 45, backgroundColor: '#FFC72C55' }} />

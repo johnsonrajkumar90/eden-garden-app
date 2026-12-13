@@ -123,14 +123,14 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
           </View>
         </LinearGradient>
 
-        <View key={tabbed ? 'tabs' : step} style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#21222F', paddingHorizontal: 20, paddingTop: 22 }}>
+        <View key={tabbed ? 'tabs' : step} style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#2C456B', paddingHorizontal: 20, paddingTop: 22 }}>
           {step === 'SignIn' || step === 'SignUp' ? (
             <>
-              <View style={{ flexDirection: 'row', borderRadius: 18, backgroundColor: '#362528', padding: 4 }} accessibilityRole="tablist">
+              <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#061121', borderWidth: 1, borderColor: '#2C456B', padding: 4 }} accessibilityRole="tablist">
                 {([['SignIn', 'Sign in'], ['SignUp', 'Create account']] as [Step, string][]).map(([s, l]) => (
                   <Pressable key={s} onPress={() => go(s)} accessibilityRole="tab" accessibilityState={{ selected: step === s }}
-                    style={[{ flex: 1, borderRadius: 14, backgroundColor: step === s ? '#0F2038' : 'transparent', paddingVertical: 11 }, step === s ? st.shadow : null]}>
-                    <Txt k="labelLarge" bold={step === s} center color={step === s ? Brand.Blue : Brand.InkSoft}>{l}</Txt>
+                    style={{ flex: 1, borderRadius: 50, backgroundColor: step === s ? Brand.Sun : 'transparent', paddingVertical: 11 }}>
+                    <Txt k="labelLarge" bold={step === s} center color={step === s ? '#061121' : Brand.InkSoft}>{l}</Txt>
                   </Pressable>
                 ))}
               </View>

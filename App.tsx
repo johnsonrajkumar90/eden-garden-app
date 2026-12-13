@@ -111,7 +111,7 @@ function Shell() {
   }, [uid]);
 
   const isTab = (TABS as readonly string[]).includes(current);
-  const dockH = 64 + Math.max(insets.bottom, 8);   // the tab bar's height (pages leave room for it)
+  const dockH = 62 + 14 + Math.max(insets.bottom, 10);   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
@@ -122,7 +122,7 @@ function Shell() {
     <View style={{ flex: 1, backgroundColor: '#061121' }}>
       <StatusBar style="light" />
       <GlassBackdrop />
-      <View style={{ height: insets.top, backgroundColor: darkTop(current) ? '#000' : '#0D2B52' }} />
+      <View style={{ height: insets.top, backgroundColor: darkTop(current) ? '#000' : 'transparent' }} />
       {/* every page scrolls under the floating menu (it floats over the page); pages with their own box at the bottom (AI, trip run) end above it */}
       <View style={{ flex: 1, paddingBottom: showDock && (current === 'ai' || current.startsWith('triprun')) ? dockH : 0 }}>
         <NavigationContainer
@@ -160,26 +160,25 @@ function Shell() {
 /** Clear space under the floating menu. */
 
 export function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
-  // Horizon: a navy bar along the bottom; the open tab is amber (a soft amber pill behind its icon)
+  // Editorial Bento: a floating capsule dock of frosted navy glass; the open tab is an amber capsule
   return (
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 8), backgroundColor: 'rgba(9,23,43,0.97)', borderTopWidth: 1, borderColor: '#1B3356',
-      shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 16 }}>
-      <View style={{ flexDirection: 'row', height: 64 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: Math.max(bottom, 10) + 4 }}>
+      <View style={{ flexDirection: 'row', height: 62, borderRadius: 31, padding: 5, backgroundColor: 'rgba(15,32,56,0.94)', borderWidth: 1, borderColor: '#2C456B',
+        shadowColor: '#040B16', shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 18 }}>
         {TABS.map((t) => {
           const [label, icon] = TAB_INFO[t];
           const on = current === t || (t === 'groups' && /^(group|tickets)/.test(current));
           return (
-            <Pressable key={t} onPress={() => (t === 'explore' ? Nav.home() : Nav.navigate(t))} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+            <Pressable key={t} onPress={() => (t === 'explore' ? Nav.home() : Nav.navigate(t))}
+              style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: on ? Brand.Sun : pressed ? 'rgba(148,163,184,0.10)' : 'transparent' })}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
-              <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? 'rgba(251,188,14,0.16)' : 'transparent' }}>
-                <Icon name={icon} color={on ? Brand.Sun : '#8DA0BB'} size={23} />
-              </View>
+              <Icon name={icon} color={on ? '#061121' : '#94A3B8'} size={22} />
               {t === 'account' && unread > 0 ? (
-                <View style={{ position: 'absolute', top: 6, right: '24%', minWidth: 18, height: 18, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#09172B', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+                <View style={{ position: 'absolute', top: 3, right: '20%', minWidth: 17, height: 17, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#0F2038', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
                   <Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
                 </View>
               ) : null}
-              <Txt k="labelSmall" numberOfLines={1} color={on ? Brand.Sun : '#8DA0BB'} style={{ fontSize: 10.5, marginTop: 3, fontFamily: on ? 'instrument_bold' : 'instrument_semibold' }}>{label}</Txt>
+              <Txt k="labelSmall" numberOfLines={1} color={on ? '#061121' : '#94A3B8'} style={{ fontSize: 10, lineHeight: 12, marginTop: 1, fontFamily: on ? 'raleway_bold' : 'raleway_semibold' }}>{label}</Txt>
             </Pressable>
           );
         })}

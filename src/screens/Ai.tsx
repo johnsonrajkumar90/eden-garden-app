@@ -72,10 +72,10 @@ export default function AiScreen() {
         </View>
       </TopBar>
       <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-        <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: Brand.Field, padding: 4 }}>
+        <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#2C456B', padding: 4 }}>
           {([['travel', 'Stays & trips'], ['pets', 'Pet services']] as const).map(([k, l]) => (
-            <Pressable key={k} onPress={() => AppState.set({ aiMode: k })} style={{ flex: 1, borderRadius: 50, backgroundColor: mode === k ? Brand.Blue : 'transparent', paddingVertical: 10 }}>
-              <Txt k="labelLarge" center color={mode === k ? '#fff' : Brand.InkSoft}>{l}</Txt>
+            <Pressable key={k} onPress={() => AppState.set({ aiMode: k })} style={{ flex: 1, borderRadius: 50, backgroundColor: mode === k ? Brand.Sun : 'transparent', paddingVertical: 10 }}>
+              <Txt k="labelLarge" center bold={mode === k} color={mode === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
             </Pressable>
           ))}
         </View>

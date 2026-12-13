@@ -145,7 +145,7 @@ export function HeadButton({ icon, label, onPress, tint = '#fff' }: { icon: stri
 }
 
 /** The filled top bar every screen has: red with a soft gradient, white text and buttons. */
-export const BAR_GRAD = ['#0D2B52', '#0B2140', '#081A33'] as const;   // Horizon: the navy hero bar
+export const BAR_GRAD = ['#0D2B52', '#0B2140', '#081A33'] as const;   // navy hero (cards that still want it)
 /** Frosted-glass surface: see-through white, a bright edge and a soft light along the top. Use as a card background. */
 export const GLASS_SURFACE = { backgroundColor: '#0F2038', borderWidth: 1, borderColor: '#22395C' } as const;   // one clean surface (see-through white + Android shadows looked patchy)
 export function GlassSheen({ radius = 24 }: { radius?: number }) {
@@ -154,12 +154,10 @@ export function GlassSheen({ radius = 24 }: { radius?: number }) {
 
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <LinearGradient colors={BAR_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ paddingHorizontal: 12, paddingVertical: 8, overflow: 'hidden' }, style]}>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -80, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(225,36,53,0.16)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: -40, bottom: -90, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(251,188,14,0.07)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: 'rgba(148,163,184,0.14)' }} />
+    // Editorial Bento: a minimal see-through top bar over the page's ambient glow (no boxed header)
+    <View style={[{ paddingHorizontal: 12, paddingVertical: 8, backgroundColor: 'transparent' }, style]}>
       {children}
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -168,7 +166,7 @@ export function BackBar({ title, onBack, actions }: { title: string; onBack?: ()
   return (
     <TopBar style={[st.row, { minHeight: 60 }]}>
       {onBack ? <HeadButton icon="arrow-back" label="Back" onPress={onBack} /> : <View style={{ width: 4 }} />}
-      <Txt k="titleMedium" color="#fff" numberOfLines={1} style={{ flex: 1, marginLeft: 12, fontFamily: Fonts.s, fontSize: 17 }}>{title}</Txt>
+      <Txt k="titleLarge" color="#fff" numberOfLines={1} style={{ flex: 1, marginLeft: 12, fontSize: 19 }}>{title}</Txt>
       <View style={[st.row, { gap: 4 }]}>{actions}</View>
     </TopBar>
   );
@@ -177,7 +175,7 @@ export function BackBar({ title, onBack, actions }: { title: string; onBack?: ()
 /** Main screens: the red bar with the back button, then a big white title in it. */
 export function ColorHeader({ title, sub, onBack, actions, children }: { title: string; sub?: string | null; onBack?: () => void; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
+    <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 }}>
       {onBack || actions ? (
         <View style={[st.row, { minHeight: 44, marginBottom: 6 }]}>
           {onBack ? <HeadButton icon="arrow-back" label="Back" onPress={onBack} /> : null}

@@ -64,10 +64,10 @@ export function Choice({ label, value, options, onChange, style }: { label: stri
 
 export function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (v: string) => void }) {
   return (
-    <View style={[st.row, { borderWidth: 1, borderColor: Brand.Line, borderRadius: 50, overflow: 'hidden', backgroundColor: '#0F2038' }]}>
-      {options.map(([v, l], i) => (
-        <Pressable key={v} onPress={() => onChange(v)} style={{ flex: 1, paddingVertical: 9, alignItems: 'center', backgroundColor: v === value ? Brand.Blue : 'rgba(15,32,56,0.8)', borderLeftWidth: i ? 1 : 0, borderLeftColor: Brand.Line }}>
-          <Txt k="labelLarge" color={v === value ? '#fff' : Brand.InkSoft} numberOfLines={1}>{l}</Txt>
+    <View style={[st.row, { borderWidth: 1, borderColor: '#2C456B', borderRadius: 50, padding: 4, backgroundColor: '#0F2038' }]}>
+      {options.map(([v, l]) => (
+        <Pressable key={v} onPress={() => onChange(v)} style={{ flex: 1, paddingVertical: 8, borderRadius: 50, alignItems: 'center', backgroundColor: v === value ? Brand.Sun : 'transparent' }}>
+          <Txt k="labelLarge" bold={v === value} color={v === value ? '#061121' : Brand.InkSoft} numberOfLines={1}>{l}</Txt>
         </Pressable>
       ))}
     </View>
