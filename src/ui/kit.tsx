@@ -89,9 +89,12 @@ export function Press({ style, children, scaleTo = 0.965, disabled, card, index 
   // press in: a quick 120 ms ease-out; release: a soft spring back
   const to = (v: number) => (v < 1 ? Animated.timing(s, { toValue: v, duration: MOTION.fast, easing: MOTION.ease, useNativeDriver: true }) : Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 28, bounciness: 5 })).start();
   if (card) return <CardMotion index={index} style={style} scale={s} to={to} scaleTo={scaleTo} disabled={disabled} p={p}>{children}</CardMotion>;
+  // the outer press area takes the button's own size rules (flex, width, self alignment), or on Android a stretching button collapses to nothing
+  const f = StyleSheet.flatten(style) || {};
+  const outer: ViewStyle = { flex: f.flex, flexGrow: f.flexGrow, flexShrink: f.flexShrink, flexBasis: f.flexBasis, alignSelf: f.alignSelf, width: f.width, minWidth: f.minWidth, maxWidth: f.maxWidth };
   return (
-    <Pressable {...p} disabled={disabled} onPressIn={(e) => { to(scaleTo); p.onPressIn?.(e); }} onPressOut={(e) => { to(1); p.onPressOut?.(e); }}>
-      <Animated.View style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>
+    <Pressable {...p} style={outer} disabled={disabled} onPressIn={(e) => { to(scaleTo); p.onPressIn?.(e); }} onPressOut={(e) => { to(1); p.onPressOut?.(e); }}>
+      <Animated.View style={[style, f.flex || f.flexGrow ? { flexGrow: 1 } : null, { transform: [{ scale: s }] }]}>{children}</Animated.View>
     </Pressable>
   );
 }
