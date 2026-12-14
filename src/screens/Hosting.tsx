@@ -100,22 +100,32 @@ function HostDashboard({ role }: { role: string }) {
           </View>
         </View>
       </TopBar>
-      {/* today at a glance — the month's money is on the Money tab */}
-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14, marginTop: 4 }}>
-        {([
-          ['Today', String(objs(h, 'today').length), pets ? 'drop-offs & pick-ups' : 'check-ins & outs', '#0B6BD6'],
-          [pets ? 'Pets staying' : 'Staying now', String(int(h, 'staying')), pets ? 'in your care' : 'guests in', Brand.Muted],
-          ['Waiting', String(objs(h, 'requests').length), objs(h, 'requests').length ? 'to approve' : 'nothing to approve', objs(h, 'requests').length ? '#C26A00' : Brand.Muted],
-        ] as [string, string, string, string][]).map(([l, v, sub, c], i) => (
-          <Appear key={l} index={i} style={{ flex: 1 }}>
-            <View style={[st.card8, { paddingHorizontal: 12, paddingVertical: 11 }]}>
-              <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>{l}</Txt>
-              <Txt k="headlineSmall" numberOfLines={1} style={{ marginTop: 2, fontSize: 24 }}>{v}</Txt>
-              <Txt k="labelSmall" color={c} numberOfLines={1}>{sub}</Txt>
-            </View>
-          </Appear>
-        ))}
-      </View>
+      {/* this month at a glance: revenue, bookings and the commission (admin: the whole platform; hosts: their own) */}
+      {(() => {
+        const am = obj(obj(h, 'admin'), 'month'); const hm = obj(h, 'month');
+        const admin = role === 'admin' && !!am;
+        const tiles: [string, string, string, string, string, string][] = [
+          [admin ? 'Revenue' : 'You earned', money((admin ? num(am, 'bookings_value') : num(hm, 'earnings')) || 0), 'payments', '#0E8A5F', '#E8F7EF', 'this month'],
+          ['Bookings', String((admin ? int(am, 'bookings') : int(hm, 'bookings')) || 0), 'event-available', '#0B6BD6', '#EAF2FF', 'this month'],
+          ['Fees', money((admin ? num(am, 'platform') : num(hm, 'commission')) || 0), 'percent', '#C8102E', '#FFEDEE', 'commission'],
+        ];
+        return (
+          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, marginTop: 4 }}>
+            {tiles.map(([l, v, ic, c, bg, sub], i) => (
+              <Appear key={l} index={i} style={{ flex: 1 }}>
+                <Press onPress={() => setTab('money')} style={[st.card8, { paddingHorizontal: 10, paddingVertical: 10 }]} accessibilityLabel={`${l} ${v} ${sub}`}>
+                  <View style={st.row}>
+                    <View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={15} color={c} /></View>
+                    <Txt k="labelSmall" semi color={Brand.Muted} numberOfLines={1} style={{ marginLeft: 6, flex: 1 }}>{l}</Txt>
+                  </View>
+                  <Txt k="titleLarge" bold numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ marginTop: 6, fontSize: 19 }}>{v}</Txt>
+                  <Txt k="labelSmall" color={c} numberOfLines={1}>{sub}</Txt>
+                </Press>
+              </Appear>
+            ))}
+          </View>
+        );
+      })()}
       <Gap h={10} />
       {role === 'host' ? <KycBanner /> : null}
       {/* the sections: underlined tabs; a red line glides to the open one */}
@@ -326,14 +336,14 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
   return (
     <View style={{ borderRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', elevation: 3, shadowColor: '#1E2A44', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
       {/* a thin status colour line along the top */}
-      <View style={{ height: 4, backgroundColor: th.grad[0] }} />
+      <View style={{ height: 3, backgroundColor: th.grad[0] }} />
       <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1, padding: 14 })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
         <View style={[st.row, { alignItems: 'flex-start' }]}>
           {/* the arrival date */}
-          <View style={{ width: 58, borderRadius: 12, borderWidth: 1, borderColor: '#E6E9EF', alignItems: 'center', overflow: 'hidden' }}>
+          <View style={{ width: 48, borderRadius: 10, borderWidth: 1, borderColor: '#E6E9EF', alignItems: 'center', overflow: 'hidden' }}>
             <View style={{ alignSelf: 'stretch', backgroundColor: th.grad[0], paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff" center>{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase() : ''}</Txt></View>
-            <Txt style={{ fontSize: 24, lineHeight: 30, fontFamily: Fonts.bold }} color={Brand.Ink}>{dIn ? dIn.getDate() : '–'}</Txt>
-            <Txt k="labelSmall" color={Brand.Muted} style={{ marginBottom: 4 }}>{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }) : ''}</Txt>
+            <Txt style={{ fontSize: 19, lineHeight: 24, fontFamily: Fonts.bold }} color={Brand.Ink}>{dIn ? dIn.getDate() : '–'}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted} style={{ marginBottom: 3, fontSize: 10 }}>{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }) : ''}</Txt>
           </View>
           <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
             <View style={st.row}>
@@ -407,32 +417,32 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
 function PayoutBreakdown({ b }: { b: J }) {
   const total = num(b, 'total') || 0, payout = num(b, 'payout') || 0;
   const all: [string, string, number][] = [
-    ['🧾', 'Guest service fee', num(b, 'service_fee') || 0],
-    ['🏛️', 'GST', num(b, 'gst') || 0],
-    ['🏦', 'TripArro commission', num(b, 'commission') || 0],
-    ['🤝', 'Booking partner', (num(b, 'agent_fee') || 0) + (num(b, 'partner_from_host') || 0)],
+    ['receipt', 'Guest service fee', num(b, 'service_fee') || 0],
+    ['account-balance', 'GST', num(b, 'gst') || 0],
+    ['percent', 'TripArro commission', num(b, 'commission') || 0],
+    ['handshake', 'Booking partner', (num(b, 'agent_fee') || 0) + (num(b, 'partner_from_host') || 0)],
   ];
   const lines = all.filter(([, , v]) => v > 0.004);
   const other = Math.round((total - lines.reduce((a, [, , v]) => a + v, 0) - payout) * 100) / 100;
-  if (Math.abs(other) >= 1) lines.push(['➖', other > 0 ? 'Other charges' : 'Adjustment', other]);
+  if (Math.abs(other) >= 1) lines.push(['remove-circle-outline', other > 0 ? 'Other charges' : 'Adjustment', other]);
   return (
-    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0', marginTop: 6 }}>
-      <View style={[st.row, { padding: 12, backgroundColor: '#E2EAFE' }]}>
-        <Txt style={{ fontSize: 16, width: 26 }}>💳</Txt>
+    <View style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', marginTop: 6 }}>
+      <View style={[st.row, { padding: 12, backgroundColor: '#F6F8FB' }]}>
+        <Icon name="credit-card" size={17} color="#475569" style={{ width: 26 }} />
         <Txt semi style={{ flex: 1 }}>Total from the guest</Txt>
-        <Txt k="titleSmall" color="#8091DB">{money(total)}</Txt>
+        <Txt k="titleSmall" bold>{money(total)}</Txt>
       </View>
       {lines.map(([e, l, v]) => (
         <View key={l} style={[st.row, { paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#E2E8F0', backgroundColor: '#FFFFFF' }]}>
-          <Txt style={{ fontSize: 15, width: 26 }}>{e}</Txt>
+          <Icon name={e} size={16} color={Brand.Muted} style={{ width: 26 }} />
           <Txt color={Brand.InkSoft} style={{ flex: 1 }}>{l}</Txt>
-          <Txt semi color="#EC786F">− {money(Math.abs(v))}</Txt>
+          <Txt semi color="#C8102E">− {money(Math.abs(v))}</Txt>
         </View>
       ))}
-      <LinearGradient colors={['#16A865', '#E0FFF1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14 }]}>
-        <Txt style={{ fontSize: 18, width: 26 }}>💰</Txt>
+      <LinearGradient colors={['#13945A', '#0B7246']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14 }]}>
+        <Icon name="account-balance-wallet" size={18} color="#fff" style={{ width: 26 }} />
         <Txt k="titleSmall" color="#fff" style={{ flex: 1 }}>Your payout</Txt>
-        <Txt k="titleLarge" color="#fff">{money(payout)}</Txt>
+        <Txt k="titleLarge" bold color="#fff">{money(payout)}</Txt>
       </LinearGradient>
     </View>
   );
@@ -518,9 +528,9 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
   const pet = text(b, 'kind') === 'pet';
   const phone = str(b, 'phone'); const email = str(b, 'email');
   const row = (icon: string, label: string, value: string | null | undefined) => value ? (
-    <View style={[st.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
-      <Icon name={icon} size={18} color={Brand.Blue} />
-      <Txt k="bodyMedium" color={Brand.Muted} style={{ width: 120, marginLeft: 10 }}>{label}</Txt>
+    <View style={[st.row, { paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0F2F6' }]}>
+      <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={15} color="#475569" /></View>
+      <Txt k="bodyMedium" color={Brand.Muted} style={{ width: 112, marginLeft: 10 }}>{label}</Txt>
       <Txt k="bodyMedium" semi style={{ flex: 1, textAlign: 'right' }}>{value}</Txt>
     </View>
   ) : null;
@@ -540,8 +550,8 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'platform')} tone="info" />
           </View>
           <Gap h={12} />
-          <View style={{ borderRadius: 18, backgroundColor: '#E3E8FD', padding: 14 }}>
-            <Txt k="labelMedium" color="#9286D5">Booked on {text(b, 'platform')}</Txt>
+          <View style={{ borderRadius: 14, backgroundColor: '#EAF2FF', borderWidth: 1, borderColor: '#D6E4FA', padding: 14 }}>
+            <Txt k="labelMedium" color="#0B5CC2">Booked on {text(b, 'platform')}</Txt>
             <Txt k="titleMedium" style={{ marginTop: 2 }}>{shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))} · {int(b, 'nights')} night{int(b, 'nights') === 1 ? '' : 's'}</Txt>
             <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>{text(b, 'state_label')}{bool(b, 'removed') ? ' · cancelled on the platform' : ''}</Txt>
           </View>
@@ -570,7 +580,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
       {open ? (
         <View>
           <View style={st.row}>
-            <Photo url={str(b, 'image')} style={{ width: 58, height: 58 }} corner={16} />
+            <Photo url={str(b, 'image')} style={{ width: 54, height: 54 }} corner={12} />
             <View style={{ flex: 1, paddingLeft: 12 }}>
               <Txt k="titleLarge" numberOfLines={1}>{text(b, 'guest')}</Txt>
               <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1}>{text(b, 'listing')}</Txt>
@@ -578,22 +588,23 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'state_label')} tone={text(b, 'state') === 'cancelled' ? 'bad' : text(b, 'state') === 'request' ? 'warn' : 'info'} />
           </View>
           <Gap h={12} />
-          <LightCard colors={['#E5EEFF', '#F1F5F9', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, overflow: 'hidden' }}>
-            <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.12)', h: 0.45, amp: 7, ms: 9000, reverse: true }, { color: 'rgba(237,181,187,0.16)', h: 0.3, amp: 7, ms: 6200 }]} bubbles={4} />
-            <Txt k="labelMedium" color="#990A00">Total amount from the guest</Txt>
-            <Txt k="displaySmall" color="#fff">{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
-            <Txt k="bodyMedium" color="#fff" style={{ marginTop: 2 }}>{due ? `You collect ${money(num(b, 'balance') || 0)} from the guest` : text(b, 'guest_pays_note') || text(b, 'payment')}</Txt>
+          <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.45, 0.82, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 18, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+            <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+            <View style={st.row}><Icon name="receipt-long" size={16} color="#FFC21A" /><Txt k="labelMedium" color="rgba(255,255,255,0.85)" style={{ marginLeft: 6 }}>Total amount from the guest</Txt></View>
+            <Txt k="displaySmall" bold color="#fff" style={{ marginTop: 2 }}>{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
+            <Txt k="bodyMedium" color="rgba(255,255,255,0.9)" style={{ marginTop: 2 }}>{due ? `You collect ${money(num(b, 'balance') || 0)} from the guest` : text(b, 'guest_pays_note') || text(b, 'payment')}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-              {[['Paid', money(num(b, 'paid') || 0)], ['Balance', money(num(b, 'balance') || 0)]].map(([l, v]) => (
-                <View key={l} style={{ flex: 1, borderRadius: 14, backgroundColor: 'rgba(15,32,56,0.18)', padding: 8 }}>
-                  <Txt k="labelSmall" color="#990A00">{l}</Txt>
-                  <Txt k="titleSmall" color={l === 'Balance' && due ? Brand.Sun : '#fff'}>{v}</Txt>
+              {[['Paid', money(num(b, 'paid') || 0), 'check-circle'], ['Balance', money(num(b, 'balance') || 0), 'hourglass-empty']].map(([l, v, ic]) => (
+                <View key={l} style={{ flex: 1, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', padding: 9 }}>
+                  <View style={st.row}><Icon name={ic} size={13} color="rgba(255,255,255,0.8)" /><Txt k="labelSmall" color="rgba(255,255,255,0.85)" style={{ marginLeft: 4 }}>{l}</Txt></View>
+                  <Txt k="titleSmall" bold color={l === 'Balance' && due ? '#FFC21A' : '#fff'}>{v}</Txt>
                 </View>
               ))}
             </View>
-          </LightCard>
+          </LinearGradient>
           <Gap h={12} />
-          <Txt k="titleSmall">Stay</Txt>
+          <Txt k="labelMedium" bold color={Brand.Muted} style={{ letterSpacing: 0.6, marginBottom: 2 }}>STAY</Txt>
           {obj(b, 'hourly') ? <>
             {row('schedule', 'Hourly booking', `${shortDate(str(b, 'check_in'))} · ${text(obj(b, 'hourly'), 'label')}`)}
           </> : <>
@@ -605,17 +616,17 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
           {row('login', 'Checked in', str(b, 'checked_in_at') ? shortDate(str(b, 'checked_in_at')!.slice(0, 10)) : null)}
           {row('logout', 'Checked out', str(b, 'checked_out_at') ? shortDate(str(b, 'checked_out_at')!.slice(0, 10)) : null)}
           <Gap h={10} />
-          <Txt k="titleSmall">Your payout</Txt>
+          <Txt k="labelMedium" bold color={Brand.Muted} style={{ letterSpacing: 0.6, marginBottom: 2 }}>YOUR PAYOUT</Txt>
           <PayoutBreakdown b={b} />
           {row('credit-card', 'Payment', text(b, 'payment'))}
           {row('local-offer', 'Coupon', str(b, 'coupon'))}
           <Gap h={10} />
-          <Txt k="titleSmall">Booking</Txt>
+          <Txt k="labelMedium" bold color={Brand.Muted} style={{ letterSpacing: 0.6, marginBottom: 2 }}>BOOKING</Txt>
           {row('confirmation-number', 'Reference', text(b, 'ref'))}
           {row('public', 'Booked on', bool(b, 'by_agent') ? 'A TripArro Agent' : ({ website: 'TripArro website / app', host: 'You (dashboard)', referral: 'A TripArro Agent', admin: 'TripArro team' } as Record<string, string>)[text(b, 'source')] || text(b, 'source'))}
           {row('schedule', 'Booked at', str(b, 'booked_on') ? shortDate(str(b, 'booked_on')!.slice(0, 10)) + ' · ' + str(b, 'booked_on')!.slice(11, 16) : null)}
           {row('info-outline', 'Cancelled because', str(b, 'cancel_reason'))}
-          {str(b, 'requests') ? <><Gap h={10} /><Txt k="titleSmall">Guest's note</Txt><View style={{ marginTop: 6, borderRadius: 16, backgroundColor: '#F9F7E6', padding: 12 }}><Txt>“{str(b, 'requests')}”</Txt></View></> : null}
+          {str(b, 'requests') ? <><Gap h={10} /><Txt k="titleSmall">Guest's note</Txt><View style={{ marginTop: 6, borderRadius: 12, backgroundColor: '#FFF8E8', borderWidth: 1, borderColor: '#F5DFA8', padding: 12 }}><Txt color={Brand.InkSoft}>“{str(b, 'requests')}”</Txt></View></> : null}
           {phone || email ? (
             <>
               <Gap h={12} />

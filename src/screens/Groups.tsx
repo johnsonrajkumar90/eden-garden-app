@@ -16,8 +16,8 @@ import { Brand } from '../theme';
 import { LightCard, BackBar, TopBar, Card, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, prettyDate, shareLink, shortDate, st, DAYS, MONTHS, parseIso, Press } from '../ui/kit';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { Dialog, copyText } from '../ui/sheets';
-import { HubTabs, MakeTripCard, TripCard, TripCover } from './GroupsUi';
-import { BoardingPass, TicketsList, kindIcon } from './Tickets';
+import { MakeTripCard, TripCard, TripCover } from './GroupsUi';
+import { BoardingPass, kindIcon } from './Tickets';
 import { LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
 import { KIND_LOOK, TabHero } from './TripUi';
 import { Nav, useParams } from '../nav';
@@ -102,7 +102,7 @@ export function GroupTripsList() {
 const HOW_STEPS: [string, string, string][] = [
   ['🧳', 'Make a trip', 'Tap an idea or name your trip ("Ooty with family"), add where and when. You are the organiser.'],
   ['📨', 'Invite family & friends', 'Share the link or the 6-letter code on WhatsApp. They join from the app — no account needed to look.'],
-  ['🗓️', 'Plan together', 'Add stays, tickets, places to visit, trip plans and a checklist. Everyone sees the same plan and the map.'],
+  ['🗓️', 'Plan together', 'Add stays, places to visit, trip plans and a checklist. Everyone sees the same plan and the map.'],
   ['💬', 'Talk in the trip chat', 'One chat for the whole group, so plans don\'t get lost in other groups.'],
   ['💸', 'Share the costs', 'Add what each person spends. The app works out everyone\'s share; they pay the organiser by UPI (QR code) — TripArro never holds the money.'],
 ];
@@ -582,7 +582,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
         sub={editing ? 'Everyone in the trip sees the change.' : 'Shared with everyone in the trip, and posted for them.'} />
       {!editing ? (
         <View style={{ paddingTop: 14, paddingBottom: 12 }}>
-          {([['Write something', ['place', 'todo', 'note']], ['Share yours', ['booking', 'ticket', 'plan']]] as [string, string[]][]).map(([head, ks]) => (
+          {([['Write something', ['place', 'todo', 'note']], ['Share yours', ['booking', 'plan']]] as [string, string[]][]).map(([head, ks]) => (
             <View key={head} style={{ marginBottom: 10 }}>
               <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginBottom: 6, marginLeft: 2 }}>{head}</Txt>
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -683,22 +683,20 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
   );
 }
 
-/** Group trips (from the floating button): your trips and your tickets, in one place. */
+/** Group trips (from the floating button): your trips with family and friends. */
 export function GroupsHub() {
-  const [tab, setTab] = useState('trips');
   return (
     <View style={{ flex: 1 }}>
       <TopBar style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14 }}>
         <View style={[st.row, { gap: 10 }]}>
           <View style={{ flex: 1, paddingLeft: 4 }}>
             <Txt k="titleLarge" bold color="#fff" style={{ fontSize: 19 }}>Group trips</Txt>
-            <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Plan with family and friends · your tickets</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Plan stays, places and costs with family and friends</Txt>
           </View>
         </View>
-        <HubTabs tab={tab} onTab={setTab} />
       </TopBar>
       <View style={{ height: 12 }} />
-      <View style={{ flex: 1 }}>{tab === 'tickets' ? <TicketsList /> : <GroupTripsList />}</View>
+      <View style={{ flex: 1 }}><GroupTripsList /></View>
     </View>
   );
 }

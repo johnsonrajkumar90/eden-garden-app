@@ -570,25 +570,27 @@ export function ForceHostCard() {
   };
   const list = objs(d, 'searches');
   return (
-    <View style={{ marginBottom: 12, borderRadius: 24, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: on ? '#F8E7EB' : '#E2E8F0' }}>
-      <LinearGradient colors={on ? DARK : ['#E8E8F7', '#E8E8F7', '#E8E8F7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
+    <View style={[st.card8, { marginBottom: 12, overflow: 'hidden', padding: 0 }]}>
+      <LinearGradient colors={DARK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: -40, width: 130, height: 130, borderRadius: 65, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: -10, width: 70, height: 70, borderRadius: 35, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)' }} />
         <View style={[st.row, { gap: 12 }]}>
-          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: on ? 'rgba(255,196,46,0.18)' : '#EAE7F8', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="radar" color={on ? '#FFC42E' : RED} />
+          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,196,46,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="radar" color="#FFC42E" />
           </View>
           <View style={{ flex: 1 }}>
             <View style={[st.row, { gap: 8 }]}>
-              <Txt k="titleMedium" color={on ? '#fff' : Brand.Ink}>Force search</Txt>
-              <View style={[st.row, { gap: 5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 50, backgroundColor: on ? 'rgba(11,143,77,0.25)' : '#2E2930' }]}>
+              <Txt k="titleMedium" bold color="#fff">Force search</Txt>
+              <View style={[st.row, { gap: 5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 50, backgroundColor: on ? 'rgba(59,224,138,0.18)' : 'rgba(255,255,255,0.16)' }]}>
                 {on ? <Animated.View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#3BE08A', opacity: blink.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.25, 1] }) }} /> : null}
-                <Txt k="labelSmall" color={on ? '#138645' : Brand.Muted}>{on ? 'Live' : 'Off'}</Txt>
+                <Txt k="labelSmall" bold color={on ? '#7CF0B0' : 'rgba(255,255,255,0.8)'}>{on ? 'LIVE' : 'OFF'}</Txt>
               </View>
             </View>
-            <Txt k="bodySmall" color={on ? '#7E2B1B' : Brand.Muted}>{on ? `Your phone rings when a guest within ${num(d, 'radius_km')} km needs a stay tonight` : 'Fill empty nights with guests who need a stay right now'}</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.88)" style={{ marginTop: 2 }}>{on ? `Your phone rings when a guest within ${num(d, 'radius_km')} km needs a stay tonight` : 'Fill empty nights with guests who need a stay right now'}</Txt>
           </View>
         </View>
-        <Pressable onPress={() => (on ? sw(false) : setExplain(true))} style={[st.row, { justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 10, borderRadius: 50, backgroundColor: on ? 'rgba(15,32,56,0.12)' : RED }]}>
-          <Icon name={on ? 'power-settings-new' : 'radar'} size={18} color="#fff" /><Txt k="labelLarge" color="#fff">{on ? 'Turn off' : 'Turn on Force search'}</Txt>
+        <Pressable onPress={() => (on ? sw(false) : setExplain(true))} style={[st.row, { justifyContent: 'center', gap: 8, marginTop: 14, paddingVertical: 11, borderRadius: 50, backgroundColor: on ? 'rgba(255,255,255,0.16)' : '#FFFFFF', borderWidth: on ? 1 : 0, borderColor: 'rgba(255,255,255,0.35)' }]} accessibilityRole="button">
+          <Icon name={on ? 'power-settings-new' : 'radar'} size={18} color={on ? '#fff' : '#C8102E'} /><Txt k="labelLarge" bold color={on ? '#fff' : '#C8102E'}>{on ? 'Turn off' : 'Turn on Force search'}</Txt>
         </Pressable>
       </LinearGradient>
       {on && !int(d, 'stays_on_map') ? <View style={{ padding: 12 }}><Notice tone="warn" text="Add the map location to your stays (My listings) — Force search only finds stays on the map." /></View> : null}
@@ -596,11 +598,11 @@ export function ForceHostCard() {
       {on ? (
         <View style={{ padding: 14 }}>
           <View style={[st.row, { justifyContent: 'space-between' }]}>
-            <Txt k="titleSmall">Guests searching nearby</Txt>
-            <View style={{ minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 50, backgroundColor: list.length ? RED : '#2E2930', alignItems: 'center' }}><Txt k="labelMedium" color={list.length ? '#fff' : Brand.Muted}>{list.length}</Txt></View>
+            <Txt k="titleSmall" bold>Guests searching nearby</Txt>
+            <View style={{ minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 50, backgroundColor: list.length ? RED : '#EEF1F5', alignItems: 'center' }}><Txt k="labelMedium" bold color={list.length ? '#fff' : Brand.Muted}>{list.length}</Txt></View>
           </View>
           {!list.length ? (
-            <View style={[st.row, { gap: 10, marginTop: 10, padding: 12, borderRadius: 16, backgroundColor: '#E8ECF8' }]}>
+            <View style={[st.row, { gap: 10, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: '#F6F8FB', borderWidth: 1, borderColor: '#EEF1F5', borderStyle: 'dashed' }]}>
               <Icon name="nights-stay" color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Muted} style={{ flex: 1 }}>Nobody is searching near your free stays right now. We will ring you when someone does.</Txt>
             </View>
           ) : null}
@@ -615,7 +617,7 @@ export function ForceHostCard() {
                 <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
                 <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,196,46,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="radar" color="#FFC42E" size={28} /></View>
                 <Txt k="headlineSmall" color="#fff" style={{ marginTop: 10 }}>How Force search works</Txt>
-                <Txt k="bodyMedium" color="#7E2B1B">Guests near you who need a stay tonight — sent straight to your phone.</Txt>
+                <Txt k="bodyMedium" color="rgba(255,255,255,0.88)">Guests near you who need a stay tonight — sent straight to your phone.</Txt>
               </LinearGradient>
               <View style={{ padding: 20 }}>
                 {[
@@ -627,11 +629,11 @@ export function ForceHostCard() {
                   ['event-busy', 'Only free stays ring', 'A stay that is booked or closed for those nights is never shown.'],
                 ].map(([ic, h, t], i) => (
                   <View key={ic} style={[st.row, { gap: 12, alignItems: 'flex-start', marginBottom: 14 }]}>
-                    <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: i === 4 ? '#F9F4E6' : '#EAE8F8', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={20} color={i === 4 ? '#FFBD5C' : RED} /></View>
+                    <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: i === 4 ? '#FFF4E0' : '#FFEDEE', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={20} color={i === 4 ? '#C26A00' : RED} /></View>
                     <View style={{ flex: 1 }}><Txt k="titleSmall">{h}</Txt><Txt k="bodySmall" color={Brand.InkSoft}>{t}</Txt></View>
                   </View>
                 ))}
-                <View style={{ padding: 12, borderRadius: 16, backgroundColor: '#E8ECF8' }}>
+                <View style={{ padding: 12, borderRadius: 14, backgroundColor: '#F6F8FB', borderWidth: 1, borderColor: '#E6E9EF' }}>
                   <CheckRow text={`I understand and agree to the extra ${num(d, 'extra_pct')}% commission on Force search bookings`} checked={agree} onChange={setAgree} />
                 </View>
                 <Gap />
@@ -704,7 +706,7 @@ function ForceRequest({ r, done }: { r: J; done: () => void }) {
   const a = useReqActions(r, done);
   const g = int(r, 'guests'), n = int(r, 'nights');
   return (
-    <View style={{ marginTop: 10, padding: 14, borderRadius: 20, borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' }}>
+    <View style={{ marginTop: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#F3C5CB', backgroundColor: '#FFFBFB' }}>
       <View style={[st.row, { gap: 12 }]}>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: RED, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleMedium" color="#fff">{g}</Txt></View>
         <View style={{ flex: 1 }}>
