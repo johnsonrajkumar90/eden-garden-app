@@ -123,7 +123,10 @@ function Shell() {
     <View style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
       <StatusBar style="light" />
       <GlassBackdrop />
-      <View style={{ height: insets.top, backgroundColor: darkTop(current) ? '#000' : 'transparent' }} />
+      {/* the status bar strip carries on the top bar's navy-to-red colours, so the phone's clock and icons sit on colour, never on white */}
+      {darkTop(current)
+        ? <View style={{ height: insets.top, backgroundColor: '#000' }} />
+        : <LinearGradient colors={['#0B1D38', '#14305E', '#86122F']} locations={[0, 0.57, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: insets.top }} />}
       {/* every page scrolls under the floating menu (it floats over the page); pages with their own box at the bottom (AI, trip run) end above it */}
       <View style={{ flex: 1, paddingBottom: showDock && (current === 'ai' || current.startsWith('triprun')) ? dockH : 0 }}>
         <NavigationContainer
