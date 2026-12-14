@@ -201,6 +201,19 @@ export function TopBar({ children, style, extend = 0 }: { children: ReactNode; s
   );
 }
 
+/** The red gradient action pill (BOOK NOW, SEARCH, START): bold caps on TripArro red, springs when pressed. */
+export function GradButton({ label, onPress, icon, style, big, disabled, a11y }: { label: string; onPress?: () => void; icon?: string; style?: StyleProp<ViewStyle>; big?: boolean; disabled?: boolean; a11y?: string }) {
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y || label} style={[st.redShadow, { borderRadius: 50, overflow: 'hidden', opacity: disabled ? 0.55 : 1 }, style]}>
+      <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }}
+        style={[st.row, { justifyContent: 'center', paddingHorizontal: big ? 28 : 24, paddingVertical: big ? 17 : 15, gap: 8 }]}>
+        {icon ? <Icon name={icon} size={20} color="#fff" /> : null}
+        <Txt k="titleSmall" bold color="#fff" numberOfLines={1} style={{ letterSpacing: 0.6, fontSize: big ? 16 : 14.5 }}>{label.toUpperCase()}</Txt>
+      </LinearGradient>
+    </Press>
+  );
+}
+
 /** The top of every inner screen: the red bar with a round back button, the title and actions. */
 export function BackBar({ title, onBack, actions }: { title: string; onBack?: () => void; actions?: ReactNode }) {
   return (

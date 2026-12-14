@@ -42,44 +42,37 @@ export default function ServiceScreen() {
   const includes = arr<string>(s, 'includes');
   const facts: [string, string, string][] = ([['schedule', 'Timings', str(s, 'hours')], ['timer', 'Duration', str(s, 'duration')], ['translate', 'Languages', str(s, 'languages')], ['person', 'Provided by', str(s, 'provider')]] as [string, string, string | null][])
     .filter((f) => !!f[2]) as [string, string, string][];
-  const actions = (
-    <View style={{ flexDirection: 'row', gap: 8 }}>
-      <RoundAction icon="arrow-back" label="Back" onPress={Nav.back} />
-      <View style={{ flex: 1 }} />
-      <RoundAction icon="share" label="Share" onPress={() => shareLink(text(s, 'title'), Api.url(text(s, 'url')))} />
-    </View>
-  );
+  const cats = (arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]);
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 10 }}>
-      {photos.length ? (
-        <View>
-          <HeroGallery urls={photos} actions={actions} ratio={photos.length === 1 ? 1.3 : 1.08} onOpen={(u) => setViewer(Math.max(0, photos.indexOf(u)))} />
-          {photos.length > 1 ? (
-            <Pressable onPress={() => setViewer(0)} style={[st.row, { position: 'absolute', right: 12, bottom: 12, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel={`See all ${photos.length} photos`}>
-              <Icon name="photo-library" size={15} color={Brand.Ink} /><Txt k="labelMedium" bold style={{ marginLeft: 4 }}>{photos.length} photos</Txt>
-            </Pressable>
-          ) : null}
+      <TopBar extend={110} style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
+        <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+        <View style={{ flex: 1 }}>
+          <Txt k="titleMedium" bold numberOfLines={1}>Service details</Txt>
+          <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{[cats.join(' · '), text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
         </View>
+        <HeadButton icon="share" label="Share" onPress={() => shareLink(text(s, 'title'), Api.url(text(s, 'url')))} />
+      </TopBar>
+      {photos.length ? (
+        <Appear><HeroGallery inset={14} ratio={1.55} urls={photos} onOpen={(u) => setViewer(Math.max(0, photos.indexOf(u)))} /></Appear>
       ) : (
-        <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.5 }} style={{ height: 200, padding: 12 }}>
-          {actions}
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={64} color="#fff" /></View>
+        <LinearGradient colors={RED_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.5 }} style={{ height: 180, marginHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="room-service" size={64} color="#fff" />
         </LinearGradient>
       )}
       <PhotoViewer urls={photos} index={viewer} onClose={() => setViewer(null)} />
-      {/* the details on a glass sheet that overlaps the photo */}
-      <View style={{ marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E2E8F0', padding: 16, paddingTop: 20 }}>
-        <Appear><View style={[st.row, { gap: 8 }]}>
-          <View style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#fff">{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt></View>
+      <View style={{ padding: 16, paddingTop: 14 }}>
+        <Appear><View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
+          {cats.map((c) => <View key={c} style={{ borderRadius: 6, backgroundColor: '#FFEDEE', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#C8102E">{c.toUpperCase()}</Txt></View>)}
           {num(s, 'rating') !== null ? <Stars rating={num(s, 'rating')} /> : null}
           {str(s, 'order_url') ? <OrderBadge /> : null}
         </View></Appear>
-        <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 6 }}>{text(s, 'title')}</Txt></Appear>
+        <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt></Appear>
         <Appear index={2} style={[st.row, { marginTop: 4 }]}>
-          <Icon name="place" size={16} color={Brand.Blue} /><Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}> {[str(s, 'address'), text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
+          <Icon name="place" size={15} color={Brand.Muted} /><Txt color={Brand.Muted} style={{ flex: 1 }}> {[str(s, 'address'), text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
         </Appear>
-        {num(s, 'from_price') !== null ? <Appear index={3}><Txt k="titleLarge" color={Brand.Sun} style={{ marginTop: 8 }}>From {money(num(s, 'from_price'))}</Txt></Appear> : null}
+        {num(s, 'from_price') !== null ? <Appear index={3}><Txt k="titleLarge" style={{ marginTop: 8 }}>From {money(num(s, 'from_price'))}</Txt></Appear> : null}
         <Appear index={3}><AddToTripButton serviceId={id} title={text(s, 'title')} /></Appear>
       {/* the other photos as a strip (only as many as there are) */}
         {photos.length > 1 ? (
@@ -96,7 +89,7 @@ export default function ServiceScreen() {
           <Appear index={4} style={{ marginTop: 14 }}>
             <Press onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} accessibilityRole="link" accessibilityLabel="Order online"
               style={[st.row, { borderRadius: 22, backgroundColor: '#E0FFF0', paddingVertical: 14, paddingHorizontal: 16, overflow: 'hidden' }]}>
-              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,32,56,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
+              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0E8A5F', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Txt k="titleMedium" bold color="#fff">Order online</Txt>
                 <Txt k="labelSmall" color="#1F7A46">Opens their ordering page</Txt>
@@ -517,7 +510,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         </View>
       </View>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#E2E8F0' }}>
-        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#E0FFF0" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
+        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#0E8A5F" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
         {phone ? <Quick icon="call" label="Call" onPress={() => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})} /> : null}
         {wa ? <Quick icon="chat" label="WhatsApp" color="#1FA855" onPress={() => Linking.openURL(waLink(wa)).catch(() => {})} /> : null}
         {str(s, 'directions') ? <Quick icon="directions" label="Directions" onPress={() => Linking.openURL(str(s, 'directions')!).catch(() => {})} /> : null}

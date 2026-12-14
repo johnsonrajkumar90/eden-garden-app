@@ -197,7 +197,7 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
                   <Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
                 </View>
               ) : null}
-              <Txt k="labelSmall" numberOfLines={1} color={on ? Brand.Blue : '#6B7385'} style={{ fontSize: 11, lineHeight: 13, marginTop: 2, fontFamily: on ? 'dmsans_bold' : 'dmsans_semibold' }}>{label}</Txt>
+              <Txt k="labelSmall" numberOfLines={1} color={on ? Brand.Blue : '#6B7385'} style={{ fontSize: 11, lineHeight: 13, marginTop: 2, fontFamily: on ? 'inter_bold' : 'inter_semibold' }}>{label}</Txt>
             </Pressable>
           );
         })}

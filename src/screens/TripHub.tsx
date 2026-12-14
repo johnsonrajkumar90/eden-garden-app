@@ -121,10 +121,10 @@ export default function GroupTripScreen() {
             </DarkTile>
           </View>
           <Gap />
-          <Press onPress={() => setInviting(true)} style={[st.row, { borderRadius: 30, backgroundColor: 'rgba(61,58,33,0.92)', borderWidth: 1.5, borderColor: '#FFD54A', paddingHorizontal: 18, paddingVertical: 14, shadowColor: '#E0A800', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }]}>
-            <Icon name="person-add-alt" color={Brand.Sun} />
-            <Txt k="titleSmall" color={Brand.Sun} style={{ flex: 1, marginLeft: 10 }}>{members.length < 2 ? 'Invite family & friends' : 'Invite more people'}</Txt>
-            <Txt k="titleSmall" mono color={Brand.Ink}>· Code {text(g, 'code')}</Txt>
+          <Press onPress={() => setInviting(true)} style={[st.row, { borderRadius: 30, backgroundColor: '#FFF6E5', borderWidth: 1, borderColor: '#F5C46B', paddingHorizontal: 18, paddingVertical: 14, shadowColor: '#E0A800', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }]}>
+            <Icon name="person-add-alt" color="#C26A00" />
+            <Txt k="titleSmall" color="#8A4B00" style={{ flex: 1, marginLeft: 10 }}>{members.length < 2 ? 'Invite family & friends' : 'Invite more people'}</Txt>
+            <Txt k="titleSmall" mono color="#8A4B00">Code {text(g, 'code')}</Txt>
           </Press>
           <Gap />
           <View style={{ flexDirection: 'row', gap: 10 }}>

@@ -5,7 +5,7 @@ import { Api, ApiError, errorText } from '../core/api';
 import { AppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, priceLines, str, strings, text } from '../core/json';
 import { Brand } from '../theme';
-import { Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st } from '../ui/kit';
+import { Appear, Avatar, BackBar, GradButton, HeadButton, TopBar, Bordered, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st } from '../ui/kit';
 import { CheckRow, DateRangeField, Field, Segmented, Stepper } from '../ui/inputs';
 import { AmenityGrid, DetailSection, ExpandRow, FactTiles, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, TimeTiles, TitleCard } from '../ui/detail';
 import { RefundTag, isRefundable } from '../ui/cards';
@@ -92,31 +92,39 @@ export default function PetListingScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: PRICE_BAR_SPACE }}>
-        <HeroGallery urls={gallery} onOpen={(u) => Nav.navigate('photo?url=' + enc(u) + '&title=' + enc(text(p, 'title')))} actions={<>
-          <RoundAction icon="arrow-back" label="Back" onPress={Nav.back} />
-          <View style={{ flex: 1 }} />
-          <RoundAction icon="share" label="Share" onPress={() => shareLink(text(p, 'title'), Api.url(`pet-boarding/${id}`))} />
-          {signedIn ? <RoundAction icon={isSaved ? 'favorite' : 'favorite-border'} label={isSaved ? 'Saved' : 'Save'} tint={isSaved ? Brand.Coral : Brand.Ink}
+        <TopBar extend={110} style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 8 }]}>
+          <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+          <View style={{ flex: 1, marginLeft: 2 }}>
+            <Txt k="titleMedium" bold numberOfLines={1}>Pet stay details</Txt>
+            <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{text(p, 'location')}</Txt>
+          </View>
+          <HeadButton icon="share" label="Share" onPress={() => shareLink(text(p, 'title'), Api.url(`pet-boarding/${id}`))} />
+          {signedIn ? <HeadButton icon={isSaved ? 'favorite' : 'favorite-border'} label={isSaved ? 'Saved' : 'Save'}
             onPress={() => { const next = !isSaved; setSaved(next); Api.post('pets/saved', { id, on: next }).catch(() => setSaved(!next)); }} /> : null}
-        </>} />
-        <View style={{ marginTop: -30 }}>
-          <TitleCard>
-            <View style={st.row}><Icon name="place" size={16} color={Brand.Teal} /><Txt color={Brand.InkSoft} numberOfLines={1} style={{ flex: 1 }}> {text(p, 'location')}</Txt></View>
-            <Txt k="headlineSmall" style={{ marginTop: 4, marginBottom: 10 }}>{text(p, 'title')}</Txt>
-            <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
-              <RatingBadge rating={num(p, 'rating')} count={int(p, 'reviews')} />
-              {bool(p, 'instant') ? <Pill text="⚡ Instant booking" tone="info" /> : <Pill text="Host approves" tone="warn" />}
+        </TopBar>
+        <Appear><HeroGallery inset={14} ratio={1.55} urls={gallery} onOpen={(u) => Nav.navigate('photo?url=' + enc(u) + '&title=' + enc(text(p, 'title')))} /></Appear>
+        <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
+          <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
+            {bool(host, 'verified') ? <View style={{ borderRadius: 6, backgroundColor: '#E8F7EF', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#0E8A5F">VERIFIED PET HOST</Txt></View> : null}
+            <View style={{ borderRadius: 6, backgroundColor: '#EEF1F6', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#4A5468">PET BOARDING</Txt></View>
+            {bool(p, 'instant') ? <View style={{ borderRadius: 6, backgroundColor: '#EAF2FF', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#0B5CC2">INSTANT BOOKING</Txt></View>
+              : <View style={{ borderRadius: 6, backgroundColor: '#FFF4E0', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#8A4B00">HOST APPROVES</Txt></View>}
+          </View>
+          <Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(p, 'title')}</Txt>
+          <View style={[st.row, { marginTop: 4 }]}>
+            <Icon name="place" size={15} color={Brand.Muted} />
+            <Txt color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1 }}> {text(p, 'location')}</Txt>
+          </View>
+          <View style={{ marginTop: 8 }}><RatingBadge rating={num(p, 'rating')} count={int(p, 'reviews')} /></View>
+          <View style={[st.row, st.card8, { marginTop: 14, padding: 12 }]}>
+            <Avatar initials={initialsOf(text(host, 'person'))} size={42} />
+            <View style={{ flex: 1, paddingLeft: 12 }}>
+              <Txt k="titleSmall">Hosted by {text(host, 'person')}</Txt>
+              {bool(host, 'verified') ? <View style={st.row}><Icon name="verified" size={14} color={Brand.Teal} /><Txt k="bodySmall" color={Brand.TealDark}> ID and home checked</Txt></View> : null}
             </View>
-            <View style={[st.row, { marginTop: 14, borderRadius: 16, backgroundColor: Brand.Page, padding: 12 }]}>
-              <Avatar initials={initialsOf(text(host, 'person'))} size={42} />
-              <View style={{ flex: 1, paddingLeft: 12 }}>
-                <Txt k="titleSmall">Hosted by {text(host, 'person')}</Txt>
-                {bool(host, 'verified') ? <View style={st.row}><Icon name="verified" size={14} color={Brand.Teal} /><Txt k="bodySmall" color={Brand.TealDark}> Verified pet host — ID and home checked</Txt></View> : null}
-              </View>
-            </View>
-            <Gap h={14} />
-            <FactTiles items={facts} />
-          </TitleCard>
+          </View>
+          <Gap h={14} />
+          <FactTiles items={facts} />
         </View>
         <View style={{ marginTop: 6 }} onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }}>
           <DetailSection title="Pets welcome" icon="pets">
@@ -251,7 +259,7 @@ export default function PetListingScreen() {
         </View>
       </ScrollView>
       <PriceBar price={money(num(p, 'price'))} unit="/ pet / night" note={bool(p, 'instant') ? 'Instant booking' : 'You pay after the host accepts'}
-        button={<Pressable onPress={() => scroll.current?.scrollTo({ y: bodyY.current + bookY.current, animated: true })} style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 26, paddingVertical: 15 }}><Txt k="labelLarge" bold color="#fff">Book a stay</Txt></Pressable>} />
+        button={<GradButton label={bool(p, 'instant') ? 'Book now' : 'Request to book'} onPress={() => scroll.current?.scrollTo({ y: bodyY.current + bookY.current, animated: true })} />} />
     </View>
   );
 }

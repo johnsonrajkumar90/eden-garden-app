@@ -65,19 +65,21 @@ export default function PetSearchScreen() {
   const rows: { key: string; el: React.ReactElement }[] = [];
   rows.push({ key: 'head', el: (
     <View>
-      <TopBar style={[st.row, { paddingHorizontal: 12, paddingVertical: 10 }]}>
-        <HeadButton icon="arrow-back" label="Back" onPress={() => Nav.back()} />
-        <Image source={require('../../assets/logo_full.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+      <TopBar extend={70} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 }}>
+        <View style={st.row}>
+          <HeadButton icon="arrow-back" label="Back" onPress={() => Nav.back()} />
+          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+        </View>
+        <Floaty distance={6} ms={2400} style={{ position: 'absolute', right: 28, top: 58, opacity: 0.9, transform: [{ rotate: '18deg' }] }}><Text style={{ fontSize: 38 }}>🐾</Text></Floaty>
+        <Floaty distance={5} ms={2100} style={{ position: 'absolute', right: 86, top: 62, opacity: 0.75 }}><Text style={{ fontSize: 22 }}>🦴</Text></Floaty>
+        <View style={{ paddingHorizontal: 4, paddingTop: 14 }}>
+          <Appear><Txt k="headlineMedium" color="#fff" style={{ maxWidth: 250 }}>A loving home for your pet</Txt></Appear>
+          <Appear index={1}><Txt k="bodyMedium" color="rgba(255,255,255,0.88)" style={{ marginTop: 4 }}>Verified pet hosts · daily photo diary · secure payment</Txt></Appear>
+        </View>
       </TopBar>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: 70, width: 190, height: 150, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#F8F6E7' }} />
-      <Floaty distance={6} ms={2400} style={{ position: 'absolute', right: 40, top: 70, opacity: 0.8, transform: [{ rotate: '18deg' }] }}><Text style={{ fontSize: 40 }}>🐾</Text></Floaty>
-      <Floaty distance={5} ms={2100} style={{ position: 'absolute', right: 110, top: 140, opacity: 0.6 }}><Text style={{ fontSize: 24 }}>🦴</Text></Floaty>
-      <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
-        <Gap h={8} />
-        <Appear><Txt k="displaySmall" style={{ maxWidth: 260 }}>A loving home for your pet</Txt></Appear>
-        <Appear index={1}><Txt color={Brand.Muted} style={{ marginTop: 6 }}>Verified pet hosts · daily photo diary · secure payment</Txt></Appear>
-        <Gap h={16} />
-        <Appear index={2} style={[st.card, { borderRadius: 28, padding: 14, shadowOpacity: 0.08, shadowRadius: 18, elevation: 6 }]}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 0 }}>
+        <Gap h={2} />
+        <Appear index={2} style={[st.card8, { padding: 14 }]}>
           <View style={[st.row, { borderRadius: 18, backgroundColor: Brand.Field, paddingLeft: 14 }]}>
             <Icon name="search" color={Brand.Ink} />
             <TextInput value={city} onChangeText={(v) => { setCity(v); setNear(null); }} placeholder={near ? 'Near my location' : 'City or area, e.g. Coimbatore'} placeholderTextColor="#A59C97"
@@ -90,9 +92,9 @@ export default function PetSearchScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {petTypes.map(([k, l]) => (
               <Press key={k} onPress={() => setType(k)} style={{ borderRadius: 50, overflow: 'hidden' }}>
-                <LinearGradient colors={type === k ? (SUN_GRAD as any) : [Brand.Page, Brand.Page]} style={[st.row, { paddingHorizontal: 12, paddingVertical: 8 }]}>
-                  <Text style={{ fontSize: 16 }}>{(petEmoji[k] || '🐾') + ' '}</Text><Txt k="labelLarge" color={type === k ? Brand.SunInk : Brand.InkSoft}>{l}</Txt>
-                </LinearGradient>
+                <View style={[st.row, { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 50, borderWidth: 1, borderColor: type === k ? Brand.Blue : '#DCE1E8', backgroundColor: type === k ? '#FFEDEE' : '#FFFFFF' }]}>
+                  <Text style={{ fontSize: 15 }}>{(petEmoji[k] || '🐾') + ' '}</Text><Txt k="labelLarge" bold={type === k} color={type === k ? Brand.Blue : Brand.Ink}>{l}</Txt>
+                </View>
               </Press>
             ))}
           </ScrollView>

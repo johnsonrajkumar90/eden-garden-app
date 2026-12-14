@@ -18,7 +18,7 @@ import * as Loc from '../core/location';
 import * as Location from 'expo-location';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { BackBar, Card, Gap, Icon, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, money, st } from '../ui/kit';
+import { BackBar, GradButton, Card, Gap, Icon, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, money, st } from '../ui/kit';
 import { CheckRow, Field, Stepper } from '../ui/inputs';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -261,15 +261,22 @@ function ForceForm({ opts, onStarted }: { opts: J; onStarted: (s: J) => void }) 
         </View>
       </ScrollView>
 
-      {/* the start button stays at the bottom */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 + ins.bottom, backgroundColor: 'rgba(33,34,47,0.96)', borderTopWidth: 1, borderColor: '#E2E8F0' }}>
-        <Pressable onPress={start} disabled={!ready || busy} accessibilityRole="button" style={{ borderRadius: 50, overflow: 'hidden', opacity: ready ? 1 : 0.5 }}>
-          <LinearGradient colors={['#E12435', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { justifyContent: 'center', gap: 10, paddingVertical: 16 }]}>
-            {busy ? <Loading /> : <Icon name="radar" color="#fff" />}
-            <Txt k="titleMedium" color="#fff">{Api.session?.user ? 'Start Force search' : 'Sign in and start'}</Txt>
-          </LinearGradient>
-        </Pressable>
-        <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 6 }}>{ready ? `Rings hosts within ${num(opts, 'radius_km') || 10} km, then ${num(opts, 'wide_km') || 20} km · runs ${num(opts, 'minutes') || 30} minutes` : !placed ? 'Set where you are' : 'Choose what happened'}</Txt>
+      {/* the start button floats at the bottom: a red pill when ready, otherwise a white pill saying what is still missing */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingBottom: 14 + ins.bottom, alignItems: 'center' }}>
+        {ready ? (
+          <View style={{ borderRadius: 50, backgroundColor: 'rgba(11,28,48,0.82)', paddingHorizontal: 12, paddingVertical: 5, marginBottom: 8 }}>
+            <Txt k="labelSmall" color="#FFFFFF" center>{`Rings hosts within ${num(opts, 'radius_km') || 10} km, then ${num(opts, 'wide_km') || 20} km · runs ${num(opts, 'minutes') || 30} minutes`}</Txt>
+          </View>
+        ) : null}
+        {ready ? (
+          <GradButton big icon={busy ? undefined : 'radar'} label={busy ? 'Starting…' : Api.session?.user ? 'Start Force search' : 'Sign in and start'} onPress={start} disabled={busy} style={{ alignSelf: 'stretch' }} />
+        ) : (
+          <View style={[st.row, { alignSelf: 'stretch', justifyContent: 'center', gap: 8, borderRadius: 50, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#F3B7BD', paddingVertical: 15,
+            shadowColor: '#1E2A44', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 10 }]}>
+            <Icon name={!placed ? 'my-location' : 'touch-app'} size={20} color="#C8102E" />
+            <Txt k="titleSmall" bold color="#C8102E">{!placed ? 'Set where you are to start' : 'Choose what happened to start'}</Txt>
+          </View>
+        )}
       </View>
     </View>
   );

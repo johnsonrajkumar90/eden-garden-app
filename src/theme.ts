@@ -17,10 +17,10 @@ export const RedBar = ['#BB0022', '#E12435', '#FF4D5A'] as const;
 /** The navy hero behind headers (with a faint crimson and amber glow). */
 export const HeroBar = ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const;
 
-// Plus Jakarta Sans (bold) for titles, destination names and hero prices; DM Sans for labels, pills and text; JetBrains Mono for codes and IDs.
+// Inter (Google Fonts) everywhere: bold / extra bold for titles and prices, regular to semibold for text, labels and pills; JetBrains Mono for codes and IDs.
 // Numbers are tabular and lining in the font files themselves (assets/fonts, names = file names), so prices, dates and counts line up everywhere.
-const P = { m: 'jakarta_bold', s: 'jakarta_bold', b: 'jakarta_extrabold' };
-const I = { r: 'dmsans_regular', m: 'dmsans_medium', s: 'dmsans_semibold', b: 'dmsans_bold' };
+const P = { m: 'inter_bold', s: 'inter_bold', b: 'inter_extrabold' };
+const I = { r: 'inter_regular', m: 'inter_medium', s: 'inter_semibold', b: 'inter_bold' };
 export const Mono = 'jetbrains_semibold';
 
 export const T: Record<string, TextStyle> = {

@@ -13,7 +13,7 @@ import { Picked, pickPhoto, uploadOf } from '../core/files';
 import { AppState, useAppState, useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { LightCard, BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, prettyDate, shareLink, shortDate, st, DAYS, MONTHS, parseIso, Press } from '../ui/kit';
+import { LightCard, BackBar, TopBar, Card, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, prettyDate, shareLink, shortDate, st, DAYS, MONTHS, parseIso, Press } from '../ui/kit';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { Dialog, copyText } from '../ui/sheets';
 import { HubTabs, MakeTripCard, TripCard, TripCover } from './GroupsUi';
@@ -688,8 +688,16 @@ export function GroupsHub() {
   const [tab, setTab] = useState('trips');
   return (
     <View style={{ flex: 1 }}>
-      <BackBar title="Group trips" />
-      <HubTabs tab={tab} onTab={setTab} />
+      <TopBar style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14 }}>
+        <View style={[st.row, { gap: 10 }]}>
+          <View style={{ flex: 1, paddingLeft: 4 }}>
+            <Txt k="titleLarge" bold color="#fff" style={{ fontSize: 19 }}>Group trips</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Plan with family and friends · your tickets</Txt>
+          </View>
+        </View>
+        <HubTabs tab={tab} onTab={setTab} />
+      </TopBar>
+      <View style={{ height: 12 }} />
       <View style={{ flex: 1 }}>{tab === 'tickets' ? <TicketsList /> : <GroupTripsList />}</View>
     </View>
   );

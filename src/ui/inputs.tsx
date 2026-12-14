@@ -66,8 +66,8 @@ export function Segmented({ options, value, onChange }: { options: [string, stri
   return (
     <View style={[st.row, { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 50, padding: 4, backgroundColor: '#FFFFFF' }]}>
       {options.map(([v, l]) => (
-        <Pressable key={v} onPress={() => onChange(v)} style={{ flex: 1, paddingVertical: 8, borderRadius: 50, alignItems: 'center', backgroundColor: v === value ? Brand.Sun : 'transparent' }}>
-          <Txt k="labelLarge" bold={v === value} color={v === value ? '#061121' : Brand.InkSoft} numberOfLines={1}>{l}</Txt>
+        <Pressable key={v} onPress={() => onChange(v)} style={{ flex: 1, paddingVertical: 8, borderRadius: 50, alignItems: 'center', backgroundColor: v === value ? '#E12435' : 'transparent' }}>
+          <Txt k="labelLarge" bold={v === value} color={v === value ? '#FFFFFF' : Brand.InkSoft} numberOfLines={1}>{l}</Txt>
         </Pressable>
       ))}
     </View>

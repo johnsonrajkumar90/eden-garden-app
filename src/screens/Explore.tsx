@@ -112,13 +112,13 @@ export default function ExploreScreen() {
           {/* the search card: stay type, where to, big date boxes, guests and the red SEARCH STAYS pill on its edge */}
           <Appear index={2}>
             <View style={[st.card8, { padding: 14, paddingBottom: 34 }]}>
-              <View style={[st.row, { gap: 8, marginBottom: 12, flexWrap: 'wrap' }]}>
+              <View style={[st.row, { gap: 6, marginBottom: 12 }]}>
                 {([['all', 'Overnight', 'bed'], ...(hourlyOn ? [['hourly', 'By the hour', 'schedule']] : []), ['force', 'Tonight', 'bolt']] as [string, string, string][]).map(([k, l, ic]) => {
                   const on = kind === k || (k === 'all' && ['all', 'stay', 'resort'].includes(kind));
                   return (
                     <Press key={k} onPress={() => { if (k === 'force') return Nav.navigate('force'); setKind(k); if (searched) search(1, k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-                      style={[st.row, { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8' }]}>
-                      <Icon name={ic} size={15} color={on ? Brand.Blue : '#4A5468'} /><Txt k="labelMedium" bold={on} color={on ? Brand.Blue : Brand.Ink} style={{ marginLeft: 5 }}>{l}</Txt>
+                      style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 8, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8' }]}>
+                      <Icon name={ic} size={15} color={on ? Brand.Blue : '#4A5468'} /><Txt k="labelMedium" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? Brand.Blue : Brand.Ink} style={{ marginLeft: 4, flexShrink: 1 }}>{l}</Txt>
                     </Press>
                   );
                 })}

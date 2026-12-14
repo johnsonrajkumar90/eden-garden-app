@@ -232,7 +232,7 @@ export default function TripRunScreen() {
               <Txt k="bodySmall" color="#991700">{stops.length} stop{stops.length === 1 ? '' : 's'} · {text(t, 'note')}</Txt>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(15,32,56,0.25)', marginTop: 10, overflow: 'hidden' }}><View style={{ width: `${(done / steps) * 100}%`, height: 8, backgroundColor: Brand.Sun }} /></View>
               <Txt k="labelMedium" color="#fff" style={{ marginTop: 4 }}>{Math.min(done, steps)} of {steps} done</Txt>
-              {id === 0 ? <Txt k="labelSmall" color="#EAE8F8" style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
+              {id === 0 ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
             </LightCard>
             {banner ? <View style={{ borderRadius: 16, backgroundColor: Brand.TealSoft, padding: 14 }}><Txt bold color={Brand.TealDark}>{banner}</Txt></View> : null}
             {err ? <ErrorBox message={err} /> : null}

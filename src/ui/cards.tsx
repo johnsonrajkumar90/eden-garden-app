@@ -106,7 +106,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
             </LinearGradient>
           </View>
         ) : null}
-        {note ? <Txt k="labelSmall" bold color={noteTone === 'warn' ? '#FFF2E0' : '#E0FFEF'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
+        {note ? <Txt k="labelSmall" bold color={noteTone === 'warn' ? '#B45309' : '#0E8A5F'} numberOfLines={1} style={{ marginTop: 4 }}>{note}</Txt> : null}
       </View>
     </Press>
   );

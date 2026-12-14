@@ -94,7 +94,7 @@ const config: ExpoConfig = {
     ['expo-audio', { recordAudioAndroid: false, microphonePermission: false, enableBackgroundPlayback: false }],   // only the short message sound: no microphone, no background audio
     ['expo-location', { locationWhenInUsePermission: 'TripArro uses your location to name the place you are at and to find chargers near you.' }],
     ['expo-image-picker', { photosPermission: 'TripArro lets you choose photos for trips, posts and favourites.', cameraPermission: 'TripArro uses the camera for trip photos, receipts and guest ID scans.' }],
-    ['expo-font', { fonts: ['./assets/fonts/jakarta_bold.ttf', './assets/fonts/jakarta_extrabold.ttf', './assets/fonts/dmsans_regular.ttf', './assets/fonts/dmsans_medium.ttf', './assets/fonts/dmsans_semibold.ttf', './assets/fonts/dmsans_bold.ttf', './assets/fonts/jetbrains_semibold.ttf'] }],
+    ['expo-font', { fonts: ['./assets/fonts/inter_regular.ttf', './assets/fonts/inter_medium.ttf', './assets/fonts/inter_semibold.ttf', './assets/fonts/inter_bold.ttf', './assets/fonts/inter_extrabold.ttf', './assets/fonts/jetbrains_semibold.ttf'] }],
     'expo-web-browser',
     'expo-background-task',
     'expo-sharing',
