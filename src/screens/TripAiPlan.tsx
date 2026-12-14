@@ -12,13 +12,14 @@ import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
 import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st } from '../ui/kit';
+import { AddPill, RouteBox } from './RoutePick';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { openGroupUrl } from './Groups';
 import { TabHero } from './TripUi';
 
 const TYPES: Record<string, [string, string, string, string]> = {   // label, emoji, colour, soft
   break: ['Break', '☕', '#B7791F', '#E8F0F7'], meal: ['Meal', '🍽️', '#E2453C', '#EAE8F8'], fuel: ['Fuel', '⛽', '#1A8BD6', '#E3EFFD'],
-  ev: ['EV charging', '🔌', '#E0FFEE', '#E3F5FC'], sight: ['Sightseeing', '📸', '#7B4DFF', '#E3E8FC'], own: ['My stop', '📍', '#E0F8FF', '#E3F5FD'],
+  ev: ['EV charging', '🔌', '#0E8A5F', '#E8F7EF'], sight: ['Sightseeing', '📸', '#7B4DFF', '#F0EBFF'], own: ['My stop', '📍', '#0B6BD6', '#EAF2FF'],
 };
 const DEFAULT_MIN: Record<string, number> = { break: 20, meal: 45, fuel: 10, ev: 40, sight: 30, own: 30 };
 const BREAKY = /caf|coffee|\btea\b|chai|bakery|bakes|cake|juice|sweet|dessert|ice ?cream|snack/i;
@@ -217,9 +218,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
     <View>
       <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji="✨" title="Plan the drive with AI" sub="Breaks, meals, fuel and EV charging — real places along your road, timed for you." />
       <Gap h={12} />
-      <SpotPicker label="From" value={from} onPick={setFrom} />
-      <Gap h={8} />
-      <SpotPicker label="To" value={to} onPick={setTo} tripSpot={tripSpot} />
+      <RouteBox groupId={id} from={from} to={to} onFrom={setFrom} onTo={setTo} toDefault={tripSpot} />
       <Gap h={8} />
       {when}
       <Gap h={14} />
@@ -322,6 +321,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       {adding === timed.length ? <AddPicker type={addType} setType={setAddType} list={near(addType, timed.length ? (timed[timed.length - 1].km + routeKm) / 2 : routeKm / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} onOwn={(sp, nm, ty) => putOwn(null, sp, nm, ty)} /> : null}
       <TimelineRow time={clock(arrive)} dot={['🏁', Brand.Blue, '#EAE8F8']} title={`Arrive in ${text(obj(plan, 'to'), 'name')}`} sub={arrive.toDateString() !== depart.toDateString() ? 'The next day' : 'End of the drive'} last />
 
+      <AlongTheWay cands={Object.values(cands)} used={used} onAdd={(c) => setStops((xs) => [...xs, { cid: text(c, 'cid'), type: text(c, 'type') || 'break', minutes: DEFAULT_MIN[text(c, 'type')] || 30, why: 'Added by you' }])} />
       <Gap h={12} />
       <Field label="Name of this plan" value={title} onChange={(v) => setTitle(v.slice(0, 120))} />
       {err ? <><Gap h={8} /><Notice text={err} tone="bad" /></> : null}
@@ -329,6 +329,52 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
       <PrimaryButton text="Add to the trip plan" icon="check" loading={saving} disabled={saving} onPress={save} />
       <Pressable onPress={() => { setPlan(null); setErr(null); }} style={{ alignSelf: 'center', padding: 10 }}><Txt k="labelLarge" color={Brand.Blue}>Start again</Txt></Pressable>
       <Txt k="labelSmall" color={Brand.Muted} center>{text(plan, 'attribution')}. Opening hours can change — check before you go.</Txt>
+    </View>
+  );
+}
+
+/** What is along the road, by kind: restaurants, cafés, bakeries, EV charging and fuel — tap Add to make it a stop. */
+const ALONG: [string, string, string, (c: J) => boolean][] = [
+  ['Restaurants', 'restaurant', '#E12435', (c) => kinds(c).includes('meal') || /restaurant|meals?|dhaba|biryani|food|mess|hotel/i.test(arr<string>(c, 'cats').join(' ') + ' ' + text(c, 'info'))],
+  ['Cafés', 'local-cafe', '#9C6239', (c) => /caf|coffee|\btea\b|chai/i.test(arr<string>(c, 'cats').join(' ') + ' ' + text(c, 'name') + ' ' + text(c, 'info'))],
+  ['Bakeries', 'bakery-dining', '#C26A00', (c) => /bak|cake|sweet|dessert/i.test(arr<string>(c, 'cats').join(' ') + ' ' + text(c, 'name') + ' ' + text(c, 'info'))],
+  ['EV charging', 'ev-station', '#0E8A5F', (c) => kinds(c).includes('ev')],
+  ['Fuel', 'local-gas-station', '#0B6BD6', (c) => kinds(c).includes('fuel')],
+];
+function AlongTheWay({ cands, used, onAdd }: { cands: J[]; used: Set<string>; onAdd: (c: J) => void }) {
+  const [k, setK] = useState(0);
+  const counts = ALONG.map(([, , , f]) => cands.filter(f).length);
+  const list = cands.filter(ALONG[k][3]).sort((a, b) => (num(a, 'km') || 0) - (num(b, 'km') || 0)).slice(0, 25);
+  if (!cands.length) return null;
+  return (
+    <View style={[st.card8, { marginTop: 14, padding: 12 }]}>
+      <Txt k="titleMedium" bold>Along the way</Txt>
+      <Txt k="bodySmall" color={Brand.Muted}>Real places on your road — add any of them as a stop</Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
+        {ALONG.map(([label, icon, col], i) => {
+          const on = k === i;
+          return (
+            <Pressable key={label} onPress={() => setK(i)} style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: on ? col : '#FFFFFF', borderWidth: 1, borderColor: on ? col : '#DCE1E8' }]}>
+              <Icon name={icon} size={16} color={on ? '#fff' : col} />
+              <Txt k="labelLarge" bold={on} color={on ? '#fff' : Brand.Ink} style={{ marginLeft: 5 }}>{label}</Txt>
+              <Txt k="labelSmall" bold color={on ? '#fff' : Brand.Muted} style={{ marginLeft: 5 }}>{counts[i]}</Txt>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <View style={{ marginTop: 10 }}>
+        {!list.length ? <Txt k="bodySmall" color={Brand.Muted}>None found along this road.</Txt> : list.map((c, i) => (
+          <View key={text(c, 'cid')} style={[st.row, { paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: '#F0F2F6' }]}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}><Icon name={ALONG[k][1]} size={18} color={ALONG[k][2]} /></View>
+            <View style={{ flex: 1, marginHorizontal: 10 }}>
+              <Txt k="titleSmall" semi numberOfLines={1}>{text(c, 'name')}</Txt>
+              <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ' · on the road'}{bool(c, 'triparro') ? ' · TripArro' : ''}</Txt>
+            </View>
+            {used.has(text(c, 'cid')) ? <Icon name="check-circle" size={22} color="#13945A" />
+              : <AddPill onPress={() => onAdd(c)} />}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

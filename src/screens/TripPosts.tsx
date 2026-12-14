@@ -189,7 +189,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
 
 /** What was added to the plan, as a card in the post: what kind, its name, details and photo. */
 function AutoCard({ a, view }: { a: J; view: (u: string) => void }) {
-  const [icon, colour] = ({ place: ['place', '#E0FFF5'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['description', '#54656F'];
+  const [icon, colour] = ({ place: ['place', '#13945A'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['description', '#54656F'];
   const coords = arr<number>(a, 'coords');
   const photo = str(a, 'photo');
   return (

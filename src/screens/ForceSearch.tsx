@@ -66,8 +66,8 @@ function DarkBar({ title, right }: { title: string; right?: React.ReactNode }) {
   const ins = useSafeAreaInsets();
   return (
     <View style={[st.row, { paddingTop: ins.top + 10, paddingHorizontal: 16, paddingBottom: 8, gap: 12 }]}>
-      <Pressable onPress={Nav.back} accessibilityLabel="Back" hitSlop={8} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(15,32,56,0.12)', alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-back" color="#fff" /></Pressable>
-      <Txt k="titleLarge" color="#fff" style={{ flex: 1 }}>{title}</Txt>
+      <Pressable onPress={Nav.back} accessibilityLabel="Back" hitSlop={8} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-back" color="#fff" /></Pressable>
+      <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>{title}</Txt>
       {right}
     </View>
   );
@@ -78,9 +78,10 @@ function Tile({ on, icon, label, onPress, wide }: { on: boolean; icon: string; l
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
       style={{ width: wide ? '48.5%' : undefined, minWidth: wide ? undefined : 92, flexDirection: wide ? 'row' : 'column', alignItems: 'center', gap: wide ? 10 : 6, padding: wide ? 12 : 10,
-        borderRadius: 18, borderWidth: 1.5, borderColor: on ? RED : '#E2E8F0', backgroundColor: on ? '#EAE8F8' : '#FFFFFF', marginBottom: 8, marginRight: wide ? 0 : 8 }}>
-      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: on ? RED : '#E8EBF7', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={on ? '#fff' : '#8A726B'} /></View>
-      <Txt k="labelMedium" color={on ? RED : Brand.InkSoft} numberOfLines={3} style={{ flex: wide ? 1 : undefined, textAlign: wide ? 'left' : 'center' }}>{label}</Txt>
+        borderRadius: 14, borderWidth: on ? 1.5 : 1, borderColor: on ? RED : '#E2E8F0', backgroundColor: on ? '#FFF1F2' : '#FFFFFF', marginBottom: 8, marginRight: wide ? 0 : 8,
+        shadowColor: '#1E2A44', shadowOpacity: on ? 0 : 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: on ? 0 : 1 }}>
+      <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: on ? RED : '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={on ? '#fff' : '#475569'} /></View>
+      <Txt k="labelMedium" bold={on} color={on ? '#C8102E' : Brand.Ink} numberOfLines={3} style={{ flex: wide ? 1 : undefined, textAlign: wide ? 'left' : 'center' }}>{label}</Txt>
     </Pressable>
   );
 }
@@ -88,11 +89,11 @@ function Tile({ on, icon, label, onPress, wide }: { on: boolean; icon: string; l
 /** A count with − and + (guests, nights). */
 function Counter({ label, icon, value, set, min, max }: { label: string; icon: string; value: number; set: (n: number) => void; min: number; max: number }) {
   const b = (ic: string, ok: boolean, f: () => void, a: string) => (
-    <Pressable onPress={f} disabled={!ok} accessibilityLabel={a} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: ok ? '#FFFFFF' : '#E6ECF9', borderWidth: 1, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={18} color={ok ? Brand.Ink : '#C9BDB8'} /></Pressable>
+    <Pressable onPress={f} disabled={!ok} accessibilityLabel={a} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: ok ? '#FFFFFF' : '#F3F5F9', borderWidth: 1, borderColor: ok ? '#F3B7BD' : '#E6E9EF', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={18} color={ok ? Brand.Ink : '#C9BDB8'} /></Pressable>
   );
   return (
-    <View style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: '#E8ECF8', borderWidth: 1, borderColor: '#E2E8F0' }}>
-      <View style={[st.row, { gap: 6 }]}><Icon name={icon} size={16} color="#8A726B" /><Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt></View>
+    <View style={{ flex: 1, padding: 12, borderRadius: 14, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E6E9EF' }}>
+      <View style={[st.row, { gap: 6 }]}><Icon name={icon} size={16} color="#475569" /><Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt></View>
       <View style={[st.row, { justifyContent: 'space-between', marginTop: 8 }]}>
         {b('remove', value > min, () => set(value - 1), 'Fewer ' + label.toLowerCase())}
         <Txt k="headlineSmall">{value}</Txt>
@@ -106,10 +107,10 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
   return (
     <View style={{ marginBottom: 18 }}>
       <View style={[st.row, { gap: 10, marginBottom: 10 }]}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: done ? '#E0FFF0' : RED, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: done ? '#13945A' : RED, alignItems: 'center', justifyContent: 'center' }}>
           {done ? <Icon name="check" size={16} color="#FFFFFF" /> : <Txt k="labelMedium" color="#fff">{n}</Txt>}
         </View>
-        <Txt k="titleMedium">{title}</Txt>
+        <Txt k="titleMedium" bold>{title}</Txt>
       </View>
       {children}
     </View>
@@ -182,7 +183,7 @@ function ForceForm({ opts, onStarted }: { opts: J; onStarted: (s: J) => void }) 
             {[240, 170, 100].map((d) => <View key={d} style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, borderWidth: 1, borderColor: 'rgba(148,163,184,0.12)' }} />)}
             <Animated.View style={{ position: 'absolute', width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: 'rgba(255,196,46,0.55)',
               opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }), transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 2.4] }) }] }} />
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center' }}><Icon name="radar" color="#823717" size={22} /></View>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center' }}><Icon name="radar" color="#7A2E00" size={22} /></View>
           </View>
           <View style={{ paddingHorizontal: 20, paddingTop: 14, maxWidth: 290 }}>
             <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 50, backgroundColor: 'rgba(255,196,46,0.18)' }}>
@@ -194,26 +195,26 @@ function ForceForm({ opts, onStarted }: { opts: J; onStarted: (s: J) => void }) 
         </LinearGradient>
 
         {/* the form on a sheet */}
-        <View style={{ marginTop: -26, marginHorizontal: 12, padding: 18, borderRadius: 28, backgroundColor: '#FFFFFF', shadowColor: '#FFE0E3', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+        <View style={{ marginTop: -26, marginHorizontal: 12, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EEF1F5', shadowColor: '#1E2A44', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
           <Step n={1} title="Where are you?" done={placed}>
-            <View style={{ flexDirection: 'row', padding: 4, borderRadius: 50, backgroundColor: '#E7ECF8' }}>
+            <View style={{ flexDirection: 'row', padding: 4, borderRadius: 50, backgroundColor: '#F1F3F7' }}>
               {([['gps', 'my-location', 'Use my location'], ['place', 'location-city', 'Choose a town']] as const).map(([v, ic, l]) => (
                 <Pressable key={v} onPress={() => setWhere(v)} style={[st.row, { flex: 1, justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 50, backgroundColor: where === v ? '#FFFFFF' : 'transparent', elevation: where === v ? 2 : 0 }]}>
-                  <Icon name={ic} size={17} color={where === v ? RED : Brand.Muted} /><Txt k="labelLarge" color={where === v ? Brand.Ink : Brand.Muted}>{l}</Txt>
+                  <Icon name={ic} size={17} color={where === v ? RED : Brand.Muted} /><Txt k="labelLarge" bold={where === v} color={where === v ? '#C8102E' : Brand.InkSoft}>{l}</Txt>
                 </Pressable>
               ))}
             </View>
             <Gap h={10} />
             {where === 'gps' ? (
-              <Pressable onPress={locate} style={[st.row, { gap: 10, padding: 12, borderRadius: 16, backgroundColor: fix ? '#E4F3FB' : '#E8F0F7' }]}>
-                <Icon name={fix ? 'check-circle' : 'location-searching'} color={fix ? '#67F3AD' : '#FFBD5C'} />
-                <View style={{ flex: 1 }}><Txt k={fix && area ? 'labelLarge' : 'bodySmall'} color={fix ? '#21784D' : '#825817'} numberOfLines={1}>{locMsg || 'Finding you…'}</Txt>{fix && area ? <Txt k="labelSmall" color="#3E7D57">Town and area found from your location</Txt> : null}</View>
+              <Pressable onPress={locate} style={[st.row, { gap: 10, padding: 12, borderRadius: 14, backgroundColor: fix ? '#E8F7EF' : '#FFF8E8', borderWidth: 1, borderColor: fix ? '#BFE6D0' : '#F5DFA8' }]}>
+                <Icon name={fix ? 'check-circle' : 'location-searching'} color={fix ? '#13945A' : '#C26A00'} />
+                <View style={{ flex: 1 }}><Txt k={fix && area ? 'labelLarge' : 'bodySmall'} color={fix ? '#0B7246' : '#8A4B00'} numberOfLines={1}>{locMsg || 'Finding you…'}</Txt>{fix && area ? <Txt k="labelSmall" color="#3F7F5E">Town and area found from your location</Txt> : null}</View>
                 <Txt k="labelMedium" color={RED}>Refresh</Txt>
               </Pressable>
             ) : picked ? (
-              <Pressable onPress={() => { setPicked(null); setPlace(''); }} style={[st.row, { gap: 10, padding: 12, borderRadius: 16, backgroundColor: '#E4F3FB' }]}>
-                <Icon name="location-city" color="#67F3AD" />
-                <View style={{ flex: 1 }}><Txt k="labelLarge" color="#21784D">{text(picked, 'name')}</Txt><Txt k="labelSmall" color="#92C9A8">{int(picked, 'stays')} TripArro stay{int(picked, 'stays') > 1 ? 's' : ''} here</Txt></View>
+              <Pressable onPress={() => { setPicked(null); setPlace(''); }} style={[st.row, { gap: 10, padding: 12, borderRadius: 14, backgroundColor: '#E8F7EF', borderWidth: 1, borderColor: '#BFE6D0' }]}>
+                <Icon name="location-city" color="#13945A" />
+                <View style={{ flex: 1 }}><Txt k="labelLarge" color="#0B7246">{text(picked, 'name')}</Txt><Txt k="labelSmall" color="#3F7F5E">{int(picked, 'stays')} TripArro stay{int(picked, 'stays') > 1 ? 's' : ''} here</Txt></View>
                 <Txt k="labelMedium" color={RED}>Change</Txt>
               </Pressable>
             ) : (
@@ -223,7 +224,7 @@ function ForceForm({ opts, onStarted }: { opts: J; onStarted: (s: J) => void }) 
                 <View style={{ marginTop: 6, borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
                   {matches.length ? matches.map((x, i) => (
                     <Pressable key={text(x, 'name')} onPress={() => { setPicked(x); setPlace(text(x, 'name')); }}
-                      style={({ pressed }) => [st.row, { gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: '#E2E8F0', backgroundColor: pressed ? '#EAE8F8' : '#FFFFFF' }]}>
+                      style={({ pressed }) => [st.row, { gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: '#E2E8F0', backgroundColor: pressed ? '#FFF1F2' : '#FFFFFF' }]}>
                       <Icon name="place" size={18} color={RED} />
                       <Txt k="bodyMedium" style={{ flex: 1 }} numberOfLines={1}>{text(x, 'name')}</Txt>
                       <Txt k="labelSmall" color={Brand.Muted}>{int(x, 'stays')} stay{int(x, 'stays') > 1 ? 's' : ''}</Txt>
@@ -342,17 +343,17 @@ function Radar({ initial, onDone }: { initial: J; onDone: () => void }) {
             <LinearGradient colors={['rgba(20,5,8,0.55)', 'rgba(20,5,8,0)', 'rgba(20,5,8,0.75)']} locations={[0, 0.4, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
             <DarkBar title="" />
             <View style={{ position: 'absolute', left: 18, right: 18, bottom: 40 }}>
-              <View style={[st.row, { alignSelf: 'flex-start', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 50, backgroundColor: '#E0FFF0' }]}>
+              <View style={[st.row, { alignSelf: 'flex-start', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 50, backgroundColor: '#13945A' }]}>
                 <Icon name="verified" size={16} color="#fff" /><Txt k="labelMedium" color="#fff">Host accepted you</Txt>
               </View>
               <Txt k="headlineSmall" color="#fff" style={{ marginTop: 8 }}>{text(offer, 'title')}</Txt>
-              <Txt k="bodyMedium" color="#763423">{text(offer, 'location')}</Txt>
+              <Txt k="bodyMedium" color="rgba(255,255,255,0.9)">{text(offer, 'location')}</Txt>
             </View>
           </View>
-          <View style={{ marginTop: -24, marginHorizontal: 12, padding: 18, borderRadius: 28, backgroundColor: '#FFFFFF', elevation: 6, shadowColor: '#FFE0E3', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } }}>
+          <View style={{ marginTop: -24, marginHorizontal: 12, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EEF1F5', elevation: 6, shadowColor: '#1E2A44', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {[['near-me', `${num(offer, 'km')} km away`], ['group', `${int(s, 'guests')} guest${int(s, 'guests') > 1 ? 's' : ''}`], ['bedtime', `${int(s, 'nights')} night${int(s, 'nights') > 1 ? 's' : ''} · tonight`], ...(num(offer, 'rating') ? [['star', String(num(offer, 'rating'))]] : []), ['home', text(offer, 'type')]].map(([ic, l]) => (
-                <View key={ic + l} style={[st.row, { gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 50, backgroundColor: '#E8EBF7' }]}><Icon name={ic} size={15} color={RED} /><Txt k="labelMedium">{l}</Txt></View>
+                <View key={ic + l} style={[st.row, { gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 50, backgroundColor: '#FFF1F2' }]}><Icon name={ic} size={15} color={RED} /><Txt k="labelMedium">{l}</Txt></View>
               ))}
             </View>
             <View style={[st.row, { marginTop: 16, justifyContent: 'space-between', alignItems: 'flex-end' }]}>
@@ -400,7 +401,7 @@ function Radar({ initial, onDone }: { initial: J; onDone: () => void }) {
       <DarkBar title="Force search" />
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 30 + ins.bottom }}>
         <View style={{ width: R * 2, height: R * 2, marginTop: 14, alignItems: 'center', justifyContent: 'center' }}>
-          {[1, 0.72, 0.44].map((k) => <View key={k} style={{ position: 'absolute', width: R * 2 * k, height: R * 2 * k, borderRadius: R * k, borderWidth: 1, borderColor: '#E2E8F0' }} />)}
+          {[1, 0.72, 0.44].map((k) => <View key={k} style={{ position: 'absolute', width: R * 2 * k, height: R * 2 * k, borderRadius: R * k, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' }} />)}
           <View style={{ position: 'absolute', width: R * 2, height: 1, backgroundColor: 'rgba(15,32,56,0.1)' }} />
           <View style={{ position: 'absolute', width: 1, height: R * 2, backgroundColor: 'rgba(15,32,56,0.1)' }} />
           {!ended ? (
@@ -422,18 +423,18 @@ function Radar({ initial, onDone }: { initial: J; onDone: () => void }) {
         <Txt k="headlineSmall" color="#fff" center style={{ marginTop: 10, paddingHorizontal: 24 }}>
           {ended ? (status === 'expired' ? 'No host accepted in time' : status === 'booked' ? 'You are booked' : 'Search stopped') : 'Finding you a stay…'}
         </Txt>
-        <Txt k="bodyMedium" color="#7E2B1B" center style={{ marginTop: 4, paddingHorizontal: 28 }}>
+        <Txt k="bodyMedium" color="rgba(255,255,255,0.88)" center style={{ marginTop: 4, paddingHorizontal: 28 }}>
           {ended ? (status === 'expired' ? 'Try a nearby town or another stay type.' : '') : `${text(s, 'place') || 'Your location'} · ${int(s, 'guests')} guest${int(s, 'guests') > 1 ? 's' : ''} · ${int(s, 'nights')} night${int(s, 'nights') > 1 ? 's' : ''}`}
         </Txt>
 
         {!ended ? (
-          <View style={{ alignSelf: 'stretch', marginHorizontal: 16, marginTop: 20, padding: 16, borderRadius: 24, backgroundColor: 'rgba(15,32,56,0.08)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.12)' }}>
+          <View style={{ alignSelf: 'stretch', marginHorizontal: 16, marginTop: 20, padding: 16, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
             {steps.map(([ic, l, done, live], i) => (
               <View key={l} style={[st.row, { gap: 12, paddingVertical: 7 }]}>
-                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: done ? '#E0FFF0' : live ? '#FFC42E' : 'rgba(15,32,56,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={done ? 'check' : ic} size={17} color={done ? '#fff' : live ? '#823717' : '#713428'} />
+                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: done ? '#13945A' : live ? '#FFC42E' : 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={done ? 'check' : ic} size={17} color={done ? '#fff' : live ? '#7A2E00' : 'rgba(255,255,255,0.7)'} />
                 </View>
-                <Txt k="bodyMedium" color={done || live ? '#fff' : '#D8AFA7'} style={{ flex: 1 }}>{l}</Txt>
+                <Txt k="bodyMedium" bold={!!live} color={done || live ? '#fff' : 'rgba(255,255,255,0.65)'} style={{ flex: 1 }}>{l}</Txt>
                 {i === steps.length - 1 ? <Txt k="labelLarge" color="#FFD36B">{mmss(left)}</Txt> : null}
               </View>
             ))}
@@ -442,8 +443,8 @@ function Radar({ initial, onDone }: { initial: J; onDone: () => void }) {
 
         <View style={{ alignSelf: 'stretch', marginHorizontal: 16, marginTop: 18, gap: 10 }}>
           {ended ? <PrimaryButton text="Search again" icon="radar" onPress={onDone} /> : (
-            <Pressable onPress={cancel} disabled={!!busy} style={[st.row, { justifyContent: 'center', gap: 8, paddingVertical: 13, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.1)' }]}>
-              <Icon name="close" size={18} color="#991500" /><Txt k="labelLarge" color="#991500">{busy === 'cancel' ? 'Stopping…' : 'Stop searching'}</Txt>
+            <Pressable onPress={cancel} disabled={!!busy} style={[st.row, { justifyContent: 'center', gap: 8, paddingVertical: 13, borderRadius: 50, backgroundColor: '#FFFFFF' }]}>
+              <Icon name="close" size={18} color="#C8102E" /><Txt k="labelLarge" bold color="#C8102E">{busy === 'cancel' ? 'Stopping…' : 'Stop searching'}</Txt>
             </Pressable>
           )}
         </View>
@@ -490,7 +491,7 @@ export function ForceFab({ bottom }: { bottom: number }) {
       <Pressable onPress={() => Nav.navigate('force')} onLongPress={() => tuck(true)} delayLongPress={450} disabled={tucked}
         accessibilityRole="button" accessibilityLabel="Force search — find a stay right now" accessibilityHint="Long-press to tuck it to the side"
         style={{ width: S, height: S, borderRadius: S / 2, elevation: 8, shadowColor: RED, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
-        <LinearGradient colors={['#BB0022', RED, '#FF6A3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: S / 2, borderWidth: 2, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
+        <LinearGradient colors={['#BB0022', RED, '#FF6A3D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: S / 2, borderWidth: 2.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="radar" color="#fff" size={25} />
         </LinearGradient>
       </Pressable>
@@ -661,7 +662,7 @@ function ReqChips({ r, dark }: { r: J; dark?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: dark ? 'center' : 'flex-start' }}>
       {items.filter(([, l]) => l).map(([ic, l]) => (
-        <View key={ic + l} style={[st.row, { gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 50, backgroundColor: dark ? 'rgba(15,32,56,0.12)' : '#E8EBF7' }]}>
+        <View key={ic + l} style={[st.row, { gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 50, backgroundColor: dark ? 'rgba(255,255,255,0.14)' : '#FFF1F2' }]}>
           <Icon name={ic} size={14} color={dark ? '#FFD36B' : RED} /><Txt k="labelMedium" color={dark ? '#fff' : Brand.Ink}>{l}</Txt>
         </View>
       ))}
@@ -671,16 +672,16 @@ function ReqChips({ r, dark }: { r: J; dark?: boolean }) {
 
 /** Which of the host's free stays to offer (shown when there is more than one). */
 function StayPick({ stays, pick, setPick, dark }: { stays: J[]; pick: number; setPick: (n: number) => void; dark?: boolean }) {
-  if (stays.length < 2) return <Txt k="labelMedium" color={dark ? '#7E2B1B' : Brand.Muted} center={dark} style={{ marginTop: 8 }}>Your free stay: {text(stays[0], 'title')}</Txt>;
+  if (stays.length < 2) return <Txt k="labelMedium" color={dark ? 'rgba(255,255,255,0.85)' : Brand.Muted} center={dark} style={{ marginTop: 8 }}>Your free stay: {text(stays[0], 'title')}</Txt>;
   return (
     <View style={{ marginTop: 10 }}>
-      <Txt k="labelMedium" color={dark ? '#7E2B1B' : Brand.InkSoft} center={dark}>Offer which stay?</Txt>
+      <Txt k="labelMedium" color={dark ? 'rgba(255,255,255,0.85)' : Brand.InkSoft} center={dark}>Offer which stay?</Txt>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 6, flexGrow: 1, justifyContent: dark ? 'center' : 'flex-start' }}>
         {stays.map((p) => {
           const on = pick === int(p, 'id');
           return (
             <Pressable key={int(p, 'id')} onPress={() => setPick(int(p, 'id'))} style={[st.row, { gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 50, borderWidth: 1.5,
-              borderColor: on ? (dark ? '#FFC42E' : RED) : dark ? '#E2E8F0' : Brand.Line, backgroundColor: on ? (dark ? 'rgba(255,196,46,0.18)' : '#EAE8F8') : dark ? 'transparent' : '#FFFFFF' }]}>
+              borderColor: on ? (dark ? '#FFC42E' : RED) : dark ? 'rgba(255,255,255,0.3)' : Brand.Line, backgroundColor: on ? (dark ? 'rgba(255,196,46,0.18)' : '#FFF1F2') : dark ? 'transparent' : '#FFFFFF' }]}>
               {on ? <Icon name="check" size={15} color={dark ? '#FFC42E' : RED} /> : null}
               <Txt k="labelMedium" color={dark ? '#fff' : on ? RED : Brand.InkSoft}>{text(p, 'title')} · {num(p, 'km')} km</Txt>
             </Pressable>
@@ -762,24 +763,24 @@ function RingScreen({ r, done, silence, silent }: { r: J; done: () => void; sile
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 16 }}>
         <View style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>
           {[0, 0.33, 0.66].map(ripple)}
-          <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: '#E2E8F0' }}>
-            <Icon name="group" size={34} color="#823717" />
-            <Txt k="titleMedium" color="#823717">{g}</Txt>
+          <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#FFC42E', alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: 'rgba(255,255,255,0.5)' }}>
+            <Icon name="group" size={34} color="#7A2E00" />
+            <Txt k="titleMedium" color="#7A2E00">{g}</Txt>
           </View>
         </View>
         <Txt k="headlineSmall" color="#fff" center>{g} guest{g > 1 ? 's' : ''} need{g > 1 ? '' : 's'} a stay tonight</Txt>
-        <Txt k="bodyMedium" color="#7E2B1B" center style={{ marginTop: 4 }}>{n} night{n > 1 ? 's' : ''} · answer within {mmss(int(r, 'seconds_left') || 0)}</Txt>
+        <Txt k="bodyMedium" color="rgba(255,255,255,0.88)" center style={{ marginTop: 4 }}>{n} night{n > 1 ? 's' : ''} · answer within {mmss(int(r, 'seconds_left') || 0)}</Txt>
         <Gap h={14} />
         <ReqChips r={r} dark />
-        {str(r, 'note') ? <View style={{ marginTop: 14, maxWidth: 320, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, borderTopLeftRadius: 4, backgroundColor: 'rgba(15,32,56,0.12)' }}><Txt k="bodyMedium" color="#fff">“{str(r, 'note')}”</Txt></View> : null}
+        {str(r, 'note') ? <View style={{ marginTop: 14, maxWidth: 320, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, borderTopLeftRadius: 4, backgroundColor: 'rgba(255,255,255,0.14)' }}><Txt k="bodyMedium" color="#fff">“{str(r, 'note')}”</Txt></View> : null}
         <StayPick stays={a.stays} pick={a.pick} setPick={a.setPick} dark />
         {a.msg ? <View style={{ marginTop: 12, alignSelf: 'stretch' }}><Notice text={a.msg} /></View> : null}
       </ScrollView>
       <View style={[st.row, { justifyContent: 'space-around', paddingHorizontal: 20 }]}>
         {round('#E5392F', 'close', 'Ignore', a.ignore, a.busy === 'ignore')}
-        {round('#E0FFF0', 'check', 'Accept', a.accept, a.busy === 'accept')}
+        {round('#13945A', 'check', 'Accept', a.accept, a.busy === 'accept')}
       </View>
-      <Txt k="labelSmall" color="#D8AFA7" center style={{ marginTop: 14 }}>Your normal price · the first host to accept gets the guest</Txt>
+      <Txt k="labelSmall" color="rgba(255,255,255,0.75)" center style={{ marginTop: 14 }}>Your normal price · the first host to accept gets the guest</Txt>
     </LinearGradient>
   );
 }

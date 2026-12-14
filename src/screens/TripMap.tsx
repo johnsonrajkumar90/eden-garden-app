@@ -3,8 +3,8 @@
  * plan, joined by the route), and below it each place with who has finished it. Each traveller taps "I've finished"
  * at a place, so the others can follow; whoever added a place (or made the trip) can delete it.
  */
-import React from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, Gap, Icon, Txt, st } from '../ui/kit';
@@ -12,7 +12,7 @@ import { WebMap } from '../ui/webmap';
 import { markSeen, openGroupUrl } from './Groups';
 import { DayHeader, HeroButton, TabHero } from './TripUi';
 
-const GREEN = '#E0FFF5';
+const GREEN = '#13945A';
 
 function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   const shown = people.slice(0, 5);
@@ -27,11 +27,15 @@ function Faces({ people, size = 24 }: { people: J[]; size?: number }) {
   );
 }
 
-const TEAL = '#E0FFF9';
+const TEAL = '#14917C';
 
 export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => void; visit: (itemId: number) => void; unmap: (itemId: number) => void }) {
   const map = obj(g, 'map') || {};
-  const pins = objs(g, 'pins').filter((p) => num(p, 'lat') !== null);
+  const allPins = objs(g, 'pins').filter((p) => num(p, 'lat') !== null);
+  // every trip plan in this trip: tap one to see only its road on the map
+  const plans = objs(g, 'items').filter((x) => text(x, 'kind') === 'plan' && obj(x, 'plan')).map((x) => obj(x, 'plan')!);
+  const [only, setOnly] = useState<string | null>(null);
+  const pins = only ? allPins.filter((p) => str(p, 'plan') === only || text(p, 'kind') === 'destination') : allPins;
   const dest = pins.find((p) => text(p, 'kind') === 'destination') || (arr<number>(g, 'dest').length === 2 ? { lat: arr<number>(g, 'dest')[0], lng: arr<number>(g, 'dest')[1], label: text(g, 'destination') || text(g, 'title'), kind: 'destination' } : null);
   const stops = pins.filter((p) => text(p, 'kind') !== 'destination');
   const members = objs(g, 'members').length || 1;
@@ -61,9 +65,47 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
           {dest ? <HeroButton icon="directions" label="Directions to the trip location" color={TEAL} onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(dest, 'lat')},${num(dest, 'lng')}`)} /> : null}
           <HeroButton icon="add" label="Add a trip plan to the map" color={TEAL} onPress={onAdd} />
         </>} />
+      {plans.length ? (
+        <View style={{ marginTop: 14 }}>
+          <View style={[st.row, { marginBottom: 8 }]}>
+            <Txt k="titleMedium" bold style={{ flex: 1 }}>Trip plans</Txt>
+            <Txt k="labelMedium" color={Brand.Muted}>{plans.length} on this trip</Txt>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
+            <Pressable onPress={() => setOnly(null)} accessibilityRole="button" accessibilityState={{ selected: !only }}
+              style={[st.card8, { width: 120, padding: 12, justifyContent: 'center', borderColor: !only ? TEAL : '#E6E9EF', borderWidth: !only ? 2 : 1 }]}>
+              <Icon name="layers" size={22} color={TEAL} />
+              <Txt k="titleSmall" bold style={{ marginTop: 6 }}>Everything</Txt>
+              <Txt k="labelSmall" color={Brand.Muted}>{allPins.length} pins</Txt>
+            </Pressable>
+            {plans.map((p) => {
+              const on = only === text(p, 'title');
+              const stopsN = objs(obj(p, 'schedule'), 'stops').length;
+              return (
+                <Pressable key={int(p, 'id')} onPress={() => setOnly(on ? null : text(p, 'title'))} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={[st.card8, { width: 210, padding: 12, borderColor: on ? TEAL : '#E6E9EF', borderWidth: on ? 2 : 1 }]}>
+                  <View style={st.row}>
+                    <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: '#E6F6F3', alignItems: 'center', justifyContent: 'center' }}><Icon name="route" size={17} color={TEAL} /></View>
+                    <Txt k="titleSmall" bold numberOfLines={1} style={{ flex: 1, marginLeft: 8 }}>{text(p, 'title')}</Txt>
+                  </View>
+                  <Txt k="labelMedium" color={Brand.InkSoft} numberOfLines={1} style={{ marginTop: 6 }}>{text(p, 'from')} → {text(p, 'to')}</Txt>
+                  <View style={[st.row, { marginTop: 4, gap: 8 }]}>
+                    <Txt k="labelSmall" bold color={TEAL}>{Math.round(num(p, 'km') || 0)} km</Txt>
+                    {stopsN ? <Txt k="labelSmall" color={Brand.Muted}>{stopsN} stop{stopsN === 1 ? '' : 's'}</Txt> : null}
+                    {str(obj(p, 'schedule'), 'depart') ? <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{new Date(str(obj(p, 'schedule'), 'depart')!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Txt> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+            <Pressable onPress={onAdd} accessibilityRole="button" style={{ width: 120, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#9BD3C8', backgroundColor: '#F2FBF9', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+              <Icon name="add-road" size={22} color={TEAL} /><Txt k="labelMedium" bold color={TEAL} center style={{ marginTop: 4 }}>New plan</Txt>
+            </Pressable>
+          </ScrollView>
+        </View>
+      ) : null}
       <Gap h={12} />
       {mapPins.length ? (
-        <View style={{ borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: '#E2E8F0', shadowColor: '#E0FFFC', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4, backgroundColor: '#FFFFFF' }}>
+        <View style={{ borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', shadowColor: '#1E2A44', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4, backgroundColor: '#FFFFFF' }}>
           <WebMap height={340} pins={mapPins} route radius={0} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, bottom: 10, flexDirection: 'row', gap: 8 }}>
             {str(map, 'open') ? <MapPill icon="map" label="Google Maps" onPress={() => openGroupUrl(text(map, 'open'))} /> : null}
@@ -96,9 +138,9 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                         shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
                         {mine ? <Icon name="check" size={16} color="#FFFFFF" /> : <Txt k="labelMedium" bold color="#fff">{n}</Txt>}
                       </View>
-                      {!last ? <View style={{ position: 'absolute', top: 30, bottom: -2, width: 3, borderRadius: 2, backgroundColor: '#E4FAFB' }} /> : null}
+                      {!last ? <View style={{ position: 'absolute', top: 30, bottom: -2, width: 3, borderRadius: 2, backgroundColor: '#CFE9E3' }} /> : null}
                     </View>
-                    <View style={{ flex: 1, marginLeft: 10, marginBottom: 12, borderRadius: 20, backgroundColor: mine ? '#E4F3FB' : '#FFFFFF', borderWidth: 1, borderColor: mine ? '#E6FAF9' : '#E2E8F0', padding: 12 }}>
+                    <View style={{ flex: 1, marginLeft: 10, marginBottom: 12, borderRadius: 20, backgroundColor: mine ? '#F0FAF5' : '#FFFFFF', borderWidth: 1, borderColor: mine ? '#BFE6D0' : '#E6E9EF', padding: 12 }}>
                       <View style={st.row}>
                         <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${num(p, 'lat')},${num(p, 'lng')}`); }} style={{ flex: 1 }}>
                           <Txt k="titleSmall" numberOfLines={1}>{text(p, 'label')}</Txt>

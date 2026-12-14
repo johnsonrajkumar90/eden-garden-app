@@ -17,7 +17,7 @@ import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
 
 const Wallpaper = '#F1F4F8', Mine = '#FFE4E6', WaGreen = '#E12435', TimeGrey = '#64748B';   // glass theme: the app's backdrop shows through; my messages in soft red
-const NameColors = ['#1F7AEC', '#D62976', '#E0FFF5', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#F2FFE0'];
+const NameColors = ['#1F7AEC', '#D62976', '#0E8A5F', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FULL_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -90,7 +90,7 @@ function TripChat() {
   const owner = bool(g, 'owner');
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Wallpaper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Wallpaper }} behavior="padding">
       <TopBar style={st.row}>
         <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
         <View style={{ width: 42, height: 42, borderRadius: 21, overflow: 'hidden', marginLeft: 10 }}><TripCover cover={str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ flex: 1 }} iconSize={26} /></View>
@@ -131,11 +131,14 @@ function TripChat() {
             }} />
         )}
       </View>
-      <View style={[st.row, { backgroundColor: '#FFFFFF', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#E2E8F0', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
-        <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message" placeholderTextColor={TimeGrey} multiline cursorColor={WaGreen}
-          style={{ flex: 1, maxHeight: 130, borderRadius: 26, backgroundColor: '#E8ECF8', paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: '#C7D4DB', elevation: 1 }} accessibilityLabel="Message" />
-        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 6, width: 50, height: 50, borderRadius: 25, backgroundColor: body.trim() ? WaGreen : '#FAE6EB', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
-          <Icon name="send" size={22} color="#fff" style={{ marginLeft: 3 }} />
+      {/* the message box sits right on top of the keyboard */}
+      <View style={[st.row, { backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#E6E9EF' }]}>
+        <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message" placeholderTextColor="#8A94A6" multiline cursorColor="#E12435"
+          style={{ flex: 1, maxHeight: 130, borderRadius: 24, backgroundColor: '#F1F4F8', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink }} accessibilityLabel="Message" />
+        <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 8, width: 46, height: 46, borderRadius: 23, overflow: 'hidden' }} accessibilityRole="button" accessibilityLabel="Send">
+          <LinearGradient colors={body.trim() ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#E6E9EF', '#E6E9EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="send" size={21} color={body.trim() ? '#fff' : '#94A3B8'} style={{ marginLeft: 2 }} />
+          </LinearGradient>
         </Pressable>
       </View>
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>

@@ -10,7 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
-import { J, arr, bool, int, num, objs, str, text } from '../core/json';
+import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { OffBar, Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
@@ -69,6 +69,21 @@ export default function ServiceScreen() {
           {str(s, 'order_url') ? <OrderBadge /> : null}
         </View></Appear>
         <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt></Appear>
+        {/* real counts: people who opened it in the last 30 days, group trips that saved it */}
+        {int(obj(s, 'stats'), 'visitors_30') || int(obj(s, 'stats'), 'groups') ? (
+          <Appear index={1}><View style={[st.row, { gap: 8, marginTop: 8, flexWrap: 'wrap' }]}>
+            {int(obj(s, 'stats'), 'visitors_30') ? (
+              <View style={[st.row, { borderRadius: 50, backgroundColor: '#EAF2FF', paddingHorizontal: 10, paddingVertical: 5 }]}>
+                <Icon name="visibility" size={15} color="#0B6BD6" /><Txt k="labelMedium" semi color="#0B4FA0" style={{ marginLeft: 5 }}>{int(obj(s, 'stats'), 'visitors_30') === 1 ? '1 person' : int(obj(s, 'stats'), 'visitors_30') + ' people'} visited in the last 30 days</Txt>
+              </View>
+            ) : null}
+            {int(obj(s, 'stats'), 'groups') ? (
+              <View style={[st.row, { borderRadius: 50, backgroundColor: '#FFEDEE', paddingHorizontal: 10, paddingVertical: 5 }]}>
+                <Icon name="groups" size={16} color="#E12435" /><Txt k="labelMedium" semi color="#C8102E" style={{ marginLeft: 5 }}>Added to {int(obj(s, 'stats'), 'groups')} group trip{int(obj(s, 'stats'), 'groups') === 1 ? '' : 's'}</Txt>
+              </View>
+            ) : null}
+          </View></Appear>
+        ) : null}
         <Appear index={2} style={[st.row, { marginTop: 4 }]}>
           <Icon name="place" size={15} color={Brand.Muted} /><Txt color={Brand.Muted} style={{ flex: 1 }}> {[str(s, 'address'), text(s, 'location')].filter(Boolean).join(' · ')}</Txt>
         </Appear>
@@ -495,17 +510,23 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={st.row}>
-            <Txt k="labelSmall" bold color={Brand.Blue} style={{ flex: 1 }} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
+            <Txt k="labelSmall" bold color="#C8102E" style={{ flex: 1 }} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
             {num(s, 'rating') !== null ? <View style={st.row}><Icon name="star" size={14} color="#F2B01E" /><Txt k="labelSmall" bold> {num(s, 'rating')}</Txt></View> : null}
           </View>
           <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
           {num(s, 'km') !== null ? (
-            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#E3F4FC', paddingHorizontal: 8, paddingVertical: 2 }]}>
-              <Icon name="near-me" size={12} color="#21784E" /><Txt k="labelSmall" bold color="#21784E" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
+            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#E8F7EF', paddingHorizontal: 8, paddingVertical: 2 }]}>
+              <Icon name="near-me" size={12} color="#0B7246" /><Txt k="labelSmall" bold color="#0B7246" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
             </View>
           ) : null}
           <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>
           {str(s, 'hours') ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>🕑 {str(s, 'hours')}</Txt> : null}
+          {int(obj(s, 'stats'), 'visitors_30') || int(obj(s, 'stats'), 'groups') ? (
+            <View style={[st.row, { marginTop: 4, gap: 10 }]}>
+              {int(obj(s, 'stats'), 'visitors_30') ? <View style={st.row}><Icon name="visibility" size={13} color="#0B6BD6" /><Txt k="labelSmall" semi color="#0B4FA0" style={{ marginLeft: 3 }}>{int(obj(s, 'stats'), 'visitors_30')} visited</Txt></View> : null}
+              {int(obj(s, 'stats'), 'groups') ? <View style={st.row}><Icon name="groups" size={14} color="#E12435" /><Txt k="labelSmall" semi color="#C8102E" style={{ marginLeft: 3 }}>in {int(obj(s, 'stats'), 'groups')} group trip{int(obj(s, 'stats'), 'groups') === 1 ? '' : 's'}</Txt></View> : null}
+            </View>
+          ) : null}
           {str(s, 'order_url') ? <View style={{ marginTop: 4, alignSelf: 'flex-start' }}><OrderBadge /></View> : null}
         </View>
       </View>

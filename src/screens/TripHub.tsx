@@ -25,6 +25,8 @@ import { TripCover } from './GroupsUi';
 import { PostsPanel } from './TripPosts';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
+import { kmBetween, kmText } from './RoutePick';
+import * as Loc from '../core/location';
 import { UpiAppPicker } from '../ui/upi';
 import { TripMapPanel } from './TripMap';
 import { DayHeader, HeroButton, KIND_LOOK, TabHero } from './TripUi';
@@ -339,11 +341,11 @@ function SheetList({ title, sub, children }: { title: string; sub?: string | nul
 
 /** The plan's sections: emoji, title, gradient and soft background. */
 const PLAN_KINDS: [string, string, string, [string, string], string, string][] = [
-  ['booking', '🏡', 'Stays booked', ['#16A865', '#E0FFF1'], '#E4F4FB', '#E0FFEF'],
+  ['booking', '🏡', 'Stays booked', ['#16A865', '#0B7246'], '#E8F7EF', '#0B7246'],
   ['ticket', '🎫', 'Travel tickets', ['#A16BFF', '#6E45D8'], '#E4E8FB', '#5A35B8'],
-  ['plan', '🧭', 'Trip plans', ['#2FA4E7', '#1A6FC4'], '#E3EFFD', '#E0F4FF'],
+  ['plan', '🧭', 'Trip plans', ['#2FA4E7', '#1A6FC4'], '#EAF2FF', '#0B5CC2'],
   ['place', '📍', 'Places to visit', ['#FF7A59', '#E2453C'], '#E8E8F7', '#B23A1F'],
-  ['todo', '✅', 'To-do & packing', ['#FFB238', '#F07C00'], '#E8F0F7', '#FFF1E0'],
+  ['todo', '✅', 'To-do & packing', ['#FFB238', '#F07C00'], '#FFF4E0', '#B45309'],
   ['note', '📝', 'Notes', ['#FF6FA5', '#D63C7B'], '#EAE7F9', '#A3245E'],
 ];
 
@@ -479,7 +481,9 @@ function FavouritesPanel({ g, onAdd, wish, toggle, del, onWish }: { g: J; onAdd:
   const onMap = favs.filter((f) => bool(obj(f, 'fav'), 'visited')).length;
   const wished = favs.filter((f) => bool(obj(f, 'fav'), 'wished')).length;
   const shown = favs.filter((f) => show === 'all' || (show === 'map' ? bool(obj(f, 'fav'), 'visited') : bool(obj(f, 'fav'), 'wished')));
-  const pairs: J[][] = []; shown.forEach((f, i) => { if (i % 2 === 0) pairs.push([f]); else pairs[pairs.length - 1].push(f); });
+  // where you are (no permission prompt here): each place shows how far it is from you
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(Loc.lastFix);
+  useEffect(() => { let alive = true; Loc.current(10000, false).then((r) => { if (alive && r.kind === 'found') setMe({ lat: r.lat, lng: r.lng }); }); return () => { alive = false; }; }, []);
   const act = obj(g, 'activity') || {};
   const adders = objs(act, 'adders');
   return (
@@ -533,18 +537,13 @@ function FavouritesPanel({ g, onAdd, wish, toggle, del, onWish }: { g: J; onAdd:
       ) : !shown.length ? (
         <Txt color={Brand.InkSoft} center style={{ marginVertical: 18 }}>{show === 'map' ? 'Nothing on the map yet — tick ✔️ a place to put it there.' : 'None in your wish list yet — tap 🤍 on a place to keep it.'}</Txt>
       ) : null}
-      {pairs.map((pair, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
-          {pair.map((it) => <FavCard key={int(it, 'id')} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(int(g, 'id'), int(it, 'id'))} wish={() => wish(int(it, 'id'))} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
-          {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
-        </View>
-      ))}
-      {favs.length ? <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 2, marginBottom: 6 }}>✔️ Tick puts a place on the Map · 🤍 Heart keeps it in your own wish list</Txt> : null}
+      {shown.map((it) => <FavCard key={int(it, 'id')} me={me} item={it} members={objs(g, 'members').length} onOpen={() => markSeen(int(g, 'id'), int(it, 'id'))} wish={() => wish(int(it, 'id'))} toggle={() => toggle(int(it, 'id'))} del={() => del(int(it, 'id'))} />)}
+      {favs.length ? <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 2, marginBottom: 6 }}>The map pin puts a place on the trip map · the heart keeps it in your own wish list</Txt> : null}
     </View>
   );
 }
 
-function FavCard({ item, toggle, del, wish, onOpen, members }: { item: J; toggle: () => void; del: () => void; wish: () => void; onOpen: () => void; members: number }) {
+function FavCard({ item, toggle, del, wish, onOpen, members, me }: { item: J; toggle: () => void; del: () => void; wish: () => void; onOpen: () => void; members: number; me: { lat: number; lng: number } | null }) {
   const f = obj(item, 'fav') || {};
   const [confirm, setConfirm] = useState(false);
   const coords = arr<number>(item, 'coords');
@@ -553,47 +552,50 @@ function FavCard({ item, toggle, del, wish, onOpen, members }: { item: J; toggle
   const canTick = bool(item, 'can_edit');
   const [emoji, grad] = CAT_LOOK[text(f, 'category')] || CAT_LOOK.other;
   const seen = objs(item, 'seen').length;
+  const km = me && coords.length === 2 ? kmBetween(me, { lat: coords[0], lng: coords[1] }) : null;
+  const place = text(f, 'address');
   return (
-    <Appear style={{ flex: 1 }}>
-      <Press card scaleTo={0.97} onPress={() => { onOpen(); if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
-        style={{ flex: 1, borderRadius: 24, backgroundColor: '#FFFFFF', overflow: 'hidden', borderWidth: visited ? 2 : 0, borderColor: Brand.Teal,
-          shadowColor: '#FCE3EC', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 }}>
-        {/* the photo, with the name and stars over it */}
-        <View style={{ aspectRatio: 0.86, alignItems: 'center', justifyContent: 'center' }}>
+    <Appear>
+      <Press card scaleTo={0.98} onPress={() => { onOpen(); if (str(f, 'maps_url')) openGroupUrl(str(f, 'maps_url')); else if (coords.length === 2) openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`); }}
+        style={[st.row, st.card8, { padding: 8, marginBottom: 10, alignItems: 'stretch', borderColor: visited ? '#9AD9B8' : '#E6E9EF', borderWidth: visited ? 1.5 : 1 }]}>
+        {/* the photo */}
+        <View style={{ width: 92, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', minHeight: 92 }}>
           {str(f, 'photo') ? <Image source={{ uri: str(f, 'photo')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel={text(item, 'title')} />
-            : <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 44, lineHeight: 52, marginBottom: 40 }}>{emoji}</Txt></LinearGradient>}
-          <LinearGradient pointerEvents="none" colors={['#00000000', '#00000000', '#000000AA']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-          <View style={[st.row, { position: 'absolute', top: 8, left: 8, right: 8 }]}>
-            <View style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 8, paddingVertical: 3, flexShrink: 1 }]}>
-              <Txt k="labelSmall">{emoji}</Txt><Txt k="labelSmall" numberOfLines={1} style={{ marginLeft: 3, flexShrink: 1 }}>{text(f, 'category_label')}</Txt>
+            : <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 30 }}>{emoji}</Txt></LinearGradient>}
+          {visited ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 50, backgroundColor: '#13945A', paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff" style={{ fontSize: 10 }}>ON MAP</Txt></View> : null}
+        </View>
+        {/* name, category, the place and how far it is from you */}
+        <View style={{ flex: 1, marginLeft: 10, justifyContent: 'space-between' }}>
+          <View>
+            <View style={st.row}>
+              <View style={{ borderRadius: 6, backgroundColor: '#FFEDEE', paddingHorizontal: 6, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#C8102E" style={{ fontSize: 10 }}>{text(f, 'category_label').toUpperCase()}</Txt></View>
+              {int(f, 'stars') ? <View style={[st.row, { marginLeft: 6 }]}><Icon name="star" size={13} color="#F5A700" /><Txt k="labelSmall" bold style={{ marginLeft: 1 }}>{int(f, 'stars')}</Txt></View> : null}
+              {num(f, 'google_rating') !== null ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 6 }}>Google {num(f, 'google_rating')}</Txt> : null}
             </View>
-            <View style={{ flex: 1 }} />
-            {canTick || visited ? (
-              <Pressable onPress={canTick ? toggle : undefined} disabled={!canTick} hitSlop={4} accessibilityRole="checkbox" accessibilityState={{ checked: visited }} accessibilityLabel={visited ? 'On the map' + (canTick ? '. Untick to take it off' : '') : 'Tick to show on the map'}
-                style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: visited ? Brand.Teal : 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={visited ? 'check' : 'add-location-alt'} size={18} color={visited ? '#fff' : Brand.InkSoft} />
-              </Pressable>
+            <Txt k="titleSmall" bold numberOfLines={2} style={{ marginTop: 3 }}>{text(item, 'title')}</Txt>
+            <View style={[st.row, { marginTop: 3 }]}>
+              <Icon name="place" size={13} color={Brand.Muted} />
+              <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1} style={{ flexShrink: 1, marginLeft: 2 }}>{place || 'No address'}</Txt>
+            </View>
+            {km !== null ? (
+              <View style={[st.row, { alignSelf: 'flex-start', marginTop: 4, borderRadius: 50, backgroundColor: '#E8F7EF', paddingHorizontal: 7, paddingVertical: 2 }]}>
+                <Icon name="near-me" size={12} color="#0B7246" /><Txt k="labelSmall" bold color="#0B7246" style={{ marginLeft: 3 }}>{kmText(km)} from you</Txt>
+              </View>
             ) : null}
           </View>
-          <View style={{ position: 'absolute', left: 10, right: 50, bottom: 10 }}>
-            <Text numberOfLines={2} style={{ fontFamily: Fonts.b, fontSize: 15, lineHeight: 19, color: '#fff' }}>{text(item, 'title')}</Text>
-            <View style={[st.row, { marginTop: 2 }]}>
-              {int(f, 'stars') ? [0, 1, 2, 3, 4].map((i) => <Icon key={i} name={i < int(f, 'stars') ? 'star' : 'star-border'} size={12} color="#FFD54A" />) : null}
-              {num(f, 'google_rating') !== null ? <Txt k="labelSmall" color="rgba(255,255,255,0.92)" style={{ marginLeft: int(f, 'stars') ? 4 : 0 }}>Google {num(f, 'google_rating')}</Txt> : null}
-            </View>
-          </View>
-          <Pressable onPress={wish} hitSlop={4} accessibilityRole="button" accessibilityState={{ selected: wished }} accessibilityLabel={wished ? `${text(item, 'title')} is in your wish list — tap to take it out` : `Keep ${text(item, 'title')} in your wish list`}
-            style={({ pressed }) => ({ position: 'absolute', bottom: 10, right: 8, width: 36, height: 36, borderRadius: 18, backgroundColor: wished ? '#E0245E' : 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.88 : 1 }] })}>
-            <Icon name={wished ? 'favorite' : 'favorite-border'} size={20} color={wished ? '#fff' : '#E0245E'} />
-          </Pressable>
-          {text(f, 'photo_credit') ? <Text numberOfLines={1} style={{ position: 'absolute', left: 8, top: 44, fontSize: 9, color: '#fff' }}>Photo: {text(f, 'photo_credit')} · Google</Text> : null}
-        </View>
-        <View style={{ minHeight: 72, justifyContent: 'space-between', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 6 }}>
-          {str(item, 'body') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{str(item, 'body')}</Txt> : null}
-          {!str(item, 'body') ? <Txt k="bodySmall" color={Brand.Muted} numberOfLines={2}>{text(f, 'address') || 'No note yet'}</Txt> : null}
-          <View style={[st.row, { marginTop: str(item, 'body') ? 4 : 0 }]}>
-            <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ flex: 1 }}>{bool(item, 'mine') ? 'You' : text(item, 'by').split(' ')[0]}{seen ? ` · 👀 ${seen}/${members}` : ''}</Txt>
-            {bool(item, 'can_delete') ? <Pressable onPress={() => setConfirm(true)} hitSlop={6} style={{ padding: 4 }} accessibilityLabel={'Remove ' + text(item, 'title')}><Icon name="delete-outline" size={17} color={Brand.Muted} /></Pressable> : null}
+          <View style={[st.row, { marginTop: 6 }]}>
+            <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ flex: 1 }}>{bool(item, 'mine') ? 'Added by you' : 'Added by ' + text(item, 'by').split(' ')[0]}{seen ? ` · seen ${seen}/${members}` : ''}</Txt>
+            {canTick || visited ? (
+              <Pressable onPress={canTick ? toggle : undefined} disabled={!canTick} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: visited }} accessibilityLabel={visited ? 'On the map' : 'Put it on the map'}
+                style={{ width: 30, height: 30, borderRadius: 15, marginLeft: 4, backgroundColor: visited ? '#13945A' : '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={visited ? 'check' : 'add-location-alt'} size={16} color={visited ? '#fff' : Brand.InkSoft} />
+              </Pressable>
+            ) : null}
+            <Pressable onPress={wish} hitSlop={6} accessibilityRole="button" accessibilityState={{ selected: wished }} accessibilityLabel={wished ? 'In your wish list' : 'Keep in your wish list'}
+              style={{ width: 30, height: 30, borderRadius: 15, marginLeft: 4, backgroundColor: wished ? '#E0245E' : '#FCE8F1', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={wished ? 'favorite' : 'favorite-border'} size={16} color={wished ? '#fff' : '#E0245E'} />
+            </Pressable>
+            {bool(item, 'can_delete') ? <Pressable onPress={() => setConfirm(true)} hitSlop={6} style={{ width: 30, height: 30, borderRadius: 15, marginLeft: 4, backgroundColor: '#F3F5F9', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={'Remove ' + text(item, 'title')}><Icon name="delete-outline" size={16} color={Brand.Muted} /></Pressable> : null}
           </View>
         </View>
       </Press>
@@ -945,7 +947,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
 
 /** Each expense category: emoji and colour. */
 const EXP_LOOK: Record<string, [string, string]> = {
-  stay: ['🏡', '#E0FFEE'], travel: ['🚆', '#1A8BD6'], food: ['🍽️', '#F0723D'], tickets: ['🎟️', '#7B4DFF'], shopping: ['🛍️', '#D94C8A'], fun: ['🎉', '#E5A100'], other: ['💼', '#8A7F7A'],
+  stay: ['🏡', '#0E8A5F'], travel: ['🚆', '#1A8BD6'], food: ['🍽️', '#F0723D'], tickets: ['🎟️', '#7B4DFF'], shopping: ['🛍️', '#D94C8A'], fun: ['🎉', '#E5A100'], other: ['💼', '#8A7F7A'],
 };
 
 function ChecklistSheet({ g, add, toggle, del }: { g: J; add: (t: string) => void; toggle: (id: number) => void; del: (id: number) => void }) {

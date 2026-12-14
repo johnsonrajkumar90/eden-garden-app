@@ -367,7 +367,7 @@ function mapPins(g: J): J[] {
   const d = arr<number>(g, 'dest');
   return d.length === 2 ? [{ lat: d[0], lng: d[1], label: text(g, 'destination') || text(g, 'title'), kind: 'destination' }] : [];
 }
-const pinColour = (k: string) => (k === 'destination' ? '#E12435' : k === 'booking' ? '#1F6FEB' : k === 'fav' ? '#E8452F' : '#E0FFF5');
+const pinColour = (k: string) => (k === 'destination' ? '#E12435' : k === 'booking' ? '#1F6FEB' : k === 'fav' ? '#E8452F' : '#13945A');
 const hasMapsKey = Platform.OS === 'ios';   // Android: the Google map in a web view (the website's Maps key) — the native one needs its own key
 
 /** Google Map of the trip (the destination, places to visit, booked stays) with buttons to open it in Google Maps. */

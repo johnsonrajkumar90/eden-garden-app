@@ -65,7 +65,7 @@ function AiChat() {
   const ideas = mode === 'pets' ? ['Find dog boarding in Coimbatore', 'Cat-friendly boarding with pickup', 'Boarding for my Labrador under ₹800', 'What should I pack for my dog?']
     : ['A cottage in Ooty for 6 people this weekend', 'How many guests can stay, and what do extra guests cost?', 'Resorts in Munnar under ₹6,000', 'Plan 3 days in Kodaikanal'];
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
         <View style={st.row}>
           <View style={{ width: 44, height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color={Brand.Sun} /></View>
@@ -140,11 +140,14 @@ function AiChat() {
             })}
           </View>
         )} />
-      <View style={[st.row, { backgroundColor: '#FFFFFF', marginHorizontal: 12, marginBottom: 6, marginTop: 4, borderRadius: 30, padding: 8, borderWidth: 1.5, borderColor: '#E2E8F0', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
-        <TextInput value={body} onChangeText={setBody} placeholder={mode === 'pets' ? 'e.g. Boarding for 2 cats in Ooty' : 'Ask TripArro AI…'} placeholderTextColor="#A59C97" multiline cursorColor={Brand.Blue}
-          style={{ flex: 1, maxHeight: 110, borderWidth: 1, borderColor: Brand.Line, borderRadius: 24, backgroundColor: Brand.Page, paddingHorizontal: 16, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} accessibilityLabel="Ask TripArro AI" />
-        <Pressable onPress={() => send(body)} disabled={!body.trim() || busy} style={{ marginLeft: 8, width: 48, height: 48, borderRadius: 24, backgroundColor: !body.trim() || busy ? '#2E2D30' : Brand.CoralDark, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Send">
-          <Icon name="send" color="#fff" />
+      {/* the question box sits right on top of the keyboard */}
+      <View style={[st.row, { backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#E6E9EF' }]}>
+        <TextInput value={body} onChangeText={setBody} placeholder={mode === 'pets' ? 'e.g. Boarding for 2 cats in Ooty' : 'Ask TripArro AI…'} placeholderTextColor="#8A94A6" multiline cursorColor="#E12435"
+          style={{ flex: 1, maxHeight: 110, borderRadius: 24, backgroundColor: '#F1F4F8', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} accessibilityLabel="Message" />
+        <Pressable onPress={() => send(body)} disabled={!body.trim() || busy} style={{ marginLeft: 8, width: 46, height: 46, borderRadius: 23, overflow: 'hidden' }} accessibilityRole="button" accessibilityLabel="Send">
+          <LinearGradient colors={body.trim() && !busy ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#E6E9EF', '#E6E9EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="send" size={21} color={body.trim() && !busy ? '#fff' : '#94A3B8'} />
+          </LinearGradient>
         </Pressable>
       </View>
     </KeyboardAvoidingView>

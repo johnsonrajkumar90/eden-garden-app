@@ -16,7 +16,7 @@ import { Sheet, dial } from '../ui/sheets';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-const DC = '#E0FFF5', AC = '#1F6FEB', SLOW = '#8A8580';
+const DC = '#13945A', AC = '#1F6FEB', SLOW = '#8A8580';
 const tierColor = (t?: string | null) => (t === 'dc' ? DC : t === 'ac' ? AC : SLOW);
 const kw = (v: number | null) => (v === null ? null : v % 1 === 0 ? `${v} kW` : `${v.toFixed(1)} kW`);
 const opState = (c: J) => { const s = obj(c, 'status'); return s && s.is_operational !== null && s.is_operational !== undefined ? (s.is_operational ? 'up' : 'down') : null; };

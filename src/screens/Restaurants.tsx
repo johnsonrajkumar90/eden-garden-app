@@ -43,7 +43,7 @@ export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave,
           : items.slice(0, 12).map((r, i) => <RestaurantCard key={i} r={r} index={i} onSave={onSave} />)}
       </ScrollView>
       {items.length ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>{str(d, 'source') === 'osm' ? 'Places from OpenStreetMap — open one for photos on Google Maps' : 'Results, ratings and photos from Google'}</Txt> : null}
-      {str(d, 'admin_note') ? <Txt k="labelSmall" color="#FFF2E0" style={{ marginTop: 4 }}>{str(d, 'admin_note')}</Txt> : null}
+      {str(d, 'admin_note') ? <Txt k="labelSmall" color="#B45309" style={{ marginTop: 4 }}>{str(d, 'admin_note')}</Txt> : null}
     </View>
   );
 }
@@ -87,7 +87,7 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
               <Txt k="labelLarge" bold color="#fff" style={{ marginLeft: 5 }}>{state === 'added' ? 'Added' : state === 'adding' ? 'Adding…' : 'Add'}</Txt>
             </Pressable>
           ) : null}
-          {state === 'added' ? <Txt k="labelSmall" color="#E0FFF5" center style={{ marginTop: 4 }}>In favourites and on the map</Txt> : null}
+          {state === 'added' ? <Txt k="labelSmall" color="#0B7246" center style={{ marginTop: 4 }}>In favourites and on the map</Txt> : null}
         </View>
       </Press>
     </Appear>

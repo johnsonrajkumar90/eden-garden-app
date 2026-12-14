@@ -14,7 +14,7 @@ import { Appear, BackBar, ErrorBox, Gap, Icon, Loading, OutlineButton, PrimaryBu
 import { DOCK_SPACE } from '../ui/dock';
 import { Nav } from '../nav';
 
-const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#E5FBFA', '#E0FFEF'], hidden: ['Hidden', '#E6EEF9', '#6B625D'], waiting: ['Waiting for approval', '#E8F0F7', '#FFF2E0'] };
+const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#E8F7EF', '#0B7246'], hidden: ['Hidden', '#E6EEF9', '#6B625D'], waiting: ['Waiting for approval', '#E8F0F7', '#FFF2E0'] };
 
 function Stat({ icon, n, label }: { icon: string; n: number; label: string }) {
   return (

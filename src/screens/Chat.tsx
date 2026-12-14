@@ -116,7 +116,7 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
   };
   const rows = pending ? [...msgs, { id: Number.MAX_SAFE_INTEGER, from: me, body: pending, at: new Date().toISOString(), _pending: true }] : msgs;
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TopBar style={[st.row, { paddingTop: 8, paddingBottom: 10 }]}>
         <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
         <View style={{ width: 42, height: 42, borderRadius: 21, marginLeft: 10, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleSmall" color={Brand.Ink}>{avatar}</Txt></View>
@@ -143,11 +143,12 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       </View>
       {err ? <Notice text={err} tone="bad" style={{ margin: 8 }} /> : null}
       {footer?.(info, take)}
-      <View style={[st.row, { backgroundColor: '#FFFFFF', margin: 10, marginTop: 4, borderRadius: 32, padding: 6, alignItems: 'flex-end', borderWidth: 1.5, borderColor: '#E2E8F0', elevation: 12, shadowColor: '#BB0022', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 5 } }]}>
-        <TextInput value={body} onChangeText={setBody} placeholder="Message" placeholderTextColor="#A59C97" multiline cursorColor={Brand.Blue}
-          style={{ flex: 1, maxHeight: 120, backgroundColor: '#E8ECF8', borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, elevation: 1 }} accessibilityLabel="Message" />
-        <Press onPress={doSend} disabled={!body.trim() || !!pending} style={{ marginLeft: 8, width: 52, height: 52, borderRadius: 26, overflow: 'hidden', elevation: 4 }} accessibilityLabel="Send">
-          <LinearGradient colors={body.trim() ? (SUN_GRAD as any) : ['#2E2D30', '#2E2D30']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="send" color={Brand.SunInk} /></LinearGradient>
+      {/* the message box sits right on top of the keyboard */}
+      <View style={[st.row, { backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#E6E9EF' }]}>
+        <TextInput value={body} onChangeText={setBody} placeholder="Message" placeholderTextColor="#8A94A6" multiline cursorColor={Brand.Blue}
+          style={{ flex: 1, maxHeight: 120, backgroundColor: '#F1F4F8', borderRadius: 24, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink }} accessibilityLabel="Message" />
+        <Press onPress={doSend} disabled={!body.trim() || !!pending} style={{ marginLeft: 8, width: 46, height: 46, borderRadius: 23, overflow: 'hidden' }} accessibilityLabel="Send">
+          <LinearGradient colors={body.trim() ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#E6E9EF', '#E6E9EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="send" size={21} color={body.trim() ? '#fff' : '#94A3B8'} /></LinearGradient>
         </Press>
       </View>
     </KeyboardAvoidingView>
