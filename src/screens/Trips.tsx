@@ -256,8 +256,8 @@ export function BookingScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {(reasons.length ? reasons : ['Change of plans', 'Found another stay', 'Booked by mistake / wrong dates', 'Other']).map((r) => (
             <Pressable key={r} onPress={() => { setWhy(r); setMsg(null); }} accessibilityRole="radio" accessibilityState={{ checked: why === r }}
-              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? Brand.Sun : Brand.Line, backgroundColor: why === r ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}>
-              <Txt k="labelMedium" color={why === r ? '#061121' : Brand.InkSoft}>{r}</Txt>
+              style={{ borderRadius: 50, borderWidth: 1, borderColor: why === r ? '#E12435' : Brand.Line, backgroundColor: why === r ? '#E12435' : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Txt k="labelMedium" color={why === r ? '#FFFFFF' : Brand.InkSoft}>{r}</Txt>
             </Pressable>
           ))}
         </View>

@@ -107,9 +107,9 @@ export function GlassGuests({ value, onChange, min = 1, max = 30 }: { value: num
 export function GlassChip({ label, icon, on, onPress }: { label: string; icon?: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? Brand.Sun : '#CBD5E1', backgroundColor: on ? Brand.Sun : 'rgba(255,255,255,0.8)', paddingHorizontal: 13, paddingVertical: 7 }}>
-      {icon ? <Icon name={icon} size={16} color={on ? '#061121' : Brand.InkSoft} /> : null}
-      <Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{label}</Txt>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? '#E12435' : '#CBD5E1', backgroundColor: on ? '#E12435' : 'rgba(255,255,255,0.8)', paddingHorizontal: 13, paddingVertical: 7 }}>
+      {icon ? <Icon name={icon} size={16} color={on ? '#FFFFFF' : Brand.InkSoft} /> : null}
+      <Txt k="labelMedium" bold={on} color={on ? '#FFFFFF' : Brand.Ink}>{label}</Txt>
     </Pressable>
   );
 }

@@ -79,10 +79,14 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
   const going = int(g, 'members');
   return (
     <Appear style={{ marginBottom: 16 }}>
-      <Press card onPress={onOpen} scaleTo={0.98} style={[st.glass, { borderRadius: 30, padding: 7, overflow: 'hidden' }]} accessibilityLabel={`Open ${text(g, 'title')}`}>
-        <View style={{ height: 176, borderRadius: 24, overflow: 'hidden' }}>
+      <Press card onPress={onOpen} scaleTo={0.98} style={{ borderRadius: 20, backgroundColor: '#FFFFFF', overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', elevation: 6, shadowColor: '#1E2A44', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }} accessibilityLabel={`Open ${text(g, 'title')}`}>
+        <View style={{ height: 190, overflow: 'hidden' }}>
           <TripCover cover={str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-          <LinearGradient pointerEvents="none" colors={['#00000040', '#00000000']} locations={[0, 0.5]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+          <LinearGradient pointerEvents="none" colors={['#00000040', '#00000000', '#00000000', '#0B1C30CC']} locations={[0, 0.35, 0.55, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: 14, right: 90, bottom: 12 }}>
+            <Txt k="titleLarge" bold color="#fff" numberOfLines={2} style={{ fontSize: 20, lineHeight: 25 }}>{text(g, 'title')}</Txt>
+            {text(g, 'destination') ? <View style={[st.row, { marginTop: 2 }]}><Icon name="place" size={14} color="#FFC21A" /><Txt k="bodySmall" color="rgba(255,255,255,0.92)" numberOfLines={1}> {text(g, 'destination')}</Txt></View> : null}
+          </View>
           <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 }}>
             {bool(g, 'ended') ? <View style={{ borderRadius: 50, backgroundColor: '#0F2038EE', paddingHorizontal: 10, paddingVertical: 5 }}><Txt k="labelMedium" bold>Trip ended</Txt></View> : null}
             {w && !bool(g, 'ended') ? <View style={[st.row, { borderRadius: 50, backgroundColor: w === 'On now' ? '#7CE0A3' : Brand.Sun, paddingHorizontal: 10, paddingVertical: 5 }]}><Icon name={w === 'On now' ? 'flight-takeoff' : 'event'} size={14} color={Brand.Ink} /><Txt k="labelMedium" bold> {w}</Txt></View> : null}
@@ -101,13 +105,9 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
           </View>
           {int(g, 'items') > 0 ? <View style={{ position: 'absolute', bottom: 10, right: 10, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold>{int(g, 'items')} in the plan</Txt></View> : null}
         </View>
-        <View style={{ paddingHorizontal: 10, paddingTop: 12, paddingBottom: 8 }}>
-          <Txt k="titleLarge" numberOfLines={2}>{text(g, 'title')}</Txt>
-          <View style={[st.row, { marginTop: 4, flexWrap: 'wrap', gap: 10 }]}>
-            {text(g, 'destination') ? <View style={st.row}><Icon name="place" size={15} color={Brand.Blue} /><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1}> {text(g, 'destination')}</Txt></View> : null}
-            {text(g, 'dates') ? <View style={st.row}><Icon name="event" size={15} color={Brand.SunDark} /><Txt k="bodySmall" color={Brand.InkSoft}> {text(g, 'dates')}</Txt></View> : null}
-          </View>
-          <View style={[st.row, { marginTop: 12 }]}>
+        <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
+          {text(g, 'dates') ? <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 8, backgroundColor: '#EAF2FF', paddingHorizontal: 8, paddingVertical: 4 }]}><Icon name="event" size={14} color="#0B6BD6" /><Txt k="labelMedium" semi color="#0B4FA0"> {text(g, 'dates')}</Txt></View> : null}
+          <View style={[st.row, { marginTop: 10 }]}>
             <View style={{ width: people.length ? 32 + (Math.min(4, people.length) - 1) * 21 : 32, height: 32 }}>
               {people.slice(0, 4).map((n, i) => (
                 <View key={i} style={{ position: 'absolute', left: i * 21, width: 32, height: 32, borderRadius: 16, backgroundColor: '#FFFFFF', padding: 2 }}>

@@ -6,30 +6,31 @@ import React, { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Brand } from '../theme';
-import { Icon, LightCard, Txt, st } from '../ui/kit';
+import { Icon, Txt, st } from '../ui/kit';
 
 /** Each kind on the plan: emoji, short name, colour and soft background. */
 export const KIND_LOOK: Record<string, [string, string, string, string]> = {
-  booking: ['🏡', 'Stay', '#E0FFEE', '#E3F5FC'], ticket: ['🎫', 'Ticket', '#7B4DFF', '#E3E8FC'], plan: ['🧭', 'Trip plan', '#1A8BD6', '#E3EFFD'],
-  place: ['📍', 'Place', '#E2453C', '#EAE8F8'], todo: ['✅', 'To-do', '#E58A00', '#E8F0F7'], note: ['📝', 'Note', '#D63C7B', '#EAE6F9'],
+  booking: ['🏡', 'Stay', '#0E8A5F', '#E8F7EF'], ticket: ['🎫', 'Ticket', '#6A3FE0', '#F0EBFF'], plan: ['🧭', 'Trip plan', '#0B6BD6', '#EAF2FF'],
+  place: ['📍', 'Place', '#E12435', '#FFEDEE'], todo: ['✅', 'To-do', '#C26A00', '#FFF4E0'], note: ['📝', 'Note', '#C2185B', '#FCE8F1'],
 };
 
 /** The coloured card at the top of the Plan, Places and Map tabs: an emoji badge, the title, one line of summary, its buttons. */
 export function TabHero({ colors, emoji, title, sub, actions, children }: { colors: [string, string, string]; emoji: string; title: string; sub: string; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <LightCard style={{ borderRadius: 20, padding: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0' }}>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -50, top: -60, width: 170, height: 170, borderRadius: 85, backgroundColor: colors[1], opacity: 0.18 }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors[1] }} />
-      <View style={st.row}>
-        <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: '#EFF4FF', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
-        <View style={{ flex: 1, marginLeft: 12, marginRight: 6 }}>
-          <Txt k="titleLarge" color="#fff">{title}</Txt>
-          <Txt k="bodySmall" color={Brand.Sun} numberOfLines={2}>{sub}</Txt>
+    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={{ borderRadius: 20, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: colors[2], shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+      <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', right: 50, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+        <View style={st.row}>
+          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
+          <View style={{ flex: 1, marginLeft: 12, marginRight: 6 }}>
+            <Txt k="titleLarge" bold color="#fff">{title}</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2}>{sub}</Txt>
+          </View>
+          {actions}
         </View>
-        {actions}
-      </View>
-      {children}
-    </LightCard>
+        {children}
+    </LinearGradient>
   );
 }
 

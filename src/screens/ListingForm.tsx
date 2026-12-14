@@ -207,8 +207,8 @@ export default function ListingFormScreen() {
           <Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
             {objs(f, 'options').map((o) => { const val = text(o, 'value'); const sel = on.includes(val); return (
-              <Pressable key={val} onPress={() => set(n, (sel ? on.filter((x) => x !== val) : [...on, val]).join(','))} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: sel ? Brand.Sun : Brand.Line, backgroundColor: sel ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}>
-                <Txt k="labelMedium" color={sel ? '#061121' : Brand.InkSoft}>{text(o, 'label')}</Txt>
+              <Pressable key={val} onPress={() => set(n, (sel ? on.filter((x) => x !== val) : [...on, val]).join(','))} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: sel ? '#E12435' : Brand.Line, backgroundColor: sel ? '#E12435' : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}>
+                <Txt k="labelMedium" color={sel ? '#FFFFFF' : Brand.InkSoft}>{text(o, 'label')}</Txt>
               </Pressable>
             ); })}
           </View>
@@ -248,8 +248,8 @@ export default function ListingFormScreen() {
       {/* the steps */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, minHeight: 50 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, alignItems: 'center' }}>
         {steps.map((s, i) => (
-          <Pressable key={i} onPress={() => setStep(i)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: i === step ? Brand.Sun : i < step ? '#EBE7F8' : '#FFFFFF', borderWidth: 1, borderColor: i === step ? Brand.Sun : Brand.Line }}>
-            <Txt k="labelMedium" color={i === step ? '#061121' : Brand.InkSoft}>{i + 1}. {s.title}</Txt>
+          <Pressable key={i} onPress={() => setStep(i)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: i === step ? '#E12435' : i < step ? '#EBE7F8' : '#FFFFFF', borderWidth: 1, borderColor: i === step ? '#E12435' : Brand.Line }}>
+            <Txt k="labelMedium" color={i === step ? '#FFFFFF' : Brand.InkSoft}>{i + 1}. {s.title}</Txt>
           </Pressable>
         ))}
       </ScrollView>

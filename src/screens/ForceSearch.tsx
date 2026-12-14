@@ -5,19 +5,20 @@
  *          shows the request full screen; accept or ignore). See the website's Eden/lib/force_search.php.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState as RNAppState, Easing, Image, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState as RNAppState, Easing, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
-import { Api, errorText, userAgent } from '../core/api';
+import { Api, errorText } from '../core/api';
 import { AppState, useSession } from '../core/state';
 import * as Loc from '../core/location';
 import * as Location from 'expo-location';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
+import { WebMap } from '../ui/webmap';
 import { BackBar, GradButton, Card, Gap, Icon, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, money, st } from '../ui/kit';
 import { CheckRow, Field, Stepper } from '../ui/inputs';
 import { Nav } from '../nav';
@@ -282,37 +283,9 @@ function ForceForm({ opts, onStarted }: { opts: J; onStarted: (s: J) => void }) 
   );
 }
 
-/** A small map from OpenStreetMap tiles (no map key needed): the guest (yellow) and the accepted stay (red). */
+/** A small Google map: the guest (yellow) and the accepted stay (red); tap a pin for directions. */
 function MiniMap({ you, stay, height = 170 }: { you: number[]; stay: number[]; height?: number }) {
-  const [w, setW] = useState(0);
-  const T = 256;
-  const world = (lat: number, lng: number, z: number) => {
-    const n = T * 2 ** z, s = Math.sin((lat * Math.PI) / 180);
-    return [((lng + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
-  };
-  let z = 16;
-  if (w) while (z > 9) {   // the closest zoom that shows both pins with some room
-    const [ax, ay] = world(you[0], you[1], z), [bx, by] = world(stay[0], stay[1], z);
-    if (Math.abs(ax - bx) < w - 70 && Math.abs(ay - by) < height - 70) break;
-    z--;
-  }
-  const [ax, ay] = world(you[0], you[1], z), [bx, by] = world(stay[0], stay[1], z);
-  const cx = (ax + bx) / 2, cy = (ay + by) / 2, left = cx - w / 2, top = cy - height / 2;
-  const tiles: [number, number][] = [];
-  if (w) for (let x = Math.floor(left / T); x <= Math.floor((left + w) / T); x++) for (let y = Math.floor(top / T); y <= Math.floor((top + height) / T); y++) tiles.push([x, y]);
-  const pin = (x: number, y: number, bg: string, icon: string) => (
-    <View style={{ position: 'absolute', left: x - left - 16, top: y - top - 34, alignItems: 'center' }}>
-      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: bg, borderWidth: 3, borderColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center', elevation: 4 }}><Icon name={icon} size={16} color={bg === RED ? '#fff' : '#823717'} /></View>
-      <View style={{ width: 3, height: 6, backgroundColor: bg }} />
-    </View>
-  );
-  return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EAEEF5' }}>
-      {tiles.map(([x, y]) => <Image key={x + ':' + y} source={{ uri: `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, headers: { 'User-Agent': userAgent, Referer: Api.base + '/' } }} style={{ position: 'absolute', left: x * T - left, top: y * T - top, width: T, height: T }} />)}
-      {w ? <>{pin(ax, ay, '#FFC42E', 'person')}{pin(bx, by, RED, 'home')}</> : null}
-      <Txt k="labelSmall" color="#B2ACA9" style={{ position: 'absolute', right: 6, bottom: 3, fontSize: 9 }}>© OpenStreetMap</Txt>
-    </View>
-  );
+  return <WebMap height={height} radius={18} pins={[{ lat: you[0], lng: you[1], label: 'You', color: '#F0A800' }, { lat: stay[0], lng: stay[1], label: 'Your stay', color: RED, big: true }]} />;
 }
 
 

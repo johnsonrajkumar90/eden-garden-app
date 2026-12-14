@@ -425,10 +425,10 @@ function PlanPanel({ id, g, onAdd, onAi, act, onEdit }: { id: number; g: J; onAd
             const n = k === null ? items.length : items.filter((x) => (str(x, 'day') || '') === k).length;
             return (
               <Pressable key={k ?? 'all'} onPress={() => setOnly(k)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                style={[st.row, { borderRadius: 50, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, backgroundColor: on ? Brand.Sun : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Sun : '#E2E8F0' }]}>
-                <Txt k="labelLarge" color={on ? '#061121' : Brand.Ink}>{k === null ? 'All days' : d ? `${DAYS[d.getDay()]} ${d.getDate()}` : 'Any day'}</Txt>
+                style={[st.row, { borderRadius: 50, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, backgroundColor: on ? '#E12435' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#E12435' : '#E2E8F0' }]}>
+                <Txt k="labelLarge" color={on ? '#FFFFFF' : Brand.Ink}>{k === null ? 'All days' : d ? `${DAYS[d.getDay()]} ${d.getDate()}` : 'Any day'}</Txt>
                 <View style={{ minWidth: 22, height: 22, borderRadius: 11, marginLeft: 6, paddingHorizontal: 5, backgroundColor: on ? 'rgba(15,32,56,0.2)' : '#E8E8F8', alignItems: 'center', justifyContent: 'center' }}>
-                  <Txt k="labelSmall" bold color={on ? '#061121' : Brand.Blue}>{n}</Txt>
+                  <Txt k="labelSmall" bold color={on ? '#FFFFFF' : Brand.Blue}>{n}</Txt>
                 </View>
               </Pressable>
             );
@@ -484,7 +484,7 @@ function FavouritesPanel({ g, onAdd, wish, toggle, del, onWish }: { g: J; onAdd:
   const adders = objs(act, 'adders');
   return (
     <View>
-      <TabHero colors={['#99002E', '#E8476E', '#B51F55']} emoji="📍" title="Favourite places"
+      <TabHero colors={['#F0567E', '#D6336C', '#A61E4D']} emoji="📍" title="Favourite places"
         sub={favs.length ? `${favs.length} saved · ${onMap} on the map · ${wished} in your wish list` : 'Save TripArro services and places you love — the whole trip sees them.'}
         actions={<>
           {onWish ? <HeroButton icon="favorite" label="My wish list — add my saved places to this trip" color="#E0245E" onPress={onWish} /> : null}
@@ -513,10 +513,10 @@ function FavouritesPanel({ g, onAdd, wish, toggle, del, onWish }: { g: J; onAdd:
             const on = show === v;
             return (
               <Pressable key={v} onPress={() => setShow(v)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                style={[st.row, { borderRadius: 50, paddingLeft: 13, paddingRight: 6, paddingVertical: 6, backgroundColor: on ? Brand.Sun : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Sun : '#E2E8F0' }]}>
-                <Txt k="labelLarge" color={on ? '#061121' : Brand.Ink}>{l}</Txt>
+                style={[st.row, { borderRadius: 50, paddingLeft: 13, paddingRight: 6, paddingVertical: 6, backgroundColor: on ? '#E12435' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#E12435' : '#E2E8F0' }]}>
+                <Txt k="labelLarge" color={on ? '#FFFFFF' : Brand.Ink}>{l}</Txt>
                 <View style={{ minWidth: 22, height: 22, borderRadius: 11, marginLeft: 6, paddingHorizontal: 5, backgroundColor: on ? 'rgba(15,32,56,0.2)' : '#EBE7F8', alignItems: 'center', justifyContent: 'center' }}>
-                  <Txt k="labelSmall" bold color={on ? '#061121' : '#ED6EA0'}>{n}</Txt>
+                  <Txt k="labelSmall" bold color={on ? '#FFFFFF' : '#ED6EA0'}>{n}</Txt>
                 </View>
               </Pressable>
             );
@@ -709,13 +709,13 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
   return (
     <View>
       {/* the total */}
-      <TabHero colors={['#2BB673', '#E0FFF1', '#E0FFF2']} emoji="💸" title="Trip expenses" sub={`${int(ex, 'count')} ${int(ex, 'count') === 1 ? 'expense' : 'expenses'} · split equally between ${members.length}`}>
+      <TabHero colors={['#22B573', '#13945A', '#0B7246']} emoji="💸" title="Trip expenses" sub={`${int(ex, 'count')} ${int(ex, 'count') === 1 ? 'expense' : 'expenses'} · split equally between ${members.length}`}>
         <View style={[st.row, { marginTop: 14, alignItems: 'flex-end' }]}>
           <View style={{ flex: 1 }}>
             <Txt k="labelMedium" color="rgba(255,255,255,0.88)">Spent so far</Txt>
             <Text style={{ color: '#fff', fontSize: 32, lineHeight: 38, fontFamily: Fonts.b }}>{money(num(ex, 'total') || 0)}</Text>
           </View>
-          <View style={{ borderRadius: 18, backgroundColor: 'rgba(15,32,56,0.2)', paddingHorizontal: 12, paddingVertical: 8, alignItems: 'flex-end' }}>
+          <View style={{ borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 12, paddingVertical: 8, alignItems: 'flex-end' }}>
             <Txt k="labelSmall" color="rgba(255,255,255,0.9)">Each person</Txt>
             <Text style={{ color: '#fff', fontSize: 18, lineHeight: 24, fontFamily: Fonts.b }}>{money(num(ex, 'per_person') || 0)}</Text>
           </View>
@@ -742,11 +742,11 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
 
       {/* add an expense */}
       {section('Add an expense')}
-      <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 14 }}>
+      <View style={[st.card8, { padding: 14 }]}>
         {/* scan a receipt: the amount, shop and items fill in by themselves */}
-        <View style={[st.row, { borderRadius: 18, backgroundColor: '#E3F4FC', padding: 10 }]}>
+        <View style={[st.row, { borderRadius: 14, backgroundColor: '#E8F7EF', borderWidth: 1, borderColor: '#CDEBDC', padding: 10 }]}>
           <Pressable disabled={scanning || !str(scan, 'receipt_url')} onPress={() => setViewing(str(scan, 'receipt_url'))} style={{ width: 48, height: 48, borderRadius: 14, overflow: 'hidden' }}>
-            <LinearGradient colors={['#2BB673', '#E0FFF2']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <LinearGradient colors={['#22B573', '#0B7246']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
               {str(scan, 'receipt_url') ? <Image source={{ uri: str(scan, 'receipt_url')! }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityLabel="Receipt" /> : <Icon name="receipt-long" color="#fff" />}
               {scanning ? <ActivityIndicator color="#FFFFFF" /> : null}
             </LinearGradient>
@@ -758,7 +758,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
           <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('camera'); if (p) readReceipt(p); }} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Scan with the camera"><Icon name="photo-camera" size={20} color="#207955" /></Pressable>
           <Pressable disabled={scanning} onPress={async () => { const p = await pickPhoto('album'); if (p) readReceipt(p); }} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }} accessibilityLabel="Choose a receipt photo"><Icon name="add-photo-alternate" size={20} color="#207955" /></Pressable>
         </View>
-        {scanMsg ? <Txt k="labelSmall" color={scan ? Brand.InkSoft : Brand.Matte} style={{ marginTop: 6 }}>{scanMsg}</Txt> : null}
+        {scanMsg ? <Txt k="labelSmall" color={scan ? Brand.InkSoft : '#B45309'} style={{ marginTop: 6 }}>{scanMsg}</Txt> : null}
         {lines.length ? (
           <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#E6ECF9', paddingHorizontal: 12, paddingVertical: 6 }}>
             <Txt k="labelMedium" color={Brand.InkSoft} style={{ paddingVertical: 4 }}>Items on the receipt</Txt>
@@ -778,7 +778,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
           {objs(ex, 'categories').map((c) => {
             const on = cat === text(c, 'value'); const [e2, col] = catLook(text(c, 'value'));
-            return <Pressable key={text(c, 'value')} onPress={() => setCat(text(c, 'value'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? col : '#E6EDFA', paddingHorizontal: 11, paddingVertical: 7 }]}><Txt k="labelLarge">{e2}</Txt><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft} style={{ marginLeft: 4 }}>{text(c, 'label')}</Txt></Pressable>;
+            return <Pressable key={text(c, 'value')} onPress={() => setCat(text(c, 'value'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? col : '#FFFFFF', borderWidth: 1, borderColor: on ? col : '#DCE1E8', paddingHorizontal: 11, paddingVertical: 7 }]}><Txt k="labelLarge">{e2}</Txt><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft} style={{ marginLeft: 4 }}>{text(c, 'label')}</Txt></Pressable>;
           })}
         </ScrollView>
         {members.length > 1 ? (
@@ -788,9 +788,9 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
               {members.map((m) => {
                 const on = payer === int(m, 'id');
                 return (
-                  <Pressable key={int(m, 'id')} onPress={() => setPayer(int(m, 'id'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? Brand.Sun : '#E6EDFA', paddingLeft: 4, paddingRight: 12, paddingVertical: 4 }]}>
-                    <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? '#061121' : '#EFF4FF', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color={Brand.Ink}>{text(m, 'initial')}</Txt></View>
-                    <Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft} style={{ marginLeft: 6 }}>{bool(m, 'you') ? 'You' : text(m, 'name').split(' ')[0]}</Txt>
+                  <Pressable key={int(m, 'id')} onPress={() => setPayer(int(m, 'id'))} style={[st.row, { borderRadius: 50, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8', paddingLeft: 4, paddingRight: 12, paddingVertical: 4 }]}>
+                    <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? Brand.Blue : '#EFF4FF', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color={on ? '#fff' : Brand.Ink}>{text(m, 'initial')}</Txt></View>
+                    <Txt k="labelLarge" bold={on} color={on ? Brand.Blue : Brand.InkSoft} style={{ marginLeft: 6 }}>{bool(m, 'you') ? 'You' : text(m, 'name').split(' ')[0]}</Txt>
                   </Pressable>
                 );
               })}

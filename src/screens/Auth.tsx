@@ -129,8 +129,8 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#F2F4F7', borderWidth: 1, borderColor: '#CBD5E1', padding: 4 }} accessibilityRole="tablist">
                 {([['SignIn', 'Sign in'], ['SignUp', 'Create account']] as [Step, string][]).map(([s, l]) => (
                   <Pressable key={s} onPress={() => go(s)} accessibilityRole="tab" accessibilityState={{ selected: step === s }}
-                    style={{ flex: 1, borderRadius: 50, backgroundColor: step === s ? Brand.Sun : 'transparent', paddingVertical: 11 }}>
-                    <Txt k="labelLarge" bold={step === s} center color={step === s ? '#061121' : Brand.InkSoft}>{l}</Txt>
+                    style={{ flex: 1, borderRadius: 50, backgroundColor: step === s ? '#E12435' : 'transparent', paddingVertical: 11 }}>
+                    <Txt k="labelLarge" bold={step === s} center color={step === s ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
                   </Pressable>
                 ))}
               </View>
@@ -147,7 +147,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Appear index={2}><AuthField icon="mail-outline" label="Email" value={email} onChange={setEmail} keyboard="email-address" autoCapitalize="none" error={fieldErr.email} valid={/^\S+@\S+\.\S+$/.test(email.trim())} /></Appear>
               <Gap />
               <Appear index={3}><AuthField icon="lock-outline" label="Password" value={password} onChange={setPassword} password onSubmit={() => email.includes('@') && password && signIn()} error={fieldErr.password} /></Appear>
-              <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" bold color={Brand.Sun}>Forgot password?</Txt></Pressable>
+              <Pressable onPress={() => go('Forgot')} style={{ alignSelf: 'flex-end', padding: 6, marginTop: 8 }}><Txt k="titleSmall" bold color="#0B6BD6">Forgot password?</Txt></Pressable>
               <Gap h={8} />
               <Appear index={4}><PrimaryButton text="Sign in" onPress={signIn} disabled={!email.includes('@') || !password} loading={busy} /></Appear>
               <Gap h={10} />
@@ -155,7 +155,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               <Gap h={14} />
               <View style={[st.row, { justifyContent: 'center' }]}>
                 <Txt color={Brand.InkSoft}>New to TripArro? </Txt>
-                <Txt k="titleSmall" bold color={Brand.Sun} onPress={() => go('SignUp')}>Create an account</Txt>
+                <Txt k="titleSmall" bold color="#0B6BD6" onPress={() => go('SignUp')}>Create an account</Txt>
               </View>
             </>
           ) : step === 'SignUp' ? (
@@ -192,7 +192,7 @@ export default function AuthScreen({ startSignUp }: { startSignUp?: boolean }) {
               </View>
               <View style={[st.row, { justifyContent: 'center' }]}>
                 <Txt color={Brand.InkSoft}>Already have an account? </Txt>
-                <Txt k="titleSmall" bold color={Brand.Sun} onPress={() => go('SignIn')}>Sign in</Txt>
+                <Txt k="titleSmall" bold color="#0B6BD6" onPress={() => go('SignIn')}>Sign in</Txt>
               </View>
             </>
           ) : step === 'AskCode' ? (

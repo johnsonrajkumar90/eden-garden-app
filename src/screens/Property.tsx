@@ -298,8 +298,8 @@ function HourlyPart({ kind, id, p, h, onClose }: { kind: string; id: number; p: 
       {starts === null ? <Loading /> : starts.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {starts.map((t) => (
-            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? Brand.Sun : Brand.Line, backgroundColor: start === t ? Brand.Sun : '#FFFFFF', paddingVertical: 9 }}>
-              <Txt k="labelMedium" bold color={start === t ? '#061121' : Brand.Ink}>{hm12(t)}</Txt>
+            <Pressable key={t} onPress={() => setStart(t)} style={{ width: '31.5%', alignItems: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: start === t ? '#E12435' : Brand.Line, backgroundColor: start === t ? '#E12435' : '#FFFFFF', paddingVertical: 9 }}>
+              <Txt k="labelMedium" bold color={start === t ? '#FFFFFF' : Brand.Ink}>{hm12(t)}</Txt>
             </Pressable>
           ))}
         </View>
@@ -461,7 +461,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
 }
 
 /** Google Maps on the stay page: the stay's spot, which the guest can move and zoom; the button opens Google Maps. */
-/** The stay on a map inside the app (Google with the website's Maps key, else OpenStreetMap); tap the pin for directions. */
+/** The stay on a map inside the app (Google Maps); tap the pin for directions. */
 function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string }) {
   return (
     <View>

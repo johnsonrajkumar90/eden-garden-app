@@ -245,8 +245,8 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                 {objs(plan, 'categories').map((c) => {
                   const on = cat === text(c, 'key'); const off = int(c, 'count') === 0;
-                  return <Pressable key={text(c, 'key')} disabled={off} onPress={() => setCat(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7, opacity: off ? 0.45 : 1 }}>
-                    <Txt k="labelLarge" color={on ? Brand.SunInk : Brand.InkSoft}>{text(c, 'icon')} {text(c, 'label')} ({int(c, 'count')})</Txt>
+                  return <Pressable key={text(c, 'key')} disabled={off} onPress={() => setCat(text(c, 'key'))} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? '#E12435' : Brand.Line, backgroundColor: on ? '#E12435' : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7, opacity: off ? 0.45 : 1 }}>
+                    <Txt k="labelLarge" color={on ? '#FFFFFF' : Brand.InkSoft}>{text(c, 'icon')} {text(c, 'label')} ({int(c, 'count')})</Txt>
                   </Pressable>;
                 })}
               </ScrollView>
@@ -380,7 +380,7 @@ export function MyPlacesScreen() {
     <View style={{ flex: 1 }}>
       <BackBar title="Favourite places" onBack={Nav.back} />
       <View style={{ flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10 }}>
-        {['My places', 'Shared by travellers'].map((t, i) => <Pressable key={t} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}><Txt k="labelLarge" color={tab === i ? '#061121' : Brand.InkSoft}>{t}</Txt></Pressable>)}
+        {['My places', 'Shared by travellers'].map((t, i) => <Pressable key={t} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? '#E12435' : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}><Txt k="labelLarge" color={tab === i ? '#FFFFFF' : Brand.InkSoft}>{t}</Txt></Pressable>)}
       </View>
       <View style={{ flex: 1 }}>{body}</View>
       {session?.user ? <Press onPress={() => Nav.navigate('placeedit/0')} style={[st.shadow, { position: 'absolute', right: 16, bottom: 20, width: 56, height: 56, borderRadius: 18, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="Add a place"><Icon name="add-a-photo" color={Brand.SunInk} /></Press> : null}

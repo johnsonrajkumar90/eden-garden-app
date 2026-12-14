@@ -3,6 +3,7 @@
  * time and a sent tick, day dividers, a doodle wallpaper and a round send button. New messages show up every few seconds.
  * Long-press your own message to delete it; ⋮ → Clear chat.
  */
+import { LoginGate } from '../ui/gate';
 import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +16,7 @@ import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
 
-const Wallpaper = 'rgba(15,32,56,0.35)', Mine = '#EAE7F8', WaGreen = '#E12435', TimeGrey = '#8A7F7A';   // glass theme: the app's backdrop shows through; my messages in soft red
+const Wallpaper = '#F1F4F8', Mine = '#FFE4E6', WaGreen = '#E12435', TimeGrey = '#64748B';   // glass theme: the app's backdrop shows through; my messages in soft red
 const NameColors = ['#1F7AEC', '#D62976', '#E0FFF5', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#F2FFE0'];
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FULL_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -46,6 +47,9 @@ function Doodles() {
 }
 
 export default function TripChatScreen() {
+  return <LoginGate title="Trip chat" what="chat with your group"><TripChat /></LoginGate>;
+}
+function TripChat() {
   const id = intParam(useParams().id);
   const [g, setG] = useState<J | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -92,7 +96,7 @@ export default function TripChatScreen() {
         <View style={{ width: 42, height: 42, borderRadius: 21, overflow: 'hidden', marginLeft: 10 }}><TripCover cover={str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ flex: 1 }} iconSize={26} /></View>
         <View style={{ flex: 1, paddingLeft: 10 }}>
           <Txt k="titleMedium" semi color="#fff" numberOfLines={1}>{text(g, 'title') || 'Trip chat'}</Txt>
-          <Txt k="bodySmall" color="#990A00" numberOfLines={1}>{names.join(', ') || 'Everyone in the trip'}</Txt>
+          <Txt k="bodySmall" color="rgba(255,255,255,0.85)" numberOfLines={1}>{names.join(', ') || 'Everyone in the trip'}</Txt>
         </View>
         <HeadButton icon="more-vert" label="More" onPress={() => setMenu(true)} />
       </TopBar>

@@ -187,8 +187,8 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
   };
   const chip = (label: string, icon: string, onPress: () => void, on = false) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="button"
-      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? Brand.Sun : pressed ? '#F9E6E7' : '#EAE8F8', borderWidth: 1, borderColor: on ? Brand.Sun : '#E2E8F0' }]}>
-      <Icon name={icon} size={16} color={on ? '#061121' : Brand.Blue} /><Txt k="labelMedium" bold color={on ? '#061121' : Brand.Blue} style={{ marginLeft: 4 }}>{label}</Txt>
+      style={({ pressed }) => [st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? '#E12435' : pressed ? '#F9E6E7' : '#EAE8F8', borderWidth: 1, borderColor: on ? '#E12435' : '#E2E8F0' }]}>
+      <Icon name={icon} size={16} color={on ? '#FFFFFF' : Brand.Blue} /><Txt k="labelMedium" bold color={on ? '#FFFFFF' : Brand.Blue} style={{ marginLeft: 4 }}>{label}</Txt>
     </Pressable>
   );
   return (
@@ -228,7 +228,7 @@ export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: 
       <Field label="What do you need? (optional)" value={q} onChange={(v) => setQ(v.slice(0, 80))} placeholder="Cab, guide, bike rental, trekking…" />
       {cats.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
-          {['', ...cats].map((c) => <Pressable key={c || 'all'} onPress={() => setCat(c)} style={{ borderRadius: 50, backgroundColor: cat === c ? Brand.Sun : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === c ? '#061121' : Brand.InkSoft}>{c || 'All'}</Txt></Pressable>)}
+          {['', ...cats].map((c) => <Pressable key={c || 'all'} onPress={() => setCat(c)} style={{ borderRadius: 50, backgroundColor: cat === c ? '#E12435' : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={cat === c ? '#FFFFFF' : Brand.InkSoft}>{c || 'All'}</Txt></Pressable>)}
         </ScrollView>
       ) : null}
       {err ? <Txt k="bodySmall" color={Brand.Danger} style={{ marginTop: 8 }}>{err}</Txt> : null}
@@ -334,7 +334,7 @@ export function CoverSheet({ id, g, busy, onAlbum, onCamera, onWeb, onDesign }: 
                   <View key={i} style={{ width: 150 }}>
                     <Pressable disabled={busy} onPress={() => onWeb(text(it, 'photo'))} style={{ height: 110, borderRadius: 18, overflow: 'hidden', borderWidth: current ? 3 : 0, borderColor: Brand.Matte, backgroundColor: Brand.Sky }}>
                       <Image source={{ uri: str(it, 'photo_url') || undefined }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(it, 'label')} />
-                      {current ? <View style={{ position: 'absolute', top: 6, right: 6, borderRadius: 12, backgroundColor: Brand.Matte }}><Icon name="check-circle" color="#061121" /></View> : null}
+                      {current ? <View style={{ position: 'absolute', top: 6, right: 6, borderRadius: 12, backgroundColor: Brand.Matte }}><Icon name="check-circle" color="#FFFFFF" /></View> : null}
                     </Pressable>
                     <Txt k="labelMedium" numberOfLines={1} style={{ marginTop: 4 }}>{text(it, 'label')}</Txt>
                     {text(it, 'credit') ? <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>Photo: {text(it, 'credit')}</Txt> : null}

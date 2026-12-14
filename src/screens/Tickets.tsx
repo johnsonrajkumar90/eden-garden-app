@@ -199,7 +199,7 @@ function AddTicketDialog({ onClose, onDone }: { onClose: () => void; onDone: (r:
       <ScrollView style={{ maxHeight: 440 }} keyboardShouldPersistTaps="handled">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {[['flight', 'Flight'], ['train', 'Train'], ['bus', 'Bus'], ['ferry', 'Ferry'], ['event', 'Event'], ['other', 'Other']].map(([v, l]) => (
-            <Pressable key={v} onPress={() => setKind(v)} style={{ borderRadius: 50, backgroundColor: kind === v ? Brand.Sun : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={kind === v ? '#061121' : Brand.InkSoft}>{l}</Txt></Pressable>
+            <Pressable key={v} onPress={() => setKind(v)} style={{ borderRadius: 50, backgroundColor: kind === v ? '#E12435' : Brand.Sky, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" color={kind === v ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt></Pressable>
           ))}
         </ScrollView>
         <Gap h={8} />

@@ -357,7 +357,7 @@ const PILL = { borderRadius: 999, alignItems: 'center', justifyContent: 'center'
 export const BTN = {
   primary: { backgroundColor: '#E12435' },
   secondary: { backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: '#CBD5E1' },
-  accent: { backgroundColor: '#FBBC0E' },
+  accent: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E12435' },
   off: { backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
 } as const;
 export const BTN_SHADOW = { shadowColor: '#94A3B8', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
@@ -368,7 +368,9 @@ export function PrimaryButton({ text, onPress, disabled, loading, icon, style }:
   const tint = on || loading ? '#FFFFFF' : Brand.Muted;
   return (
     <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint}>{text}</Txt></>}
+      {/* TripArro red, a soft gradient from crimson to coral */}
+      {on || loading ? <LinearGradient pointerEvents="none" colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: 999 }} /> : null}
+      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint} style={{ letterSpacing: 0.3 }}>{text}</Txt></>}
     </Press>
   );
 }
@@ -384,7 +386,7 @@ export function OutlineButton({ text, onPress, icon, style, disabled, color = Br
 export function AccentButton({ text, onPress, icon, style, disabled, small }: { text: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; small?: boolean }) {
   return (
     <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={disabled} style={[PILL, BTN.accent, small ? { minHeight: 34, paddingHorizontal: 14, paddingVertical: 6 } : { minHeight: 48, paddingHorizontal: 22, paddingVertical: 11 }, BTN_SHADOW, { opacity: disabled ? 0.5 : 1 }, style]} accessibilityRole="button" accessibilityLabel={text}>
-      {icon ? <Icon name={icon} size={small ? 16 : 18} color="#061121" style={{ marginRight: 6 }} /> : null}<Txt k={small ? 'labelMedium' : 'labelLarge'} bold color="#061121">{text}</Txt>
+      {icon ? <Icon name={icon} size={small ? 16 : 18} color="#C8102E" style={{ marginRight: 6 }} /> : null}<Txt k={small ? 'labelMedium' : 'labelLarge'} bold color="#C8102E">{text}</Txt>
     </Press>
   );
 }
@@ -422,7 +424,7 @@ export function ChipChoice<V extends string | number>({ options, value, onChange
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, l]) => {
         const on = v === value;
-        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? Brand.Sun : 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: on ? Brand.Sun : '#CBD5E1' }}><Txt k="labelMedium" bold={on} color={on ? '#061121' : Brand.Ink}>{l}</Txt></Pressable>;
+        return <Pressable key={String(v)} onPress={() => onChange(v)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: on ? '#E12435' : 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: on ? '#E12435' : '#CBD5E1' }}><Txt k="labelMedium" bold={on} color={on ? '#FFFFFF' : Brand.Ink}>{l}</Txt></Pressable>;
       })}
     </View>
   );

@@ -1,10 +1,12 @@
 /*
  * A Google map inside the app, drawn by the Maps JavaScript API with the website's Maps key (Admin → Settings) — no
  * separate Android key needed. Pins with labels; tapping a pin's label opens directions in Google Maps.
- * Without a key it falls back to OpenStreetMap (Leaflet), so a map always shows.
+ * Google Maps only: without a key (or if Google refuses it) the card offers to open the place in the Google Maps app.
  */
 import React, { useMemo, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Brand } from '../theme';
+import { Icon, Txt } from './kit';
 import { WebView } from 'react-native-webview';
 import { Api } from '../core/api';
 import { obj, str } from '../core/json';
@@ -13,11 +15,11 @@ export type MapPin = { lat: number; lng: number; label: string; color?: string; 
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 
-export function mapHtml(pins: MapPin[], key: string | null, route: boolean): string {
+export function mapHtml(pins: MapPin[], key: string, route: boolean): string {
   const data = JSON.stringify(pins.map((p) => ({ lat: p.lat, lng: p.lng, label: p.label, color: p.color || '#D93338', n: p.n || '', big: !!p.big })));
   const R = route ? 1 : 0;
   const head = `<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>html,body,#m{margin:0;height:100%;font-family:sans-serif}.n{background:none;border:0;box-shadow:none;color:#fff;font-weight:700;font-size:12px}.n:before{display:none}</style>`;
-  if (key) {
+  {
     return `<!doctype html><html><head>${head}</head><body><div id="m"></div><script>
 var P=${data};
 function fail(){try{window.ReactNativeWebView.postMessage('maps-failed');}catch(e){}}
@@ -31,25 +33,34 @@ b.extend(p);mk.addListener('click',function(){var d=document.createElement('div'
 if(P.length>1)m.fitBounds(b,40);}
 </script><script async onerror="fail()" src="https://maps.googleapis.com/maps/api/js?key=${esc(key)}&callback=init"></script></body></html>`;
   }
-  return `<!doctype html><html><head>${head}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body><div id="m"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-var P=${data};var m=L.map('m',{zoomControl:true}).setView(P[0]?[P[0].lat,P[0].lng]:[11,77],12);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-if(${R}){var ln=P.filter(function(p){return p.n;}).map(function(p){return [p.lat,p.lng];});if(ln.length>1)L.polyline(ln,{color:'#D93338',weight:3,dashArray:'6 8'}).addTo(m);}
-var g=[];P.forEach(function(p){var c=L.circleMarker([p.lat,p.lng],{radius:p.big?14:(p.n?12:9),color:'#fff',weight:3,fillColor:p.color,fillOpacity:1}).addTo(m);if(p.n||p.big)c.bindTooltip(p.n||'★',{permanent:true,direction:'center',className:'n'});
-c.bindPopup('<b>'+p.label.replace(/</g,'&lt;')+'</b><br><a href="#" onclick="window.ReactNativeWebView.postMessage(\\'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'\\');return false" style="color:#D93338;font-weight:700">Directions ›</a>');g.push([p.lat,p.lng]);});
-if(g.length>1)m.fitBounds(g,{padding:[30,30]});
-</script></body></html>`;
+  return '';
 }
 
 export function WebMap({ pins, height = 360, route = false, radius = 24 }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number }) {
-  const [failed, setFailed] = useState(false);   // the Google key was refused (or Google didn't load): show OpenStreetMap instead
-  const key = failed ? null : str(obj(Api.session?.raw, 'features'), 'maps_key');
-  const src = useMemo(() => mapHtml(pins, key, route), [JSON.stringify(pins), key, route]);
+  const [failed, setFailed] = useState(false);   // the Google key was refused (or Google didn't load)
+  const key = str(obj(Api.session?.raw, 'features'), 'maps_key');
+  const src = useMemo(() => (key ? mapHtml(pins, key, route) : ''), [JSON.stringify(pins), key, route]);
+  if (!key || failed || !pins.length) {
+    // no in-app map: a tidy card that opens Google Maps (directions to the first pin, or all pins as a route)
+    const p = pins[0];
+    const url = !p ? 'https://www.google.com/maps' : route && pins.length > 1
+      ? `https://www.google.com/maps/dir/${pins.map((x) => x.lat + ',' + x.lng).join('/')}`
+      : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+    return (
+      <Pressable onPress={() => Linking.openURL(url).catch(() => {})} accessibilityRole="link" accessibilityLabel="Open in Google Maps"
+        style={{ height: Math.min(height, 150), borderRadius: radius, overflow: 'hidden', backgroundColor: '#EAF2FF', borderWidth: 1, borderColor: '#D6E4FA', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 3, shadowColor: '#1E2A44', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+          <Icon name="map" size={26} color="#0B6BD6" />
+        </View>
+        <Txt k="titleSmall" bold color="#0B6BD6" style={{ marginTop: 8 }}>Open in Google Maps</Txt>
+        {p ? <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{pins.length > 1 ? `${pins.length} places` : p.label}</Txt> : null}
+      </Pressable>
+    );
+  }
   return (
     <View style={{ height, overflow: 'hidden', borderRadius: radius }}>
       <WebView originWhitelist={['*']} source={{ html: src, baseUrl: Api.base + '/' }} javaScriptEnabled domStorageEnabled
-        key={key ? 'g' : 'osm'} onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
+        onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
         setSupportMultipleWindows={false} style={{ flex: 1, backgroundColor: '#EEE' }} />
     </View>
   );

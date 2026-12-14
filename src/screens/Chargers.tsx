@@ -23,7 +23,7 @@ const opState = (c: J) => { const s = obj(c, 'status'); return s && s.is_operati
 const open = (u: string) => Linking.openURL(u).catch(() => {});
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? Brand.Sun : Brand.Line, backgroundColor: on ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" numberOfLines={1} color={on ? Brand.SunInk : Brand.InkSoft}>{label}</Txt></Pressable>;
+  return <Pressable onPress={onPress} style={{ borderRadius: 50, borderWidth: 1, borderColor: on ? '#E12435' : Brand.Line, backgroundColor: on ? '#E12435' : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelLarge" numberOfLines={1} color={on ? '#FFFFFF' : Brand.InkSoft}>{label}</Txt></Pressable>;
 }
 
 export default function ChargersScreen() {

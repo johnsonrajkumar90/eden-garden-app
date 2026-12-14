@@ -2,6 +2,7 @@
  * Chat between guests and hosts, WhatsApp-style: bubbles with the time, ✓ sent, ✓✓ delivered and blue ✓✓ once the other
  * person has read it. New messages arrive every few seconds while open.
  */
+import { LoginGate } from '../ui/gate';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +16,7 @@ import { Appear, EmptyBox, ErrorBox, Icon, Loading, Notice, Photo, Press, Txt, C
 import { Pulse, RED_GRAD, SUN_GRAD } from '../ui/cards';
 import { Nav, intParam, useParams } from '../nav';
 
-export const Wallpaper = 'rgba(15,32,56,0.35)';   // glass: the app's backdrop shows through the chat
+export const Wallpaper = '#F1F4F8';   // glass: the app's backdrop shows through the chat
 const MineBubble = '#F8F5E7';
 const ReadBlue = '#34B7F1';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -156,12 +157,12 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
 /** Guest: chat about a stay or resort (TripArro AI first when it is on, the host any time). */
 export function ChatScreen() {
   const p = useParams();
-  return <GuestChat start={() => Api.post('chat/start', { kind: p.kind || 'stay', id: intParam(p.id) })} />;
+  return <LoginGate title="Chat with the host" what="chat with the host"><GuestChat start={() => Api.post('chat/start', { kind: p.kind || 'stay', id: intParam(p.id) })} /></LoginGate>;
 }
 /** Guest: an existing chat from Messages. */
 export function ChatTokenScreen() {
   const token = useParams().token || '';
-  return <GuestChat start={() => Api.get(`chat/${token}`)} />;
+  return <LoginGate><GuestChat start={() => Api.get(`chat/${token}`)} /></LoginGate>;
 }
 
 function GuestChat({ start }: { start: () => Promise<J> }) {
@@ -234,6 +235,9 @@ export function ChatList({ chats, host, open }: { chats: J[]; host: boolean; ope
 
 /** Guest: Messages — every chat with hosts. */
 export function MessagesScreen() {
+  return <LoginGate title="Messages" what="see your messages"><MessagesList /></LoginGate>;
+}
+function MessagesList() {
   const l = useLoader(() => Api.get('chat/mine'));
   useEffect(() => { const t = setInterval(l.reload, 15000); return () => clearInterval(t); }, []);
   const d = l.data;

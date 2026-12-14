@@ -55,7 +55,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
 
   return (
     <View style={{ marginHorizontal: 16 }}>
-      <TabHero colors={['#34C3A4', '#E0FFF9', '#E0FFFC']} emoji="🗺️" title="Trip map"
+      <TabHero colors={['#2BB5A0', '#14917C', '#0B6E5E']} emoji="🗺️" title="Trip map"
         sub={`${dest ? text(dest, 'label') : 'No trip location yet'} · ${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}${finished ? ` · ${finished} finished by you` : ''}`}
         actions={<>
           {dest ? <HeroButton icon="directions" label="Directions to the trip location" color={TEAL} onPress={() => openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(dest, 'lat')},${num(dest, 'lng')}`)} /> : null}

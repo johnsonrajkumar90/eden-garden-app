@@ -150,7 +150,7 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
       <View style={[st.row, { marginTop: 26, borderRadius: 50, backgroundColor: '#0F203833', paddingHorizontal: 16, paddingVertical: 10 }]}>
         <Icon name={LOAD_STEPS[step][0]} size={20} color={Brand.Sun} /><Txt semi color="#fff">  {LOAD_STEPS[step][1]}</Txt>
       </View>
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>{LOAD_STEPS.map((_, i) => <View key={i} style={{ width: i === step ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === step ? Brand.Sun : '#0F203866' }} />)}</View>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>{LOAD_STEPS.map((_, i) => <View key={i} style={{ width: i === step ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === step ? '#E12435' : '#0F203866' }} />)}</View>
       <Txt k="bodySmall" color="#991700" center style={{ marginTop: 22 }}>TripArro AI is reading the real places along your route — this takes a few seconds.</Txt>
     </LightCard>
   );
@@ -279,7 +279,7 @@ export default function TripRunScreen() {
           const leg = isDest ? obj(t, 'final_leg') : obj(s, 'leg');
           return (
             <Press card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#FFFFFF', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
-              <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: state === 'done' ? Brand.Teal : state === 'now' ? Brand.Sun : Brand.Page, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: state === 'done' ? Brand.Teal : state === 'now' ? '#E12435' : Brand.Page, alignItems: 'center', justifyContent: 'center' }}>
                 {state === 'done' ? <Icon name="check" size={18} color="#FFFFFF" /> : <Txt bold>{isDest ? '🏁' : i + 1}</Txt>}
               </View>
               {photo ? <Photo url={photo} corner={10} style={{ width: 48, height: 48, marginLeft: 10 }} /> : null}

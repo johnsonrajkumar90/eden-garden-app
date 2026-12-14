@@ -907,7 +907,7 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
                   <View style={[st.row, { marginTop: 10 }]}>
                     {p != null ? (
                       <Press onPress={() => { setPrice(String(Math.round(p))); setEdit(x); }} style={{ flex: 1, borderRadius: 14, backgroundColor: Brand.SunSoft, paddingHorizontal: 12, paddingVertical: 8 }}>
-                        <Txt k="titleSmall" bold color={Brand.Sun}>{money(p)} / night</Txt>
+                        <Txt k="titleSmall" bold color={Brand.Ink}>{money(p)} / night</Txt>
                         <Txt k="labelSmall" color={Brand.Warn}>Tap to change</Txt>
                       </Press>
                     ) : <View style={{ flex: 1 }} />}
@@ -1001,8 +1001,8 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
         <Txt k="labelMedium" color={Brand.InkSoft}>Cleaning gap between bookings</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
           {[['0', 'None'], ['30', '30 min'], ['60', '1 h'], ['90', '1½ h'], ['120', '2 h'], ['180', '3 h']].map(([v, l]) => (
-            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? Brand.Sun : Brand.Line, backgroundColor: hGap === v ? Brand.Sun : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Txt k="labelMedium" color={hGap === v ? '#061121' : Brand.InkSoft}>{l}</Txt>
+            <Pressable key={v} onPress={() => setHGap(v)} style={{ borderRadius: 50, borderWidth: 1.2, borderColor: hGap === v ? '#E12435' : Brand.Line, backgroundColor: hGap === v ? '#E12435' : '#FFFFFF', paddingHorizontal: 12, paddingVertical: 6 }}>
+              <Txt k="labelMedium" color={hGap === v ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
             </Pressable>
           ))}
         </View>
@@ -1027,7 +1027,7 @@ function MoneyTab() {
       {!d && l.loading ? <Loading /> : !d ? <ErrorBox message={l.error || 'Could not load your money summary.'} onRetry={l.reload} /> : (
         <>
           {objs(d, 'cards').map((c, i) => {
-            const [bg, fg] = ({ ok: [Brand.TealSoft, Brand.TealDark], bad: [Brand.DangerSoft, Brand.Danger], warn: [Brand.SunSoft, Brand.Sun] } as Record<string, string[]>)[text(c, 'tone')] || [Brand.Sky, Brand.BlueDark];
+            const [bg, fg] = ({ ok: [Brand.TealSoft, Brand.TealDark], bad: [Brand.DangerSoft, Brand.Danger], warn: [Brand.SunSoft, '#B45309'] } as Record<string, string[]>)[text(c, 'tone')] || [Brand.Sky, Brand.BlueDark];
             return (
               <Appear key={i} index={i} style={{ marginBottom: 10 }}>
                 <View style={{ borderRadius: 20, backgroundColor: bg, padding: 16 }}>

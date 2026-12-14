@@ -323,7 +323,7 @@ function StaySlides({ stays, i, onPress }: { stays: J[]; i: number; onPress: () 
             <Txt k="headlineSmall" color="#fff">Stays & villas</Txt>
             <Txt k="labelSmall" color="#344965" numberOfLines={1} style={{ marginTop: 2 }}>{text(st8, 'title')}{str(st8, 'place') || str(st8, 'location') ? ` · ${str(st8, 'place') || str(st8, 'location')}` : ''}</Txt>
             <View style={[st.row, { gap: 4, marginTop: 7 }]}>
-              {list.map((_, k) => <View key={k} style={{ width: k === cur ? 14 : 5, height: 5, borderRadius: 3, backgroundColor: k === cur ? Brand.Sun : 'rgba(241,245,249,0.45)' }} />)}
+              {list.map((_, k) => <View key={k} style={{ width: k === cur ? 14 : 5, height: 5, borderRadius: 3, backgroundColor: k === cur ? '#E12435' : 'rgba(241,245,249,0.45)' }} />)}
             </View>
           </View>
         </View>
@@ -342,7 +342,7 @@ function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; titl
           <View style={{ width: big ? 46 : 38, height: big ? 46 : 38, borderRadius: 14, backgroundColor: '#EFF4FF', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={big ? 24 : 20} color={tint} /></View>
           {big ? null : <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall" bold numberOfLines={1}>{title}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{sub}</Txt></View>}
         </View>
-        {big ? <View><Txt k="headlineSmall">{title}</Txt><Txt k="labelMedium" color={Brand.Sun} style={{ marginTop: 2 }}>{sub}</Txt></View> : null}
+        {big ? <View><Txt k="headlineSmall">{title}</Txt><Txt k="labelMedium" color="#C8102E" style={{ marginTop: 2 }}>{sub}</Txt></View> : null}
       </Press>
     </Appear>
   );

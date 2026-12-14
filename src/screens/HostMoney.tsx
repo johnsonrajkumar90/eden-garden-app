@@ -40,8 +40,8 @@ function MonthBars({ months }: { months: J[] }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
         {([['revenue', 'Revenue'], ['earn', 'You earn'], ['bookings', 'Bookings']] as const).map(([k, l]) => (
-          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? Brand.Sun : '#E6EDFA' }}>
-            <Txt k="labelMedium" color={what === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setWhat(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: what === k ? '#E12435' : '#E6EDFA' }}>
+            <Txt k="labelMedium" color={what === k ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -115,8 +115,8 @@ function ReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Bookings, nights, occupancy, earnings and commission as a PDF — sent to {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#E6EDFA' }}>
-            <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? '#E12435' : '#E6EDFA' }}>
+            <Txt k="labelMedium" color={period === k ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -150,8 +150,8 @@ function OtaReportCard({ email }: { email: string | null }) {
       <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>TripArro bookings and all your OTA bookings (Airbnb, Booking.com, MakeMyTrip…) in one PDF — print it, share it, or get it by email at {email || 'your email'}.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
         {opts.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? Brand.Sun : '#E6EDFA' }}>
-            <Txt k="labelMedium" color={period === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
+          <Pressable key={k} onPress={() => setPeriod(k)} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: period === k ? '#E12435' : '#E6EDFA' }}>
+            <Txt k="labelMedium" color={period === k ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
           </Pressable>
         ))}
       </View>
@@ -188,8 +188,8 @@ function Statement() {
         <Txt k="titleMedium" style={{ flex: 1 }}>🧾 Statement</Txt>
         <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#E6EDFA', padding: 3 }}>
           {([['months', 'Months'], ['years', 'Years']] as const).map(([k, t]) => (
-            <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? Brand.Sun : 'transparent' }}>
-              <Txt k="labelMedium" color={view === k ? '#061121' : Brand.InkSoft}>{t}</Txt>
+            <Pressable key={k} onPress={() => { setView(k); if (k === 'years') setYear(null); }} style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: view === k ? '#E12435' : 'transparent' }}>
+              <Txt k="labelMedium" color={view === k ? '#FFFFFF' : Brand.InkSoft}>{t}</Txt>
             </Pressable>
           ))}
         </View>
@@ -281,12 +281,12 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#E5FAF8', padding: 14 }}>
+        <View style={{ flex: 1, borderRadius: 20, backgroundColor: '#E8F7EF', borderWidth: 1, borderColor: '#CDEBDC', padding: 14 }}>
           <Txt k="labelMedium" color="#21784D">{admin ? 'Paid to hosts' : (num(d, 'ota_earn') || 0) > 0 ? 'You earned (TripArro + OTA)' : 'You earned from TripArro'}</Txt>
           <Txt k="headlineSmall" color="#21784D">{money(num(d, 'earn_total') || 0)}</Txt>
-          <Txt k="labelSmall" color="#88D3AF">after stays so far{num(d, 'upcoming_payout') ? ` · ${money(num(d, 'upcoming_payout'))} coming` : ''}</Txt>
+          <Txt k="labelSmall" color="#3F7F5E">after stays so far{num(d, 'upcoming_payout') ? ` · ${money(num(d, 'upcoming_payout'))} coming` : ''}</Txt>
           {(num(d, 'ota_earn') || 0) > 0 || (int(d, 'ota_missing') || 0) > 0 ? (
-            <Txt k="labelSmall" color="#88D3AF" style={{ marginTop: 4 }}>
+            <Txt k="labelSmall" color="#3F7F5E" style={{ marginTop: 4 }}>
               {(num(d, 'ota_earn') || 0) > 0 ? `incl. ${money(num(d, 'ota_earn'))} from OTA bookings` : 'OTA bookings: no amounts entered yet'}
               {(int(d, 'ota_missing') || 0) > 0 ? ` · ${int(d, 'ota_missing')} without amount (not counted)` : ''}
             </Txt>

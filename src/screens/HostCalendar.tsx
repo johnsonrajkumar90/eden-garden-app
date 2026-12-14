@@ -177,8 +177,8 @@ export function NightMonth({ days, color, onDay, selected }: { days: NightDay[];
                     borderTopLeftRadius: selPrev ? 0 : 14, borderBottomLeftRadius: selPrev ? 0 : 14, borderTopRightRadius: selNext ? 0 : 14, borderBottomRightRadius: selNext ? 0 : 14 }} />
                 ) : null}
                 <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 4,
-                  backgroundColor: sel && !freeNow ? Brand.Sun : isToday && !sel ? '#FFFFFF' : 'transparent', borderWidth: isToday && !sel ? 2 : 0, borderColor: Brand.Blue }}>
-                  <Txt k="titleSmall" color={sel ? (freeNow ? '#fff' : '#826217') : isToday ? Brand.Blue : past ? '#BDB3AE' : Brand.Ink}>{dn}</Txt>
+                  backgroundColor: sel && !freeNow ? '#E12435' : isToday && !sel ? '#FFFFFF' : 'transparent', borderWidth: isToday && !sel ? 2 : 0, borderColor: Brand.Blue }}>
+                  <Txt k="titleSmall" color={sel ? '#fff' : isToday ? Brand.Blue : past ? '#BDB3AE' : Brand.Ink}>{dn}</Txt>
                 </View>
                 {on(c) ? (
                   <View style={{ alignSelf: 'stretch', height: 22, marginTop: 4, marginLeft: startHere ? 3 : 0, marginRight: endHere ? 3 : 0, justifyContent: 'center',

@@ -2,7 +2,7 @@
 import { TextStyle } from 'react-native';
 
 export const Brand = {
-  Blue: '#E12435', BlueDark: '#BB0022', Navy: '#0E223B', Matte: '#F1F5F9',
+  Blue: '#E12435', BlueDark: '#BB0022', Navy: '#0E223B', Matte: '#C8102E',
   Sun: '#FFC21A', SunDark: '#F0A800', SunSoft: '#FFEDE3', SunInk: '#061121',
   Teal: '#0E9F6E', TealDark: '#076D2E', TealSoft: '#E3F6E7',
   Coral: '#FF5A66', CoralDark: '#E12435',

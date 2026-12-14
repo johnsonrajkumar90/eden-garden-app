@@ -150,5 +150,5 @@ function PetTile({ emoji, label, bg, i, onPress }: { emoji: string; label: strin
   );
 }
 function FChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#061121' : Brand.InkSoft}>{label}</Txt></Press>;
+  return <Press onPress={onPress} style={{ borderRadius: 50, backgroundColor: on ? Brand.Matte : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Matte : Brand.Line, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold={on} color={on ? '#FFFFFF' : Brand.InkSoft}>{label}</Txt></Press>;
 }

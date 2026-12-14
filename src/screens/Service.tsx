@@ -415,24 +415,24 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   const list = Array.from(new Set([...allCats, ...Object.keys(counts)]));
   const pill = (icon: string, label: string, value: string, on: boolean, onPress: () => void) => (
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}
-      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? 'rgba(251,188,14,0.14)' : '#FFFFFF', borderWidth: 1, borderColor: on ? 'rgba(251,188,14,0.55)' : '#E2E8F0' }]}>
-      <Icon name={icon} size={18} color={on ? Brand.Sun : Brand.InkSoft} />
+      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#E12435' : '#E2E8F0' }]}>
+      <Icon name={icon} size={18} color={on ? '#C8102E' : Brand.InkSoft} />
       <View style={{ flex: 1, marginLeft: 7 }}>
         <Txt k="labelSmall" color={Brand.Muted}>{label}</Txt>
-        <Txt k="labelLarge" bold numberOfLines={1} color={on ? Brand.Sun : Brand.Ink}>{value}</Txt>
+        <Txt k="labelLarge" bold numberOfLines={1} color={on ? '#C8102E' : Brand.Ink}>{value}</Txt>
       </View>
-      <Icon name="expand-more" size={20} color={on ? Brand.Sun : Brand.Muted} />
+      <Icon name="expand-more" size={20} color={on ? '#C8102E' : Brand.Muted} />
     </Press>
   );
   const row = (icon: string, title: string, sub: string | null, on: boolean, onPress: () => void, right?: string) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
-      style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? Brand.Sun : pressed ? '#EFF4FF' : '#F1F5F9', borderWidth: 1, borderColor: on ? Brand.Sun : 'rgba(148,163,184,0.14)' }]}>
-      <Icon name={icon} size={19} color={on ? '#061121' : Brand.InkSoft} />
+      style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? '#E12435' : pressed ? '#EFF4FF' : '#F1F5F9', borderWidth: 1, borderColor: on ? '#E12435' : 'rgba(148,163,184,0.14)' }]}>
+      <Icon name={icon} size={19} color={on ? '#FFFFFF' : Brand.InkSoft} />
       <View style={{ flex: 1, marginLeft: 10 }}>
-        <Txt k="titleSmall" color={on ? '#061121' : Brand.Ink}>{title}</Txt>
-        {sub ? <Txt k="labelSmall" color={on ? '#061121' : Brand.Muted}>{sub}</Txt> : null}
+        <Txt k="titleSmall" color={on ? '#FFFFFF' : Brand.Ink}>{title}</Txt>
+        {sub ? <Txt k="labelSmall" color={on ? 'rgba(255,255,255,0.85)' : Brand.Muted}>{sub}</Txt> : null}
       </View>
-      {right ? <Txt k="labelMedium" bold color={on ? '#061121' : Brand.Muted}>{right}</Txt> : null}
+      {right ? <Txt k="labelMedium" bold color={on ? '#FFFFFF' : Brand.Muted}>{right}</Txt> : null}
       {on ? <Icon name="check" size={18} color="#061121" style={{ marginLeft: 6 }} /> : null}
     </Pressable>
   );

@@ -1,4 +1,5 @@
 // TripArro AI: the travel companion (real stays at live prices, guest limits and extra-guest charges) and the pet services assistant.
+import { LoginGate } from '../ui/gate';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +19,9 @@ const store: Record<string, Msg[]> = { travel: [], pets: [] };
 const answered = new Set<string>();
 
 export default function AiScreen() {
+  return <LoginGate title="TripArro AI" what="chat with TripArro AI"><AiChat /></LoginGate>;
+}
+function AiChat() {
   const mode = useAppState('aiMode');
   const [, setTick] = useState(0);
   const [body, setBody] = useState('');
@@ -74,8 +78,8 @@ export default function AiScreen() {
       <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <View style={{ flexDirection: 'row', borderRadius: 50, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1', padding: 4 }}>
           {([['travel', 'Stays & trips'], ['pets', 'Pet services']] as const).map(([k, l]) => (
-            <Pressable key={k} onPress={() => AppState.set({ aiMode: k })} style={{ flex: 1, borderRadius: 50, backgroundColor: mode === k ? Brand.Sun : 'transparent', paddingVertical: 10 }}>
-              <Txt k="labelLarge" center bold={mode === k} color={mode === k ? '#061121' : Brand.InkSoft}>{l}</Txt>
+            <Pressable key={k} onPress={() => AppState.set({ aiMode: k })} style={{ flex: 1, borderRadius: 50, backgroundColor: mode === k ? '#E12435' : 'transparent', paddingVertical: 10 }}>
+              <Txt k="labelLarge" center bold={mode === k} color={mode === k ? '#FFFFFF' : Brand.InkSoft}>{l}</Txt>
             </Pressable>
           ))}
         </View>
@@ -122,7 +126,7 @@ export default function AiScreen() {
                 const code = text(a, 'code');
                 return (
                   <View key={'a' + i} style={{ marginTop: 8, maxWidth: 320, borderRadius: 18, backgroundColor: Brand.SunSoft, padding: 12 }}>
-                    <Txt color={Brand.Sun}>{text(a, 'summary')}</Txt>
+                    <Txt color={Brand.InkSoft}>{text(a, 'summary')}</Txt>
                     {!answered.has(code) ? (
                       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                         <Pressable disabled={busy} onPress={() => decide(code, true)} style={{ borderRadius: 50, backgroundColor: Brand.Blue, paddingHorizontal: 18, paddingVertical: 10, opacity: busy ? 0.5 : 1 }}><Txt k="labelLarge" color="#fff">{text(a, 'yes', 'Yes')}</Txt></Pressable>

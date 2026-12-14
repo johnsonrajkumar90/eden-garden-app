@@ -29,7 +29,7 @@ export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave,
       <View style={st.row}><Icon name="restaurant" size={20} color={Brand.Blue} /><Txt k="titleMedium" style={{ flex: 1 }}>  {title}</Txt></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 8 }}>
         {[['restaurant', 'Restaurants'], ['veg', 'Pure veg'], ['cafe', 'Cafés & bakeries']].map(([v, t]) => (
-          <Pressable key={v} onPress={() => setKind(v)} style={{ borderRadius: 50, backgroundColor: kind === v ? Brand.Sun : Brand.Sky, paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelLarge" color={kind === v ? '#061121' : Brand.InkSoft}>{t}</Txt></Pressable>
+          <Pressable key={v} onPress={() => setKind(v)} style={{ borderRadius: 50, backgroundColor: kind === v ? '#E12435' : Brand.Sky, paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelLarge" color={kind === v ? '#FFFFFF' : Brand.InkSoft}>{t}</Txt></Pressable>
         ))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 10, paddingBottom: 6 }}>

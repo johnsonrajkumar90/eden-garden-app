@@ -126,7 +126,7 @@ export function RewardPopup({ reward, openWallet }: { reward: J | null; openWall
                 </Pressable>
               </LightCard>
               <View style={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 18, alignItems: 'center' }}>
-                <View style={{ borderRadius: 50, backgroundColor: Brand.SunSoft, paddingHorizontal: 12, paddingVertical: 4 }}><Txt k="labelMedium" bold color={Brand.Sun}>🎁 {text(reward, 'title') || 'Added to your TripArro wallet'}</Txt></View>
+                <View style={{ borderRadius: 50, backgroundColor: Brand.SunSoft, paddingHorizontal: 12, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#8A4B00">🎁 {text(reward, 'title') || 'Added to your TripArro wallet'}</Txt></View>
                 <Text style={{ fontFamily: Fonts.b, fontSize: 52, lineHeight: 60, color: Brand.Ink, marginTop: 10 }}>₹{count}</Text>
                 <Txt k="titleMedium" center>is in your wallet</Txt>
                 <Txt color={Brand.Muted} center style={{ marginTop: 6 }}>{text(reward, 'text') || 'Use it on your next stay — it is taken off the price when you book.'}</Txt>
