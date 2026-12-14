@@ -116,7 +116,7 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
               ))}
             </View>
             <Txt k="labelLarge" color={Brand.InkSoft} style={{ flex: 1 }}>  {going <= 1 ? 'Just you so far' : `${going} going`}</Txt>
-            <LinearGradient colors={['#E12435', '#E12435']} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-forward" size={20} color={Brand.Sun} /></LinearGradient>
+            <LinearGradient colors={['#C8102E', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { height: 38, borderRadius: 19, paddingHorizontal: 14, gap: 4 }]}><Txt k="labelMedium" bold color="#fff">OPEN</Txt><Icon name="arrow-forward" size={16} color="#fff" /></LinearGradient>
           </View>
         </View>
       </Press>
@@ -127,25 +127,38 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
 /** Top of the Trips list: start a trip (or from an idea), or join one with a code. */
 export function MakeTripCard({ onNew, onJoin }: { onNew: (idea: string) => void; onJoin: () => void }) {
   return (
-    <Appear style={[st.glass, { borderRadius: 30, padding: 18, overflow: 'hidden' }]}>
-      <View pointerEvents="none" style={{ position: 'absolute', right: -30, top: -40, width: 140, height: 120, borderTopLeftRadius: 70, borderTopRightRadius: 70, backgroundColor: '#FFC72C55' }} />
-      <Txt k="titleLarge" bold>Where to next?</Txt>
-      <Txt k="bodySmall" color={Brand.InkSoft}>Name a trip, share its link — everyone who joins plans it with you.</Txt>
-      <Press onPress={() => onNew('')} style={[st.row, { marginTop: 14, height: 56, borderRadius: 28, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 6 }]}>
-        <LinearGradient colors={['#E12435', '#E12435']} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}><Icon name="add" color={Brand.Sun} /></LinearGradient>
-        <Txt k="bodyLarge" color={Brand.Muted} style={{ flex: 1 }}>  Name your trip…</Txt>
-      </Press>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }}>
-        {['Ooty with family', 'Goa with friends', 'Munnar weekend', 'Tirupati darshan'].map((idea) => {
-          const th = tripTheme(idea);
-          return (
-            <Pressable key={idea} onPress={() => onNew(idea)} style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: th.colors[1] + '40', paddingHorizontal: 12, paddingVertical: 8 }]}>
-              <Icon name={th.icon} size={16} color={th.colors[1]} /><Txt k="labelLarge"> {idea}</Txt>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      <Pressable onPress={onJoin} style={{ marginTop: 12, paddingVertical: 6 }}><Txt k="labelLarge" semi color={Brand.Blue}>Got a code from a friend? Join their trip</Txt></Pressable>
+    <Appear style={{ borderRadius: 22, overflow: 'hidden', elevation: 6, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}>
+      <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.4, 0.78, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 18 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: 30, bottom: -60, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,194,26,0.12)' }} />
+        <View style={st.row}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="groups" size={22} color="#FFC21A" /></View>
+          <View style={{ flex: 1, marginLeft: 10 }}>
+            <Txt k="titleLarge" bold color="#fff">Where to next?</Txt>
+            <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Name a trip, share its link — everyone who joins plans it with you.</Txt>
+          </View>
+        </View>
+        <Press onPress={() => onNew('')} style={[st.row, { marginTop: 14, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', paddingLeft: 16, paddingRight: 5 }]} accessibilityRole="button" accessibilityLabel="Start a new trip">
+          <Icon name="edit" size={18} color={Brand.Muted} />
+          <Txt k="bodyLarge" color={Brand.Muted} style={{ flex: 1, marginLeft: 8 }}>Name your trip…</Txt>
+          <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { height: 44, borderRadius: 22, paddingHorizontal: 16, gap: 4 }]}>
+            <Icon name="add" size={18} color="#fff" /><Txt k="labelLarge" bold color="#fff" style={{ letterSpacing: 0.5 }}>START</Txt>
+          </LinearGradient>
+        </Press>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }}>
+          {['Ooty with family', 'Goa with friends', 'Munnar weekend', 'Tirupati darshan'].map((idea) => {
+            const th = tripTheme(idea);
+            return (
+              <Pressable key={idea} onPress={() => onNew(idea)} style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 12, paddingVertical: 7 }]}>
+                <Icon name={th.icon} size={15} color="#FFC21A" /><Txt k="labelLarge" color="#fff"> {idea}</Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <Pressable onPress={onJoin} style={[st.row, { marginTop: 12, paddingVertical: 4 }]} accessibilityRole="button">
+          <Icon name="vpn-key" size={16} color="#FFC21A" /><Txt k="labelLarge" bold color="#fff" style={{ marginLeft: 6, textDecorationLine: 'underline' }}>Got a code from a friend? Join their trip</Txt>
+        </Pressable>
+      </LinearGradient>
     </Appear>
   );
 }

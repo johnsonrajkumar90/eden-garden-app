@@ -389,8 +389,8 @@ export function AccentButton({ text, onPress, icon, style, disabled, small }: { 
   );
 }
 /** A text action: amber label, no box. */
-export function LinkButton({ text, onPress, color = Brand.Sun, disabled }: { text: string; onPress: () => void; color?: string; disabled?: boolean }) {
-  return <Pressable onPress={onPress} disabled={disabled} style={{ paddingHorizontal: 10, paddingVertical: 8, opacity: disabled ? 0.4 : 1 }} accessibilityRole="button"><Txt k="labelLarge" bold color={color === Brand.Blue ? Brand.Sun : color}>{text}</Txt></Pressable>;
+export function LinkButton({ text, onPress, color = '#0B6BD6', disabled }: { text: string; onPress: () => void; color?: string; disabled?: boolean }) {
+  return <Pressable onPress={onPress} disabled={disabled} style={{ paddingHorizontal: 10, paddingVertical: 8, opacity: disabled ? 0.4 : 1 }} accessibilityRole="button"><Txt k="labelLarge" bold color={color === Brand.Blue || color === Brand.Sun ? '#0B6BD6' : color}>{text}</Txt></Pressable>;
 }
 
 export function Notice({ text, tone = 'info', style }: { text: string; tone?: string; style?: StyleProp<ViewStyle> }) {

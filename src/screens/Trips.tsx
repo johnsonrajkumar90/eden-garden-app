@@ -88,8 +88,8 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
       <View style={{ backgroundColor: '#FFFFFF' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
           {tabs.map(([i, t]) => (
-            <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? Brand.Sun : Brand.Sky, paddingHorizontal: 16, paddingVertical: 9 }}>
-              <Txt k="labelLarge" color={tab === i ? '#061121' : Brand.InkSoft}>{t}</Txt>
+            <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: tab === i ? Brand.Blue : '#DCE1E8', paddingHorizontal: 15, paddingVertical: 8 }}>
+              <Txt k="labelLarge" bold={tab === i} color={tab === i ? Brand.Blue : Brand.Ink}>{t}</Txt>
             </Pressable>
           ))}
         </ScrollView>

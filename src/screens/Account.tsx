@@ -9,7 +9,7 @@ import { useAppState, useSession } from '../core/state';
 import { obj, str } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
-import { Card, Gap, Icon, LinkButton, PrimaryButton, Txt, money, st, TopBar } from '../ui/kit';
+import { Gap, GradButton, Icon, LinkButton, Press, Txt, money, st, TopBar } from '../ui/kit';
 import { RED_GRAD } from '../ui/cards';
 import { dial } from '../ui/sheets';
 import { fxCurrency, fxList } from '../core/fx';
@@ -21,19 +21,35 @@ const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort
 
 function Item({ icon, text, sub, danger, onPress, lead }: { icon: string; text: string; sub?: string | null; danger?: boolean; onPress: () => void; lead?: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={[st.row, { paddingVertical: 11 }]} accessibilityRole="button">
-      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: danger ? Brand.DangerSoft : Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
-        {lead ?? <Icon name={icon} size={20} color={danger ? Brand.Danger : Brand.Blue} />}
+    <Pressable onPress={onPress} style={({ pressed }) => [st.row, { paddingVertical: 12, opacity: pressed ? 0.7 : 1 }]} accessibilityRole="button">
+      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: danger ? '#FFEDEE' : '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}>
+        {lead ?? <Icon name={icon} size={20} color={danger ? '#C8102E' : '#334155'} />}
       </View>
-      <View style={{ flex: 1, paddingLeft: 14 }}>
-        <Txt k="titleSmall" color={danger ? Brand.Danger : Brand.Ink}>{text}</Txt>
+      <View style={{ flex: 1, paddingLeft: 12 }}>
+        <Txt k="titleSmall" semi color={danger ? '#C8102E' : Brand.Ink}>{text}</Txt>
         {sub ? <Txt k="bodySmall" color={Brand.Muted}>{sub}</Txt> : null}
       </View>
       {!danger ? <Icon name="keyboard-arrow-right" size={20} color={Brand.Muted} /> : null}
     </Pressable>
   );
 }
-const Line = () => <View style={{ height: 1, backgroundColor: Brand.Line }} />;
+const Line = () => <View style={{ height: 1, backgroundColor: '#EEF1F5', marginLeft: 48 }} />;
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <View style={{ marginTop: 18 }}>
+    <Txt k="titleMedium" bold style={{ marginBottom: 8, marginLeft: 2 }}>{title}</Txt>
+    <View style={[st.card8, { paddingHorizontal: 14, paddingVertical: 2 }]}>{children}</View>
+  </View>
+);
+/** A quick tile under the profile: icon on a soft colour, a short label. */
+const Quick = ({ icon, label, bg, fg, onPress, badge }: { icon: string; label: string; bg: string; fg: string; onPress: () => void; badge?: number }) => (
+  <Press onPress={onPress} style={{ flex: 1, alignItems: 'center' }} accessibilityRole="button" accessibilityLabel={label}>
+    <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={24} color={fg} />
+      {badge ? <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#E12435', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt k="labelSmall" bold color="#fff" style={{ fontSize: 10, lineHeight: 12 }}>{badge > 9 ? '9+' : badge}</Txt></View> : null}
+    </View>
+    <Txt k="labelMedium" semi center numberOfLines={1} style={{ marginTop: 6 }}>{label}</Txt>
+  </Press>
+);
 
 export default function AccountScreen() {
   const session = useSession();
@@ -46,48 +62,62 @@ export default function AccountScreen() {
   const cur = fxList().find((c) => c.code === fxCurrency());
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }}>
-      <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}><Txt k="displaySmall" color={Brand.Ink}>Account</Txt></TopBar>
-      <View style={{ margin: 16, marginBottom: 0, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden', padding: 18 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -70, width: 190, height: 190, borderRadius: 95, backgroundColor: 'rgba(225,36,53,0.18)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: -40, bottom: -80, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(251,188,14,0.08)' }} />
-        {!u ? <Txt color={Brand.InkSoft} style={{ paddingRight: 70 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
-          <>
-            <View style={st.row}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }}><Txt k="titleLarge" color="#061121">{u.initials.slice(0, 2).toUpperCase()}</Txt></View>
-              <View style={{ flex: 1, paddingLeft: 14 }}>
-                <Txt k="titleLarge" color={Brand.Ink}>{u.name}</Txt>
-                <Txt k="bodySmall" color="#ffffffb3">{u.email}</Txt>
-                <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.14)', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" color={Brand.Sun}>{roleNames[u.role] || u.role}</Txt></View>
-              </View>
+      <TopBar extend={56} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+        <Txt k="headlineSmall" bold color="#fff">My account</Txt>
+        {!u ? <Txt k="bodyMedium" color="rgba(255,255,255,0.88)" style={{ marginTop: 4 }}>Sign in to book, see your trips and pets, and open your dashboard if you host.</Txt> : (
+          <View style={[st.row, { marginTop: 12 }]}>
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.5)' }}>
+              <Txt k="titleLarge" bold color="#C8102E">{u.initials.slice(0, 2).toUpperCase()}</Txt>
             </View>
-            {u.role === 'provider' ? (
-              <>
-                <Gap />
-                <PrimaryButton icon="storefront" text="Open my services" onPress={() => Nav.navigate('myservices')} />
-                <Txt k="bodySmall" color="#ffffffb3" style={{ marginTop: 8 }}>Your services, how many travellers look at them and which group trips saved them.</Txt>
-              </>
-            ) : null}
-            {['host', 'resort', 'pethost', 'referral', 'admin'].includes(u.role) ? (
-              <>
-                <Gap />
-                <PrimaryButton icon="dashboard" text={u.role === 'referral' ? 'Open my TripArro Agent portal' : u.role === 'admin' ? 'Open the admin dashboard' : 'Open my hosting'} onPress={() => Nav.navigate('hosting')} />
-                <Txt k="bodySmall" color="#ffffffb3" style={{ marginTop: 8 }}>{u.role === 'referral' ? 'Your bookings and commission.' : u.role === 'admin' ? "Today's and tomorrow's arrivals, requests, what is waiting for you, and guest chats." : 'Requests, check-ins, calendar, prices, money and guest chats — all in the app.'}</Txt>
-              </>
-            ) : null}
-          </>
+            <View style={{ flex: 1, paddingLeft: 12 }}>
+              <Txt k="titleLarge" bold color="#fff" numberOfLines={1}>{u.name}</Txt>
+              <Txt k="bodySmall" color="rgba(255,255,255,0.85)" numberOfLines={1}>{u.email}</Txt>
+            </View>
+            <View style={{ borderRadius: 50, backgroundColor: '#FFC21A', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#3A2600">{roleNames[u.role] || u.role}</Txt></View>
+          </View>
         )}
+      </TopBar>
+      <View style={{ paddingHorizontal: 16 }}>
+        <View style={[st.card8, { padding: 14 }]}>
+          {!u ? (
+            <>
+              <Txt k="titleMedium" bold>Welcome to TripArro</Txt>
+              <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Ground-verified stays, pet hosts and group trips.</Txt>
+              <Gap h={12} />
+              <GradButton label="Sign in" onPress={() => Nav.navigate('login')} />
+              <Gap h={6} />
+              <LinkButton text="New here? Create an account" onPress={() => Nav.navigate('signup')} />
+            </>
+          ) : (
+            <>
+              <View style={st.row}>
+                <Quick icon="luggage" label="My trips" bg="#FFEDEE" fg="#E12435" onPress={() => Nav.navigate('trips')} />
+                <Quick icon="chat-bubble-outline" label="Messages" bg="#EAF2FF" fg="#0B6BD6" onPress={() => Nav.navigate('messages')} />
+                <Quick icon="notifications-none" label="Alerts" bg="#FFF4E0" fg="#C26A00" badge={unread} onPress={() => Nav.navigate('notifications')} />
+                {u.role === 'guest'
+                  ? <Quick icon="account-balance-wallet" label={u.wallet !== null ? money(u.wallet) : 'Wallet'} bg="#E8F7EF" fg="#0E8A5F" onPress={() => Nav.navigate('wallet')} />
+                  : <Quick icon="person-outline" label="Profile" bg="#E8F7EF" fg="#0E8A5F" onPress={() => Nav.navigate('profile')} />}
+              </View>
+              {u.role === 'provider' ? (
+                <>
+                  <Gap h={14} />
+                  <GradButton icon="storefront" label="Open my services" onPress={() => Nav.navigate('myservices')} />
+                  <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 6 }}>Your services, how many travellers look at them and which group trips saved them.</Txt>
+                </>
+              ) : null}
+              {['host', 'resort', 'pethost', 'referral', 'admin'].includes(u.role) ? (
+                <>
+                  <Gap h={14} />
+                  <GradButton icon="dashboard" label={u.role === 'referral' ? 'Open my Agent portal' : u.role === 'admin' ? 'Open admin dashboard' : 'Open my hosting'} onPress={() => Nav.navigate('hosting')} />
+                </>
+              ) : null}
+            </>
+          )}
+        </View>
       </View>
-      <View style={{ padding: 16 }}>
-        {!u ? (
-          <Card>
-            <Txt k="titleLarge">Welcome to TripArro</Txt>
-            <Gap h={10} />
-            <PrimaryButton text="Sign in" onPress={() => Nav.navigate('login')} />
-            <Gap h={8} />
-            <LinkButton text="New here? Create an account" onPress={() => Nav.navigate('signup')} />
-          </Card>
-        ) : (
-          <Card>
+      <View style={{ paddingHorizontal: 16 }}>
+        {!u ? null : (
+          <Section title="Your account">
             <Item icon="notifications-none" text={unread > 0 ? `Notifications (${unread} new)` : 'Notifications'} sub="Booking updates, check-in and Pet Stay Diary" onPress={() => Nav.navigate('notifications')} />
             <Line />
             <Item icon="chat-bubble-outline" text="Messages" sub="Your chats with hosts" onPress={() => Nav.navigate('messages')} />
@@ -104,18 +134,16 @@ export default function AccountScreen() {
             <Item icon="pets" text="My pets" sub="Care notes the host sees when you book" onPress={() => Nav.navigate('mypets')} />
             <Line />
             <Item icon="favorite-border" text="Saved pet hosts" onPress={() => Nav.navigate('saved')} />
-          </Card>
+          </Section>
         )}
-        <Gap />
-        <Card>
+        <Section title="Host with TripArro">
           <Item icon="home" text="List your property" sub="A homestay, villa or resort — free to join" onPress={() => Nav.navigate('become-host')} />
           <Line />
           <Item icon="pets" text="Become a pet host" sub="Board pets and earn from home" onPress={() => Nav.navigate('become-pet-host')} />
           <Line />
           <Item icon="menu-book" text="Pet services user manual" sub="PDF" onPress={() => Nav.openPdf('assets/manuals/pet-boarding-manual.pdf', 'Pet services user manual')} />
-        </Card>
-        <Gap />
-        <Card>
+        </Section>
+        <Section title="Help and settings">
           {s?.supportPhone ? <><Item icon="call" text="Call customer care" sub={s.supportHours || s.supportPhone} onPress={() => dial(s.supportPhone!)} /><Line /></> : null}
           {s?.supportWhatsapp ? <><Item icon="support-agent" text="WhatsApp us" onPress={() => Linking.openURL('https://wa.me/' + s.supportWhatsapp).catch(() => {})} /><Line /></> : null}
           {s?.supportEmail ? <><Item icon="mail-outline" text="Email us" sub={s.supportEmail} onPress={() => Linking.openURL('mailto:' + s.supportEmail).catch(() => {})} /><Line /></> : null}
@@ -131,8 +159,8 @@ export default function AccountScreen() {
               <Item icon="logout" text="Sign out" danger onPress={async () => { await Api.logout(); await Notifier.reset(); }} />
             </>
           ) : null}
-        </Card>
-        <Txt k="bodySmall" color={Brand.Muted} style={{ padding: 16 }}>TripArro for {Platform.OS === 'ios' ? 'iPhone' : 'Android'} · version {Constants.expoConfig?.version}</Txt>
+        </Section>
+        <Txt k="bodySmall" color={Brand.Muted} center style={{ padding: 16 }}>TripArro for {Platform.OS === 'ios' ? 'iPhone' : 'Android'} · version {Constants.expoConfig?.version}</Txt>
       </View>
       <CurrencySheet open={curOpen} onClose={() => setCurOpen(false)} />
     </ScrollView>

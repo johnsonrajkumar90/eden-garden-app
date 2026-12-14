@@ -33,7 +33,7 @@ import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
 // light glass (white, red and sun-yellow): frosted white panels over the app's glowing backdrop
-const Frost = '#EBE7F8', FrostLine = 'rgba(255,255,255,0.95)', Soft = Brand.InkSoft;
+const Frost = '#FFEDEE', FrostLine = 'rgba(255,255,255,0.95)', Soft = Brand.InkSoft;
 const niceDay = (iso?: string | null) => { const d = parseIso(iso); return d ? `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}` : ''; };
 const darkGlass = { borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0', shadowColor: '#E12435', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 4 };
 
@@ -106,7 +106,7 @@ export default function GroupTripScreen() {
           {bool(g, 'ended') ? <Notice text={bool(g, 'owner') ? 'You ended this trip. The plan and expenses are closed. Open it again in Who\'s going.' : 'This trip has ended. The plan and expenses stay for everyone to look back on.'} tone="ok" style={{ marginBottom: 10 }} /> : null}
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <DarkTile onPress={() => Nav.navigate(`groupchat/${id}`)}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: Frost, alignItems: 'center', justifyContent: 'center' }}><Icon name="chat-bubble" color={Brand.Blue} /></View>
+              <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: Frost, alignItems: 'center', justifyContent: 'center' }}><Icon name="chat-bubble" color={Brand.Blue} /></View>
               <View style={{ flex: 1, paddingLeft: 10 }}>
                 <Txt k="titleSmall">Trip chat</Txt>
                 <Txt k="bodySmall" color={Soft} numberOfLines={1}>{last ? (bool(last, 'mine') ? 'You' : text(last, 'by').split(' ')[0]) + ': ' + text(last, 'body') : 'Say hello'}</Txt>
@@ -121,23 +121,29 @@ export default function GroupTripScreen() {
             </DarkTile>
           </View>
           <Gap />
-          <Press onPress={() => setInviting(true)} style={[st.row, { borderRadius: 30, backgroundColor: '#FFF6E5', borderWidth: 1, borderColor: '#F5C46B', paddingHorizontal: 18, paddingVertical: 14, shadowColor: '#E0A800', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }]}>
-            <Icon name="person-add-alt" color="#C26A00" />
-            <Txt k="titleSmall" color="#8A4B00" style={{ flex: 1, marginLeft: 10 }}>{members.length < 2 ? 'Invite family & friends' : 'Invite more people'}</Txt>
-            <Txt k="titleSmall" mono color="#8A4B00">Code {text(g, 'code')}</Txt>
+          <Press onPress={() => setInviting(true)} style={[st.row, { borderRadius: 16, backgroundColor: '#FFF6E5', borderWidth: 1, borderColor: '#F5C46B', paddingLeft: 14, paddingRight: 6, paddingVertical: 6 }]} accessibilityRole="button">
+            <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#FFE2B0', alignItems: 'center', justifyContent: 'center' }}><Icon name="person-add-alt" color="#C26A00" /></View>
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Txt k="titleSmall" bold color="#7A4100">{members.length < 2 ? 'Invite family & friends' : 'Invite more people'}</Txt>
+              <Txt k="bodySmall" color="#8A4B00">Code <Txt k="bodySmall" mono bold color="#8A4B00">{text(g, 'code')}</Txt></Txt>
+            </View>
+            <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { borderRadius: 50, paddingHorizontal: 14, paddingVertical: 10, gap: 4 }]}>
+              <Icon name="share" size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ letterSpacing: 0.5 }}>INVITE</Txt>
+            </LinearGradient>
           </Press>
           <Gap />
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Shortcut icon="add" ball={['#EAE8F8', '#FF8A7A']} tint="#E9727D" label={'Add to\nthe plan'} onPress={() => setSheet('add')} />
-            <Shortcut icon="folder" ball={['#F8F4E7', '#E8B45A']} tint="#825817" label={'Trip\ndocs'} badge={docs > 0 ? String(docs) : null} onPress={() => setSheet('docs')} />
-            <Shortcut icon="account-balance-wallet" ball={['#E5FAFA', '#5CC29A']} tint="#267356" label={'Trip\nexpenses'} badge={(num(ex, 'total') || 0) > 0 ? money(num(ex, 'total')) : null} onPress={() => setSheet('expenses')} />
-            <Shortcut icon="checklist" ball={['#E3EBFD', '#8C9BF2']} tint="#7F8BDC" label={'Trip\nchecklist'} badge={todos.length ? `${todos.filter((t) => bool(t, 'done')).length}/${todos.length}` : null} onPress={() => setSheet('checklist')} />
-          </View>
+          <Appear style={[st.card8, { flexDirection: 'row', gap: 6, paddingVertical: 14, paddingHorizontal: 6 }]}>
+            <Shortcut icon="add-circle-outline" ball={['#FFEDEE']} tint="#E12435" label={'Add to\nthe plan'} onPress={() => setSheet('add')} />
+            <Shortcut icon="folder" ball={['#FFF4E0']} tint="#C26A00" label={'Trip\ndocs'} badge={docs > 0 ? String(docs) : null} onPress={() => setSheet('docs')} />
+            <Shortcut icon="account-balance-wallet" ball={['#E8F7EF']} tint="#0E8A5F" label={'Trip\nexpenses'} badge={(num(ex, 'total') || 0) > 0 ? money(num(ex, 'total')) : null} onPress={() => setSheet('expenses')} />
+            <Shortcut icon="checklist" ball={['#EAF2FF']} tint="#0B6BD6" label={'Trip\nchecklist'} badge={todos.length ? `${todos.filter((t) => bool(t, 'done')).length}/${todos.length}` : null} onPress={() => setSheet('checklist')} />
+          </Appear>
           <Gap h={18} />
-          <View style={[darkGlass, { flexDirection: 'row', borderRadius: 30, padding: 5 }]}>
-            {[['plan', '🗓️ Plan'], ['fav', '📍 Places'], ['map', '🗺️ Map']].map(([v, t]) => (
-              <Pressable key={v} onPress={() => setTab(v)} style={{ flex: 1, borderRadius: 26, backgroundColor: tab === v ? Brand.Blue : 'transparent', paddingVertical: 12, alignItems: 'center' }} accessibilityRole="tab" accessibilityState={{ selected: tab === v }}>
-                <Txt k="labelLarge" numberOfLines={1} color={tab === v ? '#fff' : Brand.InkSoft}>{t}</Txt>
+          <View style={{ flexDirection: 'row', borderRadius: 14, padding: 4, backgroundColor: '#F1F3F7' }}>
+            {[['plan', 'Plan', 'event-note'], ['fav', 'Places', 'place'], ['map', 'Map', 'map']].map(([v, t, ic]) => (
+              <Pressable key={v} onPress={() => setTab(v)} style={[st.row, { flex: 1, justifyContent: 'center', gap: 5, borderRadius: 11, backgroundColor: tab === v ? '#FFFFFF' : 'transparent', paddingVertical: 10,
+                shadowColor: '#1E2A44', shadowOpacity: tab === v ? 0.1 : 0, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: tab === v ? 2 : 0 }]} accessibilityRole="tab" accessibilityState={{ selected: tab === v }}>
+                <Icon name={ic} size={17} color={tab === v ? '#E12435' : Brand.Muted} /><Txt k="labelLarge" bold={tab === v} numberOfLines={1} color={tab === v ? '#E12435' : Brand.InkSoft}>{t}</Txt>
               </Pressable>
             ))}
           </View>
@@ -227,7 +233,7 @@ function Ring({ percent }: { percent: number }) {
 }
 
 function DarkTile({ onPress, children }: { onPress: () => void; children: ReactNode }) {
-  return <Appear style={{ flex: 1 }}><Press onPress={onPress} style={[st.row, darkGlass, { borderRadius: 30, padding: 14 }]}>{children}</Press></Appear>;
+  return <Appear style={{ flex: 1 }}><Press onPress={onPress} style={[st.row, st.card8, { padding: 12 }]}>{children}</Press></Appear>;
 }
 
 function Avatars({ initials, size }: { initials: string[]; size: number }) {
@@ -242,13 +248,11 @@ function Avatars({ initials, size }: { initials: string[]; size: number }) {
 function Shortcut({ icon, ball, tint, label, badge, onPress }: { icon: string; ball: string[]; tint: string; label: string; badge?: string | null; onPress: () => void }) {
   return (
     <View style={{ flex: 1 }}>
-      <Appear>
-        <Press onPress={onPress} style={[darkGlass, { paddingVertical: 16, paddingHorizontal: 6, alignItems: 'center' }]} accessibilityLabel={label.replace('\n', ' ')}>
-          <LinearGradient colors={ball as any} start={{ x: 0.3, y: 0.2 }} end={{ x: 1, y: 1 }} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={28} color={tint} /></LinearGradient>
-          <Txt k="labelMedium" color={Brand.Ink} center style={{ marginTop: 10, lineHeight: 15 }}>{label}</Txt>
-        </Press>
-      </Appear>
-      {badge ? <View style={{ position: 'absolute', top: -4, right: -2, borderRadius: 50, backgroundColor: Brand.Sun, borderWidth: 1.5, borderColor: '#E2E8F0', paddingHorizontal: 7, paddingVertical: 2 }}><Text numberOfLines={1} style={{ fontFamily: Fonts.bold, fontSize: 11, color: Brand.Ink }}>{badge}</Text></View> : null}
+      <Press onPress={onPress} style={{ paddingVertical: 4, alignItems: 'center' }} accessibilityLabel={label.replace('\n', ' ')}>
+        <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: ball[0], alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={tint} /></View>
+        <Txt k="labelMedium" semi color={Brand.Ink} center style={{ marginTop: 8, lineHeight: 15 }}>{label}</Txt>
+      </Press>
+      {badge ? <View style={{ position: 'absolute', top: -6, right: 2, borderRadius: 50, backgroundColor: '#E12435', borderWidth: 1.5, borderColor: '#FFFFFF', paddingHorizontal: 6, paddingVertical: 1 }}><Txt k="labelSmall" bold color="#fff" numberOfLines={1} style={{ fontSize: 10 }}>{badge}</Txt></View> : null}
     </View>
   );
 }

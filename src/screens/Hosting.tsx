@@ -267,23 +267,14 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
   );
 }
 
-/** The admin's cards on the app dashboard: this month and what is waiting (opens the website's admin page). */
+/** The admin's card on the app dashboard: what is waiting (opens the website's admin page). */
 function AdminCards({ a }: { a: J }) {
-  const m = obj(a, 'month') || {};
-  const w = obj(a, 'wallet');
   const waiting = objs(a, 'waiting');
-  const tiles: [string, string, string, Tone][] = [['🧳', String(int(m, 'bookings')), 'Bookings', 'sky'], ['💎', money(num(m, 'bookings_value') || 0), 'Booking value', 'lavender'],
-    ['🏦', money(num(m, 'platform') || 0), 'Fee + commission', 'mint'], ['🙂', String(int(m, 'new_guests')), 'New guests', 'peach']];
   return (
     <View>
-      <Head emoji="📊" text="This month" sub="All stays and resorts" tone="lavender" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {tiles.map(([e, v, k, t]) => <View key={k} style={{ flexBasis: '47%', flexGrow: 1 }}><StatTile emoji={e} value={v} label={k} tone={t} /></View>)}
-      </View>
-      {w ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 8 }}>👛 Guest wallets: {money(num(w, 'in_wallets') || 0)} unused · {money(num(w, 'used') || 0)} used on bookings</Txt> : null}
       {waiting.length ? (
         <>
-          <Gap h={12} /><Head emoji="📝" text="Waiting for you" sub="Opens the website's admin page" tone="butter" />
+          <Head emoji="📝" text="Waiting for you" sub="Opens the website's admin page" tone="butter" />
           <View style={{ borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden' }}>
             {waiting.map((x, i) => (
               <Pressable key={i} onPress={() => Linking.openURL(Api.url(text(x, 'link'))).catch(() => {})} style={[st.row, { padding: 13, borderTopWidth: i ? 1 : 0, borderTopColor: '#E2E8F0' }]}>
@@ -333,52 +324,60 @@ export function BookingCard({ b, changed }: { b: J; changed: () => void }) {
     : state === 'checked_out' ? THEMES.done : ota ? { ...THEMES.ota, grad: [str(b, 'platform_color') || '#FF5A5F', shade(str(b, 'platform_color') || '#FF5A5F')] } : THEMES.upcoming;
   const nights = int(b, 'nights');
   return (
-    <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', overflow: 'hidden', elevation: 3, shadowColor: th.grad[1], shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
-      <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
-        <View style={{ flexDirection: 'row' }}>
-          {/* the date, like a colourful ticket stub */}
-          <LinearGradient colors={th.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 74, alignItems: 'center', justifyContent: 'center', paddingVertical: 14 }}>
-            <Txt k="labelSmall" bold color="rgba(255,255,255,0.9)">{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase() : ''}</Txt>
-            <Txt style={{ fontSize: 30, lineHeight: 34, fontFamily: Fonts.bold }} color="#fff">{dIn ? dIn.getDate() : '–'}</Txt>
-            <Txt k="labelMedium" bold color="#fff">{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }) : ''}</Txt>
-            {!obj(b, 'hourly') && nights ? <View style={{ marginTop: 6, borderRadius: 50, backgroundColor: 'rgba(15,32,56,0.25)', paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff">🌙 {nights}</Txt></View> : null}
-            {/* ticket notches */}
-            <View style={{ position: 'absolute', right: -7, top: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF' }} />
-            <View style={{ position: 'absolute', right: -7, bottom: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF' }} />
-          </LinearGradient>
-          <View style={{ flex: 1, minWidth: 0, padding: 13, backgroundColor: th.soft }}>
+    <View style={{ borderRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', elevation: 3, shadowColor: '#1E2A44', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+      {/* a thin status colour line along the top */}
+      <View style={{ height: 4, backgroundColor: th.grad[0] }} />
+      <Pressable onPress={() => setDetails(true)} style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1, padding: 14 })} accessibilityRole="button" accessibilityLabel={`${text(b, 'guest')}, ${text(b, 'state_label')}. Open booking details`}>
+        <View style={[st.row, { alignItems: 'flex-start' }]}>
+          {/* the arrival date */}
+          <View style={{ width: 58, borderRadius: 12, borderWidth: 1, borderColor: '#E6E9EF', alignItems: 'center', overflow: 'hidden' }}>
+            <View style={{ alignSelf: 'stretch', backgroundColor: th.grad[0], paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff" center>{dIn ? dIn.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase() : ''}</Txt></View>
+            <Txt style={{ fontSize: 24, lineHeight: 30, fontFamily: Fonts.bold }} color={Brand.Ink}>{dIn ? dIn.getDate() : '–'}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted} style={{ marginBottom: 4 }}>{dIn ? dIn.toLocaleDateString('en-IN', { weekday: 'short' }) : ''}</Txt>
+          </View>
+          <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
             <View style={st.row}>
-              <Txt k="titleMedium" numberOfLines={1} style={{ flex: 1 }}>{text(b, 'guest')}</Txt>
-              <View style={{ borderRadius: 50, backgroundColor: th.grad[0], paddingHorizontal: 10, paddingVertical: 3, marginLeft: 6 }}>
-                <Txt k="labelSmall" bold color="#fff" numberOfLines={1}>{staying && ota ? `${text(b, 'platform')} · Staying` : text(b, 'state_label')}</Txt>
+              <Txt k="titleMedium" bold numberOfLines={1} style={{ flex: 1 }}>{text(b, 'guest')}</Txt>
+              <View style={{ borderRadius: 6, backgroundColor: th.grad[0] + '1F', paddingHorizontal: 8, paddingVertical: 3, marginLeft: 6 }}>
+                <Txt k="labelSmall" bold color={state === 'cancelled' ? Brand.Muted : th.ink} numberOfLines={1}>{(staying && ota ? `${text(b, 'platform')} · Staying` : text(b, 'state_label')).toUpperCase()}</Txt>
               </View>
             </View>
-            <Txt k="labelMedium" color={th.ink} numberOfLines={1} style={{ marginTop: 2 }}>{ota ? '🔗 ' : pet ? '🐾 ' : '🏡 '}{text(b, 'listing')}</Txt>
-            <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
+            <View style={[st.row, { marginTop: 3 }]}>
+              <Icon name={ota ? 'link' : pet ? 'pets' : 'home'} size={14} color={Brand.Muted} />
+              <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1} style={{ flex: 1, marginLeft: 4 }}>{text(b, 'listing')}</Txt>
+            </View>
+            <View style={[st.row, { marginTop: 6, flexWrap: 'wrap', columnGap: 12, rowGap: 4 }]}>
               {obj(b, 'hourly')
-                ? <Chip bg="#FAF4E5" fg="#996B00">⏱️ {text(obj(b, 'hourly'), 'label')}</Chip>
-                : <Chip bg="#E2EDFD" fg="#003C99">📅 {shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}</Chip>}
-              {int(b, 'guests') ? <Chip bg="#F9E6F6" fg="#99001F">{pet ? '🐾' : '👥'} {who}</Chip> : null}
-              {str(b, 'arrival_time') ? <Chip bg="#FAF4E5" fg="#996B00">🕑 {str(b, 'arrival_time')}</Chip> : null}
+                ? <View style={st.row}><Icon name="schedule" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Ink} style={{ marginLeft: 4 }}>{text(obj(b, 'hourly'), 'label')}</Txt></View>
+                : <View style={st.row}><Icon name="date-range" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Ink} style={{ marginLeft: 4 }}>{shortDate(str(b, 'check_in'))} → {shortDate(str(b, 'check_out'))}{nights ? ` · ${plural(nights, 'night')}` : ''}</Txt></View>}
+              {int(b, 'guests') ? <View style={st.row}><Icon name={pet ? 'pets' : 'people'} size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Ink} style={{ marginLeft: 4 }}>{who}</Txt></View> : null}
+              {str(b, 'arrival_time') ? <View style={st.row}><Icon name="access-time" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Ink} style={{ marginLeft: 4 }}>{str(b, 'arrival_time')}</Txt></View> : null}
             </View>
-            <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
-              {ota ? (
-                <>
-                  <Chip bg="#E5E7FA" fg="#1D0099">#{text(b, 'ref')}{str(b, 'phone_last4') ? ` · 📞 ••${str(b, 'phone_last4')}` : ''}</Chip>
-                  {num(b, 'payout') ? <Chip bg="#E4FCF9" fg="#13864D" bold>💰 {money(num(b, 'payout'))}</Chip> : null}
-                </>
-              ) : (
-                due
-                  ? <Chip bg="#FDF1E2" fg="#995600" bold>💵 Collect {money(num(b, 'balance') || 0)}</Chip>
-                  : <Chip bg="#E4FCF9" fg="#13864D" bold>✅ Paid {money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Chip>
-              )}
-            </View>
-            {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.8)', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>💭 “{str(b, 'requests')}”</Txt></View> : null}
           </View>
         </View>
+        {/* money line */}
+        <View style={[st.row, { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#EEF1F5', borderStyle: 'dashed' }]}>
+          {ota ? (
+            <>
+              <Txt k="bodySmall" color={Brand.Muted} style={{ flex: 1 }} numberOfLines={1}>#{text(b, 'ref')}{str(b, 'phone_last4') ? ` · phone ••${str(b, 'phone_last4')}` : ''}</Txt>
+              {num(b, 'payout') ? <Txt k="titleSmall" bold color="#0E8A5F">{money(num(b, 'payout'))} payout</Txt> : null}
+            </>
+          ) : due ? (
+            <>
+              <Txt k="bodySmall" color={Brand.Muted} style={{ flex: 1 }}>To collect at the property</Txt>
+              <Txt k="titleSmall" bold color="#B45309">{money(num(b, 'balance') || 0)}</Txt>
+            </>
+          ) : (
+            <>
+              <View style={[st.row, { flex: 1 }]}><Icon name="check-circle" size={15} color="#0E8A5F" /><Txt k="bodySmall" color="#0E8A5F" style={{ marginLeft: 4 }}>Paid</Txt></View>
+              <Txt k="titleSmall" bold>{money(num(b, 'guest_pays') ?? num(b, 'total') ?? 0)}</Txt>
+            </>
+          )}
+        </View>
+        {str(b, 'requests') ? <View style={{ marginTop: 8, borderRadius: 10, backgroundColor: '#F6F8FB', padding: 8 }}><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>“{str(b, 'requests')}”</Txt></View> : null}
       </Pressable>
       {acts.length || phone ? (
-        <View style={[st.row, { gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
+        <View style={[st.row, { gap: 8, paddingHorizontal: 14, paddingBottom: 14 }]}>
           {phone ? <Press onPress={() => dial(phone)} accessibilityLabel={`Call ${text(b, 'guest')}`} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: Brand.TealSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="call" color={Brand.TealDark} /></Press> : null}
           {acts.map((a) => {
             const idCheckin = a === 'check_in' && text(b, 'kind') === 'stay';   // stays: with the guest's ID (camera or photo)
@@ -672,7 +671,7 @@ function BookingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8 }}>
           {opts.map(([k, lab]) => {
             const on = which === k;
-            return <Press key={k} onPress={() => setWhich(k)} style={{ borderRadius: 50, backgroundColor: on ? PASTEL.sky[1] : '#FFFFFF', borderWidth: 1, borderColor: on ? PASTEL.sky[1] : '#E2E8F0', paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" color={on ? '#fff' : Brand.InkSoft}>{lab}</Txt></Press>;
+            return <Press key={k} onPress={() => setWhich(k)} style={{ borderRadius: 50, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8', paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelLarge" bold={on} color={on ? Brand.Blue : Brand.Ink}>{lab.replace(/^\S+\s/, '')}</Txt></Press>;
           })}
         </ScrollView>
       </View>
