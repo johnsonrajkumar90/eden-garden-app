@@ -304,7 +304,7 @@ export function SectionTitle({ text, sub, action, onAction, style }: { text: str
 }
 
 const TONES: Record<string, [string, string]> = {
-  ok: [Brand.TealSoft, Brand.TealDark], success: [Brand.TealSoft, Brand.TealDark], warn: [Brand.WarnSoft, Brand.Warn], warning: [Brand.WarnSoft, Brand.Warn],
+  ok: [Brand.TealSoft, Brand.TealDark], success: [Brand.TealSoft, Brand.TealDark], warn: ['#FFF6E5', '#8A4B00'], warning: ['#FFF6E5', '#8A4B00'],
   bad: [Brand.DangerSoft, Brand.Danger], danger: [Brand.DangerSoft, Brand.Danger], info: [Brand.Sky, Brand.Blue], muted: [Brand.Field, Brand.InkSoft],
 };
 export function Pill({ text, tone = 'muted' }: { text: string; tone?: string }) {

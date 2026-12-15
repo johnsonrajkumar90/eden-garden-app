@@ -4,7 +4,7 @@
  * Also the planner's loading screen (the car driving along the road) and the stop details sheet.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, FlatList, Linking, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, Easing, FlatList, Linking, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Line } from 'react-native-svg';
@@ -144,14 +144,14 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
         </Animated.View>
       </View>
       <View style={[st.row, { alignSelf: 'stretch', marginTop: 6 }]}>
-        <Txt k="labelMedium" color="#991700" numberOfLines={1} style={{ flex: 1 }}>{from || 'You'}</Txt>
+        <Txt k="labelMedium" color={Brand.InkSoft} numberOfLines={1} style={{ flex: 1 }}>{from || 'You'}</Txt>
         <Txt k="labelMedium" bold color="#fff" numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>{to || ''}</Txt>
       </View>
       <View style={[st.row, { marginTop: 26, borderRadius: 50, backgroundColor: '#0F203833', paddingHorizontal: 16, paddingVertical: 10 }]}>
         <Icon name={LOAD_STEPS[step][0]} size={20} color={Brand.Sun} /><Txt semi color="#fff">  {LOAD_STEPS[step][1]}</Txt>
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>{LOAD_STEPS.map((_, i) => <View key={i} style={{ width: i === step ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === step ? '#E12435' : '#0F203866' }} />)}</View>
-      <Txt k="bodySmall" color="#991700" center style={{ marginTop: 22 }}>TripArro AI is reading the real places along your route — this takes a few seconds.</Txt>
+      <Txt k="bodySmall" color={Brand.InkSoft} center style={{ marginTop: 22 }}>TripArro AI is reading the real places along your route — this takes a few seconds.</Txt>
     </LightCard>
   );
 }
@@ -162,6 +162,16 @@ export function TripLoading({ from, to, title = 'Planning your trip' }: { from?:
  */
 export default function TripRunScreen() {
   const id = intParam(useParams().id);
+  return (
+    <View style={{ flex: 1 }}>
+      <BackBar title="Your trip" onBack={Nav.back} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE }}><TripRunBody id={id} /></ScrollView>
+    </View>
+  );
+}
+
+/** The trip as you drive it: progress, the next stop with directions and "done here", then every stop. Also shown inside the trip plan itself. */
+export function TripRunBody({ id, embedded }: { id: number; embedded?: boolean }) {
   const g = AppState.get();
   const [trip, setTrip] = useState<J | null>(id === 0 ? g.localTrip : null);
   const [done, setDone] = useState(id === 0 ? g.localTripDone : 0);
@@ -217,23 +227,24 @@ export default function TripRunScreen() {
     setBusy(false);
   };
 
-  if (loading) return <TripLoading title="Getting your trip ready" />;
-  if (!t) return <View style={{ flex: 1 }}><BackBar title={title || 'Your trip'} onBack={Nav.back} /><View style={{ padding: 16 }}><ErrorBox message={err || 'This trip is not available any more.'} /></View></View>;
+  if (loading) return embedded ? <ActivityIndicator color="#E12435" style={{ marginVertical: 20 }} /> : <TripLoading title="Getting your trip ready" />;
+  if (!t) return <ErrorBox message={err || 'This trip is not available any more.'} />;
   const all = dest ? [...stops, dest] : stops;
   return (
-    <View style={{ flex: 1 }}>
-      <BackBar title={title || 'Your trip'} onBack={Nav.back} />
-      <FlatList {...LIST_PERF} data={all} keyExtractor={(_, i) => String(i)} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }}
-        ListHeaderComponent={
+    <View style={{ gap: 12 }}>
           <View style={{ gap: 12 }}>
-            <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 }}>
-              <Txt k="labelLarge" color="#991700">{finished ? 'Trip finished' : done === 0 ? 'Ready to go' : 'On the way'}</Txt>
-              <Txt k="headlineSmall" bold color="#fff">{num(t, 'km')} km · {hmText(int(t, 'total_minutes'))}</Txt>
-              <Txt k="bodySmall" color="#991700">{stops.length} stop{stops.length === 1 ? '' : 's'} · {text(t, 'note')}</Txt>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(15,32,56,0.25)', marginTop: 10, overflow: 'hidden' }}><View style={{ width: `${(done / steps) * 100}%`, height: 8, backgroundColor: Brand.Sun }} /></View>
-              <Txt k="labelMedium" color="#fff" style={{ marginTop: 4 }}>{Math.min(done, steps)} of {steps} done</Txt>
-              {id === 0 ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
-            </LightCard>
+            <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.45, 0.82, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+              style={{ borderRadius: 18, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
+              <View style={st.row}>
+                <View style={{ borderRadius: 50, backgroundColor: finished ? '#13945A' : 'rgba(255,194,26,0.2)', paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelSmall" bold color={finished ? '#fff' : '#FFC21A'}>{finished ? 'TRIP FINISHED' : done === 0 ? 'READY TO GO' : 'ON THE WAY'}</Txt></View>
+                {title && embedded ? null : <Txt k="labelMedium" color="rgba(255,255,255,0.85)" numberOfLines={1} style={{ flex: 1, marginLeft: 8 }}>{title}</Txt>}
+              </View>
+              <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8 }}>{num(t, 'km')} km · {hmText(int(t, 'total_minutes'))}</Txt>
+              <Txt k="bodySmall" color="rgba(255,255,255,0.88)">{stops.length} stop{stops.length === 1 ? '' : 's'}{text(t, 'note') ? ` · ${text(t, 'note')}` : ''}</Txt>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)', marginTop: 12, overflow: 'hidden' }}><View style={{ width: `${(done / steps) * 100}%`, height: 8, borderRadius: 4, backgroundColor: '#FFC21A' }} /></View>
+              <Txt k="labelMedium" bold color="#fff" style={{ marginTop: 5 }}>{Math.min(done, steps)} of {steps} done</Txt>
+              {id === 0 ? <Txt k="labelSmall" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>Not saved — sign in and start again to keep this trip in My trips.</Txt> : null}
+            </LinearGradient>
             {banner ? <View style={{ borderRadius: 16, backgroundColor: Brand.TealSoft, padding: 14 }}><Txt bold color={Brand.TealDark}>{banner}</Txt></View> : null}
             {err ? <ErrorBox message={err} /> : null}
             {finished ? (
@@ -242,7 +253,7 @@ export default function TripRunScreen() {
                 <Txt k="titleLarge" bold>You have finished this trip!</Txt>
                 <Txt color={Brand.Muted} center>You reached {text(dest, 'name')} — {num(t, 'km')} km with {stops.length} stop{stops.length === 1 ? '' : 's'}.</Txt>
                 <Gap h={14} />
-                <PrimaryButton text="Back to My trips" onPress={() => Nav.navigate('trips')} style={{ alignSelf: 'stretch' }} />
+                {embedded ? null : <PrimaryButton text="Back to My trips" onPress={() => Nav.navigate('trips')} style={{ alignSelf: 'stretch' }} />}
                 <LinkButton text="Do this trip again" onPress={() => move('restart')} />
               </View>
             ) : target ? (() => {
@@ -269,16 +280,15 @@ export default function TripRunScreen() {
                 </View>
               );
             })() : null}
-            <Txt bold style={{ marginTop: 4 }}>Your stops</Txt>
+            <Txt k="titleMedium" bold style={{ marginTop: 4 }}>Your stops</Txt>
           </View>
-        }
-        renderItem={({ item: s, index: i }) => {
+        {all.map((s, i) => {
           const isDest = i === stops.length;
           const state = i < done ? 'done' : i === done && !finished ? 'now' : 'later';
           const photo = strings(s, 'photos')[0] || str(s, 'photo');
           const leg = isDest ? obj(t, 'final_leg') : obj(s, 'leg');
           return (
-            <Press card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#FFFFFF', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
+            <Press key={i} card onPress={() => { if (!isDest) setSheet(s); }} scaleTo={0.98} style={[st.row, { borderRadius: 18, backgroundColor: state === 'now' ? Brand.SunSoft : '#FFFFFF', borderWidth: 1, borderColor: state === 'now' ? Brand.Sun : Brand.Line, padding: 12 }]}>
               <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: state === 'done' ? Brand.Teal : state === 'now' ? '#E12435' : Brand.Page, alignItems: 'center', justifyContent: 'center' }}>
                 {state === 'done' ? <Icon name="check" size={18} color="#FFFFFF" /> : <Txt bold>{isDest ? '🏁' : i + 1}</Txt>}
               </View>
@@ -290,7 +300,7 @@ export default function TripRunScreen() {
               <Pressable onPress={() => navigateTo(num(s, 'lat'), num(s, 'lng'), str(s, 'directions_url'))} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Directions"><Icon name="directions" color={Brand.SunInk} /></Pressable>
             </Press>
           );
-        }} />
+        })}
       {sheet ? <StopSheet s={sheet} picked={null} onToggle={null} onClose={() => setSheet(null)} /> : null}
     </View>
   );

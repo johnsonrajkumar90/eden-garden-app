@@ -17,7 +17,7 @@ import { LightCard, Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, 
 import { Field } from '../ui/inputs';
 import { weatherEmoji } from '../ui/cards';
 import { RestaurantsRow } from './Restaurants';
-import { RUN_GRAD, StopSheet, TripLoading, TripTotalsBar, hmText, navigateTo, stopEmoji, stopKey } from './TripRun';
+import { RUN_GRAD, StopSheet, TripLoading, TripRunBody, TripTotalsBar, hmText, navigateTo, stopEmoji, stopKey } from './TripRun';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -99,11 +99,11 @@ export default function PlannerScreen() {
       <BackBar title="Travel planner" onBack={Nav.back} actions={<Pressable onPress={() => Nav.navigate('myplaces')} style={st.barBtn} accessibilityLabel="My places"><Icon name="star" color="#fff" /></Pressable>} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }} keyboardShouldPersistTaps="handled">
-          <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 , overflow: 'hidden' }}>
+          <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.45, 0.82, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 18, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
             <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
             <Txt k="headlineSmall" bold color="#fff">Plan your drive</Txt>
-            <Txt color="#991700">Restaurants, coffee, petrol pumps and EV chargers on the way — each with directions, and TripArro AI to guide you.</Txt>
-          </LightCard>
+            <Txt color="rgba(255,255,255,0.85)">Restaurants, coffee, petrol pumps and EV chargers on the way — each with directions, and TripArro AI to guide you.</Txt>
+          </LinearGradient>
           <Gap h={16} />
           {typeStart ? (
             <>
@@ -143,6 +143,8 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
   const cats = objs(plan, 'categories').filter((c) => int(c, 'count') > 0);
   const [cat, setCat] = useState(cats.length ? text(cats[0], 'key') : 'restaurant');
   const [saved, setSaved] = useState<number | null>(savedId);
+  const [running, setRunning] = useState<number | null>(null);   // a trip just started on this page
+  const list = useRef<FlatList<J>>(null);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [chat, setChat] = useState<[string, string][]>([]);
@@ -171,10 +173,10 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
     try {
       if (session?.user) {
         const r = await Api.post('trip/start', { stops: picked, title, ...ident() });
-        setSaved(int(r, 'id')); AppState.bump(); Nav.navigate(`triprun/${int(r, 'id')}`);
+        setSaved(int(r, 'id')); AppState.bump(); setRunning(int(r, 'id')); list.current?.scrollToOffset({ offset: 0, animated: true });   // the trip goes on right here, at the top
       } else {
         const tr = routeTrip || obj(await Api.post('trip/route', { stops: picked, token: text(plan, 'token') }), 'trip');
-        AppState.set({ localTrip: tr, localTripDone: 0, localTripTitle: title }); Nav.navigate('triprun/0');
+        AppState.set({ localTrip: tr, localTripDone: 0, localTripTitle: title }); setRunning(0); list.current?.scrollToOffset({ offset: 0, animated: true });
       }
     } catch (e) { setSaveMsg(errorText(e)); }
     setStarting(false);
@@ -188,34 +190,33 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
     setAsking(false);
   };
   const ti = tripInfo && ['ready', 'on_the_way', 'finished'].includes(text(tripInfo, 'status')) && saved !== null ? tripInfo : null;
+  // the trip being driven: shown here at the top (no separate page); a saved plan with a started trip opens with it
+  const run = running !== null ? running : ti ? saved : null;
   const w = obj(plan, 'weather'); const g = obj(plan, 'guide'); const to = obj(plan, 'to');
 
   return (
     <View style={{ flex: 1 }}>
       <BackBar title={title} onBack={onBack} actions={saved !== null && onDeleted ? <Pressable onPress={() => Api.post(`trip/plans/${saved}/delete`).then(onDeleted).catch(() => {})} style={st.barBtn} accessibilityLabel="Delete plan"><Icon name="delete-outline" color="#FFFFFF" /></Pressable> : null} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <FlatList {...LIST_PERF} data={stops} keyExtractor={(s, i) => stopKey(s) + i} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
+        <FlatList ref={list} {...LIST_PERF} data={stops} keyExtractor={(s, i) => stopKey(s) + i} contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: DOCK_SPACE, gap: 12 }} keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={{ gap: 12 }}>
-              {ti ? (
-                <Press onPress={() => Nav.navigate(`triprun/${saved}`)} style={[st.row, { borderRadius: 18, backgroundColor: text(ti, 'status') === 'finished' ? Brand.TealSoft : Brand.SunSoft, padding: 14 }]}>
-                  <Text style={{ fontSize: 22 }}>{text(ti, 'status') === 'finished' ? '🎉' : '🧭'}</Text>
-                  <View style={{ flex: 1, paddingHorizontal: 10 }}>
-                    <Txt bold>{text(ti, 'status') === 'finished' ? 'You finished this trip' : 'Continue your trip'}</Txt>
-                    <Txt k="bodySmall" color={Brand.Muted}>{int(ti, 'done_count')} of {int(ti, 'steps')} done · {num(obj(ti, 'trip'), 'km')} km</Txt>
-                  </View>
-                  <Txt bold color={Brand.Blue}>{text(ti, 'status') === 'finished' ? 'View' : 'Go'}</Txt>
-                </Press>
+              {run !== null ? (
+                <View key={'run' + run}>
+                  <TripRunBody id={run} embedded />
+                  {to && num(to, 'lat') !== null ? <View style={{ marginTop: 12 }}><RestaurantsRow lat={num(to, 'lat')!} lng={num(to, 'lng')!} title={`Where to eat in ${text(to, 'name')}`} /></View> : null}
+                  <Txt k="titleMedium" bold style={{ marginTop: 16 }}>The plan</Txt>
+                </View>
               ) : null}
-              <LightCard colors={RUN_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', padding: 18 , overflow: 'hidden' }}>
+              <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.45, 0.82, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 18, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
                 <LiquidLayer waves={[{ color: 'rgba(255,255,255,0.11)', h: 0.45, amp: 8, ms: 10000, reverse: true, bob: 3 }, { color: 'rgba(255,199,44,0.12)', h: 0.3, amp: 8, ms: 7000 }, { color: 'rgba(255,255,255,0.08)', h: 0.18, amp: 5, ms: 5000, reverse: true }]} bubbles={4} />
                 <Txt k="titleMedium" bold color="#fff">{text(obj(plan, 'from'), 'name')}  →  {text(to, 'name')}</Txt>
-                {str(to, 'kind_label') ? <Txt k="labelMedium" color="#EAE8F8">{str(to, 'kind_label')}</Txt> : null}
+                {str(to, 'kind_label') ? <Txt k="labelMedium" color="rgba(255,255,255,0.85)">{str(to, 'kind_label')}</Txt> : null}
                 <View style={{ flexDirection: 'row', gap: 18, marginTop: 10 }}>
-                  <View><Txt k="headlineSmall" bold color="#fff">{num(route, 'km') || 0} km</Txt><Txt k="labelSmall" color="#991700">distance</Txt></View>
-                  <View><Txt k="headlineSmall" bold color="#fff">{hm(int(route, 'minutes'))}</Txt><Txt k="labelSmall" color="#991700">driving</Txt></View>
+                  <View><Txt k="headlineSmall" bold color="#fff">{num(route, 'km') || 0} km</Txt><Txt k="labelSmall" color="rgba(255,255,255,0.85)">distance</Txt></View>
+                  <View><Txt k="headlineSmall" bold color="#fff">{hm(int(route, 'minutes'))}</Txt><Txt k="labelSmall" color="rgba(255,255,255,0.85)">driving</Txt></View>
                 </View>
-                <Txt k="labelSmall" color="#991700" style={{ marginTop: 6 }}>{text(route, 'note')}</Txt>
+                <Txt k="labelSmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 6 }}>{text(route, 'note')}</Txt>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   <Press onPress={() => openUrl(text(plan, 'directions_url'))} style={{ borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color={Brand.SunInk}>Open route in Maps</Txt></Press>
                   {saved === null ? (
@@ -224,11 +225,11 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                       setSaving(true);
                       try { setSaved(int(await Api.post('trip/plans', { token: text(plan, 'token') }), 'id')); setSaveMsg('Saved — find it in My trips → Trip plans.'); } catch (e) { setSaveMsg(errorText(e)); }
                       setSaving(false);
-                    }} style={{ borderRadius: 50, borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color="#fff">{saving ? 'Saving…' : 'Save to My trips'}</Txt></Press>
+                    }} style={{ borderRadius: 50, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', paddingHorizontal: 14, paddingVertical: 9 }}><Txt bold color="#fff">{saving ? 'Saving…' : 'Save to My trips'}</Txt></Press>
                   ) : <Txt bold color="#fff" style={{ paddingHorizontal: 6, paddingVertical: 9 }}>✓ Saved</Txt>}
                 </View>
                 {saveMsg ? <Txt k="bodySmall" color="#FFFFFF" style={{ marginTop: 6 }}>{saveMsg}</Txt> : null}
-              </LightCard>
+              </LinearGradient>
               {w ? (
                 <View style={{ borderRadius: 18, backgroundColor: text(w, 'verdict') === 'bad' ? Brand.DangerSoft : text(w, 'verdict') === 'caution' ? Brand.WarnSoft : Brand.TealSoft, padding: 14 }}>
                   <Txt bold>{weatherEmoji(str(obj(w, 'now'), 'icon'))}  {text(w, 'headline')}</Txt>
@@ -240,7 +241,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
                 <Gap h={6} />
                 <Txt>{text(g, 'text')}</Txt>
               </View>
-              {to && num(to, 'lat') !== null ? <RestaurantsRow lat={num(to, 'lat')!} lng={num(to, 'lng')!} title={`Where to eat in ${text(to, 'name')}`} /> : null}
+              {run === null && to && num(to, 'lat') !== null ? <RestaurantsRow lat={num(to, 'lat')!} lng={num(to, 'lng')!} title={`Where to eat in ${text(to, 'name')}`} /> : null}
               {strings(plan, 'notes').map((n, i) => <Notice key={i} text={n} tone="warn" />)}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                 {objs(plan, 'categories').map((c) => {
