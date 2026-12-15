@@ -204,26 +204,37 @@ export default function PropertyScreen() {
           ) : null}
           {bool(p, 'google_reviews') ? <GoogleReviewsCard type={kind === 'resort' ? 'resort' : 'stay'} id={id} wrap={(c) => <DetailSection title="Google reviews" icon="public">{c}</DetailSection>} /> : null}
           <DetailSection title="Your host" icon="person-outline">
-            {host ? (
-              <View style={st.row}>
-                <Avatar initials={initialsOf(text(host, 'name'))} size={48} />
-                <View style={{ paddingLeft: 12 }}>
-                  <Txt k="titleMedium">{text(host, 'name')}</Txt>
-                  {int(host, 'since') > 0 ? <Txt k="bodySmall" color={Brand.Muted}>Hosting since {int(host, 'since')}</Txt> : null}
+            {/* the host card: who they are, then Chat (red) and Directions */}
+            <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', padding: 14,
+              shadowColor: '#0B1D38', shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 }}>
+              {host ? (
+                <View style={st.row}>
+                  <LinearGradient colors={['#C8102E', '#FF5A4E', '#14305E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 56, height: 56, borderRadius: 28, padding: 3 }}>
+                    <View style={{ flex: 1, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+                      <Avatar initials={initialsOf(text(host, 'name'))} size={46} />
+                    </View>
+                  </LinearGradient>
+                  <View style={{ flex: 1, paddingLeft: 12 }}>
+                    <Txt k="titleMedium">{text(host, 'name')}</Txt>
+                    <Txt k="bodySmall" color={Brand.Muted}>{int(host, 'since') > 0 ? `Hosting since ${int(host, 'since')}` : 'Your host'}{bool(p, 'chat') ? ' · replies in chat' : ''}</Txt>
+                  </View>
                 </View>
-              </View>
-            ) : null}
-            <Gap />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {bool(p, 'chat') ? (
-                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} accessibilityRole="button" style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#FFEAEC', borderWidth: 1, borderColor: '#F5C2C9', paddingVertical: 13 }]}>
-                  <Icon name="chat-bubble-outline" size={18} color="#C8102E" /><Txt k="labelLarge" bold color="#C8102E">  Chat with the host</Txt>
-                </Pressable>
               ) : null}
-              {coords.length === 2 ? (
-                <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, borderWidth: 1.2, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF', paddingVertical: 13 }]}>
-                  <Icon name="directions" size={18} color={Brand.Ink} /><Txt k="labelLarge">  Directions</Txt>
-                </Pressable>
+              {bool(p, 'chat') || coords.length === 2 ? (
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: host ? 14 : 0 }}>
+                  {bool(p, 'chat') ? (
+                    <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} accessibilityRole="button" accessibilityLabel="Chat with the host" style={{ flex: 1.4, borderRadius: 999, overflow: 'hidden' }}>
+                      <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { justifyContent: 'center', gap: 7, paddingVertical: 13 }]}>
+                        <Icon name="chat" size={18} color="#FFFFFF" /><Txt k="labelLarge" bold color="#FFFFFF" numberOfLines={1}>Chat with {host ? text(host, 'name').split(' ')[0] : 'the host'}</Txt>
+                      </LinearGradient>
+                    </Pressable>
+                  ) : null}
+                  {coords.length === 2 ? (
+                    <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} accessibilityRole="button" style={[st.row, { flex: 1, justifyContent: 'center', gap: 6, borderRadius: 999, borderWidth: 1.2, borderColor: '#DCE1E8', backgroundColor: '#FFFFFF', paddingVertical: 12 }]}>
+                      <Icon name="directions" size={18} color="#14305E" /><Txt k="labelLarge" bold color="#14305E">Directions</Txt>
+                    </Pressable>
+                  ) : null}
+                </View>
               ) : null}
             </View>
           </DetailSection>
