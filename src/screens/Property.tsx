@@ -216,8 +216,8 @@ export default function PropertyScreen() {
             <Gap />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {bool(p, 'chat') ? (
-                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#EFF4FF', borderWidth: 1, borderColor: '#CBD5E1', paddingVertical: 13 }]}>
-                  <Icon name="chat-bubble-outline" size={18} color={Brand.Sun} /><Txt k="labelLarge" color="#fff">  Chat</Txt>
+                <Pressable onPress={() => Nav.navigate(`chat/${kind}/${id}`)} accessibilityRole="button" style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 50, backgroundColor: '#FFEAEC', borderWidth: 1, borderColor: '#F5C2C9', paddingVertical: 13 }]}>
+                  <Icon name="chat-bubble-outline" size={18} color="#C8102E" /><Txt k="labelLarge" bold color="#C8102E">  Chat with the host</Txt>
                 </Pressable>
               ) : null}
               {coords.length === 2 ? (

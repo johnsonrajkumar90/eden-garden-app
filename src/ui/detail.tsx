@@ -2,6 +2,7 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, FlatList, Pressable, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { Brand } from '../theme';
 import { Icon, Photo, Txt, st, LIST_PERF } from './kit';
 import { DOCK_SPACE, Dock } from './dock';
@@ -238,20 +239,27 @@ export function RefundTimeline({ rows }: { rows: [string, number][] }) {
 /** Room at the end of a page for the floating price bar. */
 export const PRICE_BAR_SPACE = 100 + DOCK_SPACE;
 
-/** The floating bar at the bottom of a details page: price, a note, and the main button. */
+/**
+ * The price bar at the bottom of a stay / resort / pet page: a floating glass card with the price and the main button.
+ * These pages have no bottom menu (it would cover the price), so the card sits just above the phone's bottom edge.
+ */
 export function PriceBar({ price, unit, was, note, button }: { price: string; unit: string; was?: string | null; note?: string | null; button: ReactNode }) {
   return (
-    // floats over the page (the page leaves room for it with PRICE_BAR_SPACE), just above the floating menu
-    <View style={[st.row, { position: 'absolute', left: 0, right: 0, bottom: Dock.h, backgroundColor: '#FFFFFF', paddingLeft: 16, paddingRight: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#E6E9EF', elevation: 14, shadowColor: '#1E2A44', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: -4 } }]}>
-      <View style={{ flex: 1 }}>
-        {was ? <Txt k="bodySmall" color={Brand.Muted} style={{ textDecorationLine: 'line-through' }}>{was}</Txt> : null}
-        <View style={[st.row, { alignItems: 'flex-end' }]}>
-          <Txt k="headlineSmall" style={{ fontSize: 22 }}>{price}</Txt>
-          <Txt k="bodySmall" color={Brand.Muted}> {unit}</Txt>
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: Dock.h > 0 ? Dock.h + 8 : 10, borderRadius: 24,
+      shadowColor: '#0B1D38', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 14 }}>
+      <View style={[st.row, { borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', paddingLeft: 16, paddingRight: 8, paddingVertical: 8 }]}>
+        <BlurView pointerEvents="none" intensity={60} tint="light" experimentalBlurMethod="dimezisBlurView" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.86)' }} />
+        <View style={{ flex: 1 }}>
+          {was ? <Txt k="bodySmall" color={Brand.Muted} style={{ textDecorationLine: 'line-through' }}>{was}</Txt> : null}
+          <View style={[st.row, { alignItems: 'flex-end' }]}>
+            <Txt k="headlineSmall" style={{ fontSize: 22 }}>{price}</Txt>
+            <Txt k="bodySmall" color={Brand.Muted}> {unit}</Txt>
+          </View>
+          {note ? <Txt k="labelMedium" color={Brand.TealDark} numberOfLines={1}>{note}</Txt> : null}
         </View>
-        {note ? <Txt k="labelMedium" color={Brand.TealDark} numberOfLines={1}>{note}</Txt> : null}
+        {button}
       </View>
-      {button}
     </View>
   );
 }
