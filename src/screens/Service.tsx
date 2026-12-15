@@ -21,6 +21,7 @@ import { WebMap } from '../ui/webmap';
 import { Nav, intParam, useParams } from '../nav';
 import * as Loc from '../core/location';
 import { DOCK_SPACE } from '../ui/dock';
+import { GoogleReviewsCard, ReviewsCard, WriteServiceReview } from '../ui/reviews';
 
 const waLink = (n: string) => { const d = n.replace(/\D/g, ''); return 'https://wa.me/' + (d.length === 10 ? '91' + d : d); };
 
@@ -167,6 +168,14 @@ export default function ServiceScreen() {
             </View>
           </>
         ) : str(s, 'maps_url') ? <><Gap h={14} /><OutlineButton text="See it on Google Maps" icon="map" onPress={() => Linking.openURL(str(s, 'maps_url')!).catch(() => {})} /></> : null}
+
+        {/* reviews: TripArro's own, write yours, then Google's (live, only when the service is linked to its Google place) */}
+        <Gap h={20} />
+        <View style={[st.row, { gap: 8, marginBottom: 10 }]}><Icon name="star" size={20} color="#F2B01E" /><Txt k="titleMedium">Reviews</Txt></View>
+        <ReviewsCard r={obj(s, 'reviews')} empty="No reviews on TripArro yet — be the first." />
+        <Gap h={10} />
+        <WriteServiceReview id={id} mine={obj(s, 'my_review')} onSaved={l.reload} />
+        {bool(s, 'google_place') ? <GoogleReviewsCard type="service" id={id} wrap={(c) => <><Gap h={20} /><View style={[st.row, { gap: 8, marginBottom: 10 }]}><Icon name="public" size={20} color="#4285F4" /><Txt k="titleMedium">Google reviews</Txt></View>{c}</>} /> : null}
       </View>
 
       {more.length ? (

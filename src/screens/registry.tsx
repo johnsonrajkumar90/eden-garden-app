@@ -1,4 +1,5 @@
 /* Every screen address (same as the native app's) → the screen that shows it. Params are read inside each screen with useParams(). */
+import { GroupGuideScreen } from './GroupGuide';
 import React, { ComponentType } from 'react';
 import type { RouteName } from '../nav';
 import ExploreScreen from './Explore';
@@ -47,6 +48,7 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'planner': PlannerScreen,
   'tripplans': SavedPlansScreen,
   'groups': GroupsHub,
+  'groupguide': GroupGuideScreen,
   'group/{id}': GroupTripScreen,
   'tickets?msg={msg}': TicketsScreen,
   'groupchat/{id}': TripChatScreen,

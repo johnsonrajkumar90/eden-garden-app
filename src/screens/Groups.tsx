@@ -2,6 +2,8 @@
  * Group trips: make a trip, invite friends and family with a link or code, and plan it together —
  * bookings each person chooses to share, saved trip plans, places on a Google map, notes, a to-do list and a chat.
  */
+import { Spot } from './RoutePick';
+import { GuideCard } from './GroupGuide';
 import React, { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -57,6 +59,7 @@ export function GroupTripsList() {
   };
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
+      <GuideCard />
       <MakeTripCard onNew={(idea) => { setNewIdea(idea); setCreating(true); }} onJoin={() => setJoining(true)} />
       <Gap />
       <HowGroupTrips />
@@ -520,7 +523,7 @@ export function GroupItem({ item, toggle, del, edit, onOpen, members }: { item: 
  * map), a to-do or a note — each with a day from the calendar and a photo if you like; or share one of your bookings or tickets.
  * Whatever is added is posted to the trip's feed by itself.
  */
-export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind, onAiPlan }: { id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string; onAiPlan?: () => void }) {
+export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate, startKind, onAiPlan, stay }: { stay?: Spot | null; id: number; done: (g: J) => void; item?: J | null; dest?: number[]; destName?: string; onUpdate?: (g: J) => void; startKind?: string; onAiPlan?: () => void }) {
   const [svc, setSvc] = useState(!item && !!onUpdate);   // the Services tab (first): TripArro services near a location
   const editing = !!item;
   const [kind, setKind] = useState(item ? text(item, 'kind') : startKind || 'place');
@@ -645,7 +648,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
               </>
             )
           ) : null}
-          {kind === 'place' && svc ? <ServicesFinder groupId={id} dest={dest} destName={destName} onAdded={(g) => onUpdate?.(g)} /> : <>
+          {kind === 'place' && svc ? <ServicesFinder groupId={id} stay={stay} dest={dest} destName={destName} onAdded={(g) => onUpdate?.(g)} /> : <>
           <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 14 }}>
           <Field label={kind === 'todo' ? 'What needs doing' : kind === 'place' ? 'Place name' : 'Title'} value={title} onChange={(v) => setTitle(v.slice(0, 160))} placeholder={kind === 'place' ? 'e.g. Doddabetta Peak' : ''} />
           <Gap h={8} />
@@ -693,6 +696,9 @@ export function GroupsHub() {
             <Txt k="titleLarge" bold color="#fff" style={{ fontSize: 19 }}>Group trips</Txt>
             <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Plan stays, places and costs with family and friends</Txt>
           </View>
+          <Press onPress={() => Nav.navigate('groupguide')} style={[st.row, { borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 11, paddingVertical: 7 }]} accessibilityLabel="How group trips work">
+            <Icon name="help-outline" size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ marginLeft: 4 }}>How it works</Txt>
+          </Press>
         </View>
       </TopBar>
       <View style={{ height: 12 }} />

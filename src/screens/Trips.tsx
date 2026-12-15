@@ -1,4 +1,5 @@
 // My trips (stays, resorts and pet services; group trips, tickets, route plans) and one booking's page.
+import { PostOnGoogle } from '../ui/reviews';
 import React, { useState } from 'react';
 import { FlatList, Linking, Pressable, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -114,6 +115,7 @@ export function BookingScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
+  const [googleUrl, setGoogleUrl] = useState<string | null>(null);   // after a review: post it on Google too
   const [message, setMessage] = useState('');
   const [useWallet, setUseWallet] = useState(true);
   const b = l.data;
@@ -230,9 +232,10 @@ export function BookingScreen() {
             <StarPicker label="Your rating" value={rating} onChange={setRating} />
             <Field label="Tell other guests about it" value={reviewText} onChange={setReviewText} lines={3} />
             <Gap h={6} />
-            <PrimaryButton text="Publish review" disabled={rating === 0} loading={busy} onPress={() => act(async () => { await Api.post(`bookings/${ref}/review`, { rating, body: reviewText }); l.reload(); })} />
+            <PrimaryButton text="Publish review" disabled={rating === 0} loading={busy} onPress={() => act(async () => { const r = await Api.post(`bookings/${ref}/review`, { rating, body: reviewText }); setGoogleUrl(str(r, 'google_write_url')); l.reload(); })} />
           </Card></>
         ) : null}
+        {googleUrl ? <><Gap /><Notice text="Thank you — your review is on TripArro now." tone="ok" /><Gap h={8} /><PostOnGoogle url={googleUrl} body={reviewText} /></> : null}
         {str(b, 'share_url') && text(b, 'status') === 'confirmed' ? <><Gap /><OutlineButton text="Share booking (WhatsApp, email…)" onPress={() => shareLink(`My TripArro booking ${text(b, 'ref')} at ${text(li, 'title')}`, str(b, 'share_url')!)} /></> : null}
         {bool(b, 'non_refundable') && ['confirmed', 'pending'].includes(text(b, 'status')) ? <><Gap /><Notice text="🚫 Non-refundable booking — if you cancel, no money is returned." tone="bad" /></> : null}
         {bool(b, 'can_cancel') || bool(b, 'can_cancel_unpaid') ? (

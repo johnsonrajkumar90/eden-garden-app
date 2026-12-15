@@ -135,8 +135,9 @@ const kmText = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 
  * TripArro services around a location: the trip's location to start with, or a town / area found by name, or where
  * you are now. Each shows how far it is from there; Add puts it in the trip's favourite places (and on the map once ticked).
  */
-export function ServicesFinder({ groupId, destName, dest, onAdded }: { groupId: number; destName: string; dest: number[]; onAdded: (g: J) => void }) {
-  const tripSpot: Spot | null = dest.length === 2 ? { name: destName || 'Trip location', lat: dest[0], lng: dest[1] } : null;
+export function ServicesFinder({ groupId, destName, dest, onAdded, stay }: { groupId: number; destName: string; dest: number[]; onAdded: (g: J) => void; stay?: Spot | null }) {
+  // TO starts at the booked stay / resort when there is one, else the trip's place
+  const tripSpot: Spot | null = stay || (dest.length === 2 ? { name: destName || 'Trip location', lat: dest[0], lng: dest[1] } : null);
   const [from, setFrom] = useState<Spot | null>(null);
   const [to, setTo] = useState<Spot | null>(tripSpot);
   const [err, setErr] = useState<string | null>(null);

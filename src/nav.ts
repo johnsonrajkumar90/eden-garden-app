@@ -6,7 +6,7 @@ import { createNavigationContainerRef, StackActions, CommonActions } from '@reac
 import { Api } from './core/api';
 
 export const ROUTES = [
-  'explore', 'pets', 'chargers', 'planner', 'tripplans', 'groups', 'group/{id}', 'tickets?msg={msg}', 'groupchat/{id}', 'groupjoin/{code}', 'tripplan/{id}',
+  'explore', 'pets', 'chargers', 'planner', 'tripplans', 'groups', 'groupguide', 'group/{id}', 'tickets?msg={msg}', 'groupchat/{id}', 'groupjoin/{code}', 'tripplan/{id}',
   'wallet', 'notifyprefs', 'triprun/{id}', 'myplaces', 'placeedit/{id}', 'trips', 'ai', 'account', 'login', 'signup', 'profile', 'notifications', 'mypets',
   'saved', 'reserve', 'property/{kind}/{id}', 'booking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petlisting/{id}',
   'petbooking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petform/{id}', 'listingform/{kind}?id={id}', 'page/{slug}', 'delete-account', 'become-host', 'become-pet-host', 'hostkyc',

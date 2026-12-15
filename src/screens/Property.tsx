@@ -1,4 +1,5 @@
 // A stay or resort: photos, details, rules, reviews and the booking panel (dates, guests, extra guests, rooms, live price).
+import { GoogleReviewsCard } from '../ui/reviews';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -201,6 +202,7 @@ export default function PropertyScreen() {
               </ScrollView>
             </DetailSection>
           ) : null}
+          {obj(p, 'gmap') ? <GoogleReviewsCard type={kind === 'resort' ? 'resort' : 'stay'} id={id} wrap={(c) => <DetailSection title="Google reviews" icon="public">{c}</DetailSection>} /> : null}
           <DetailSection title="Your host" icon="person-outline">
             {host ? (
               <View style={st.row}>

@@ -8,13 +8,23 @@ import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
-import { J, arr, int, num, objs, str, text } from '../core/json';
+import { J, arr, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import * as Location from 'expo-location';
 import { Brand, Fonts } from '../theme';
 import { Icon, Press, Txt, st } from '../ui/kit';
 
 export type Spot = { name: string; lat: number; lng: number; sub?: string };
+
+/** The stay or resort booked for this trip (the first one shared with a location), as a TO point — or null. */
+export function bookedSpot(g: J | null | undefined): Spot | null {
+  for (const it of objs(g, 'items')) {
+    if (text(it, 'kind') !== 'booking') continue;
+    const c = arr<number>(it, 'coords'); const b = obj(it, 'booking');
+    if (c.length === 2) return { name: text(b, 'title') || text(it, 'title') || 'Your stay', lat: c[0], lng: c[1], sub: 'Your booked ' + (text(b, 'kind') === 'resort' ? 'resort' : 'stay') };
+  }
+  return null;
+}
 
 export const kmText = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
 

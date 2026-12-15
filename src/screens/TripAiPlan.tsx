@@ -12,7 +12,7 @@ import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
 import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st } from '../ui/kit';
-import { AddPill, RouteBox } from './RoutePick';
+import { AddPill, RouteBox, bookedSpot } from './RoutePick';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { openGroupUrl } from './Groups';
 import { TabHero } from './TripUi';
@@ -98,7 +98,8 @@ function Chip({ label, icon, onPress, on, color = Brand.Blue }: { label: string;
 export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) {
   const id = int(g, 'id');
   const dest = arr<number>(g, 'dest');
-  const tripSpot: Spot | null = dest.length === 2 ? { name: text(g, 'destination') || text(g, 'title'), lat: dest[0], lng: dest[1] } : null;
+  // TO starts at the booked stay / resort when there is one, else the trip's place
+  const tripSpot: Spot | null = bookedSpot(g) || (dest.length === 2 ? { name: text(g, 'destination') || text(g, 'title'), lat: dest[0], lng: dest[1] } : null);
   const startDay = str(g, 'start_date') && str(g, 'start_date')! >= isoDay(new Date()) ? str(g, 'start_date')! : isoDay(new Date(Date.now() + 86400000));
   // the form
   const [from, setFrom] = useState<Spot | null>(null);
