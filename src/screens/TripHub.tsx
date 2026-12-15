@@ -23,6 +23,7 @@ import { Dialog, Sheet, copyText } from '../ui/sheets';
 import { AddToGroup, GroupItem, GroupMap, InviteCard, SeenLine, ShareTripDialog, TripActivity, markSeen, openGroupUrl } from './Groups';
 import { TripCover } from './GroupsUi';
 import { PostsPanel } from './TripPosts';
+import { SosBar, SosSheet } from './TripSos';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
 import { bookedSpot, kmBetween, kmText } from './RoutePick';
@@ -133,6 +134,8 @@ export default function GroupTripScreen() {
               <Icon name="share" size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ letterSpacing: 0.5 }}>INVITE</Txt>
             </LinearGradient>
           </Press>
+          <Gap h={10} />
+          <SosBar onPress={() => setSheet('sos')} />
           <Gap />
           <Appear style={[st.card8, { flexDirection: 'row', gap: 6, paddingVertical: 14, paddingHorizontal: 6 }]}>
             <Shortcut icon="add-circle-outline" ball={['#FFEDEE']} tint="#E12435" label={'Add to\nthe plan'} onPress={() => setSheet('add')} />
@@ -182,6 +185,7 @@ export default function GroupTripScreen() {
         {sheet === 'add' ? <AddToGroup id={id} stay={bookedSpot(g)} dest={dest} destName={text(g, 'destination')} onAiPlan={() => setSheet('ai')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
           : sheet === 'addmap' ? <AddToGroup id={id} stay={bookedSpot(g)} startKind="plan" onAiPlan={() => setSheet('ai')} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
           : sheet === 'edit' && editing ? <AddToGroup id={id} item={editing} done={(nd) => { setData(nd); setSheet(''); setEditing(null); }} />
+          : sheet === 'sos' ? <SosSheet id={id} onData={setData} />
           : sheet === 'people' ? <PeopleSheet g={g} newCode={() => act(`trip-groups/${id}/code`)} remove={(uid) => act(`trip-groups/${id}/members/${uid}/remove`)}
             leave={async (how) => { setSheet(''); try { await Api.post(how === 'delete' ? `trip-groups/${id}/delete` : `trip-groups/${id}/leave`); AppState.bump(); Nav.back(); } catch (e) { setErr(errorText(e)); } }}
             cancelInvite={(inv) => act(`trip-groups/${id}/invites/${inv}/cancel`)} end={(ended) => { act(`trip-groups/${id}/end`, { ended: ended ? 1 : 0 }); AppState.bump(); }} />
