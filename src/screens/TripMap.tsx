@@ -3,7 +3,7 @@
  * plan, joined by the route), and below it each place with who has finished it. Each traveller taps "I've finished"
  * at a place, so the others can follow; only the trip's owner can take a place off the map.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
@@ -11,6 +11,15 @@ import { Appear, Gap, Icon, Txt, st } from '../ui/kit';
 import { WebMap } from '../ui/webmap';
 import { markSeen, openGroupUrl } from './Groups';
 import { DayHeader, HeroButton, TabHero } from './TripUi';
+import * as Loc from '../core/location';
+import { kmBetween, kmText, townOf } from './RoutePick';
+
+/** About how long to get there by road from a straight-line distance (roads wind: ×1.3; slower in town). */
+function etaText(km: number): string {
+  const road = km * 1.3;
+  const min = Math.max(2, Math.round((road / (road < 8 ? 22 : road < 40 ? 35 : 48)) * 60));
+  return min < 60 ? `~${min} min` : `~${Math.floor(min / 60)} h${min % 60 ? ' ' + (min % 60) + ' min' : ''}`;
+}
 
 const GREEN = '#13945A';
 
@@ -56,6 +65,22 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
     { text: 'Cancel', style: 'cancel' }, { text: 'Take off the map', onPress: () => unmap(int(p, 'item_id')) },
   ]);
   const finished = stops.filter((p) => bool(p, 'visited')).length;
+  // where you are now: stops nearest to you first, each with km and about how long to reach it
+  const [here, setHere] = useState<{ lat: number; lng: number; name: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [order, setOrder] = useState<'near' | 'plan'>('near');
+  const locate = async (ask: boolean) => {
+    setLocating(true);
+    const r = await Loc.current(15000, ask);
+    if (r.kind === 'found') { setHere({ lat: r.lat, lng: r.lng, name: '' }); const n = await townOf(r.lat, r.lng); setHere({ lat: r.lat, lng: r.lng, name: n || 'Your location' }); }
+    setLocating(false);
+  };
+  useEffect(() => { locate(false); }, []);   // only if location is already allowed; the button asks
+  const kmTo = (p: J) => (here ? kmBetween(here, { lat: num(p, 'lat')!, lng: num(p, 'lng')! }) : null);
+  const near = here && order === 'near';
+  const shownGroups = near
+    ? [{ day: null as string | null, list: stops.map((p, i) => ({ p, n: i + 1 })).sort((a, b) => (Number(bool(a.p, 'visited')) - Number(bool(b.p, 'visited'))) || (kmTo(a.p)! - kmTo(b.p)!)) }]
+    : groups;
   const isOwner = bool(g, 'owner');   // only the trip's owner takes places off the map
 
   return (
@@ -107,7 +132,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
       <Gap h={12} />
       {mapPins.length ? (
         <View style={{ borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: '#E6E9EF', shadowColor: '#1E2A44', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4, backgroundColor: '#FFFFFF' }}>
-          <WebMap height={340} pins={mapPins} route radius={0} />
+          <WebMap height={340} pins={here ? [...mapPins, { lat: here.lat, lng: here.lng, label: 'You are here', color: '#2563EB' }] : mapPins} route radius={0} />
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, bottom: 10, flexDirection: 'row', gap: 8 }}>
             {str(map, 'open') ? <MapPill icon="map" label="Google Maps" onPress={() => openGroupUrl(text(map, 'open'))} /> : null}
             {str(map, 'route') ? <MapPill icon="route" label="Whole route" onPress={() => openGroupUrl(str(map, 'route')!)} /> : null}
@@ -122,11 +147,25 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
       {stops.length ? (
         <>
           <Gap h={18} />
-          <Txt k="titleMedium">Stops in order</Txt>
-          <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2, marginBottom: 8 }}>Trip plans and the places ticked in Places. Taking a place off the map keeps it in Places.</Txt>
-          {groups.map((gr, gi) => (
+          <Txt k="titleMedium">{near ? 'Stops nearest to you' : 'Stops in order'}</Txt>
+          <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2, marginBottom: 8 }}>{near ? 'Closest first from where you are now. Km is straight-line; the time is about how long by road.' : 'Trip plans and the places ticked in Places. Taking a place off the map keeps it in Places.'}</Txt>
+          {/* where you are + how to arrange the stops */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <Pressable onPress={() => locate(true)} accessibilityRole="button" accessibilityLabel={here ? 'Your location: ' + here.name + '. Tap to refresh' : 'Use my location'}
+              style={[st.row, { gap: 5, borderRadius: 50, backgroundColor: here ? '#FFEAEC' : '#EEF2F8', paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' }]}>
+              <Icon name="my-location" size={15} color={here ? '#C8102E' : '#14305E'} />
+              <Txt k="labelMedium" bold color={here ? '#C8102E' : '#14305E'} numberOfLines={1} style={{ flexShrink: 1 }}>{locating ? 'Finding you…' : here ? here.name || 'Your location' : 'Use my location'}</Txt>
+            </Pressable>
+            {here ? <View style={{ flexDirection: 'row', gap: 6 }}>{(['near', 'plan'] as const).map((o) => (
+              <Pressable key={o} onPress={() => setOrder(o)} accessibilityRole="button" accessibilityState={{ selected: order === o }}
+                style={{ borderRadius: 50, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: order === o ? '#0B1D38' : '#FFFFFF', borderWidth: 1, borderColor: order === o ? '#0B1D38' : '#E2E8F0' }}>
+                <Txt k="labelMedium" bold color={order === o ? '#FFFFFF' : Brand.InkSoft}>{o === 'near' ? 'Nearest first' : 'Plan order'}</Txt>
+              </Pressable>
+            ))}</View> : null}
+          </View>
+          {shownGroups.map((gr, gi) => (
             <View key={gi}>
-              <DayHeader day={gr.day} n={gr.day ? days.indexOf(gr.day) + 1 : null} start={str(g, 'start_date')} anyText="Visit any time" count={`${gr.list.length} ${gr.list.length === 1 ? 'stop' : 'stops'}`} color={TEAL} />
+              {near ? null : <DayHeader day={gr.day} n={gr.day ? days.indexOf(gr.day) + 1 : null} start={str(g, 'start_date')} anyText="Visit any time" count={`${gr.list.length} ${gr.list.length === 1 ? 'stop' : 'stops'}`} color={TEAL} />}
               {gr.list.map(({ p, n }, i) => {
                 const vs = objs(p, 'visits'); const mine = bool(p, 'visited'); const all = vs.length >= members;
                 const last = i === gr.list.length - 1;
@@ -149,6 +188,12 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                             <Icon name={isFav ? 'favorite' : 'route'} size={12} color={isFav ? '#E0245E' : TEAL} />
                             <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ marginLeft: 4, flex: 1 }}>{isFav ? 'Favourite place' : str(p, 'plan') || 'Trip plan'}{str(p, 'address') && str(p, 'address') !== text(p, 'label') ? ' · ' + str(p, 'address') : ''}</Txt>
                           </View>
+                          {kmTo(p) !== null ? (
+                            <View style={[st.row, { marginTop: 5, gap: 6 }]}>
+                              <View style={[st.row, { gap: 3, borderRadius: 50, backgroundColor: '#EEF4FF', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="near-me" size={12} color="#14305E" /><Txt k="labelSmall" bold color="#14305E">{kmText(kmTo(p)!)}</Txt></View>
+                              <View style={[st.row, { gap: 3, borderRadius: 50, backgroundColor: '#FFF4E5', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="schedule" size={12} color="#8A4B00" /><Txt k="labelSmall" bold color="#8A4B00">{etaText(kmTo(p)!)}</Txt></View>
+                            </View>
+                          ) : null}
                         </Pressable>
                         <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`); }} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')}
                           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4F3FC', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
