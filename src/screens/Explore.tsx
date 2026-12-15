@@ -11,7 +11,7 @@ import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, MONTHS, Ou
 import { CurrencyButton } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
-import { GridRow, PlaceCard, SkeletonGrid, StayListCard, WalletChip, chunk } from '../ui/cards';
+import { GridPropertyCard, GridRow, PlaceCard, SkeletonGrid, StayListCard, WalletChip, chunk, openProperty } from '../ui/cards';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
@@ -67,7 +67,7 @@ export default function ExploreScreen() {
 
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
-      <TopBar extend={64} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 6 }}>
+      <TopBar extend={64} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 58 }}>
         {holiday ? <HolidayTint h={holiday} /> : null}
         <View style={st.row}>
           <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
@@ -79,62 +79,27 @@ export default function ExploreScreen() {
             {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
           </View>
         </View>
-        <Appear><Txt k="titleMedium" style={{ marginTop: 6 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
-        <Txt k="bodySmall" color={Brand.Muted}>Ground-verified stays across South India — the full price before you pay.</Txt>
+        <Appear><Txt k="headlineSmall" bold color="#FFFFFF" style={{ marginTop: 10 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
+        <Txt k="bodySmall" color="rgba(255,255,255,0.8)">Ground-verified stays · the full price before you pay</Txt>
+        {/* where to: the search capsule in the top bar */}
+        <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#FFFFFF', paddingLeft: 14, paddingRight: 6, paddingVertical: 4,
+          shadowColor: '#0B1D38', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }]}>
+          <Icon name="search" size={21} color="#C8102E" />
+          <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
+            placeholder="Ooty, Munnar, Goa or a stay name" placeholderTextColor="#8A94A6" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
+            style={{ flex: 1, marginLeft: 8, fontFamily: Fonts.m, fontSize: 16, color: Brand.Ink, paddingVertical: 10 }} accessibilityLabel="Where to" />
+          {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} style={{ paddingHorizontal: 6 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
+          <Press onPress={() => Nav.navigate('ai')} accessibilityLabel="Ask TripArro AI" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="auto-awesome" size={19} color="#C8102E" />
+          </Press>
+        </View>
       </TopBar>
       {holiday ? <HolidayStrip h={holiday} /> : null}
       {/* what TripArro does: one white card of coloured service icons over the top bar (MakeMyTrip style) */}
-      <View style={{ paddingHorizontal: 14, paddingTop: 10 }}>
-        <View style={[st.card8, { flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 6, paddingHorizontal: 4 }]}>
-          {([
-            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
-            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
-            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
-            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rows.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
-            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
-            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
-            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
-            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
-          ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
-            <Appear key={l} index={i} style={{ width: '25%' }}>
-              <Press onPress={go} accessibilityLabel={l} style={{ alignItems: 'center', paddingVertical: 8, paddingHorizontal: 2 }}>
-                <View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={25} color={c} /></View>
-                <Txt k="labelMedium" center numberOfLines={2} style={{ marginTop: 6, lineHeight: 15 }}>{l}</Txt>
-              </Press>
-            </Appear>
-          ))}
-        </View>
-      </View>
-      <View>
-        {holiday ? <HolidayLayer h={holiday} height={210} /> : null}
-        <View style={{ paddingHorizontal: 14, paddingTop: holiday ? 12 : 14 }}>
-          {holiday ? <HolidayGreeting h={holiday} /> : null}
-          {/* the search card: stay type, where to, big date boxes, guests and the red SEARCH STAYS pill on its edge */}
-          <Appear index={2}>
-            <View style={[st.card8, { padding: 14, paddingBottom: 34 }]}>
-              <View style={[st.row, { gap: 6, marginBottom: 12 }]}>
-                {([['all', 'Overnight', 'bed'], ...(hourlyOn ? [['hourly', 'By the hour', 'schedule']] : []), ['force', 'Tonight', 'bolt']] as [string, string, string][]).map(([k, l, ic]) => {
-                  const on = kind === k || (k === 'all' && ['all', 'stay', 'resort'].includes(kind));
-                  return (
-                    <Press key={k} onPress={() => { if (k === 'force') return Nav.navigate('force'); setKind(k); if (searched) search(1, k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-                      style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 8, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8' }]}>
-                      <Icon name={ic} size={15} color={on ? Brand.Blue : '#4A5468'} /><Txt k="labelMedium" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? Brand.Blue : Brand.Ink} style={{ marginLeft: 4, flexShrink: 1 }}>{l}</Txt>
-                    </Press>
-                  );
-                })}
-              </View>
-              <View style={st.field8}>
-                <Txt k="labelSmall" color={Brand.Muted} style={{ letterSpacing: 0.4 }}>CITY, AREA OR PROPERTY</Txt>
-                <View style={st.row}>
-                  <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
-                    placeholder="Ooty, Munnar, Goa…" placeholderTextColor="#A3ACBA" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
-                    style={{ flex: 1, fontFamily: Fonts.b, fontSize: 22, color: Brand.Ink, paddingVertical: 2 }} accessibilityLabel="Where to" />
-                  {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
-                </View>
-                <Txt k="bodySmall" color={Brand.Muted}>{kind === 'resort' ? 'Resorts and villas' : kind === 'stay' ? 'Homestays' : kind === 'hourly' ? 'Rooms by the hour' : 'Homestays, villas and resorts'}</Txt>
-              </View>
+      {typing && (sugg.places.length || sugg.listings.length) ? (
+        <View style={{ paddingHorizontal: 14, marginTop: -54, zIndex: 5 }}>
               {typing && (sugg.places.length || sugg.listings.length) ? (
-                <View style={{ marginTop: 8, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingVertical: 4, overflow: 'hidden' }}>
+                <View style={{ borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingVertical: 4, overflow: 'hidden' }}>
                   {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
                   {sugg.places.map((d, i) => (
                     <Pressable key={'p' + i} onPress={() => pickPlace(text(d, 'name'))} style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#F1F5F9' : 'transparent' }]}>
@@ -152,25 +117,64 @@ export default function ExploreScreen() {
                   ))}
                 </View>
               ) : null}
-              <Press onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel="Choose dates" style={[st.row, { marginTop: 10, borderRadius: 12, borderWidth: 1, borderColor: '#E2E6EC' }]}>
-                {([['CHECK-IN', checkIn], ['CHECK-OUT', checkOut]] as [string, string][]).map(([l, d], i) => {
+        </View>
+      ) : null}
+      <View style={{ marginTop: -46 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, gap: 10, paddingVertical: 8 }}>
+          {([
+            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
+            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
+            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
+            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rows.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
+            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
+            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
+            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
+            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
+          ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
+            <Appear key={l} index={i}>
+              <Press onPress={go} accessibilityLabel={l} style={{ width: 84, alignItems: 'center', borderRadius: 20, backgroundColor: '#FFFFFF', paddingVertical: 12, paddingHorizontal: 4,
+                shadowColor: '#0B1D38', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 }}>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={24} color={c} /></View>
+                <Txt k="labelSmall" bold center numberOfLines={2} style={{ marginTop: 6, lineHeight: 14 }}>{l}</Txt>
+              </Press>
+            </Appear>
+          ))}
+        </ScrollView>
+      </View>
+      <View>
+        {holiday ? <HolidayLayer h={holiday} height={210} /> : null}
+        <View style={{ paddingHorizontal: 14, paddingTop: holiday ? 12 : 14 }}>
+          {holiday ? <HolidayGreeting h={holiday} /> : null}
+          {/* the search card: stay type, where to, big date boxes, guests and the red SEARCH STAYS pill on its edge */}
+          <Appear index={2}>
+            <View style={[st.card8, { padding: 14 }]}>
+              <Txt k="titleMedium" style={{ marginBottom: 10 }}>Find a stay</Txt>
+              <View style={[st.row, { gap: 6, marginBottom: 12 }]}>
+                {([['all', 'Overnight', 'bed'], ...(hourlyOn ? [['hourly', 'By the hour', 'schedule']] : []), ['force', 'Tonight', 'bolt']] as [string, string, string][]).map(([k, l, ic]) => {
+                  const on = kind === k || (k === 'all' && ['all', 'stay', 'resort'].includes(kind));
+                  return (
+                    <Press key={k} onPress={() => { if (k === 'force') return Nav.navigate('force'); setKind(k); if (searched) search(1, k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+                      style={[st.row, { flex: 1, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 8, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? Brand.Blue : '#DCE1E8' }]}>
+                      <Icon name={ic} size={15} color={on ? Brand.Blue : '#4A5468'} /><Txt k="labelMedium" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? Brand.Blue : Brand.Ink} style={{ marginLeft: 4, flexShrink: 1 }}>{l}</Txt>
+                    </Press>
+                  );
+                })}
+              </View>
+              <Press onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel="Choose dates and guests" style={[st.row, { borderRadius: 14, borderWidth: 1, borderColor: '#E2E6EC', backgroundColor: '#FAFBFD' }]}>
+                {([['Check-in', checkIn], ['Check-out', checkOut]] as [string, string][]).map(([l, d], i) => {
                   const dt = parseIso(d);
                   return (
                     <View key={l} style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 9, borderLeftWidth: i ? 1 : 0, borderLeftColor: '#E2E6EC' }}>
-                      <Txt k="labelSmall" color={Brand.Muted} style={{ letterSpacing: 0.4 }}>{l}</Txt>
-                      {dt ? <Txt><Txt k="headlineSmall" style={{ fontSize: 22 }}>{dt.getDate()}</Txt><Txt k="titleSmall"> {MONTHS[dt.getMonth()]}'{String(dt.getFullYear()).slice(2)}</Txt></Txt>
-                        : <Txt k="titleMedium" color="#A3ACBA" style={{ paddingVertical: 4 }}>Add date</Txt>}
-                      <Txt k="bodySmall" color={Brand.Muted}>{dt ? DAYS[dt.getDay()] : 'Any dates'}</Txt>
+                      <Txt k="labelSmall" color={Brand.Muted}>{l}</Txt>
+                      {dt ? <Txt k="titleSmall" bold numberOfLines={1}>{dt.getDate()} {MONTHS[dt.getMonth()]}, {DAYS[dt.getDay()]}</Txt>
+                        : <Txt k="titleSmall" color="#A3ACBA">Add date</Txt>}
                     </View>
                   );
                 })}
-              </Press>
-              <Press onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel="Guests" style={[st.row, st.field8, { marginTop: 10 }]}>
-                <View style={{ flex: 1 }}>
-                  <Txt k="labelSmall" color={Brand.Muted} style={{ letterSpacing: 0.4 }}>GUESTS</Txt>
-                  <Txt><Txt k="headlineSmall" style={{ fontSize: 22 }}>{adults}</Txt><Txt k="titleSmall"> {adults === 1 ? 'Adult' : 'Adults'}</Txt></Txt>
+                <View style={{ paddingHorizontal: 12, paddingVertical: 9, borderLeftWidth: 1, borderLeftColor: '#E2E6EC' }}>
+                  <Txt k="labelSmall" color={Brand.Muted}>Guests</Txt>
+                  <Txt k="titleSmall" bold>{adults} {adults === 1 ? 'adult' : 'adults'}</Txt>
                 </View>
-                <Icon name={more ? 'expand-less' : 'expand-more'} size={22} color={Brand.Muted} />
               </Press>
               {more ? (
                 <TicketRows>
@@ -178,12 +182,9 @@ export default function ExploreScreen() {
                   <TicketGuests value={adults} onChange={setAdults} min={1} max={30} />
                 </TicketRows>
               ) : null}
-            </View>
-            <View style={{ alignItems: 'center', marginTop: -24 }}>
-              <Press onPress={() => { setTyping(false); setMore(false); search(); }} accessibilityRole="button" accessibilityLabel="Search stays"
-                style={{ borderRadius: 999, overflow: 'hidden', shadowColor: Brand.Blue, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
-                <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ paddingHorizontal: 44, paddingVertical: 14, minWidth: 220, alignItems: 'center' }}>
-                  {loading && page === 1 ? <ActivityIndicator color="#fff" size="small" /> : <Txt k="titleMedium" bold color="#fff" style={{ letterSpacing: 1 }}>SEARCH STAYS</Txt>}
+              <Press onPress={() => { setTyping(false); setMore(false); search(); }} accessibilityRole="button" accessibilityLabel="Search stays" style={{ marginTop: 12, borderRadius: 14, overflow: 'hidden' }}>
+                <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { justifyContent: 'center', gap: 8, paddingVertical: 14 }]}>
+                  {loading && page === 1 ? <ActivityIndicator color="#fff" size="small" /> : <><Icon name="search" size={20} color="#fff" /><Txt k="titleMedium" bold color="#fff">Search stays</Txt></>}
                 </LinearGradient>
               </Press>
             </View>
@@ -241,16 +242,17 @@ export default function ExploreScreen() {
       const places = objs(h, 'destinations');
       if (places.length) rows.push({ key: 'dest', render: () => (
         <View>
-          <SectionTitle text="Popular places" sub="Tap a place to see its stays" style={{ paddingHorizontal: 16 }} />
+          <SectionTitle text="Popular places" sub="Tap a place to see its stays" style={{ paddingHorizontal: 16, paddingTop: 18 }} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
             {places.map((d, i) => (
-              <Press card key={i} onPress={() => { setQ(text(d, 'name')); search(1, kind, text(d, 'name')); }} style={{ width: 160, height: 220, borderRadius: 24, overflow: 'hidden', backgroundColor: Brand.Field, shadowColor: '#F8EEE8', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 }} accessibilityLabel={text(d, 'name')}>
-                <LivePhoto url={str(d, 'image')} corner={0} style={{ width: '100%', height: '100%' }} />
-                <LinearGradient colors={['transparent', '#000000D9']} locations={[0.4, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-                <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
-                  <Txt k="titleLarge" color="#fff" numberOfLines={1}>{text(d, 'name')}</Txt>
-                  <Txt k="bodySmall" color="#ffffffcc">{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
-                </View>
+              <Press key={i} onPress={() => { setQ(text(d, 'name')); search(1, kind, text(d, 'name')); }} accessibilityLabel={text(d, 'name')} style={{ width: 86, alignItems: 'center' }}>
+                <LinearGradient colors={['#C8102E', '#FF5A4E', '#14305E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 80, height: 80, borderRadius: 40, padding: 3 }}>
+                  <View style={{ flex: 1, borderRadius: 37, overflow: 'hidden', borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: Brand.Field }}>
+                    <LivePhoto url={str(d, 'image')} corner={0} style={{ width: '100%', height: '100%' }} />
+                  </View>
+                </LinearGradient>
+                <Txt k="labelLarge" bold numberOfLines={1} style={{ marginTop: 6 }}>{text(d, 'name')}</Txt>
+                <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
               </Press>
             ))}
           </ScrollView>
@@ -268,7 +270,11 @@ export default function ExploreScreen() {
       const fav = objs(h, 'favourites');
       if (fav.length) {
         rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
-        chunk(fav).forEach((row, i) => rows.push({ key: 'f' + i, render: () => <GridRow row={row} index={i} /> }));
+        rows.push({ key: 'favR', render: () => (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 6 }}>
+            {fav.map((p, i) => <View key={i} style={{ width: 230 }}><GridPropertyCard p={p} index={i} onPress={() => openProperty(p)} /></View>)}
+          </ScrollView>
+        ) });
       }
       const sp = objs(h, 'sponsored');
       if (sp.length) {
