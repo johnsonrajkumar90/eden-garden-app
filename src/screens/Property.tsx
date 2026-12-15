@@ -202,7 +202,7 @@ export default function PropertyScreen() {
               </ScrollView>
             </DetailSection>
           ) : null}
-          {obj(p, 'gmap') ? <GoogleReviewsCard type={kind === 'resort' ? 'resort' : 'stay'} id={id} wrap={(c) => <DetailSection title="Google reviews" icon="public">{c}</DetailSection>} /> : null}
+          {bool(p, 'google_reviews') ? <GoogleReviewsCard type={kind === 'resort' ? 'resort' : 'stay'} id={id} wrap={(c) => <DetailSection title="Google reviews" icon="public">{c}</DetailSection>} /> : null}
           <DetailSection title="Your host" icon="person-outline">
             {host ? (
               <View style={st.row}>
