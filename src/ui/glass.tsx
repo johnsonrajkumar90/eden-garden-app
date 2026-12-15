@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { Bubble, Wave, useReduceMotion } from './liquid';
 import { Icon, Txt, addDays, shortDate } from './kit';
 import { DateRangeSheet } from './inputs';
@@ -111,5 +112,20 @@ export function GlassChip({ label, icon, on, onPress }: { label: string; icon?: 
       {icon ? <Icon name={icon} size={16} color={on ? '#FFFFFF' : Brand.InkSoft} /> : null}
       <Txt k="labelMedium" bold={on} color={on ? '#FFFFFF' : Brand.Ink}>{label}</Txt>
     </Pressable>
+  );
+}
+
+/**
+ * Frosted glass: a real blur of what is behind (Android: Dimezis blur; iOS: the system blur) with a milky white fill and a
+ * bright edge. Used on the home screen over the coloured top area, and for the bottom menu.
+ */
+export function Frost({ children, style, intensity = 40, fill = 'rgba(255,255,255,0.58)', radius = 20 }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; intensity?: number; fill?: string; radius?: number }) {
+  return (
+    <View style={[{ borderRadius: radius, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.75)' }, style]}>
+      <BlurView pointerEvents="none" intensity={intensity} tint="light" experimentalBlurMethod="dimezisBlurView" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: fill }} />
+      <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.6 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 40 }} />
+      {children}
+    </View>
   );
 }

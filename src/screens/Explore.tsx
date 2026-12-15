@@ -14,6 +14,7 @@ import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
 import { GridPropertyCard, GridRow, PlaceCard, SkeletonGrid, StayListCard, WalletChip, chunk, openProperty } from '../ui/cards';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { Frost } from '../ui/glass';
 
 type Row = { key: string; render: () => React.ReactElement };
 
@@ -67,7 +68,7 @@ export default function ExploreScreen() {
 
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
-      <TopBar extend={64} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 58 }}>
+      <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 14 }}>
         {holiday ? <HolidayTint h={holiday} /> : null}
         <View style={st.row}>
           <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
@@ -79,14 +80,34 @@ export default function ExploreScreen() {
             {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
           </View>
         </View>
-        <Appear><Txt k="headlineSmall" bold color="#FFFFFF" style={{ marginTop: 10 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
+        {/* the menu of what TripArro does, at the top: glass chips on the colour */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 10 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+          {([
+            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
+            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
+            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
+            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rows.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
+            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
+            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
+            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
+            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
+          ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
+            <Appear key={l} index={i}>
+              <Press onPress={go} accessibilityLabel={l} style={[st.row, { gap: 7, borderRadius: 999, paddingLeft: 5, paddingRight: 13, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' }]}>
+                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={c} /></View>
+                <Txt k="labelLarge" bold color="#FFFFFF" numberOfLines={1}>{l}</Txt>
+              </Press>
+            </Appear>
+          ))}
+        </ScrollView>
+        <Appear><Txt k="headlineSmall" bold color="#FFFFFF" style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
         <Txt k="bodySmall" color="rgba(255,255,255,0.8)">Ground-verified stays · the full price before you pay</Txt>
         {/* where to: the search capsule in the top bar */}
-        <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#FFFFFF', paddingLeft: 14, paddingRight: 6, paddingVertical: 4,
+        <View style={[st.row, { marginTop: 12, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
           shadowColor: '#0B1D38', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }]}>
           <Icon name="search" size={21} color="#C8102E" />
           <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
-            placeholder="Ooty, Munnar, Goa or a stay name" placeholderTextColor="#8A94A6" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
+            placeholder="Ooty, Munnar, Goa or a stay name" placeholderTextColor="#5B6474" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
             style={{ flex: 1, marginLeft: 8, fontFamily: Fonts.m, fontSize: 16, color: Brand.Ink, paddingVertical: 10 }} accessibilityLabel="Where to" />
           {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} style={{ paddingHorizontal: 6 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
           <Press onPress={() => Nav.navigate('ai')} accessibilityLabel="Ask TripArro AI" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}>
@@ -97,7 +118,7 @@ export default function ExploreScreen() {
       {holiday ? <HolidayStrip h={holiday} /> : null}
       {/* what TripArro does: one white card of coloured service icons over the top bar (MakeMyTrip style) */}
       {typing && (sugg.places.length || sugg.listings.length) ? (
-        <View style={{ paddingHorizontal: 14, marginTop: -54, zIndex: 5 }}>
+        <View style={{ paddingHorizontal: 14, marginTop: 4, zIndex: 5 }}>
               {typing && (sugg.places.length || sugg.listings.length) ? (
                 <View style={{ borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingVertical: 4, overflow: 'hidden' }}>
                   {!q.trim() ? <Txt k="labelMedium" color={Brand.Muted} style={{ paddingHorizontal: 14, paddingTop: 6 }}>Popular places</Txt> : null}
@@ -119,35 +140,13 @@ export default function ExploreScreen() {
               ) : null}
         </View>
       ) : null}
-      <View style={{ marginTop: -46 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, gap: 10, paddingVertical: 8 }}>
-          {([
-            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
-            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
-            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
-            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rows.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
-            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
-            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
-            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
-            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
-          ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
-            <Appear key={l} index={i}>
-              <Press onPress={go} accessibilityLabel={l} style={{ width: 84, alignItems: 'center', borderRadius: 20, backgroundColor: '#FFFFFF', paddingVertical: 12, paddingHorizontal: 4,
-                shadowColor: '#0B1D38', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 }}>
-                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={24} color={c} /></View>
-                <Txt k="labelSmall" bold center numberOfLines={2} style={{ marginTop: 6, lineHeight: 14 }}>{l}</Txt>
-              </Press>
-            </Appear>
-          ))}
-        </ScrollView>
-      </View>
       <View>
         {holiday ? <HolidayLayer h={holiday} height={210} /> : null}
         <View style={{ paddingHorizontal: 14, paddingTop: holiday ? 12 : 14 }}>
           {holiday ? <HolidayGreeting h={holiday} /> : null}
           {/* the search card: stay type, where to, big date boxes, guests and the red SEARCH STAYS pill on its edge */}
           <Appear index={2}>
-            <View style={[st.card8, { padding: 14 }]}>
+            <Frost radius={24} fill="rgba(255,255,255,0.62)" style={{ padding: 14 }}>
               <Txt k="titleMedium" style={{ marginBottom: 10 }}>Find a stay</Txt>
               <View style={[st.row, { gap: 6, marginBottom: 12 }]}>
                 {([['all', 'Overnight', 'bed'], ...(hourlyOn ? [['hourly', 'By the hour', 'schedule']] : []), ['force', 'Tonight', 'bolt']] as [string, string, string][]).map(([k, l, ic]) => {
@@ -160,7 +159,7 @@ export default function ExploreScreen() {
                   );
                 })}
               </View>
-              <Press onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel="Choose dates and guests" style={[st.row, { borderRadius: 14, borderWidth: 1, borderColor: '#E2E6EC', backgroundColor: '#FAFBFD' }]}>
+              <Press onPress={() => setMore(!more)} accessibilityRole="button" accessibilityLabel="Choose dates and guests" style={[st.row, { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', backgroundColor: 'rgba(255,255,255,0.7)' }]}>
                 {([['Check-in', checkIn], ['Check-out', checkOut]] as [string, string][]).map(([l, d], i) => {
                   const dt = parseIso(d);
                   return (
@@ -187,7 +186,7 @@ export default function ExploreScreen() {
                   {loading && page === 1 ? <ActivityIndicator color="#fff" size="small" /> : <><Icon name="search" size={20} color="#fff" /><Txt k="titleMedium" bold color="#fff">Search stays</Txt></>}
                 </LinearGradient>
               </Press>
-            </View>
+            </Frost>
           </Appear>
         </View>
       </View>

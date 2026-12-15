@@ -38,10 +38,10 @@ const Stack = createNativeStackNavigator();
 
 const TAB_INFO: Record<string, [string, string, string]> = {
   explore: ['Home', 'home', 'home'],
-  trips: ['My trips', 'luggage', 'luggage'],
-  groups: ['Group', 'groups', 'groups'],
+  trips: ['My trips', 'work-outline', 'work'],
+  groups: ['Group', 'people-outline', 'people'],
   ai: ['TripArro AI', 'auto-awesome', 'auto-awesome'],
-  account: ['Account', 'account-circle', 'account-circle'],
+  account: ['Account', 'person-outline', 'account-circle'],
 };
 
 /** Screens with a web page inside (payment, website pages, PDFs): they appear at once, without a slide. */
@@ -112,7 +112,7 @@ function Shell() {
   }, [uid]);
 
   const isTab = (TABS as readonly string[]).includes(current);
-  const dockH = 62 + Math.max(insets.bottom, 8);   // the floating dock's height (pages leave room for it)
+  const dockH = 54 + Math.max(insets.bottom, 6);   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
@@ -167,37 +167,42 @@ function Shell() {
 /** Clear space under the floating menu. */
 
 export function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
-  // MakeMyTrip style: a white bar along the bottom edge; a red line glides to the open tab and its icon pops
+  // Instagram style: a frosted-glass bar with a hairline on top, icons only — outlined, and filled black on the open tab;
+  // Account is the person's round photo / initial, with a ring when open
   const idx = Math.max(0, TABS.findIndex((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current))));
   const onTab = TABS.some((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current)));
-  const [w, setW] = useState(0);
-  const x = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
-  const tw = w / TABS.length;
+  const session = useSession();
+  const initial = (session?.user?.name || '').trim().charAt(0).toUpperCase();
   useEffect(() => {
-    if (tw) Animated.spring(x, { toValue: idx * tw, useNativeDriver: true, speed: 18, bounciness: 6 }).start();
-    pop.setValue(0.82);
-    Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 12 }).start();
-  }, [idx, tw, x, pop]);
+    pop.setValue(0.8);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 14 }).start();
+  }, [idx, pop]);
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 8), backgroundColor: '#FFFFFF',
-      borderTopWidth: 1, borderTopColor: '#E6E9EF', shadowColor: '#1E2A44', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 16 }}>
-      {tw && onTab ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: tw * 0.25, top: -1, width: tw * 0.5, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: Brand.Blue, transform: [{ translateX: x }] }} /> : null}
-      <View style={{ flexDirection: 'row', height: 62 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 6), overflow: 'hidden', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(15,23,42,0.18)' }}>
+      <BlurView pointerEvents="none" intensity={60} tint="light" experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.78)' }]} />
+      <View style={{ flexDirection: 'row', height: 54 }}>
         {TABS.map((t, i) => {
-          const [label, icon] = TAB_INFO[t];
+          const [label, icon, iconOn] = TAB_INFO[t];
           const on = onTab && i === idx;
           return (
             <Pressable key={t} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); if (t === 'explore') Nav.home(); else Nav.navigate(t); }}
-              style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', opacity: pressed && !on ? 0.6 : 1 })}
+              style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', opacity: pressed && !on ? 0.5 : 1 })}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
-              <Animated.View style={on ? { transform: [{ scale: pop }] } : null}><Icon name={icon} color={on ? Brand.Blue : '#6B7385'} size={24} /></Animated.View>
-              {t === 'account' && unread > 0 ? (
-                <View style={{ position: 'absolute', top: 6, right: '22%', minWidth: 17, height: 17, borderRadius: 9, backgroundColor: Brand.Blue, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
-                  <Txt k="labelSmall" color="#fff" style={{ fontSize: 9, lineHeight: 11 }}>{unread > 99 ? '99+' : unread}</Txt>
-                </View>
-              ) : null}
-              <Txt k="labelSmall" numberOfLines={1} color={on ? Brand.Blue : '#6B7385'} style={{ fontSize: 11, lineHeight: 13, marginTop: 2, fontFamily: on ? 'inter_bold' : 'inter_semibold' }}>{label}</Txt>
+              <Animated.View style={on ? { transform: [{ scale: pop }] } : null}>
+                {t === 'account' ? (
+                  <View style={{ width: 30, height: 30, borderRadius: 15, padding: on ? 2 : 0, borderWidth: on ? 2 : 0, borderColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
+                    {initial ? (
+                      <LinearGradient colors={['#C8102E', '#FF5A4E', '#14305E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: on ? 22 : 27, height: on ? 22 : 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+                        <Txt k="labelMedium" bold color="#FFFFFF" style={{ fontSize: on ? 11 : 13, lineHeight: on ? 13 : 15 }}>{initial}</Txt>
+                      </LinearGradient>
+                    ) : <Icon name={on ? 'account-circle' : 'person-outline'} color="#0F172A" size={on ? 22 : 27} />}
+                  </View>
+                ) : <Icon name={on ? iconOn : icon} color={on ? '#0F172A' : '#6B7385'} size={27} />}
+              </Animated.View>
+              {t === 'account' && unread > 0 ? <View style={{ position: 'absolute', top: 9, right: '26%', width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF3040', borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : null}
+              {on ? <View style={{ position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: '#0F172A' }} /> : null}
             </Pressable>
           );
         })}
