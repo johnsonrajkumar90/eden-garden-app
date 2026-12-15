@@ -8,7 +8,7 @@ import { Animated, Linking, Pressable, ScrollView, Switch, View } from 'react-na
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
-import { MoneyInsights } from './HostMoney';
+import { MoneyInsights, openPayment } from './HostMoney';
 import { Api, ApiError, errorText } from '../core/api';
 import { ForceHostCard } from './ForceSearch';
 import { useAppState, useLoader, useSession } from '../core/state';
@@ -253,6 +253,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
         <QuickAction emoji="💬" label="Messages" tone="sky" badge={int(h, 'unread_chats')} onPress={() => (pets ? Nav.navigate('messages') : go('chats'))} />
         <QuickAction emoji="💰" label="Money" tone="lavender" onPress={() => go('money')} />
       </View>
+      {obj(h, 'dues_alert') ? <DuesAlert a={obj(h, 'dues_alert')!} onOpen={() => go('money')} /> : null}
       {req.length ? <><Head emoji="🔔" text="Waiting for your answer" sub="Approve or decline before the time runs out" tone="rose" />{list(req)}<Gap h={4} /></> : null}
       {admin ? <><AdminCards a={admin} /><Gap h={10} /></> : null}
       <Head emoji="🏡" text="Today" sub={longDay(today())} tone="butter" />
@@ -1028,6 +1029,47 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
   );
 }
 
+/**
+ * Month end / overdue commission: a red (overdue) or amber (due in the last days of the month) card at the top of the
+ * dashboard, with a gentle pulse so it is not missed, and Pay now / See details.
+ */
+function DuesAlert({ a, onOpen }: { a: J; onOpen: () => void }) {
+  const bad = text(a, 'tone') === 'bad';
+  const [paying, setPaying] = useState(false);
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }), Animated.timing(pulse, { toValue: 0, duration: 900, useNativeDriver: true })]));
+    loop.start(); return () => loop.stop();
+  }, [pulse]);
+  const pay = async () => { setPaying(true); try { openPayment(await Api.post('hostapp/dues/pay', {}), 'Pay commission'); } catch { onOpen(); } setPaying(false); };
+  return (
+    <View style={{ marginBottom: 14, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: bad ? '#F5A9B4' : '#F5C46B' }} accessibilityRole="alert">
+      <LinearGradient colors={bad ? ['#FFE5E8', '#FFF2F3'] : ['#FFF4DB', '#FFFAF0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 14 }}>
+        <View style={[st.row, { alignItems: 'flex-start' }]}>
+          <Animated.View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bad ? '#C8102E' : '#D97706', alignItems: 'center', justifyContent: 'center',
+            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }] }}>
+            <Icon name={bad ? 'priority-high' : 'notifications-active'} size={22} color="#FFFFFF" />
+          </Animated.View>
+          <View style={{ flex: 1, marginLeft: 10 }}>
+            <Txt k="titleSmall" bold color={bad ? '#9F1239' : '#8A4B00'}>{text(a, 'title')}</Txt>
+            <Txt k="bodySmall" color={bad ? '#9F1239' : '#8A4B00'} style={{ marginTop: 2 }}>{text(a, 'text')}</Txt>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          <Press onPress={pay} accessibilityRole="button" style={{ flex: 1, borderRadius: 999, overflow: 'hidden' }}>
+            <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { justifyContent: 'center', gap: 6, paddingVertical: 11 }]}>
+              <Icon name="lock" size={16} color="#FFFFFF" /><Txt k="labelLarge" bold color="#FFFFFF">{paying ? 'Opening…' : `Pay ${money(num(a, 'amount') || 0)} now`}</Txt>
+            </LinearGradient>
+          </Press>
+          <Press onPress={onOpen} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: bad ? '#F5A9B4' : '#F5C46B', backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 11, justifyContent: 'center' }}>
+            <Txt k="labelLarge" bold color={bad ? '#9F1239' : '#8A4B00'}>Details</Txt>
+          </Press>
+        </View>
+      </LinearGradient>
+    </View>
+  );
+}
+
 /* ---------- Money ---------- */
 function MoneyTab() {
   const l = useLoader(() => Api.get('hostapp/money'));
@@ -1050,7 +1092,7 @@ function MoneyTab() {
           })}
           {str(d, 'due_on') ? <Txt k="bodySmall" color={Brand.Muted}>Month-end settlement: {shortDate(str(d, 'due_on'))}</Txt> : null}
           <Gap h={12} />
-          {text(d, 'role') !== 'pethost' ? <MoneyInsights role={text(d, 'role')} owe={num((objs(d, 'cards').find((c) => /owe TripArro/i.test(text(c, 'label'))) || {}) as J, 'amount') || 0} /> : null}
+          {text(d, 'role') !== 'pethost' ? <MoneyInsights role={text(d, 'role')} commission={obj(d, 'commission')} owe={num((objs(d, 'cards').find((c) => /owe TripArro/i.test(text(c, 'label'))) || {}) as J, 'amount') || 0} /> : null}
           <Gap h={14} />
           <SectionTitle text="Recent stays" />
           <Card padding={12}>

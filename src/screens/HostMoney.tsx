@@ -5,6 +5,7 @@
 import { ThisMonthCard } from './Hosting';
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { AppState, useLoader } from '../core/state';
 import { J, bool, int, num, obj, objs, str, text } from '../core/json';
@@ -266,16 +267,90 @@ function Statement() {
 }
 
 /** The insights at the top of Money (host, resort owner, admin). */
-export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
-  const l = useLoader(() => Api.get('hostapp/insights'));
-  const d = l.data;
+/**
+ * TripArro commission, unpaid only, month by month — from stays that have checked out. Each month is due by its last day
+ * (the website's rule): after that it is overdue, Pay on Property turns off, and some days later the listings are hidden.
+ */
+export function CommissionDue({ c, onPaid }: { c: J | null; onPaid?: () => void }) {
+  const [open, setOpen] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  if (!c) return null;
+  const owed = num(c, 'owed') || 0; const overdue = num(c, 'overdue') || 0;
+  const level = text(c, 'level'); const months = objs(c, 'months');
   const pay = async () => {
     setPaying(true); setErr(null);
-    try { openPayment(await Api.post('hostapp/dues/pay', {}), 'Pay commission'); } catch (e) { setErr(errorText(e)); }
+    try { openPayment(await Api.post('hostapp/dues/pay', {}), 'Pay commission'); onPaid?.(); } catch (e) { setErr(errorText(e)); }
     setPaying(false);
   };
+  const bad = level === 'warn' || level === 'suspend';
+  const head = bad ? ['#8E1230', '#C8102E', '#FF3B3B'] : owed > 0 ? ['#0B1D38', '#14305E', '#8E1230'] : ['#0E7A4F', '#13945A', '#2BB673'];
+  return (
+    <View style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', shadowColor: '#0B1D38', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
+      <LinearGradient colors={head as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
+        <View style={st.row}>
+          <Icon name={bad ? 'warning' : owed > 0 ? 'receipt-long' : 'verified'} size={20} color="#FFFFFF" />
+          <Txt k="labelLarge" bold color="#FFFFFF" style={{ marginLeft: 6, flex: 1 }}>TripArro commission{owed > 0 ? ' · unpaid' : ''}</Txt>
+        </View>
+        <Txt k="headlineMedium" bold color="#FFFFFF" style={{ marginTop: 6 }}>{owed > 0 ? money(owed) : 'All paid'}</Txt>
+        <Txt k="bodySmall" color="rgba(255,255,255,0.88)">
+          {level === 'suspend' ? `Overdue since ${shortDate(str(c, 'since'))} — your listings are hidden until it is paid.`
+            : level === 'warn' ? `${money(overdue)} overdue since ${shortDate(str(c, 'since'))}. Pay by ${shortDate(str(c, 'suspend_on'))} or your listings are hidden.`
+            : owed > 0 ? `Due by ${shortDate(str(c, 'month_end'))} — for stays that checked out this month.`
+            : 'Nothing to pay. Commission shows here month by month after each stay checks out.'}
+        </Txt>
+        {str(c, 'locked_online') ? <Txt k="labelSmall" bold color="#FFE3E6" style={{ marginTop: 4 }}>Pay on Property is off until it is paid (at least until {shortDate(str(c, 'locked_online'))}).</Txt> : null}
+      </LinearGradient>
+      {months.length ? (
+        <View style={{ paddingHorizontal: 14, paddingTop: 6 }}>
+          {months.map((m) => {
+            const isOpen = open === text(m, 'ym'); const late = bool(m, 'overdue');
+            return (
+              <View key={text(m, 'ym')} style={{ borderBottomWidth: 1, borderBottomColor: '#EEF0F4' }}>
+                <Pressable onPress={() => setOpen(isOpen ? null : text(m, 'ym'))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} style={[st.row, { paddingVertical: 12 }]}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: late ? '#FFE5E8' : '#EEF2F8', alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name={late ? 'event-busy' : 'event'} size={20} color={late ? '#C8102E' : '#14305E'} />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <Txt k="titleSmall">{text(m, 'label')}</Txt>
+                    <Txt k="labelSmall" color={late ? '#C8102E' : Brand.Muted} bold={late}>{late ? `Overdue · was due ${shortDate(str(m, 'due_on'))}` : `Due by ${shortDate(str(m, 'due_on'))}`} · {int(m, 'bookings')} stay{int(m, 'bookings') === 1 ? '' : 's'}</Txt>
+                  </View>
+                  <Txt k="titleMedium" bold color={late ? '#C8102E' : Brand.Ink}>{money(num(m, 'owed') || 0)}</Txt>
+                  <Icon name={isOpen ? 'expand-less' : 'expand-more'} size={20} color={Brand.Muted} />
+                </Pressable>
+                {isOpen ? (
+                  <View style={{ paddingBottom: 10, gap: 6 }}>
+                    {objs(m, 'lines').map((b, i) => (
+                      <View key={i} style={{ borderRadius: 12, backgroundColor: '#F7F8FB', padding: 10 }}>
+                        <View style={st.row}>
+                          <Txt k="labelLarge" bold style={{ flex: 1 }} numberOfLines={1}>{text(b, 'title') || 'Booking'}</Txt>
+                          <Txt k="labelLarge" bold>{money(num(b, 'owed') || 0)}</Txt>
+                        </View>
+                        <Txt k="labelSmall" color={Brand.Muted}>{text(b, 'ref')} · checked out {shortDate(str(b, 'check_out'))}</Txt>
+                        <Txt k="labelSmall" color={Brand.InkSoft}>Commission {money(num(b, 'commission') || 0)} · service fee {money(num(b, 'fee') || 0)}{(num(b, 'gst') || 0) > 0 ? ` · GST ${money(num(b, 'gst') || 0)}` : ''}{(num(b, 'online') || 0) > 0 ? ` − paid online ${money(num(b, 'online') || 0)}` : ''}</Txt>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+      {owed > 0 ? (
+        <View style={{ padding: 14 }}>
+          <PrimaryButton text={`Pay ${money(owed)} now`} icon="lock" loading={paying} onPress={pay} />
+          <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 6 }}>🔒 UPI, card or net banking · a settlement invoice is emailed to you</Txt>
+          {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export function MoneyInsights({ owe, role, commission }: { owe: number; role: string; commission?: J | null }) {
+  const l = useLoader(() => Api.get('hostapp/insights'));
+  const d = l.data;
   if (!d) return l.loading ? <Loading /> : <ErrorBox message={l.error || 'Could not load your numbers.'} onRetry={l.reload} />;
   const admin = role === 'admin';
   return (
@@ -298,18 +373,7 @@ export function MoneyInsights({ owe, role }: { owe: number; role: string }) {
           <Txt k="labelSmall" color={Brand.Blue}>{admin ? `+ ${money(num(d, 'fees_total') || 0)} guest fees` : 'on completed stays'}</Txt>
         </View>
       </View>
-      {owe > 0 && ['host', 'resort'].includes(role) ? (
-        <Card padding={14}>
-          <View style={st.row}>
-            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#E3EDFD', alignItems: 'center', justifyContent: 'center' }}><Icon name="account-balance-wallet" color="#2B59C3" /></View>
-            <View style={{ flex: 1, marginLeft: 10 }}><Txt k="titleSmall">Pay TripArro {money(owe)}</Txt><Txt k="bodySmall" color={Brand.Muted}>Commission & fees from stays guests paid you at the property — UPI, card or net banking.</Txt></View>
-          </View>
-          <Gap h={10} />
-          <PrimaryButton text={`Pay ${money(owe)} securely`} icon="lock" loading={paying} onPress={pay} />
-          <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 6 }}>🔒 Secure payment by Razorpay</Txt>
-          {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
-        </Card>
-      ) : null}
+      {['host', 'resort'].includes(role) ? <CommissionDue c={commission ?? null} /> : null}
       {['host', 'resort'].includes(role) ? <Statement /> : null}
       <MonthBars months={objs(d, 'months')} />
       <Visitors v={obj(d, 'visitors') || {}} />
@@ -337,7 +401,7 @@ export function HostMoneyScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE }}>
         {p.paid ? <><Notice tone="ok" text={`Thank you — payment ${p.paid} is being confirmed. It shows here once the bank confirms it.`} /><Gap /></> : null}
         <ThisMonthCard />
-        <MoneyInsights owe={owe} role={text(l.data, 'role')} />
+        <MoneyInsights owe={owe} role={text(l.data, 'role')} commission={obj(l.data, 'commission')} />
       </ScrollView>
     </View>
   );
