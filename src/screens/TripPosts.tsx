@@ -1,21 +1,23 @@
 /*
- * Trip posts: a little social feed for the people in the trip — words and photos, likes and comments.
- * No phone numbers, email addresses or website links (the website checks too); everyone in the trip gets a notification.
+ * Trip feed (Plan tab): travel updates in a feed, Facebook style — each post is where someone is right now
+ * ("On the way · RS Puram, Coimbatore") with a short travel status and an optional line; things added to the plan show
+ * as cards too. No names, likes, comments or photos. No phone numbers, emails or links (the website checks too).
  * The person who posted, or the person who made the trip, can delete a post.
  */
 import React, { useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Share, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Api, Upload, errorText } from '../core/api';
-import { J, arr, bool, int, obj, objs, str, text } from '../core/json';
-import { Picked, pickPhoto, pickPhotos, uploadOf } from '../core/files';
+import { Api, errorText } from '../core/api';
+import * as Loc from '../core/location';
+import { townOf } from './RoutePick';
+import { J, arr, bool, int, num, obj, objs, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
-import { Icon, LinkButton, Notice, Txt, parseIso, st, MONTHS , HeadButton, LIST_PERF } from '../ui/kit';
+import { Gap, Icon, Notice, Txt, parseIso, st, MONTHS, LIST_PERF } from '../ui/kit';
+import { Nav } from '../nav';
 import { Dialog } from '../ui/sheets';
 import { openGroupUrl } from './Groups';
 
-const Faces = ['#FFC72C', '#FF8A7A', '#8C9BF2', '#5CC29A', '#7CC8F0', '#841556'];
 
 /** The same check as the website, so the person sees why before sending. */
 export function contactProblem(t: string): string | null {
@@ -36,140 +38,207 @@ function ago(at: string) {
   return `${t.getDate()} ${MONTHS[t.getMonth()]} ${t.getFullYear()}`;
 }
 
-function Face({ name, id, size = 40 }: { name: string; id: number; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Faces[((id % Faces.length) + Faces.length) % Faces.length], alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: Fonts.bold, color: Brand.Ink, fontSize: size * 0.42 }}>{name.slice(0, 1).toUpperCase()}</Text></View>;
-}
+/** Travel statuses a post can have (the website accepts only these). */
+const STATUS: [string, string, string, string][] = [
+  ['on_way', 'On the way', 'directions-car', '#14305E'], ['start', 'Starting the trip', 'flag', '#13945A'], ['break', 'Taking a break', 'local-cafe', '#9C6239'],
+  ['food', 'Food stop', 'restaurant', '#F0723D'], ['fuel', 'Fuel / charging stop', 'local-gas-station', '#7C3AED'], ['traffic', 'Stuck in traffic', 'traffic', '#B45309'],
+  ['sight', 'Sightseeing', 'photo-camera', '#0891B2'], ['reached', 'Reached', 'where-to-vote', '#C8102E'],
+];
+const statusOf = (k: string) => STATUS.find((x) => x[0] === k) || STATUS[0];
+const card = { marginTop: 12, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', overflow: 'hidden' as const,
+  shadowColor: '#0B1D38', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 };
+
+const SHARE_KINDS: [string, string, string][] = [['here', 'Where I am', 'my-location'], ['stay', 'Stay', 'home'], ['resort', 'Resort', 'pool'], ['service', 'Service', 'storefront']];
+const SHARE_LOOK: Record<string, [string, string]> = { stay: ['home', '#1F6FEB'], resort: ['pool', '#0891B2'], service: ['storefront', '#7C3AED'] };
 
 export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J) => void }) {
-  const me = objs(g, 'members').find((m) => bool(m, 'you'));
+  const [mode, setMode] = useState('here');
+  const [here, setHere] = useState<{ lat: number; lng: number; name: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [status, setStatus] = useState('on_way');
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState<J[] | null>(null);
+  const [pick, setPick] = useState<J | null>(null);
   const [body, setBody] = useState('');
-  const [photos, setPhotos] = useState<Picked[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [viewing, setViewing] = useState<[string[], number] | null>(null);
   const problem = contactProblem(body);
+  const locate = async () => {
+    setLocating(true); setErr(null);
+    const r = await Loc.current(15000, true);
+    if (r.kind === 'found') { setHere({ lat: r.lat, lng: r.lng, name: '' }); const n = await townOf(r.lat, r.lng); setHere({ lat: r.lat, lng: r.lng, name: n || 'Current location' }); }
+    else setErr(r.kind === 'off' ? 'Switch on location on your phone to post where you are.' : r.kind === 'denied' ? 'Allow location for TripArro to post where you are.' : 'Could not find where you are — try again outside.');
+    setLocating(false);
+  };
+  const find = async (m: string, text_: string) => {
+    setFound(null); setErr(null);
+    try { setFound(objs(await Api.get(`trip-groups/${id}/shareables`, { type: m, q: text_.trim() }), 'items')); } catch (e) { setErr(errorText(e)); setFound([]); }
+  };
+  const choose = (m: string) => { setMode(m); setPick(null); setQ(''); if (m !== 'here') find(m, ''); };
   const send = async () => {
     setBusy(true); setErr(null);
     try {
-      const files: Upload[] = [];
-      for (let i = 0; i < photos.length; i++) files.push(await uploadOf('photos[]', photos[i], `post${i}`));
-      onData(await Api.postMultipart(`trip-groups/${id}/posts`, [['body', body.trim()]], files));
-      setBody(''); setPhotos([]);
+      const b = mode === 'here' ? { lat: here!.lat, lng: here!.lng, place: here!.name, status, body: body.trim() } : { share_type: mode, share_id: int(pick, 'id'), body: body.trim() };
+      onData(await Api.post(`trip-groups/${id}/posts`, b)); setBody(''); setPick(null);
     } catch (e) { setErr(errorText(e)); }
     setBusy(false);
   };
   const act = async (path: string, b: Record<string, any> = {}) => { try { onData(await Api.post(path, b)); setErr(null); } catch (e) { setErr(errorText(e)); } };
-  const can = !busy && !problem && (!!body.trim() || photos.length > 0);
-  const posts = objs(g, 'posts');
+  const posts = objs(g, 'posts').filter((p) => obj(p, 'loc') || obj(p, 'share') || obj(p, 'auto'));   // location, shared listings and plan cards
+  const ready = mode === 'here' ? !!here && !locating : !!pick;
+  const can = ready && !busy && !problem;
   return (
     <View>
-      <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
-        <View style={{ flexDirection: 'row' }}>
-          <Face name={text(me, 'name') || 'You'} id={int(me, 'id')} />
-          <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder={`What's happening on the trip, ${(text(me, 'name') || 'you').split(' ')[0]}?`} placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
-            style={{ flex: 1, marginLeft: 10, borderRadius: 18, backgroundColor: '#E6EEF9', paddingHorizontal: 14, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, maxHeight: 180 }} accessibilityLabel="Write a post" />
+      <View style={[card, { marginTop: 0, padding: 14 }]}>
+        {/* what to share */}
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {SHARE_KINDS.map(([k, t, ic]) => (
+            <Pressable key={k} onPress={() => choose(k)} accessibilityRole="tab" accessibilityState={{ selected: mode === k }}
+              style={{ flex: 1, alignItems: 'center', gap: 3, borderRadius: 14, paddingVertical: 9, backgroundColor: mode === k ? '#0B1D38' : '#F4F6FA' }}>
+              <Icon name={ic} size={19} color={mode === k ? '#fff' : '#14305E'} /><Txt k="labelSmall" bold color={mode === k ? '#fff' : Brand.InkSoft} numberOfLines={1}>{t}</Txt>
+            </Pressable>
+          ))}
         </View>
-        {photos.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
-            {photos.map((p, i) => (
-              <View key={p.uri} style={{ width: 84, height: 84, borderRadius: 14, overflow: 'hidden' }}>
-                <Image source={{ uri: p.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={`Photo ${i + 1}`} />
-                <Pressable onPress={() => setPhotos((x) => x.filter((_, j) => j !== i))} style={{ position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: '#00000099', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Remove photo"><Icon name="close" size={16} color="#fff" /></Pressable>
+        <Gap h={12} />
+        {mode === 'here' ? (
+          <>
+            <Pressable onPress={locate} accessibilityRole="button" style={[st.row, { gap: 10, borderRadius: 16, backgroundColor: here ? '#FFEAEC' : '#EEF2F8', padding: 12 }]}>
+              <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: here ? '#C8102E' : '#14305E', alignItems: 'center', justifyContent: 'center' }}><Icon name="my-location" size={20} color="#fff" /></View>
+              <View style={{ flex: 1 }}>
+                <Txt k="titleSmall" numberOfLines={1}>{locating ? 'Finding where you are…' : here ? here.name || 'Current location' : 'Share where you are'}</Txt>
+                <Txt k="labelSmall" color={Brand.Muted}>{here ? 'Tap to update your location' : 'Tap to find your current location'}</Txt>
               </View>
-            ))}
-          </ScrollView>
+              {locating ? <ActivityIndicator color="#C8102E" /> : <Icon name={here ? 'refresh' : 'chevron-right'} size={20} color={Brand.Muted} />}
+            </Pressable>
+            {here ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 12 }}>
+                {STATUS.map(([k, t, ic, c]) => (
+                  <Pressable key={k} onPress={() => setStatus(k)} accessibilityRole="button" accessibilityState={{ selected: status === k }}
+                    style={[st.row, { gap: 4, borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: status === k ? c : '#FFFFFF', borderWidth: 1, borderColor: status === k ? c : '#E2E8F0' }]}>
+                    <Icon name={ic} size={15} color={status === k ? '#fff' : c} /><Txt k="labelMedium" bold color={status === k ? '#fff' : Brand.InkSoft}>{t}</Txt>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : null}
+          </>
+        ) : pick ? (
+          <ShareCard s={pick} onClear={() => setPick(null)} />
+        ) : (
+          <>
+            <View style={[st.row, { gap: 8, borderRadius: 14, backgroundColor: '#F4F6FA', paddingHorizontal: 12 }]}>
+              <Icon name="search" size={19} color={Brand.Muted} />
+              <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => find(mode, q)} returnKeyType="search" placeholder={`Find a ${mode} by name or town`} placeholderTextColor={Brand.Muted}
+                style={{ flex: 1, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} accessibilityLabel={`Find a ${mode}`} />
+            </View>
+            <View style={{ gap: 6, marginTop: 8 }}>
+              {found === null ? <ActivityIndicator color="#C8102E" style={{ marginVertical: 10 }} />
+                : !found.length ? <Txt k="bodySmall" color={Brand.Muted}>Nothing found — try another name or town.</Txt>
+                : found.slice(0, 6).map((f) => (
+                  <Pressable key={int(f, 'id')} onPress={() => setPick(f)} style={[st.row, { gap: 10, borderRadius: 14, borderWidth: 1, borderColor: '#E6E9EF', padding: 10 }]} accessibilityRole="button">
+                    <Icon name={SHARE_LOOK[mode][0]} size={20} color={SHARE_LOOK[mode][1]} />
+                    <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(f, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(f, 'sub')}</Txt></View>
+                    <Icon name="add-circle-outline" size={20} color="#C8102E" />
+                  </Pressable>
+                ))}
+            </View>
+          </>
+        )}
+        {ready ? (
+          <>
+            <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 200))} placeholder={mode === 'here' ? 'A line about the journey (optional) — e.g. Road is clear, reaching by 4' : 'Why this one? (optional)'} placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
+              style={{ marginTop: 10, borderRadius: 14, backgroundColor: '#F4F6FA', paddingHorizontal: 14, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink, maxHeight: 110 }} accessibilityLabel="A line with your post" />
+            {problem ? <Txt k="labelMedium" color={Brand.Matte} style={{ marginTop: 6 }}>{problem}</Txt> : null}
+            <Pressable disabled={!can} onPress={send} style={{ marginTop: 10, borderRadius: 50, overflow: 'hidden' }} accessibilityRole="button">
+              <LinearGradient colors={can ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#F1F5F9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { justifyContent: 'center', gap: 6, paddingVertical: 12 }]}>
+                {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <><Icon name="send" size={18} color={can ? '#fff' : Brand.Muted} /><Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt></>}
+              </LinearGradient>
+            </Pressable>
+          </>
         ) : null}
-        {problem ? <Txt k="labelMedium" color={Brand.Matte} style={{ marginTop: 8 }}>{problem}</Txt> : null}
-        {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
-        <View style={[st.row, { marginTop: 10 }]}>
-          <Pressable disabled={photos.length >= 6} onPress={async () => { const ps = await pickPhotos(6 - photos.length); setPhotos((x) => [...x, ...ps].slice(0, 6)); }} style={[st.row, { paddingHorizontal: 10, paddingVertical: 8 }]}>
-            <Icon name="add-photo-alternate" size={22} color="#69F2C4" /><Txt k="labelLarge" color={Brand.InkSoft}> Photos</Txt>
-          </Pressable>
-          <Pressable disabled={photos.length >= 6} onPress={async () => { const p = await pickPhoto('camera'); if (p) setPhotos((x) => [...x, p].slice(0, 6)); }} style={[st.row, { paddingHorizontal: 10, paddingVertical: 8 }]}>
-            <Icon name="photo-camera" size={22} color="#1F6FEB" /><Txt k="labelLarge" color={Brand.InkSoft}> Camera</Txt>
-          </Pressable>
-          <View style={{ flex: 1 }} />
-          <Pressable disabled={!can} onPress={send} style={{ borderRadius: 50, overflow: 'hidden' }}>
-            <LinearGradient colors={can ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#F1F5F9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
-              {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
-            </LinearGradient>
-          </Pressable>
-        </View>
+        {err ? <Notice text={err} tone="bad" style={{ marginTop: 10 }} /> : null}
       </View>
-      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6, marginLeft: 4 }}>Only people in this trip see posts. Phone numbers, emails and links can't be posted.</Txt>
-      {!posts.length ? <Txt color={Brand.InkSoft} style={{ paddingVertical: 18, paddingHorizontal: 4 }}>No posts yet — share the first photo of the trip!</Txt> : null}
-      {posts.map((p) => <PostCard key={int(p, 'id')} id={id} p={p} act={act} view={(urls, i) => setViewing([urls, i])} />)}
-      {viewing ? <PhotoViewer urls={viewing[0]} start={viewing[1]} onClose={() => setViewing(null)} /> : null}
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6, marginLeft: 4 }}>Only people in this trip see the feed. Share where you are, or a stay, resort or service — phone numbers, emails and links can't be posted.</Txt>
+      {!posts.length ? <Txt color={Brand.InkSoft} style={{ paddingVertical: 18, paddingHorizontal: 4 }}>No posts yet — share where you are when you set off.</Txt> : null}
+      {posts.map((p) => <PostCard key={int(p, 'id')} id={id} p={p} act={act} />)}
     </View>
   );
 }
 
-function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, b?: Record<string, any>) => void; view: (urls: string[], i: number) => void }) {
+/** A shared stay, resort or service: opens the listing. */
+function ShareCard({ s, onClear }: { s: J; onClear?: () => void }) {
+  const [ic, colour] = SHARE_LOOK[text(s, 'type')] || SHARE_LOOK.stay;
+  const open = () => Nav.navigate(text(s, 'type') === 'service' ? `service/${int(s, 'id')}` : `property/${text(s, 'type')}/${int(s, 'id')}`);
+  return (
+    <Pressable onPress={onClear ? undefined : open} disabled={!!onClear} style={[st.row, { gap: 12, borderRadius: 16, backgroundColor: colour + '12', borderWidth: 1, borderColor: colour + '40', padding: 12 }]} accessibilityRole={onClear ? undefined : 'link'}>
+      <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={22} color="#fff" /></View>
+      <View style={{ flex: 1 }}>
+        <Txt k="labelSmall" bold color={colour}>{text(s, 'label')} on TripArro</Txt>
+        <Txt k="titleSmall" bold numberOfLines={2}>{text(s, 'title')}</Txt>
+        {text(s, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1}>{text(s, 'sub')}</Txt> : null}
+      </View>
+      {onClear ? <Pressable onPress={onClear} hitSlop={8} accessibilityLabel="Pick another"><Icon name="close" size={20} color={Brand.Muted} /></Pressable> : <Icon name="chevron-right" size={22} color={Brand.Muted} />}
+    </Pressable>
+  );
+}
+
+function PostCard({ id, p, act }: { id: number; p: J; act: (path: string, b?: Record<string, any>) => void }) {
+  const [confirm, setConfirm] = useState<[string, string] | null>(null);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState('');
-  const [confirm, setConfirm] = useState<[string, string] | null>(null);
-  const photos = arr<string>(p, 'photos').map(String);
-  const comments = objs(p, 'comments');
-  const liked = bool(p, 'liked');
-  const problem = contactProblem(comment);
-  const rows: string[][] = []; photos.slice(0, 4).forEach((u, i) => { if (i % 2 === 0) rows.push([u]); else rows[rows.length - 1].push(u); });
+  const loc = obj(p, 'loc'); const sh = obj(p, 'share'); const a = obj(p, 'auto');
+  const comments = objs(p, 'comments'); const liked = bool(p, 'liked'); const likes = int(p, 'likes');
+  const cProblem = contactProblem(comment);
+  const [, label, ic, colour] = loc ? statusOf(text(loc, 'status')) : sh ? ['', 'Shared a ' + text(sh, 'label').toLowerCase(), SHARE_LOOK[text(sh, 'type')]?.[0] || 'share', SHARE_LOOK[text(sh, 'type')]?.[1] || '#14305E'] : ['', 'Added to the plan', 'event-note', '#13945A'];
+  const lat = loc ? num(loc, 'lat') : a ? arr<number>(a, 'coords')[0] ?? null : null;
+  const lng = loc ? num(loc, 'lng') : a ? arr<number>(a, 'coords')[1] ?? null : null;
+  const name = loc ? text(loc, 'name') : sh ? text(sh, 'title') : a ? text(a, 'title') : '';
+  const share = () => Share.share({ message: [`${label}${name ? ' · ' + name : ''}`, text(p, 'body'), lat !== null ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : ''].filter(Boolean).join('\n') }).catch(() => {});
+  const btn = [st.row, { flex: 1, justifyContent: 'center' as const, paddingVertical: 10 }];
   return (
-    <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, overflow: 'hidden' }}>
+    <View style={card}>
       <View style={[st.row, { paddingLeft: 14, paddingRight: 4, paddingTop: 12 }]}>
-        <Face name={text(p, 'by')} id={int(p, 'by_id')} />
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={21} color="#fff" /></View>
         <View style={{ flex: 1, paddingLeft: 10 }}>
-          <Txt k="titleSmall" bold>{bool(p, 'mine') ? 'You' : text(p, 'by')}</Txt>
+          <Txt k="titleSmall" bold numberOfLines={2}>{loc ? `${label} · ${name}` : label}</Txt>
           <View style={[st.row, { gap: 4 }]}><Txt k="labelSmall" color={Brand.Muted}>{ago(text(p, 'at'))} ·</Txt><Icon name="groups" size={13} color={Brand.Muted} /><Txt k="labelSmall" color={Brand.Muted}>Trip members</Txt></View>
         </View>
-        {bool(p, 'can_delete') ? <Pressable onPress={() => setConfirm([`trip-groups/${id}/items/${int(p, 'id')}/delete`, 'Delete this post? Its photos and comments go too.'])} style={{ padding: 10 }} accessibilityLabel="Delete post"><Icon name="delete-outline" color={Brand.Muted} /></Pressable> : null}
+        {bool(p, 'can_delete') ? <Pressable onPress={() => setConfirm([`trip-groups/${id}/items/${int(p, 'id')}/delete`, 'Delete this post? Its comments go too.'])} style={{ padding: 10 }} accessibilityLabel="Delete post"><Icon name="more-horiz" size={22} color={Brand.Muted} /></Pressable> : null}
       </View>
-      {text(p, 'body') ? <Txt k="bodyLarge" style={{ paddingHorizontal: 14, paddingVertical: 8 }}>{text(p, 'body')}</Txt> : null}
-      {obj(p, 'auto') ? <AutoCard a={obj(p, 'auto')!} view={(u) => view([u], 0)} /> : null}
-      {photos.length ? (
-        <View style={{ marginTop: 4 }}>
-          {photos.length === 1 ? (
-            <Pressable onPress={() => view(photos, 0)}><Image source={{ uri: photos[0] }} style={{ width: '100%', aspectRatio: 4 / 3, backgroundColor: Brand.Sky }} contentFit="cover" accessibilityLabel="Photo" /></Pressable>
-          ) : rows.map((pair, r) => (
-            <View key={r} style={{ flexDirection: 'row', gap: 3, marginTop: r > 0 ? 3 : 0 }}>
-              {pair.map((u, c) => {
-                const i = r * 2 + c;
-                return (
-                  <Pressable key={i} onPress={() => view(photos, i)} style={{ flex: 1, aspectRatio: 1, backgroundColor: Brand.Sky }}>
-                    <Image source={{ uri: u }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={`Photo ${i + 1}`} />
-                    {i === 3 && photos.length > 4 ? <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: '#00000088', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 26, fontFamily: Fonts.bold }}>+{photos.length - 4}</Text></View> : null}
-                  </Pressable>
-                );
-              })}
-              {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
-            </View>
-          ))}
-        </View>
+      {text(p, 'body') ? <Txt k="bodyLarge" style={{ paddingHorizontal: 14, paddingTop: 8 }}>{text(p, 'body')}</Txt> : null}
+      {sh ? <View style={{ marginHorizontal: 14, marginTop: 10 }}><ShareCard s={sh} /></View> : null}
+      {a ? <AutoCard a={a} /> : null}
+      {loc ? (
+        <Pressable onPress={() => openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`)} accessibilityRole="link"
+          style={[st.row, { gap: 10, marginHorizontal: 14, marginTop: 10, borderRadius: 16, backgroundColor: '#F4F6FA', padding: 12 }]}>
+          <Icon name="place" size={22} color="#C8102E" />
+          <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{name}</Txt><Txt k="labelSmall" color={Brand.Muted}>Open on Google Maps</Txt></View>
+          <Icon name="open-in-new" size={18} color={Brand.Muted} />
+        </Pressable>
       ) : null}
-      {int(p, 'likes') > 0 || comments.length ? (
-        <View style={[st.row, { paddingHorizontal: 14, paddingVertical: 8 }]}>
-          {int(p, 'likes') > 0 ? <View style={st.row}><View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#C8102E', alignItems: 'center', justifyContent: 'center' }}><Icon name="thumb-up" size={11} color="#fff" /></View><Txt k="labelMedium" color={Brand.InkSoft}> {int(p, 'likes')}</Txt></View> : null}
+      {likes > 0 || comments.length ? (
+        <View style={[st.row, { paddingHorizontal: 14, paddingTop: 10 }]}>
+          {likes > 0 ? <View style={[st.row, { gap: 5 }]}><View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#C8102E', alignItems: 'center', justifyContent: 'center' }}><Icon name="thumb-up" size={11} color="#fff" /></View><Txt k="labelMedium" color={Brand.InkSoft}>{likes}</Txt></View> : null}
           <View style={{ flex: 1 }} />
           {comments.length ? <Txt k="labelMedium" color={Brand.InkSoft} onPress={() => setShowComments(!showComments)}>{comments.length} comment{comments.length === 1 ? '' : 's'}</Txt> : null}
         </View>
       ) : null}
-      <View style={{ marginHorizontal: 12, height: 1, backgroundColor: Brand.Line }} />
+      <View style={{ marginHorizontal: 12, marginTop: 10, height: 1, backgroundColor: '#EEF0F4' }} />
       <View style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 2 }}>
-        <Pressable onPress={() => act(`trip-groups/${id}/posts/${int(p, 'id')}/like`)} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]} accessibilityLabel={liked ? 'Unlike' : 'Like'}>
+        <Pressable onPress={() => act(`trip-groups/${id}/posts/${int(p, 'id')}/like`)} style={btn} accessibilityLabel={liked ? 'Unlike' : 'Like'}>
           <Icon name={liked ? 'thumb-up' : 'thumb-up-off-alt'} size={20} color={liked ? '#C8102E' : Brand.InkSoft} /><Txt semi color={liked ? '#C8102E' : Brand.InkSoft}> Like</Txt>
         </Pressable>
-        <Pressable onPress={() => setShowComments(!showComments)} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]}>
+        <Pressable onPress={() => setShowComments(!showComments)} style={btn} accessibilityLabel="Comment">
           <Icon name="chat-bubble-outline" size={20} color={Brand.InkSoft} /><Txt semi color={Brand.InkSoft}> Comment</Txt>
         </Pressable>
-        <Pressable onPress={() => { const a = obj(p, 'auto'); Share.share({ message: [text(p, 'body'), a ? text(a, 'title') : '', photos[0] || ''].filter(Boolean).join('\n') || 'Our trip on TripArro' }).catch(() => {}); }} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]} accessibilityLabel="Share">
+        <Pressable onPress={share} style={btn} accessibilityLabel="Share">
           <Icon name="share" size={20} color={Brand.InkSoft} /><Txt semi color={Brand.InkSoft}> Share</Txt>
         </Pressable>
       </View>
       {showComments ? (
         <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
           {comments.map((c) => (
-            <View key={int(c, 'id')} style={{ flexDirection: 'row', marginTop: 8 }}>
-              <Face name={text(c, 'by')} id={int(c, 'by_id')} size={30} />
-              <View style={{ flex: 1, marginLeft: 8, borderRadius: 16, backgroundColor: '#E6EEF9', paddingHorizontal: 12, paddingVertical: 8 }}>
+            <View key={int(c, 'id')} style={[st.row, { marginTop: 8, alignItems: 'flex-start' }]}>
+              <View style={{ flex: 1, borderRadius: 16, backgroundColor: '#F4F6FA', paddingHorizontal: 12, paddingVertical: 8 }}>
                 <Txt k="labelLarge" bold>{bool(c, 'mine') ? 'You' : text(c, 'by')}</Txt>
                 <Txt>{text(c, 'body')}</Txt>
                 <Txt k="labelSmall" color={Brand.Muted}>{ago(text(c, 'at'))}</Txt>
@@ -177,12 +246,15 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
               {bool(c, 'can_delete') ? <Pressable onPress={() => setConfirm([`trip-groups/${id}/comments/${int(c, 'id')}/delete`, 'Delete this comment?'])} style={{ padding: 8 }} accessibilityLabel="Delete comment"><Icon name="close" size={16} color={Brand.Muted} /></Pressable> : null}
             </View>
           ))}
-          <View style={[st.row, { marginTop: 10 }]}>
+          <View style={[st.row, { marginTop: 10, gap: 6 }]}>
             <TextInput value={comment} onChangeText={(v) => setComment(v.slice(0, 1000))} placeholder="Write a comment…" placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
-              style={{ flex: 1, borderRadius: 20, backgroundColor: '#E6EEF9', paddingHorizontal: 14, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink, maxHeight: 110 }} accessibilityLabel="Write a comment" />
-            <LinkButton text="Send" disabled={!comment.trim() || !!problem} onPress={() => { act(`trip-groups/${id}/posts/${int(p, 'id')}/comments`, { body: comment.trim() }); setComment(''); }} />
+              style={{ flex: 1, borderRadius: 20, backgroundColor: '#F4F6FA', paddingHorizontal: 14, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink, maxHeight: 110 }} accessibilityLabel="Write a comment" />
+            <Pressable disabled={!comment.trim() || !!cProblem} onPress={() => { act(`trip-groups/${id}/posts/${int(p, 'id')}/comments`, { body: comment.trim() }); setComment(''); }} accessibilityLabel="Send comment"
+              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: comment.trim() && !cProblem ? '#C8102E' : '#E2E8F0', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="send" size={18} color="#fff" />
+            </Pressable>
           </View>
-          {problem ? <Txt k="labelSmall" color={Brand.Matte} style={{ marginTop: 4 }}>{problem.replace('Posts', 'Comments')}</Txt> : null}
+          {cProblem ? <Txt k="labelSmall" color={Brand.Matte} style={{ marginTop: 4 }}>{cProblem.replace('Posts', 'Comments')}</Txt> : null}
         </View>
       ) : null}
       <Dialog open={!!confirm} onClose={() => setConfirm(null)} title={confirm?.[1]} actions={[['Keep', () => setConfirm(null), Brand.InkSoft], ['Delete', () => { const c = confirm; setConfirm(null); if (c) act(c[0]); }, Brand.Danger]]} />
@@ -190,26 +262,17 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
   );
 }
 
-/** What was added to the plan, as a card in the post: what kind, its name, details and photo. */
-function AutoCard({ a, view }: { a: J; view: (u: string) => void }) {
-  const [icon, colour] = ({ place: ['place', '#13945A'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['description', '#54656F'];
-  const coords = arr<number>(a, 'coords');
-  const photo = str(a, 'photo');
+/** What was added to the plan, as a card in the post: what kind, its name and details. */
+function AutoCard({ a }: { a: J }) {
+  const [icon, colour] = ({ place: ['place', '#13945A'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['place', '#13945A'];
   return (
-    <View>
-      <Txt k="labelMedium" color={Brand.InkSoft} style={{ marginLeft: 14, marginTop: 6 }}>added to the plan</Txt>
-      <Pressable disabled={coords.length !== 2} onPress={() => openGroupUrl(`https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`)}
-        style={{ marginHorizontal: 14, marginVertical: 8, borderRadius: 18, backgroundColor: colour + '12', borderWidth: 1, borderColor: colour + '40', overflow: 'hidden' }}>
-        {photo ? <Pressable onPress={() => view(photo)}><Image source={{ uri: photo }} style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: Brand.Sky }} contentFit="cover" accessibilityLabel={text(a, 'title')} /></Pressable> : null}
-        <View style={[st.row, { padding: 12 }]}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={22} color="#fff" /></View>
-          <View style={{ flex: 1, paddingLeft: 12 }}>
-            <Txt k="labelSmall" bold color={colour}>{text(a, 'label')}</Txt>
-            <Txt k="titleSmall" bold numberOfLines={2}>{text(a, 'title')}</Txt>
-            {text(a, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(a, 'sub')}</Txt> : null}
-          </View>
-        </View>
-      </Pressable>
+    <View style={[st.row, { marginHorizontal: 14, marginTop: 10, borderRadius: 16, backgroundColor: colour + '12', borderWidth: 1, borderColor: colour + '40', padding: 12 }]}>
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={22} color="#fff" /></View>
+      <View style={{ flex: 1, paddingLeft: 12 }}>
+        <Txt k="labelSmall" bold color={colour}>{text(a, 'label')}</Txt>
+        <Txt k="titleSmall" bold numberOfLines={2}>{text(a, 'title')}</Txt>
+        {text(a, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(a, 'sub')}</Txt> : null}
+      </View>
     </View>
   );
 }
