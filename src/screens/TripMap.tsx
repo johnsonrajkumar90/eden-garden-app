@@ -1,7 +1,7 @@
 /*
  * The trip's Map tab: the trip location and every place on the plan on one Google map (numbered in the order of the
  * plan, joined by the route), and below it each place with who has finished it. Each traveller taps "I've finished"
- * at a place, so the others can follow; whoever added a place (or made the trip) can delete it.
+ * at a place, so the others can follow; only the trip's owner can take a place off the map.
  */
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
@@ -56,6 +56,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
     { text: 'Cancel', style: 'cancel' }, { text: 'Take off the map', onPress: () => unmap(int(p, 'item_id')) },
   ]);
   const finished = stops.filter((p) => bool(p, 'visited')).length;
+  const isOwner = bool(g, 'owner');   // only the trip's owner takes places off the map
 
   return (
     <View style={{ marginHorizontal: 16 }}>
@@ -153,7 +154,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4F3FC', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
                           <Icon name="directions" size={19} color={TEAL} />
                         </Pressable>
-                        {bool(p, 'can_delete') && isFav ? (
+                        {isOwner && isFav ? (
                           <Pressable onPress={() => confirmUnmap(p)} hitSlop={6} accessibilityLabel={'Take ' + text(p, 'label') + ' off the map (it stays in Places)'}
                             style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E6EDFA', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
                             <Icon name="wrong-location" size={18} color={Brand.InkSoft} />

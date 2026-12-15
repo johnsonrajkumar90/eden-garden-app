@@ -10,12 +10,23 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { J, arr, int, num, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
+import * as Location from 'expo-location';
 import { Brand, Fonts } from '../theme';
 import { Icon, Press, Txt, st } from '../ui/kit';
 
 export type Spot = { name: string; lat: number; lng: number; sub?: string };
 
 export const kmText = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
+
+/** The town of a GPS spot from the phone's own map data (Google's on Android), e.g. "RS Puram, Coimbatore" ('' if unknown). */
+async function townOf(lat: number, lng: number): Promise<string> {
+  try {
+    const a = (await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }))[0];
+    if (!a) return '';
+    const parts = [a.district || a.subregion, a.city].filter((x): x is string => !!x && /[a-z]/i.test(x));
+    return [...new Set(parts)].join(', ').slice(0, 80) || a.region || '';
+  } catch { return ''; }
+}
 
 /** Straight-line distance in km. */
 export function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
@@ -36,14 +47,26 @@ function PlaceSearch({ groupId, near, placeholder, onPick, autoFocus }: { groupI
     const t = setTimeout(async () => {
       setBusy(true);
       try {
-        const r = await Api.get('places/search', { q: q.trim(), ...(near ? { lat: near.lat, lng: near.lng } : groupId ? { group: groupId } : {}) });
+        // Google Autocomplete: towns and places as you type (no coordinates yet — fetched for the one picked)
+        const r = await Api.get('places/suggest', { q: q.trim(), ...(near ? { lat: near.lat, lng: near.lng } : {}) });
         if (!alive) return;
-        setItems(objs(r, 'items').filter((x) => num(x, 'lat') !== null)); setErr(str(r, 'error'));
+        setItems(objs(r, 'items').filter((x) => str(x, 'place_id') || num(x, 'lat') !== null)); setErr(str(r, 'error'));
       } catch (e) { if (alive) { setItems([]); setErr(errorText(e)); } }
       if (alive) setBusy(false);
     }, 350);
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
+  const pick = async (it: J) => {
+    let lat = num(it, 'lat'), lng = num(it, 'lng'); let name = text(it, 'name');
+    if ((lat === null || lng === null) && str(it, 'place_id')) {
+      setBusy(true); setErr(null);
+      try { const p = await Api.get('places/point', { id: str(it, 'place_id')! }); lat = num(p, 'lat'); lng = num(p, 'lng'); name = name || text(p, 'name'); }
+      catch (e) { setErr(errorText(e)); }
+      setBusy(false);
+    }
+    if (lat === null || lng === null) return;
+    onPick({ name, lat, lng, sub: str(it, 'address') || undefined }); setQ(''); setItems([]);
+  };
   return (
     <View>
       <View style={[st.row, { borderRadius: 12, borderWidth: 1.5, borderColor: '#E12435', backgroundColor: '#FFFFFF', paddingHorizontal: 12 }]}>
@@ -55,7 +78,7 @@ function PlaceSearch({ groupId, near, placeholder, onPick, autoFocus }: { groupI
       {items.length ? (
         <View style={[st.card8, { marginTop: 6, paddingVertical: 4 }]}>
           {items.slice(0, 6).map((it, i) => (
-            <Pressable key={str(it, 'place_id') || i} onPress={() => { onPick({ name: text(it, 'name'), lat: num(it, 'lat')!, lng: num(it, 'lng')!, sub: str(it, 'address') || undefined }); setQ(''); setItems([]); }}
+            <Pressable key={str(it, 'place_id') || i} onPress={() => pick(it)}
               style={({ pressed }) => [st.row, { paddingVertical: 10, paddingHorizontal: 12, backgroundColor: pressed ? '#FFF1F2' : 'transparent', borderTopWidth: i ? 1 : 0, borderTopColor: '#F0F2F6' }]}>
               <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={17} color="#E12435" /></View>
               <View style={{ flex: 1, marginLeft: 10 }}>
@@ -82,7 +105,12 @@ export function RouteBox({ groupId, from, to, onFrom, onTo, toDefault }: { group
     setLocating(true); setLocErr(null);
     const r = await Loc.current(15000, true);
     setLocating(false);
-    if (r.kind === 'found') { onFrom({ name: 'Your current location', lat: r.lat, lng: r.lng }); if (editing === 'from') setEditing(to ? null : 'to'); } else setLocErr(Loc.locMessage(r));
+    if (r.kind === 'found') {
+      onFrom({ name: 'Your current location', lat: r.lat, lng: r.lng });
+      if (editing === 'from') setEditing(to ? null : 'to');
+      const town = await townOf(r.lat, r.lng);   // show the place's name, not just "current location"
+      if (town) onFrom({ name: town, lat: r.lat, lng: r.lng, sub: 'Your current location' });
+    } else setLocErr(Loc.locMessage(r));
   };
   useEffect(() => { if (!from && !tried.current) { tried.current = true; here(); } }, []);
   const row = (which: 'from' | 'to', s: Spot | null) => {
@@ -117,9 +145,15 @@ export function RouteBox({ groupId, from, to, onFrom, onTo, toDefault }: { group
         </View>
       ) : null}
       {/* the dotted line between FROM and TO, with the distance */}
-      <View style={[st.row, { marginLeft: 13, height: 14 }]}>
-        <View style={{ width: 2, height: 14, borderLeftWidth: 2, borderLeftColor: '#CBD2DC', borderStyle: 'dashed' }} />
-        {km !== null ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 22 }}>about {kmText(km)} as the crow flies</Txt> : null}
+      <View style={[st.row, { marginLeft: 13, minHeight: 18 }]}>
+        <View style={{ width: 2, height: 18, borderLeftWidth: 2, borderLeftColor: '#CBD2DC', borderStyle: 'dashed' }} />
+        {km !== null ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 22, flex: 1 }}>about {kmText(km)} as the crow flies</Txt> : <View style={{ flex: 1 }} />}
+        {/* swap FROM and TO (Coimbatore → Madurai becomes Madurai → Coimbatore) */}
+        <Press onPress={() => { const a = from, b = to; onFrom(b); onTo(a); }} disabled={!from && !to} accessibilityLabel="Swap from and to"
+          style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', alignItems: 'center', justifyContent: 'center', marginRight: 4,
+            elevation: 2, shadowColor: '#1E2A44', shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } }}>
+          <Icon name="swap-vert" size={20} color="#E12435" />
+        </Press>
       </View>
       {row('to', to)}
       {editing === 'to' ? (
@@ -173,7 +207,7 @@ export function ServicesOnRoute({ from, to, added, onAdd }: { from: Spot | null;
   return (
     <View style={{ marginTop: 14 }}>
       <Txt k="titleMedium" bold>On the way{from ? '' : ` around ${to.name}`}</Txt>
-      <Txt k="bodySmall" color={Brand.Muted}>{from ? `TripArro services between ${from.name === 'Your current location' ? 'you' : from.name} and ${to.name}` : 'TripArro services within 30 km'}</Txt>
+      <Txt k="bodySmall" color={Brand.Muted}>{from ? `TripArro services between ${from.name} and ${to.name}` : 'TripArro services within 30 km'}</Txt>
       {around.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
           {[{ category: '', count: around.reduce((a, x) => a + (int(x, 'count') || 0), 0) } as J, ...around].map((c) => {
