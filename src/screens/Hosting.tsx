@@ -1070,6 +1070,57 @@ function DuesAlert({ a, onOpen }: { a: J; onOpen: () => void }) {
   );
 }
 
+/** Admin → Money: every host / resort owner who owes TripArro commission, with how many days it has been pending. */
+function HostDuesList({ items }: { items: J[] }) {
+  const total = items.reduce((t, x) => t + (num(x, 'owed') || 0), 0);
+  const late = items.filter((x) => int(x, 'days') > 0);
+  const daysLeft = (() => { const n = new Date(); const end = new Date(n.getFullYear(), n.getMonth() + 1, 0); return Math.max(0, end.getDate() - n.getDate()); })();
+  return (
+    <View style={{ marginTop: 14 }}>
+      <View style={[st.row, { marginBottom: 8 }]}>
+        <Icon name="receipt-long" size={20} color="#C8102E" />
+        <Txt k="titleMedium" style={{ flex: 1, marginLeft: 6 }}>Commission due from hosts</Txt>
+        <Txt k="titleSmall" bold color="#C8102E">{money(total)}</Txt>
+      </View>
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginBottom: 8 }}>{items.length} host{items.length === 1 ? '' : 's'} owe{items.length === 1 ? 's' : ''} commission{late.length ? ` · ${late.length} overdue` : ''}. Due at each month end; listings are hidden when it stays unpaid.</Txt>
+      {!items.length ? <Card padding={14}><Txt color={Brand.InkSoft}>No host owes commission right now.</Txt></Card> : null}
+      {items.map((x) => {
+        const days = int(x, 'days'); const lvl = text(x, 'level');
+        const tone = lvl === 'suspend' ? ['#9F1239', '#FFE5E8'] : days > 0 ? ['#C8102E', '#FFEAEC'] : ['#8A4B00', '#FFF4DB'];
+        return (
+          <View key={text(x, 'role') + int(x, 'id')} style={{ marginBottom: 10, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: days > 0 ? '#F5C2C9' : '#E6E9EF', padding: 12,
+            shadowColor: '#0B1D38', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 }}>
+            <View style={st.row}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#EEF2F8', alignItems: 'center', justifyContent: 'center' }}>
+                <Txt k="titleSmall" bold color="#14305E">{(text(x, 'name') || '?').charAt(0).toUpperCase()}</Txt>
+              </View>
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Txt k="titleSmall" numberOfLines={1}>{text(x, 'name')}</Txt>
+                <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(x, 'role') === 'resort' ? 'Resort owner' : 'Host'} · {int(x, 'stays')} stay{int(x, 'stays') === 1 ? '' : 's'} · from {text(x, 'oldest')}</Txt>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Txt k="titleMedium" bold color={days > 0 ? '#C8102E' : Brand.Ink}>{money(num(x, 'owed') || 0)}</Txt>
+                {(num(x, 'overdue') || 0) > 0 ? <Txt k="labelSmall" color="#C8102E">{money(num(x, 'overdue') || 0)} overdue</Txt> : null}
+              </View>
+            </View>
+            <View style={[st.row, { marginTop: 10, gap: 8, flexWrap: 'wrap' }]}>
+              <View style={[st.row, { gap: 4, borderRadius: 999, backgroundColor: tone[1], paddingHorizontal: 10, paddingVertical: 4 }]}>
+                <Icon name={days > 0 ? 'hourglass-bottom' : 'schedule'} size={14} color={tone[0]} />
+                <Txt k="labelMedium" bold color={tone[0]}>{days > 0 ? `Pending ${days} day${days === 1 ? '' : 's'}` : `Due in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}</Txt>
+              </View>
+              {lvl === 'suspend' || int(x, 'hidden') > 0 ? <View style={{ borderRadius: 999, backgroundColor: '#9F1239', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#FFFFFF">Listings hidden</Txt></View>
+                : str(x, 'suspend_on') ? <Txt k="labelSmall" color={Brand.Muted}>Hidden on {shortDate(str(x, 'suspend_on'))} if unpaid</Txt> : null}
+              <View style={{ flex: 1 }} />
+              {str(x, 'phone') ? <Press onPress={() => Linking.openURL('tel:' + str(x, 'phone')!.replace(/[^\d+]/g, '')).catch(() => {})} accessibilityLabel={'Call ' + text(x, 'name')}
+                style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#E8F7EF', alignItems: 'center', justifyContent: 'center' }}><Icon name="call" size={17} color="#13945A" /></Press> : null}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /* ---------- Money ---------- */
 function MoneyTab() {
   const l = useLoader(() => Api.get('hostapp/money'));
@@ -1091,6 +1142,7 @@ function MoneyTab() {
             );
           })}
           {str(d, 'due_on') ? <Txt k="bodySmall" color={Brand.Muted}>Month-end settlement: {shortDate(str(d, 'due_on'))}</Txt> : null}
+          {text(d, 'role') === 'admin' ? <HostDuesList items={objs(d, 'dues')} /> : null}
           <Gap h={12} />
           {text(d, 'role') !== 'pethost' ? <MoneyInsights role={text(d, 'role')} commission={obj(d, 'commission')} owe={num((objs(d, 'cards').find((c) => /owe TripArro/i.test(text(c, 'label'))) || {}) as J, 'amount') || 0} /> : null}
           <Gap h={14} />
