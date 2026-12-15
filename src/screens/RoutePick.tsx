@@ -29,7 +29,7 @@ export function bookedSpot(g: J | null | undefined): Spot | null {
 export const kmText = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
 
 /** The town of a GPS spot from the phone's own map data (Google's on Android), e.g. "RS Puram, Coimbatore" ('' if unknown). */
-async function townOf(lat: number, lng: number): Promise<string> {
+export async function townOf(lat: number, lng: number): Promise<string> {
   try {
     const a = (await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }))[0];
     if (!a) return '';

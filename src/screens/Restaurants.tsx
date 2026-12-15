@@ -2,7 +2,9 @@
  * Restaurants and cafés near a place, from Google: photo cards with rating, reviews, price, open now and distance.
  * Tap a card for Google Maps; [onSave] (group trips) adds it to the trip's favourites.
  */
-import React, { useState } from 'react';
+import * as Loc from '../core/location';
+import { townOf } from './RoutePick';
+import React, { ReactNode, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,7 +19,7 @@ import { Shimmer } from '../ui/cards';
 
 const compact = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n));
 
-export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave, group }: { lat: number; lng: number; title?: string; onSave?: (r: J) => Promise<boolean> | void; group?: number }) {
+export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave, group, place }: { lat: number; lng: number; title?: string; place?: ReactNode; onSave?: (r: J) => Promise<boolean> | void; group?: number }) {
   const [kind, setKind] = useState('restaurant');
   const l = useLoader(() => Api.get('places/restaurants', { lat, lng, kind, radius: 4000, ...(group ? { group } : {}) }), [lat, lng, kind, group]);
   const d = l.data;
@@ -26,7 +28,7 @@ export function RestaurantsRow({ lat, lng, title = 'Restaurants nearby', onSave,
   const items = objs(d, 'items');
   return (
     <View>
-      <View style={st.row}><Icon name="restaurant" size={20} color={Brand.Blue} /><Txt k="titleMedium" style={{ flex: 1 }}>  {title}</Txt></View>
+      <View style={[st.row, { flexWrap: 'wrap', rowGap: 4 }]}><Icon name="restaurant" size={20} color={Brand.Blue} /><Txt k="titleMedium">  {title}</Txt>{place ? <View style={{ marginLeft: 8, flexShrink: 1 }}>{place}</View> : null}</View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 8 }}>
         {[['restaurant', 'Restaurants'], ['veg', 'Pure veg'], ['cafe', 'Cafés & bakeries']].map(([v, t]) => (
           <Pressable key={v} onPress={() => setKind(v)} style={{ borderRadius: 50, backgroundColor: kind === v ? '#E12435' : Brand.Sky, paddingHorizontal: 14, paddingVertical: 7 }}><Txt k="labelLarge" color={kind === v ? '#FFFFFF' : Brand.InkSoft}>{t}</Txt></Pressable>
@@ -92,4 +94,34 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
       </Press>
     </Appear>
   );
+}
+
+/**
+ * "Where to eat" around where you are now (the trip's Ready to go / on the way page): asks for the phone's location,
+ * shows the place name (e.g. "RS Puram, Coimbatore") next to the heading, and lists places to eat there.
+ * If location is off or not allowed, it uses the trip's destination instead and says so.
+ */
+export function EatNearMe({ fallback }: { fallback?: { lat: number; lng: number; name: string } | null }) {
+  const [spot, setSpot] = useState<{ lat: number; lng: number; name: string; here: boolean } | null>(null);
+  const [busy, setBusy] = useState(true);
+  const locate = React.useCallback(async (ask: boolean) => {
+    setBusy(true);
+    const r = await Loc.current(15000, ask);
+    if (r.kind === 'found') {
+      setSpot({ lat: r.lat, lng: r.lng, name: '', here: true });
+      const n = await townOf(r.lat, r.lng);
+      setSpot({ lat: r.lat, lng: r.lng, name: n || 'Your location', here: true });
+    } else if (fallback) setSpot({ ...fallback, here: false });
+    setBusy(false);
+  }, [fallback?.lat, fallback?.lng]);
+  React.useEffect(() => { locate(true); }, [locate]);
+  if (!spot) return busy ? <View style={[st.row, { gap: 8 }]}><Icon name="my-location" size={18} color="#C8102E" /><Txt k="bodySmall" color={Brand.Muted}>Finding where you are…</Txt></View> : null;
+  const pill = (
+    <Pressable onPress={() => locate(true)} accessibilityRole="button" accessibilityLabel={spot.here ? 'Your location: ' + spot.name + '. Tap to refresh' : 'Use my location'}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 50, backgroundColor: spot.here ? '#FFEAEC' : '#EEF2F8', paddingHorizontal: 10, paddingVertical: 4 }}>
+      <Icon name={spot.here ? 'my-location' : 'place'} size={14} color={spot.here ? '#C8102E' : '#14305E'} />
+      <Txt k="labelSmall" bold color={spot.here ? '#C8102E' : '#14305E'} numberOfLines={1} style={{ flexShrink: 1 }}>{busy ? 'Locating…' : spot.here ? spot.name || 'Your location' : `${spot.name} · use my location`}</Txt>
+    </Pressable>
+  );
+  return <RestaurantsRow lat={spot.lat} lng={spot.lng} title="Where to eat" place={pill} />;
 }

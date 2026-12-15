@@ -16,7 +16,7 @@ import { Brand, Fonts } from '../theme';
 import { LightCard, Appear, BackBar, EmptyBox, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, OutlineButton, Photo, Press, PrimaryButton, Txt, st, LIST_PERF } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { weatherEmoji } from '../ui/cards';
-import { RestaurantsRow } from './Restaurants';
+import { EatNearMe, RestaurantsRow } from './Restaurants';
 import { RUN_GRAD, StopSheet, TripLoading, TripRunBody, TripTotalsBar, hmText, navigateTo, stopEmoji, stopKey } from './TripRun';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
@@ -204,7 +204,7 @@ function PlanView({ plan, savedId, onBack, onDeleted, tripInfo }: { plan: J; sav
               {run !== null ? (
                 <View key={'run' + run}>
                   <TripRunBody id={run} embedded />
-                  {to && num(to, 'lat') !== null ? <View style={{ marginTop: 12 }}><RestaurantsRow lat={num(to, 'lat')!} lng={num(to, 'lng')!} title={`Where to eat in ${text(to, 'name')}`} /></View> : null}
+                  <View style={{ marginTop: 12 }}><EatNearMe fallback={to && num(to, 'lat') !== null ? { lat: num(to, 'lat')!, lng: num(to, 'lng')!, name: text(to, 'name') } : null} /></View>
                   <Txt k="titleMedium" bold style={{ marginTop: 16 }}>The plan</Txt>
                 </View>
               ) : null}
