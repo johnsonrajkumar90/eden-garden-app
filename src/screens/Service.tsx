@@ -398,6 +398,8 @@ export function ServicesScreen() {
   const fromLat = from ? Math.round(from.lat * 1000) / 1000 : null; const fromLng = from ? Math.round(from.lng * 1000) / 1000 : null;
   const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null, from_lat: fromLat, from_lng: fromLng }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng]);
   const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
+  const [sort, setSort] = useState<'near' | 'top'>('near');
+  const sorted = [...items].sort((a, b) => sort === 'top' ? (num(b, 'rating') || 0) - (num(a, 'rating') || 0) : (num(a, 'km') ?? 1e9) - (num(b, 'km') ?? 1e9));
   const nearMe = async () => {
     setLocating(true); setLocMsg(null);
     const r = await Loc.current(15000, true);
@@ -414,13 +416,26 @@ export function ServicesScreen() {
         onPlace={(v) => { setHere(null); setNear(v); setApplied((a) => ({ ...a, near: v })); }} nearMe={nearMe} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }} keyboardShouldPersistTaps="handled">
         {locMsg ? <Notice tone="warn" text={locMsg} style={{ marginBottom: 10 }} /> : null}
-        <Txt k="labelMedium" color={Brand.Muted} style={{ marginBottom: 8 }}>{l.loading && !d ? 'Looking for services…' : `${int(d, 'total')} ${int(d, 'total') === 1 ? 'service' : 'services'} ${where}${applied.q ? ` for “${applied.q}”` : ''}`}</Txt>
+        <CategoryTiles cats={[{ category: '', count: int(d, 'total') }, ...around]} allCats={arr<string>(d, 'categories').map(String)} cat={cat} setCat={setCat} />
+        <View style={[st.row, { marginTop: 14, marginBottom: 10, gap: 8 }]}>
+          <View style={{ flex: 1 }}>
+            <Txt k="titleMedium" numberOfLines={1}>{l.loading && !d ? 'Looking…' : `${int(d, 'total')} ${int(d, 'total') === 1 ? 'service' : 'services'}`}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{where}{applied.q ? ` · “${applied.q}”` : ''}</Txt>
+          </View>
+          {(['near', 'top'] as const).map((o) => (
+            <Pressable key={o} onPress={() => setSort(o)} accessibilityRole="button" accessibilityState={{ selected: sort === o }}
+              style={[st.row, { gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: sort === o ? '#0B1D38' : '#FFFFFF', borderWidth: 1, borderColor: sort === o ? '#0B1D38' : '#E2E8F0' }]}>
+              <Icon name={o === 'near' ? 'near-me' : 'star'} size={14} color={sort === o ? '#FFFFFF' : o === 'top' ? '#F2B01E' : '#14305E'} />
+              <Txt k="labelMedium" bold color={sort === o ? '#FFFFFF' : Brand.InkSoft}>{o === 'near' ? 'Nearest' : 'Top rated'}</Txt>
+            </Pressable>
+          ))}
+        </View>
         {l.loading && !d ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : !items.length ? (
           <View style={{ alignItems: 'center', padding: 24 }}>
             <Icon name="travel-explore" size={44} color={Brand.Muted} />
             <Txt center color={Brand.InkSoft} style={{ marginTop: 8 }}>No services {where} yet. Try another word, a nearby town, or "Near me".</Txt>
           </View>
-        ) : items.map((s, i) => <ServiceRow key={int(s, 'id')} s={s} index={i} />)}
+        ) : sorted.map((s, i) => <ServiceRow key={int(s, 'id')} s={s} index={i} />)}
       </ScrollView>
     </View>
   );
@@ -437,17 +452,6 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   // every category with its count where there is one (the admin's list first, then any others in use)
   const counts: Record<string, number> = {}; cats.forEach((c) => { if (text(c, 'category')) counts[text(c, 'category')] = int(c, 'count'); });
   const list = Array.from(new Set([...allCats, ...Object.keys(counts)]));
-  const pill = (icon: string, label: string, value: string, on: boolean, onPress: () => void) => (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}
-      style={[st.row, { flex: 1, borderRadius: 999, paddingLeft: 12, paddingRight: 10, paddingVertical: 9, backgroundColor: on ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#E12435' : '#E2E8F0' }]}>
-      <Icon name={icon} size={18} color={on ? '#C8102E' : Brand.InkSoft} />
-      <View style={{ flex: 1, marginLeft: 7 }}>
-        <Txt k="labelSmall" color={Brand.Muted}>{label}</Txt>
-        <Txt k="labelLarge" bold numberOfLines={1} color={on ? '#C8102E' : Brand.Ink}>{value}</Txt>
-      </View>
-      <Icon name="expand-more" size={20} color={on ? '#C8102E' : Brand.Muted} />
-    </Press>
-  );
   const row = (icon: string, title: string, sub: string | null, on: boolean, onPress: () => void, right?: string) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
       style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? '#E12435' : pressed ? '#EFF4FF' : '#F1F5F9', borderWidth: 1, borderColor: on ? '#E12435' : 'rgba(148,163,184,0.14)' }]}>
@@ -480,11 +484,13 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
           <Txt k="labelLarge" bold color="#fff">Search</Txt>
         </Press>
       </View>
-      {/* the two dropdowns */}
-      <OffBar><View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-        {pill('category', 'Category', cat || 'All categories', !!cat, () => setOpen('cat'))}
-        {pill(place === 'Near me' ? 'my-location' : 'location-on', 'Location', locating ? 'Finding you…' : place || 'Everywhere', !!place, () => setOpen('place'))}
-      </View></OffBar>
+      {/* where: one chip that opens the places sheet */}
+      <OffBar><Press onPress={() => setOpen('place')} accessibilityRole="button" accessibilityLabel={'Location: ' + (place || 'Everywhere')}
+        style={[st.row, { alignSelf: 'flex-start', marginTop: 10, gap: 6, borderRadius: 999, paddingLeft: 10, paddingRight: 8, paddingVertical: 6, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }]}>
+        <Icon name={place === 'Near me' ? 'my-location' : 'location-on'} size={16} color="#FFFFFF" />
+        <Txt k="labelLarge" bold color="#FFFFFF" numberOfLines={1}>{locating ? 'Finding you…' : place || 'Everywhere'}</Txt>
+        <Icon name="expand-more" size={18} color="#FFFFFF" />
+      </Press></OffBar>
       <Sheet open={open === 'cat'} onClose={() => setOpen('')} title="Category">
         {row('apps', 'All categories', null, !cat, () => { setCat(''); setOpen(''); }, counts[''] !== undefined ? String(int(cats[0], 'count')) : undefined)}
         {list.map((c) => row('label', c, null, cat === c, () => { setCat(c); setOpen(''); }, counts[c] ? String(counts[c]) : undefined))}
@@ -505,47 +511,95 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   );
 }
 
-/** One service in the directory: photo, name, category, distance, place, rating — and quick Call / WhatsApp / Directions. */
+/** Category icon for a service category name. */
+function catIcon(c: string): string {
+  const x = c.toLowerCase();
+  const map: [RegExp, string][] = [[/cab|taxi|transport|car|bike|rental/, 'local-taxi'], [/guide|tour/, 'tour'], [/restaurant|food|meal|dhaba/, 'restaurant'], [/caf|coffee|tea|bakery/, 'local-cafe'],
+    [/chef|cook|catering/, 'soup-kitchen'], [/photo|video/, 'photo-camera'], [/spa|massage|wellness|yoga/, 'spa'], [/adventure|trek|sport|rafting/, 'hiking'], [/shop|store|market/, 'storefront'],
+    [/doctor|clinic|pharma|medical/, 'local-hospital'], [/event|party|decor/, 'celebration'], [/laundry/, 'local-laundry-service'], [/ev|charg|fuel|petrol/, 'ev-station'], [/pet/, 'pets']];
+  return (map.find(([r]) => r.test(x)) || [null, 'room-service'])[1] as string;
+}
+
+/** Categories as round icon tiles in one row: All first, then each category with how many there are. */
+function CategoryTiles({ cats, allCats, cat, setCat }: { cats: J[]; allCats: string[]; cat: string; setCat: (v: string) => void }) {
+  const counts: Record<string, number> = {}; cats.forEach((c) => { if (text(c, 'category')) counts[text(c, 'category')] = int(c, 'count'); });
+  const list = ['', ...Array.from(new Set([...Object.keys(counts), ...allCats]))];
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 8, paddingBottom: 2 }} style={{ marginHorizontal: -16 }}>
+      <View style={{ width: 6 }} />
+      {list.map((c) => {
+        const on = cat === c; const n = c ? counts[c] : int(cats[0], 'count');
+        return (
+          <Pressable key={c || 'all'} onPress={() => setCat(c)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ width: 74, alignItems: 'center' }}>
+            <View style={{ width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#C8102E' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#C8102E' : '#E6E9EF',
+              shadowColor: '#0B1D38', shadowOpacity: on ? 0.18 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: on ? 4 : 1 }}>
+              <Icon name={c ? catIcon(c) : 'apps'} size={26} color={on ? '#FFFFFF' : '#14305E'} />
+              {n ? <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: on ? '#0B1D38' : '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}>
+                <Txt k="labelSmall" bold color={on ? '#FFFFFF' : '#C8102E'}>{n}</Txt></View> : null}
+            </View>
+            <Txt k="labelSmall" bold={on} color={on ? '#C8102E' : Brand.InkSoft} center numberOfLines={2} style={{ marginTop: 6 }}>{c || 'All'}</Txt>
+          </Pressable>
+        );
+      })}
+      <View style={{ width: 6 }} />
+    </ScrollView>
+  );
+}
+
+/** One service: photo on top (rating and distance on it), then category, name, place and quick actions. */
 function ServiceRow({ s, index }: { s: J; index: number }) {
   const phone = str(s, 'phone'); const wa = str(s, 'whatsapp');
   const [trip, setTrip] = useState(false);
+  const cats = arr<string>(s, 'categories').length ? arr<string>(s, 'categories').map(String) : [text(s, 'category')];
+  const km = num(s, 'km');
+  const stats = obj(s, 'stats');
+  const act = (icon: string, label: string, color: string, onPress: () => void) => (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => [st.row, { flex: 1, justifyContent: 'center', gap: 4, borderRadius: 12, paddingVertical: 9, backgroundColor: pressed ? color + '22' : color + '12' }]}>
+      <Icon name={icon} size={17} color={color} /><Txt k="labelMedium" bold color={color} numberOfLines={1}>{label}</Txt>
+    </Pressable>
+  );
   return (
-    <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 12, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', padding: 10 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 18, overflow: 'hidden', backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
-          {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <Icon name="room-service" size={34} color={Brand.Coral} />}
-          {bool(s, 'featured') ? <View style={{ position: 'absolute', left: 6, top: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 6, paddingVertical: 1 }}><Txt k="labelSmall" bold color={Brand.SunInk}>Top</Txt></View> : null}
-          {str(s, 'order_url') ? <View style={{ position: 'absolute', right: 6, bottom: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: '#E0FFF0', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#E2E8F0' }}><Icon name="delivery-dining" size={16} color="#fff" /></View> : null}
-        </View>
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <View style={st.row}>
-            <Txt k="labelSmall" bold color="#C8102E" style={{ flex: 1 }} numberOfLines={1}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
-            {num(s, 'rating') !== null ? <View style={st.row}><Icon name="star" size={14} color="#F2B01E" /><Txt k="labelSmall" bold> {num(s, 'rating')}</Txt></View> : null}
+    <Press card index={index} scaleTo={0.98} onPress={() => Nav.navigate(`service/${int(s, 'id')}`)}
+      style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', marginBottom: 14, overflow: 'hidden',
+        shadowColor: '#0B1D38', shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
+      <View style={{ height: 160, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}>
+        {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel={text(s, 'title')} /> : <Icon name={catIcon(cats[0] || '')} size={44} color={Brand.Coral} />}
+        <LinearGradient colors={['rgba(11,29,56,0)', 'rgba(11,29,56,0.55)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 70 }} />
+        <View style={[st.row, { position: 'absolute', left: 10, top: 10, gap: 6 }]}>
+          <View style={[st.row, { gap: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 9, paddingVertical: 4 }]}>
+            <Icon name={catIcon(cats[0] || '')} size={13} color="#C8102E" /><Txt k="labelSmall" bold color="#C8102E" numberOfLines={1}>{cats.slice(0, 2).join(' · ')}</Txt>
           </View>
-          <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
-          {num(s, 'km') !== null ? (
-            <View style={[st.row, { alignSelf: 'flex-start', marginTop: 2, borderRadius: 50, backgroundColor: '#E8F7EF', paddingHorizontal: 8, paddingVertical: 2 }]}>
-              <Icon name="near-me" size={12} color="#0B7246" /><Txt k="labelSmall" bold color="#0B7246" style={{ marginLeft: 3 }}>{(num(s, 'km') as number) < 1 ? 'Under 1 km' : `${num(s, 'km')} km`} away</Txt>
-            </View>
-          ) : null}
-          <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(s, 'address') || text(s, 'location')}</Txt>
-          {str(s, 'hours') ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>🕑 {str(s, 'hours')}</Txt> : null}
-          {int(obj(s, 'stats'), 'visitors_30') || int(obj(s, 'stats'), 'groups') ? (
-            <View style={[st.row, { marginTop: 4, gap: 10 }]}>
-              {int(obj(s, 'stats'), 'visitors_30') ? <View style={st.row}><Icon name="visibility" size={13} color="#0B6BD6" /><Txt k="labelSmall" semi color="#0B4FA0" style={{ marginLeft: 3 }}>{int(obj(s, 'stats'), 'visitors_30')} visited</Txt></View> : null}
-              {int(obj(s, 'stats'), 'groups') ? <View style={st.row}><Icon name="groups" size={14} color="#E12435" /><Txt k="labelSmall" semi color="#C8102E" style={{ marginLeft: 3 }}>in {int(obj(s, 'stats'), 'groups')} group trip{int(obj(s, 'stats'), 'groups') === 1 ? '' : 's'}</Txt></View> : null}
-            </View>
-          ) : null}
-          {str(s, 'order_url') ? <View style={{ marginTop: 4, alignSelf: 'flex-start' }}><OrderBadge /></View> : null}
+          {bool(s, 'featured') ? <View style={{ borderRadius: 999, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 4 }}><Txt k="labelSmall" bold color={Brand.SunInk}>Top pick</Txt></View> : null}
         </View>
+        {num(s, 'rating') !== null ? (
+          <View style={[st.row, { position: 'absolute', right: 10, top: 10, gap: 3, borderRadius: 999, backgroundColor: '#0B1D38', paddingHorizontal: 9, paddingVertical: 4 }]}>
+            <Icon name="star" size={13} color="#F2B01E" /><Txt k="labelSmall" bold color="#FFFFFF">{num(s, 'rating')}</Txt>
+          </View>
+        ) : null}
+        {km !== null ? (
+          <View style={[st.row, { position: 'absolute', left: 10, bottom: 10, gap: 4, borderRadius: 999, backgroundColor: '#13945A', paddingHorizontal: 9, paddingVertical: 4 }]}>
+            <Icon name="near-me" size={13} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF">{km < 1 ? 'Under 1 km' : `${km} km`} away</Txt>
+          </View>
+        ) : null}
+        {str(s, 'order_url') ? <View style={{ position: 'absolute', right: 10, bottom: 10 }}><OrderBadge solid /></View> : null}
       </View>
-      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#E2E8F0' }}>
-        {str(s, 'order_url') ? <Quick icon="delivery-dining" label="Order" color="#0E8A5F" onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} /> : null}
-        {phone ? <Quick icon="call" label="Call" onPress={() => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})} /> : null}
-        {wa ? <Quick icon="chat" label="WhatsApp" color="#1FA855" onPress={() => Linking.openURL(waLink(wa)).catch(() => {})} /> : null}
-        {str(s, 'directions') ? <Quick icon="directions" label="Directions" onPress={() => Linking.openURL(str(s, 'directions')!).catch(() => {})} /> : null}
-        <Quick icon="group-add" label="Add to trip" onPress={() => setTrip(true)} />
-        <Quick icon="chevron-right" label="Details" onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} />
+      <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12 }}>
+        <Txt k="titleMedium" numberOfLines={2}>{text(s, 'title')}</Txt>
+        <View style={[st.row, { gap: 4, marginTop: 3 }]}><Icon name="place" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Muted} numberOfLines={1} style={{ flex: 1 }}>{str(s, 'address') || text(s, 'location')}</Txt></View>
+        {str(s, 'hours') || int(stats, 'visitors_30') || int(stats, 'groups') ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+            {str(s, 'hours') ? <View style={[st.row, { gap: 3, borderRadius: 999, backgroundColor: '#F4F6FA', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="schedule" size={12} color={Brand.InkSoft} /><Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>{str(s, 'hours')}</Txt></View> : null}
+            {int(stats, 'visitors_30') ? <View style={[st.row, { gap: 3, borderRadius: 999, backgroundColor: '#EEF4FF', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="visibility" size={12} color="#0B4FA0" /><Txt k="labelSmall" semi color="#0B4FA0">{int(stats, 'visitors_30')} visited</Txt></View> : null}
+            {int(stats, 'groups') ? <View style={[st.row, { gap: 3, borderRadius: 999, backgroundColor: '#FFEAEC', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="groups" size={13} color="#C8102E" /><Txt k="labelSmall" semi color="#C8102E">in {int(stats, 'groups')} group trip{int(stats, 'groups') === 1 ? '' : 's'}</Txt></View> : null}
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          {phone ? act('call', 'Call', '#13945A', () => Linking.openURL('tel:' + phone.replace(/[^\d+]/g, '')).catch(() => {})) : null}
+          {!phone && wa ? act('chat', 'WhatsApp', '#1FA855', () => Linking.openURL(waLink(wa)).catch(() => {})) : null}
+          {str(s, 'directions') ? act('directions', 'Directions', '#14305E', () => Linking.openURL(str(s, 'directions')!).catch(() => {})) : null}
+          {act('group-add', 'Add to trip', '#C8102E', () => setTrip(true))}
+        </View>
       </View>
       {trip ? <AddToTripDialog serviceId={int(s, 'id')} title={text(s, 'title')} onClose={() => setTrip(false)} /> : null}
     </Press>
