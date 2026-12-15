@@ -4,7 +4,7 @@
  * The person who posted, or the person who made the trip, can delete a post.
  */
 import React, { useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Share, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, Upload, errorText } from '../core/api';
@@ -66,7 +66,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
       <View style={{ borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, padding: 14 }}>
         <View style={{ flexDirection: 'row' }}>
           <Face name={text(me, 'name') || 'You'} id={int(me, 'id')} />
-          <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Share a moment from the trip…" placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
+          <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder={`What's happening on the trip, ${(text(me, 'name') || 'you').split(' ')[0]}?`} placeholderTextColor={Brand.Muted} multiline cursorColor={Brand.Matte}
             style={{ flex: 1, marginLeft: 10, borderRadius: 18, backgroundColor: '#E6EEF9', paddingHorizontal: 14, paddingVertical: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink, maxHeight: 180 }} accessibilityLabel="Write a post" />
         </View>
         {photos.length ? (
@@ -90,7 +90,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable disabled={!can} onPress={send} style={{ borderRadius: 50, overflow: 'hidden' }}>
-            <LinearGradient colors={can ? [Brand.Blue, Brand.Blue] : ['#F1F5F9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
+            <LinearGradient colors={can ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#F1F5F9', '#F1F5F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 20, paddingVertical: 9, minWidth: 70, alignItems: 'center' }}>
               {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Txt bold color={can ? '#fff' : Brand.Muted}>Post</Txt>}
             </LinearGradient>
           </Pressable>
@@ -119,7 +119,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
         <Face name={text(p, 'by')} id={int(p, 'by_id')} />
         <View style={{ flex: 1, paddingLeft: 10 }}>
           <Txt k="titleSmall" bold>{bool(p, 'mine') ? 'You' : text(p, 'by')}</Txt>
-          <Txt k="labelSmall" color={Brand.Muted}>{ago(text(p, 'at'))}</Txt>
+          <View style={[st.row, { gap: 4 }]}><Txt k="labelSmall" color={Brand.Muted}>{ago(text(p, 'at'))} ·</Txt><Icon name="groups" size={13} color={Brand.Muted} /><Txt k="labelSmall" color={Brand.Muted}>Trip members</Txt></View>
         </View>
         {bool(p, 'can_delete') ? <Pressable onPress={() => setConfirm([`trip-groups/${id}/items/${int(p, 'id')}/delete`, 'Delete this post? Its photos and comments go too.'])} style={{ padding: 10 }} accessibilityLabel="Delete post"><Icon name="delete-outline" color={Brand.Muted} /></Pressable> : null}
       </View>
@@ -147,7 +147,7 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
       ) : null}
       {int(p, 'likes') > 0 || comments.length ? (
         <View style={[st.row, { paddingHorizontal: 14, paddingVertical: 8 }]}>
-          {int(p, 'likes') > 0 ? <View style={st.row}><View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#E8452F', alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={11} color="#fff" /></View><Txt k="labelMedium" color={Brand.InkSoft}> {int(p, 'likes')}</Txt></View> : null}
+          {int(p, 'likes') > 0 ? <View style={st.row}><View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#C8102E', alignItems: 'center', justifyContent: 'center' }}><Icon name="thumb-up" size={11} color="#fff" /></View><Txt k="labelMedium" color={Brand.InkSoft}> {int(p, 'likes')}</Txt></View> : null}
           <View style={{ flex: 1 }} />
           {comments.length ? <Txt k="labelMedium" color={Brand.InkSoft} onPress={() => setShowComments(!showComments)}>{comments.length} comment{comments.length === 1 ? '' : 's'}</Txt> : null}
         </View>
@@ -155,10 +155,13 @@ function PostCard({ id, p, act, view }: { id: number; p: J; act: (path: string, 
       <View style={{ marginHorizontal: 12, height: 1, backgroundColor: Brand.Line }} />
       <View style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 2 }}>
         <Pressable onPress={() => act(`trip-groups/${id}/posts/${int(p, 'id')}/like`)} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]} accessibilityLabel={liked ? 'Unlike' : 'Like'}>
-          <Icon name={liked ? 'favorite' : 'favorite-border'} size={20} color={liked ? '#E8452F' : Brand.InkSoft} /><Txt semi color={liked ? '#E8452F' : Brand.InkSoft}> Like</Txt>
+          <Icon name={liked ? 'thumb-up' : 'thumb-up-off-alt'} size={20} color={liked ? '#C8102E' : Brand.InkSoft} /><Txt semi color={liked ? '#C8102E' : Brand.InkSoft}> Like</Txt>
         </Pressable>
         <Pressable onPress={() => setShowComments(!showComments)} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]}>
           <Icon name="chat-bubble-outline" size={20} color={Brand.InkSoft} /><Txt semi color={Brand.InkSoft}> Comment</Txt>
+        </Pressable>
+        <Pressable onPress={() => { const a = obj(p, 'auto'); Share.share({ message: [text(p, 'body'), a ? text(a, 'title') : '', photos[0] || ''].filter(Boolean).join('\n') || 'Our trip on TripArro' }).catch(() => {}); }} style={[st.row, { flex: 1, justifyContent: 'center', paddingVertical: 10 }]} accessibilityLabel="Share">
+          <Icon name="share" size={20} color={Brand.InkSoft} /><Txt semi color={Brand.InkSoft}> Share</Txt>
         </Pressable>
       </View>
       {showComments ? (

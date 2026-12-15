@@ -155,7 +155,14 @@ export default function GroupTripScreen() {
           <View style={{ marginHorizontal: 16 }}>
             {tab === 'fav' ? (
               <FavouritesPanel g={g} onWish={bool(g, 'owner') ? () => setSheet('wish') : undefined} onAdd={() => setSheet('fav')} wish={(iid) => act(`trip-groups/${id}/items/${iid}/wish`)} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
-            ) : <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} onAi={() => setSheet('ai')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />}
+            ) : (
+              <>
+                <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} onAi={() => setSheet('ai')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />
+                {/* the trip's feed, like a social feed: posts, photos and everything added to the plan, with likes and comments */}
+                <View style={[st.row, { gap: 8, marginTop: 18, marginBottom: 10 }]}><Icon name="dynamic-feed" size={20} color="#C8102E" /><Txt k="titleMedium" style={{ flex: 1 }}>Trip feed</Txt><Txt k="labelSmall" color={Brand.Muted}>{objs(g, 'posts').length} post{objs(g, 'posts').length === 1 ? '' : 's'}</Txt></View>
+                <PostsPanel id={id} g={g} onData={setData} />
+              </>
+            )}
           </View>
         )}
       </ScrollView>
