@@ -12,7 +12,7 @@ import { Api, errorText } from '../core/api';
 import { useLoader } from '../core/state';
 import * as Loc from '../core/location';
 import { townOf } from './RoutePick';
-import { J, arr, bool, int, num, obj, objs, text } from '../core/json';
+import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Gap, Icon, Notice, Txt, parseIso, st, MONTHS, LIST_PERF } from '../ui/kit';
 import { Nav } from '../nav';
@@ -130,10 +130,14 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
                   <View style={{ flex: 1 }}><Txt k="titleSmall">There is no booking</Txt><Txt k="labelSmall" color={Brand.Muted}>Book a stay or resort and share it in the trip plan — it shows here to post.</Txt></View>
                 </View>
               ) : (mode === 'stay' ? stays : services).map((f) => (
-                <Pressable key={text(f, 'type') + int(f, 'id')} onPress={() => setPick(f)} style={[st.row, { gap: 10, borderRadius: 14, borderWidth: 1, borderColor: '#E6E9EF', padding: 10 }]} accessibilityRole="button">
-                  <Icon name={(SHARE_LOOK[text(f, 'type')] || SHARE_LOOK.stay)[0]} size={20} color={(SHARE_LOOK[text(f, 'type')] || SHARE_LOOK.stay)[1]} />
-                  <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(f, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(f, 'label')}{text(f, 'sub') ? ' · ' + text(f, 'sub') : ''}</Txt></View>
-                  <Icon name="add-circle-outline" size={20} color="#C8102E" />
+                <Pressable key={text(f, 'type') + int(f, 'id')} onPress={() => setPick(f)} style={[st.row, { gap: 10, borderRadius: 16, borderWidth: 1, borderColor: '#E6E9EF', padding: 8, backgroundColor: '#FFFFFF' }]} accessibilityRole="button">
+                  <Thumb s={f} size={56} />
+                  <View style={{ flex: 1 }}>
+                    <Txt k="labelSmall" bold color={(SHARE_LOOK[text(f, 'type')] || SHARE_LOOK.stay)[1]} numberOfLines={1}>{text(f, 'label')}{text(f, 'type') === 'service' && text(f, 'sub').split(' · ')[0] ? ' · ' + text(f, 'sub').split(' · ')[0] : ''}</Txt>
+                    <Txt k="titleSmall" numberOfLines={1}>{text(f, 'title')}</Txt>
+                    <View style={[st.row, { gap: 3 }]}><Icon name="place" size={13} color={Brand.Muted} /><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ flex: 1 }}>{text(f, 'location') || text(f, 'sub')}</Txt></View>
+                  </View>
+                  <Icon name="add-circle-outline" size={22} color="#C8102E" />
                 </Pressable>
               ))}
           </View>
@@ -159,17 +163,27 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
   );
 }
 
+/** The listing's photo (or its icon when it has none). */
+function Thumb({ s, size }: { s: J; size: number }) {
+  const [ic, colour] = SHARE_LOOK[text(s, 'type')] || SHARE_LOOK.stay;
+  const url = str(s, 'image');
+  return url
+    ? <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: 12, backgroundColor: '#EEF1F6' }} contentFit="cover" accessibilityLabel={text(s, 'title')} />
+    : <View style={{ width: size, height: size, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={size / 2.4} color="#fff" /></View>;
+}
+
 /** A shared stay, resort or service: opens the listing. */
 function ShareCard({ s, onClear }: { s: J; onClear?: () => void }) {
   const [ic, colour] = SHARE_LOOK[text(s, 'type')] || SHARE_LOOK.stay;
   const open = () => Nav.navigate(text(s, 'type') === 'service' ? `service/${int(s, 'id')}` : `property/${text(s, 'type')}/${int(s, 'id')}`);
   return (
     <Pressable onPress={onClear ? undefined : open} disabled={!!onClear} style={[st.row, { gap: 12, borderRadius: 16, backgroundColor: colour + '12', borderWidth: 1, borderColor: colour + '40', padding: 12 }]} accessibilityRole={onClear ? undefined : 'link'}>
-      <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={22} color="#fff" /></View>
+      <Thumb s={s} size={64} />
       <View style={{ flex: 1 }}>
         <Txt k="labelSmall" bold color={colour}>{text(s, 'label')} on TripArro</Txt>
         <Txt k="titleSmall" bold numberOfLines={2}>{text(s, 'title')}</Txt>
-        {text(s, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1}>{text(s, 'sub')}</Txt> : null}
+        {text(s, 'location') || text(s, 'sub') ? <View style={[st.row, { gap: 3 }]}><Icon name="place" size={13} color={Brand.InkSoft} /><Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={1} style={{ flex: 1 }}>{text(s, 'location') || text(s, 'sub')}</Txt></View> : null}
+        {text(s, 'type') !== 'service' && text(s, 'sub') ? <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(s, 'sub').split(' · ')[0]}</Txt> : null}
       </View>
       {onClear ? <Pressable onPress={onClear} hitSlop={8} accessibilityLabel="Pick another"><Icon name="close" size={20} color={Brand.Muted} /></Pressable> : <Icon name="chevron-right" size={22} color={Brand.Muted} />}
     </Pressable>
