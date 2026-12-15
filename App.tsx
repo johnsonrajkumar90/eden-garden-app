@@ -112,7 +112,7 @@ function Shell() {
   }, [uid]);
 
   const isTab = (TABS as readonly string[]).includes(current);
-  const dockH = 54 + Math.max(insets.bottom, 6);   // the floating dock's height (pages leave room for it)
+  const dockH = 58 + Math.max(insets.bottom, 10) + 6;   // the floating pill and the gap under it   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
@@ -179,10 +179,13 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
     Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 14 }).start();
   }, [idx, pop]);
   return (
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(bottom, 6), overflow: 'hidden', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(15,23,42,0.18)' }}>
-      <BlurView pointerEvents="none" intensity={60} tint="light" experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.78)' }]} />
-      <View style={{ flexDirection: 'row', height: 54 }}>
+    // floats above the bottom edge: a rounded glass pill with a soft shadow, the page showing blurred through it
+    <View style={{ position: 'absolute', left: 18, right: 18, bottom: Math.max(bottom, 10) + 6, borderRadius: 30,
+      shadowColor: '#0B1D38', shadowOpacity: 0.22, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 14 }}>
+      <View style={{ borderRadius: 30, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' }}>
+      <BlurView pointerEvents="none" intensity={70} tint="light" experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.72)' }]} />
+      <View style={{ flexDirection: 'row', height: 58 }}>
         {TABS.map((t, i) => {
           const [label, icon, iconOn] = TAB_INFO[t];
           const on = onTab && i === idx;
@@ -202,10 +205,11 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
                 ) : <Icon name={on ? iconOn : icon} color={on ? '#0F172A' : '#6B7385'} size={27} />}
               </Animated.View>
               {t === 'account' && unread > 0 ? <View style={{ position: 'absolute', top: 9, right: '26%', width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF3040', borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : null}
-              {on ? <View style={{ position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: '#0F172A' }} /> : null}
+              {on ? <View style={{ position: 'absolute', bottom: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: '#C8102E' }} /> : null}
             </Pressable>
           );
         })}
+      </View>
       </View>
     </View>
   );
