@@ -9,6 +9,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Share, TextI
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
+import { useLoader } from '../core/state';
 import * as Loc from '../core/location';
 import { townOf } from './RoutePick';
 import { J, arr, bool, int, num, obj, objs, text } from '../core/json';
@@ -48,7 +49,7 @@ const statusOf = (k: string) => STATUS.find((x) => x[0] === k) || STATUS[0];
 const card = { marginTop: 12, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF', overflow: 'hidden' as const,
   shadowColor: '#0B1D38', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 };
 
-const SHARE_KINDS: [string, string, string][] = [['here', 'Where I am', 'my-location'], ['stay', 'Stay', 'home'], ['resort', 'Resort', 'pool'], ['service', 'Service', 'storefront']];
+const SHARE_KINDS: [string, string, string][] = [['here', 'Where I am', 'my-location'], ['stay', 'Stay', 'home'], ['service', 'Service', 'storefront']];
 const SHARE_LOOK: Record<string, [string, string]> = { stay: ['home', '#1F6FEB'], resort: ['pool', '#0891B2'], service: ['storefront', '#7C3AED'] };
 
 export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J) => void }) {
@@ -56,9 +57,10 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
   const [here, setHere] = useState<{ lat: number; lng: number; name: string } | null>(null);
   const [locating, setLocating] = useState(false);
   const [status, setStatus] = useState('on_way');
-  const [q, setQ] = useState('');
-  const [found, setFound] = useState<J[] | null>(null);
   const [pick, setPick] = useState<J | null>(null);
+  // what can be shared: stays / resorts booked for this trip, services the travellers added (the website checks too)
+  const sh = useLoader(() => Api.get(`trip-groups/${id}/shareables`), [id, objs(g, 'items').length]);
+  const stays = objs(sh.data, 'stays'); const services = objs(sh.data, 'services');
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -70,11 +72,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
     else setErr(r.kind === 'off' ? 'Switch on location on your phone to post where you are.' : r.kind === 'denied' ? 'Allow location for TripArro to post where you are.' : 'Could not find where you are — try again outside.');
     setLocating(false);
   };
-  const find = async (m: string, text_: string) => {
-    setFound(null); setErr(null);
-    try { setFound(objs(await Api.get(`trip-groups/${id}/shareables`, { type: m, q: text_.trim() }), 'items')); } catch (e) { setErr(errorText(e)); setFound([]); }
-  };
-  const choose = (m: string) => { setMode(m); setPick(null); setQ(''); if (m !== 'here') find(m, ''); };
+  const choose = (m: string) => { setMode(m); setPick(null); };
   const send = async () => {
     setBusy(true); setErr(null);
     try {
@@ -84,7 +82,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
     setBusy(false);
   };
   const act = async (path: string, b: Record<string, any> = {}) => { try { onData(await Api.post(path, b)); setErr(null); } catch (e) { setErr(errorText(e)); } };
-  const posts = objs(g, 'posts').filter((p) => obj(p, 'loc') || obj(p, 'share') || obj(p, 'auto'));   // location, shared listings and plan cards
+  const posts = objs(g, 'posts').filter((p) => obj(p, 'loc') || obj(p, 'share') || obj(p, 'auto'));   // location, shared bookings / services and plan cards
   const ready = mode === 'here' ? !!here && !locating : !!pick;
   const can = ready && !busy && !problem;
   return (
@@ -92,7 +90,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
       <View style={[card, { marginTop: 0, padding: 14 }]}>
         {/* what to share */}
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          {SHARE_KINDS.map(([k, t, ic]) => (
+          {SHARE_KINDS.filter(([k]) => k !== 'service' || services.length > 0).map(([k, t, ic]) => (
             <Pressable key={k} onPress={() => choose(k)} accessibilityRole="tab" accessibilityState={{ selected: mode === k }}
               style={{ flex: 1, alignItems: 'center', gap: 3, borderRadius: 14, paddingVertical: 9, backgroundColor: mode === k ? '#0B1D38' : '#F4F6FA' }}>
               <Icon name={ic} size={19} color={mode === k ? '#fff' : '#14305E'} /><Txt k="labelSmall" bold color={mode === k ? '#fff' : Brand.InkSoft} numberOfLines={1}>{t}</Txt>
@@ -124,24 +122,21 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
         ) : pick ? (
           <ShareCard s={pick} onClear={() => setPick(null)} />
         ) : (
-          <>
-            <View style={[st.row, { gap: 8, borderRadius: 14, backgroundColor: '#F4F6FA', paddingHorizontal: 12 }]}>
-              <Icon name="search" size={19} color={Brand.Muted} />
-              <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => find(mode, q)} returnKeyType="search" placeholder={`Find a ${mode} by name or town`} placeholderTextColor={Brand.Muted}
-                style={{ flex: 1, paddingVertical: 10, fontFamily: Fonts.regular, fontSize: 15, color: Brand.Ink }} accessibilityLabel={`Find a ${mode}`} />
-            </View>
-            <View style={{ gap: 6, marginTop: 8 }}>
-              {found === null ? <ActivityIndicator color="#C8102E" style={{ marginVertical: 10 }} />
-                : !found.length ? <Txt k="bodySmall" color={Brand.Muted}>Nothing found — try another name or town.</Txt>
-                : found.slice(0, 6).map((f) => (
-                  <Pressable key={int(f, 'id')} onPress={() => setPick(f)} style={[st.row, { gap: 10, borderRadius: 14, borderWidth: 1, borderColor: '#E6E9EF', padding: 10 }]} accessibilityRole="button">
-                    <Icon name={SHARE_LOOK[mode][0]} size={20} color={SHARE_LOOK[mode][1]} />
-                    <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(f, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(f, 'sub')}</Txt></View>
-                    <Icon name="add-circle-outline" size={20} color="#C8102E" />
-                  </Pressable>
-                ))}
-            </View>
-          </>
+          <View style={{ gap: 6 }}>
+            {sh.loading && !sh.data ? <ActivityIndicator color="#C8102E" style={{ marginVertical: 10 }} />
+              : mode === 'stay' && !stays.length ? (
+                <View style={[st.row, { gap: 10, borderRadius: 14, backgroundColor: '#F4F6FA', padding: 12 }]}>
+                  <Icon name="event-busy" size={22} color={Brand.Muted} />
+                  <View style={{ flex: 1 }}><Txt k="titleSmall">There is no booking</Txt><Txt k="labelSmall" color={Brand.Muted}>Book a stay or resort and share it in the trip plan — it shows here to post.</Txt></View>
+                </View>
+              ) : (mode === 'stay' ? stays : services).map((f) => (
+                <Pressable key={text(f, 'type') + int(f, 'id')} onPress={() => setPick(f)} style={[st.row, { gap: 10, borderRadius: 14, borderWidth: 1, borderColor: '#E6E9EF', padding: 10 }]} accessibilityRole="button">
+                  <Icon name={(SHARE_LOOK[text(f, 'type')] || SHARE_LOOK.stay)[0]} size={20} color={(SHARE_LOOK[text(f, 'type')] || SHARE_LOOK.stay)[1]} />
+                  <View style={{ flex: 1 }}><Txt k="titleSmall" numberOfLines={1}>{text(f, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(f, 'label')}{text(f, 'sub') ? ' · ' + text(f, 'sub') : ''}</Txt></View>
+                  <Icon name="add-circle-outline" size={20} color="#C8102E" />
+                </Pressable>
+              ))}
+          </View>
         )}
         {ready ? (
           <>
@@ -157,7 +152,7 @@ export function PostsPanel({ id, g, onData }: { id: number; g: J; onData: (g: J)
         ) : null}
         {err ? <Notice text={err} tone="bad" style={{ marginTop: 10 }} /> : null}
       </View>
-      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6, marginLeft: 4 }}>Only people in this trip see the feed. Share where you are, or a stay, resort or service — phone numbers, emails and links can't be posted.</Txt>
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6, marginLeft: 4 }}>Only people in this trip see what is shared here.</Txt>
       {!posts.length ? <Txt color={Brand.InkSoft} style={{ paddingVertical: 18, paddingHorizontal: 4 }}>No posts yet — share where you are when you set off.</Txt> : null}
       {posts.map((p) => <PostCard key={int(p, 'id')} id={id} p={p} act={act} />)}
     </View>

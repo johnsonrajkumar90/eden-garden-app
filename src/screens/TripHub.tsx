@@ -159,12 +159,8 @@ export default function GroupTripScreen() {
             {tab === 'fav' ? (
               <FavouritesPanel g={g} onWish={bool(g, 'owner') ? () => setSheet('wish') : undefined} onAdd={() => setSheet('fav')} wish={(iid) => act(`trip-groups/${id}/items/${iid}/wish`)} toggle={(iid) => act(`trip-groups/${id}/items/${iid}/toggle`)} del={(iid) => act(`trip-groups/${id}/items/${iid}/delete`)} />
             ) : (
-              <>
-                <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} onAi={() => setSheet('ai')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }} />
-                {/* the trip's feed, like a social feed: posts, photos and everything added to the plan, with likes and comments */}
-                <View style={[st.row, { gap: 8, marginTop: 18, marginBottom: 10 }]}><Icon name="dynamic-feed" size={20} color="#C8102E" /><Txt k="titleMedium" style={{ flex: 1 }}>Trip feed</Txt><Txt k="labelSmall" color={Brand.Muted}>{objs(g, 'posts').length} post{objs(g, 'posts').length === 1 ? '' : 's'}</Txt></View>
-                <PostsPanel id={id} g={g} onData={setData} />
-              </>
+              <PlanPanel id={id} g={g} onAdd={() => setSheet('add')} onAi={() => setSheet('ai')} act={act} onEdit={(it) => { setEditing(it); setSheet('edit'); }}
+                feed={<PostsPanel id={id} g={g} onData={setData} />} />
             )}
           </View>
         )}
@@ -379,7 +375,7 @@ function AiPlanCard({ onPress }: { onPress: () => void }) {
  * The trip's plan: a red summary card (how many days and things, the kinds, the checklist), day chips to show one
  * day, then each day with its things on a rail in the kind's colour (things without a day last, under "Any day").
  */
-function PlanPanel({ id, g, onAdd, onAi, act, onEdit }: { id: number; g: J; onAdd: () => void; onAi: () => void; act: (p: string) => void; onEdit: (it: J) => void }) {
+function PlanPanel({ id, g, onAdd, onAi, act, onEdit, feed }: { id: number; g: J; onAdd: () => void; onAi: () => void; act: (p: string) => void; onEdit: (it: J) => void; feed?: ReactNode }) {
   const [only, setOnly] = useState<string | null>(null);   // one day picked from the chips, or all days
   const items = objs(g, 'items').filter((x) => text(x, 'kind') !== 'fav' && KIND_LOOK[text(x, 'kind')]);
   const todos = items.filter((x) => text(x, 'kind') === 'todo');
@@ -397,6 +393,12 @@ function PlanPanel({ id, g, onAdd, onAi, act, onEdit }: { id: number; g: J; onAd
           </Pressable>
         ))}
       </View>
+      {/* inside the trip plan: what travellers share — where they are, the booked stay, services added to the trip */}
+      <View style={[st.row, { gap: 8, marginTop: 14, marginBottom: 8 }]}>
+        <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}><Icon name="campaign" size={19} color="#C8102E" /></View>
+        <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Share with the trip</Txt><Txt k="labelSmall" color={Brand.Muted}>Where you are, your booked stay, or a service</Txt></View>
+      </View>
+      {feed}
     </View>
   );
   // days in order, then "Any day"
@@ -475,7 +477,13 @@ function PlanPanel({ id, g, onAdd, onAi, act, onEdit }: { id: number; g: J; onAd
           </View>
         );
       })}
-      <Txt k="labelSmall" color={Brand.Muted} center style={{ marginBottom: 6 }}>Only the person who added something, or who made the trip, can change it.</Txt>
+      {/* inside the trip plan: what travellers share — where they are, the booked stay, services added to the trip */}
+      <View style={[st.row, { gap: 8, marginTop: 14, marginBottom: 8 }]}>
+        <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}><Icon name="campaign" size={19} color="#C8102E" /></View>
+        <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Share with the trip</Txt><Txt k="labelSmall" color={Brand.Muted}>Where you are, your booked stay, or a service</Txt></View>
+      </View>
+      {feed}
+      <Txt k="labelSmall" color={Brand.Muted} center style={{ marginTop: 10, marginBottom: 6 }}>Only the person who added something, or who made the trip, can change it.</Txt>
     </View>
   );
 }
