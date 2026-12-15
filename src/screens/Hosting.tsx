@@ -471,7 +471,7 @@ function Chip({ bg, fg, bold, children }: { bg: string; fg: string; bold?: boole
 /** Staying guests are shown in green. */
 const STAY_GREEN = { ink: '#21784E', line: '#E5FAF8', bg: '#E3F4FC', card: '#E4F5FB' };
 
-/** The host cancels a booking — only before the check-in date, with a reason the guest receives; the guest gets a full refund. */
+/** The admin cancels an upcoming booking (the website decides: admins only, before the check-in date), with a reason the guest receives; the guest gets a full refund. */
 function HostCancel({ b, done }: { b: J; done: () => void }) {
   const [open, setOpen] = useState(false); const [why, setWhy] = useState(''); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<[string, boolean] | null>(null);
   const go = async () => {
@@ -482,8 +482,8 @@ function HostCancel({ b, done }: { b: J; done: () => void }) {
     setBusy(false);
   };
   return (
-    <View style={{ marginTop: 16, borderRadius: 18, backgroundColor: '#EAE8F8', padding: 12, borderWidth: 1, borderColor: '#E2E8F0' }}>
-      <Txt k="titleSmall">Cancel this booking</Txt>
+    <View style={{ marginTop: 16, borderRadius: 14, backgroundColor: '#FFF5F5', padding: 12, borderWidth: 1, borderColor: '#F6D3D7' }}>
+      <Txt k="titleSmall" bold color="#B4232F">Cancel this upcoming booking</Txt>
       <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>Possible until {shortDate(str(b, 'cancel_until'))} — not on the check-in day or later. The guest gets a full refund and the dates open again everywhere.</Txt>
       {open ? <><Gap h={8} /><Field label="Reason (sent to the guest)" value={why} onChange={setWhy} lines={2} /></> : null}
       {msg ? <Txt k="labelMedium" color={msg[1] ? Brand.TealDark : Brand.Danger} style={{ marginTop: 6 }}>{msg[0]}</Txt> : null}
