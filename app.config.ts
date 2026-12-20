@@ -82,7 +82,7 @@ const config: ExpoConfig = {
     intentFilters: [
       {
         action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'],
-        data: ['/stays/', '/resorts/', '/pet-boarding', '/pet-booking/', '/booking/', '/pay/', '/resort-booking/', '/trip-group/']
+        data: ['/stays/', '/resorts/', '/services', '/places/', '/pet-boarding', '/pet-booking/', '/booking/', '/pay/', '/resort-booking/', '/trip-group/', '/become-a-host', '/trips']
           .flatMap((p) => [{ scheme: 'https', host: 'triparro.com', pathPrefix: p }, { scheme: 'https', host: 'www.triparro.com', pathPrefix: p }]),
       },
     ],
