@@ -44,6 +44,7 @@ export default function HostingScreen() {
 
 import { KycBanner } from './HostKyc';
 import { DOCK_SPACE } from '../ui/dock';
+import { useEvery } from '../core/power';
 
 /** Soft colours for the dashboard's tiles (one per idea, the same everywhere). */
 export const PASTEL = {
@@ -1171,7 +1172,7 @@ function MoneyTab() {
 /* ---------- Messages ---------- */
 function ChatsTab() {
   const l = useLoader(() => Api.get('hostapp/chats'));
-  useEffect(() => { const t = setInterval(l.reload, 15000); return () => clearInterval(t); }, []);
+  useEvery(l.reload, 15000);
   const d = l.data;
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE }} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>

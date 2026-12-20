@@ -35,6 +35,7 @@ import { DayHeader, HeroButton, KIND_LOOK, TabHero } from './TripUi';
 import { AiDayPlanner, DaySchedule } from './TripAiPlan';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { useSaver } from '../core/power';
 
 // light glass (white, red and sun-yellow): frosted white panels over the app's glowing backdrop
 const Frost = '#FFEDEE', FrostLine = 'rgba(255,255,255,0.95)', Soft = Brand.InkSoft;
@@ -302,11 +303,12 @@ function TripSlider({ g }: { g: J }) {
   const [page, setPage] = useState(0);
   const list = useRef<FlatList<string>>(null);
   const dragging = useRef(false);
+  const saver = useSaver();   // Battery saver: no automatic sliding
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || saver) return;
     const t = setInterval(() => { if (!dragging.current) setPage((p) => { const n = (p + 1) % slides.length; list.current?.scrollToOffset({ offset: n * width, animated: true }); return n; }); }, 4500);
     return () => clearInterval(t);
-  }, [slides.length, width]);
+  }, [slides.length, width, saver]);
   if (slides.length <= 1) return <TripCover cover={slides[0] || str(g, 'cover')} name={text(g, 'title') + ' ' + text(g, 'destination')} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={200} />;
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>

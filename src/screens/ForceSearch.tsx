@@ -24,6 +24,7 @@ import { CheckRow, Field, Stepper } from '../ui/inputs';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { pushOn, pushProblem, registerPush, stopClosedAppRing } from '../core/push';
+import { useEvery } from '../core/power';
 
 const RED = '#E12435';
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
@@ -308,11 +309,8 @@ function Radar({ initial, onDone }: { initial: J; onDone: () => void }) {
     a.start(); b.start();
     return () => { a.stop(); b.stop(); };
   }, []);
-  useEffect(() => {   // the website's answer every few seconds
-    if (!['searching', 'accepted'].includes(status)) return;
-    const t = setInterval(() => { Api.get(`force/${id}`).then((j) => { setS(j); setLeft(int(j, 'seconds_left') || 0); }).catch(() => {}); }, 4000);
-    return () => clearInterval(t);
-  }, [id, status]);
+  // the website's answer every few seconds (the guest is waiting on it, so not slowed — but paused in the background)
+  useEvery(() => { Api.get(`force/${id}`).then((j) => { setS(j); setLeft(int(j, 'seconds_left') || 0); }).catch(() => {}); }, 4000, ['searching', 'accepted'].includes(status), true);
   useEffect(() => { const t = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000); return () => clearInterval(t); }, []);
 
   const offer = obj(s, 'offer');
@@ -560,7 +558,8 @@ export function ForceHostCard() {
   const [err, setErr] = useState<string | null>(null);
   const blink = useRef(new Animated.Value(0)).current;
   const load = () => Api.get('force/host').then(setD).catch(() => {});
-  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, []);
+  useEffect(() => { load(); }, []);
+  useEvery(load, 20000);
   useEffect(() => { const a = Animated.loop(Animated.timing(blink, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true })); a.start(); return () => a.stop(); }, []);
   if (!d) return null;
   const on = bool(d, 'on');

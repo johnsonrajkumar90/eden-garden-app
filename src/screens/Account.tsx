@@ -16,8 +16,18 @@ import { fxCurrency, fxList } from '../core/fx';
 import { CurrencyFlag, CurrencySheet } from '../ui/currency';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { SaverPref, saverPref, setSaverPref, useSaver } from '../core/power';
 
 const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort: 'Resort owner', admin: 'Admin', pethost: 'Pet host', referral: 'TripArro Agent', lister: 'Property TripArro Agent', provider: 'Service provider' };
+
+/** Battery saver: Auto (follows the phone's Battery saver) → On → Off. Fewer live refreshes and no auto-sliding banners when on. */
+function SaverItem() {
+  const on = useSaver();
+  const [p, setP] = useState<SaverPref>(saverPref());
+  const next: Record<SaverPref, SaverPref> = { auto: 'on', on: 'off', off: 'auto' };
+  const label = p === 'auto' ? `Auto — ${on ? 'on now (phone battery saver)' : 'turns on with your phone\'s battery saver'}` : p === 'on' ? 'On — fewer live refreshes, banners don\'t slide' : 'Off';
+  return <Item icon={on ? 'battery-saver' : 'battery-full'} text="Battery saver" sub={label + ' · tap to change'} onPress={() => { const n = next[p]; setP(n); setSaverPref(n); }} />;
+}
 
 function Item({ icon, text, sub, danger, onPress, lead }: { icon: string; text: string; sub?: string | null; danger?: boolean; onPress: () => void; lead?: React.ReactNode }) {
   return (
@@ -151,6 +161,7 @@ export default function AccountScreen() {
           {s?.supportWhatsapp ? <><Item icon="support-agent" text="WhatsApp us" onPress={() => Linking.openURL('https://wa.me/' + s.supportWhatsapp).catch(() => {})} /><Line /></> : null}
           {s?.supportEmail ? <><Item icon="mail-outline" text="Email us" sub={s.supportEmail} onPress={() => Linking.openURL('mailto:' + s.supportEmail).catch(() => {})} /><Line /></> : null}
           {fxList().length > 1 ? <><Item icon="currency-exchange" lead={<CurrencyFlag />} text="Currency" sub={cur ? `${cur.code} · ${cur.name} — prices are shown in it` : 'Show prices in your currency'} onPress={() => setCurOpen(true)} /><Line /></> : null}
+          <SaverItem /><Line />
           <Item icon="policy" text="Privacy policy" onPress={() => Nav.navigate('page/privacy')} />
           <Line />
           <Item icon="badge" text="Cancellation policy" onPress={() => Nav.navigate('page/cancellation')} />

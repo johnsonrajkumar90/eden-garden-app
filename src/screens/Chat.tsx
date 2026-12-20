@@ -15,6 +15,7 @@ import { Brand, Fonts } from '../theme';
 import { Appear, EmptyBox, ErrorBox, Icon, Loading, Notice, Photo, Press, Txt, ColorHeader, clock, initialsOf, parseIso, st , HeadButton, TopBar, LIST_PERF } from '../ui/kit';
 import { Pulse, RED_GRAD, SUN_GRAD } from '../ui/cards';
 import { Nav, intParam, useParams } from '../nav';
+import { useEvery } from '../core/power';
 
 export const Wallpaper = '#F4F6FA';   // glass: the app's backdrop shows through the chat
 const MineBubble = '#F8F5E7';
@@ -116,9 +117,9 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
   useEffect(() => {
     let alive = true;
     start().then((j) => alive && take(j)).catch((e) => { if (alive) { setErr(errorText(e)); setLoaded(true); state.loaded = true; } });
-    const t = setInterval(() => { load(state.max).then((j) => alive && take(j)).catch(() => {}); }, 4000);   // new messages and read ticks while open
-    return () => { alive = false; clearInterval(t); };
+    return () => { alive = false; };
   }, []);
+  useEvery(() => { if (state.loaded) load(state.max).then(take).catch(() => {}); }, 4000);   // new messages and read ticks while open (paused in the background)
   useEffect(() => { setTimeout(() => list.current?.scrollToEnd({ animated: true }), 80); }, [msgs.length, pending]);
   const doSend = async () => {
     const b = body.trim(); if (!b || pending) return;
@@ -267,7 +268,7 @@ export function MessagesScreen() {
 }
 function MessagesList() {
   const l = useLoader(() => Api.get('chat/mine'));
-  useEffect(() => { const t = setInterval(l.reload, 15000); return () => clearInterval(t); }, []);
+  useEvery(l.reload, 15000);
   const d = l.data;
   return (
     <View style={{ flex: 1 }}>

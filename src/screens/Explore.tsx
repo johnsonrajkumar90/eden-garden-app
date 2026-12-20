@@ -16,6 +16,7 @@ import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { Frost } from '../ui/glass';
 import { ServiceCard } from './Service';
+import { useSaver } from '../core/power';
 
 type Row = { key: string; render: () => React.ReactElement };
 
@@ -318,11 +319,12 @@ function StaySlides({ stays, i, onPress }: { stays: J[]; i: number; onPress: () 
   const fades = useRef<Animated.Value[]>([]).current;
   const zoom = useRef(new Animated.Value(0)).current;
   while (fades.length < list.length) fades.push(new Animated.Value(fades.length === 0 ? 1 : 0));
+  const saver = useSaver();   // Battery saver: no automatic sliding
   useEffect(() => {
-    if (list.length < 2) return;
+    if (list.length < 2 || saver) return;
     const t = setInterval(() => setCur((c) => (c + 1) % list.length), 3800);
     return () => clearInterval(t);
-  }, [list.length]);
+  }, [list.length, saver]);
   useEffect(() => {
     fades.forEach((f, k) => Animated.timing(f, { toValue: k === cur ? 1 : 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start());
     zoom.setValue(0);
@@ -381,14 +383,15 @@ function OffersRow({ items }: { items: J[] }) {
   const [at, setAt] = useState(0);
   const ref = useRef<any>(null);
   const touching = useRef(false);
+  const saver = useSaver();   // Battery saver: no automatic sliding
   useEffect(() => {
-    if (list.length < 2 || !w) return;
+    if (list.length < 2 || !w || saver) return;
     const t = setInterval(() => {
       if (touching.current) return;
       setAt((i) => { const n = (i + 1) % list.length; ref.current?.scrollTo({ x: n * (w + 12), animated: true }); return n; });
     }, 5000);
     return () => clearInterval(t);
-  }, [list.length, w]);
+  }, [list.length, w, saver]);
   if (!list.length) return null;
   const open = (b: J) => {
     const link = str(b, 'link');

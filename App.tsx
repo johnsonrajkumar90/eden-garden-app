@@ -75,6 +75,7 @@ function Shell() {
 
   // Start: session, the link that opened the app, notification channels, the background check
   useEffect(() => {
+    startPower();   // Battery saver: follows the phone's power mode
     Api.refreshSession().catch(() => {}).finally(() => SplashScreen.hideAsync().catch(() => {}));
     Linking.getInitialURL().then((u) => { setStartLink(u); if (u) handleIncomingLink(u); }).catch(() => setStartLink(null));
     const sub = Linking.addEventListener('url', (e) => handleIncomingLink(e.url));
@@ -273,6 +274,7 @@ export function GlassBackdrop() {
 }
 
 import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
+import { startPower } from './src/core/power';
 function RadialBlob({ color, size, opacity }: { color: string; size: number; opacity: number }) {
   const id = 'g' + color.slice(1) + Math.round(opacity * 100);
   return (

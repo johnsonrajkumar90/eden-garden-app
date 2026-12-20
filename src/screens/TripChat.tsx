@@ -15,6 +15,7 @@ import { ErrorBox, Icon, Loading, Txt, clock, parseIso, st, MONTHS , HeadButton,
 import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
+import { useEvery } from '../core/power';
 
 const Wallpaper = '#F4F6FA', Mine = '#C8102E', WaGreen = '#E12435', TimeGrey = '#64748B', Ink = '#0F172A';   // light chat: my messages in crimson with white text, others white with dark text
 const NameColors = ['#1F7AEC', '#D62976', '#0E8A5F', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
@@ -60,12 +61,10 @@ function TripChat() {
   const [clearing, setClearing] = useState(false);
   const list = useRef<FlatList<Row>>(null);
   // load, then keep it fresh while the chat is open
-  useEffect(() => {
-    let alive = true;
-    const load = () => Api.get(`trip-groups/${id}`).then((j) => { if (alive) { setG(j); setErr(null); } }).catch((e) => { if (alive) setErr((x) => x || errorText(e)); });
-    load(); const t = setInterval(load, 5000);
-    return () => { alive = false; clearInterval(t); };
-  }, [id]);
+  const alive = useRef(true);
+  const load = () => Api.get(`trip-groups/${id}`).then((j) => { if (alive.current) { setG(j); setErr(null); } }).catch((e) => { if (alive.current) setErr((x) => x || errorText(e)); });
+  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [id]);
+  useEvery(load, 5000);   // paused in the background, slower in Battery saver mode
   const send = async () => {
     const msg = body.trim(); if (!msg) return;
     setBody(''); setPending((p) => [...p, msg]);
