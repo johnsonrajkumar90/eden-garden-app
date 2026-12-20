@@ -461,8 +461,9 @@ export function ServicesScreen() {
   const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null, from_lat: fromLat, from_lng: fromLng }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng]);
   const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
   const [sort, setSort] = useState<'near' | 'top'>('near');
-  // paid ads (Sponsored) always first, then the chosen order
-  const sorted = [...items].sort((a, b) => (bool(b, 'sponsored') ? 1 : 0) - (bool(a, 'sponsored') ? 1 : 0)
+  // paid ads (Sponsored) always first, then the ones open now, then the chosen order
+  const openRank = (x: J) => { const st8 = text(obj(x, 'hours_now'), 'state'); return st8 === 'open' || st8 === 'closing' ? 0 : st8 ? 2 : 1; };
+  const sorted = [...items].sort((a, b) => (bool(b, 'sponsored') ? 1 : 0) - (bool(a, 'sponsored') ? 1 : 0) || openRank(a) - openRank(b)
     || (sort === 'top' ? (num(b, 'rating') || 0) - (num(a, 'rating') || 0) : (num(a, 'km') ?? 1e9) - (num(b, 'km') ?? 1e9)));
   const nearMe = async () => {
     setLocating(true); setLocMsg(null);
@@ -689,17 +690,32 @@ export function openStateAt(opens: string | null | undefined, closes: string | n
 export function ServiceBadges({ s, big }: { s: J; big?: boolean }) {
   const h = obj(s, 'hours_now'); const f = obj(s, 'food');
   if (!h && !f) return null;
-  const tone: Record<string, [string, string, string]> = { open: ['#E7F6EC', '#13723A', 'schedule'], closing: ['#FFF1D6', '#8A4B00', 'hourglass-bottom'], closed: ['#FDE8EB', '#A50E26', 'do-not-disturb-on'] };
-  const [bg, fg, icon] = tone[text(h, 'state')] || tone.open;
+  // opening hours, clearly: a solid green "Open now", an amber "Closes soon" with a glow, a solid red "Closed",
+  // and the day's times next to it (6 am – 11 pm)
+  const tone: Record<string, [string, string, string, string]> = {
+    open: ['#16A34A', '#FFFFFF', 'schedule', 'Open now'], closing: ['#F59E0B', '#1A1300', 'hourglass-bottom', 'Closes soon'], closed: ['#DC2626', '#FFFFFF', 'do-not-disturb-on', 'Closed'],
+  };
+  const state = text(h, 'state');
+  const [bg, fg, icon, word] = tone[state] || tone.open;
+  const range = str(h, 'opens') && str(h, 'closes') ? `${text(h, 'opens')} – ${text(h, 'closes')}` : '';
+  const after = state === 'closed' ? text(h, 'label').replace(/^Closed\s*·\s*/, '') : state === 'closing' ? text(h, 'label').replace(/^Closes soon\s*·\s*/, 'at ') : '';
   const fTone: Record<string, [string, string]> = { veg: ['#EAF7EE', '#1B7A3A'], nonveg: ['#FDECEC', '#B3261E'], both: ['#F1F3F7', '#24324A'] };
   const [fbg, ffg] = fTone[text(f, 'type')] || fTone.both;
-  const pad = big ? { paddingHorizontal: 10, paddingVertical: 5 } : { paddingHorizontal: 8, paddingVertical: 3 };
+  const pad = big ? { paddingHorizontal: 11, paddingVertical: 6 } : { paddingHorizontal: 9, paddingVertical: 4 };
   const dot = (c: string) => <View style={{ width: 10, height: 10, borderRadius: 2, borderWidth: 1.5, borderColor: c, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: c }} /></View>;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: big ? 8 : 6 }}>
       {h ? (
-        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: bg, borderWidth: text(h, 'state') === 'closing' ? 1.5 : 0, borderColor: '#F0A020' }]} accessibilityLabel={text(h, 'label')}>
-          <Icon name={icon} size={big ? 15 : 13} color={fg} /><Txt k={big ? 'labelMedium' : 'labelSmall'} bold color={fg} numberOfLines={1}>{text(h, 'label')}</Txt>
+        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: bg, shadowColor: bg, shadowOpacity: 0.45, shadowRadius: state === 'closing' ? 10 : 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }]}
+          accessibilityLabel={text(h, 'label') + (range ? `, hours ${range}` : '')}>
+          <Icon name={icon} size={big ? 15 : 13} color={fg} />
+          <Txt k={big ? 'labelMedium' : 'labelSmall'} bold color={fg} numberOfLines={1}>{word}{after ? ` · ${after}` : ''}</Txt>
+        </View>
+      ) : null}
+      {range ? (
+        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' }]}>
+          <Icon name="access-time" size={big ? 14 : 12} color="#334155" />
+          <Txt k={big ? 'labelMedium' : 'labelSmall'} mono color="#0F172A" numberOfLines={1}>{range}</Txt>
         </View>
       ) : null}
       {f ? (

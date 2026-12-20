@@ -13,6 +13,7 @@ import * as Loc from '../core/location';
 import * as Location from 'expo-location';
 import { Brand, Fonts } from '../theme';
 import { Icon, Press, SponsoredTag, Txt, st } from '../ui/kit';
+import { ServiceBadges } from './Service';
 
 export type Spot = { name: string; lat: number; lng: number; sub?: string };
 
@@ -266,6 +267,7 @@ export function ServicesOnRoute({ from, to, added, onAdd }: { from: Spot | null;
                     <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1, marginLeft: 2 }}>{text(s, 'location')}</Txt>
                     {km !== null ? <Txt k="labelSmall" bold color="#0B7246" style={{ marginLeft: 6 }}>· {kmText(km)}</Txt> : null}
                   </View>
+                  <ServiceBadges s={s} />
                 </View>
                 <AddPill state={added[sid]} onPress={() => onAdd(s)} />
               </View>
