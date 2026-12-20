@@ -4,7 +4,7 @@
  * reach the provider. While the provider has a plan the phone / WhatsApp / email / website are shown; otherwise the
  * guest sends a call-back request from here. More services and stays nearby follow.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, Modal, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
@@ -458,13 +458,30 @@ export function ServicesScreen() {
     return () => { alive = false; };
   }, []);
   const fromLat = from ? Math.round(from.lat * 1000) / 1000 : null; const fromLng = from ? Math.round(from.lng * 1000) / 1000 : null;
-  const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null, from_lat: fromLat, from_lng: fromLng }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng]);
-  const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
   const [sort, setSort] = useState<'near' | 'top'>('near');
-  // paid ads (Sponsored) always first, then the ones open now, then the chosen order
-  const openRank = (x: J) => { const st8 = text(obj(x, 'hours_now'), 'state'); return st8 === 'open' || st8 === 'closing' ? 0 : st8 ? 2 : 1; };
-  const sorted = [...items].sort((a, b) => (bool(b, 'sponsored') ? 1 : 0) - (bool(a, 'sponsored') ? 1 : 0) || openRank(a) - openRank(b)
-    || (sort === 'top' ? (num(b, 'rating') || 0) - (num(a, 'rating') || 0) : (num(a, 'km') ?? 1e9) - (num(b, 'km') ?? 1e9)));
+  // pages of 30 from the server (sponsored first, then open now, then the chosen order) — fine for 1000+ services
+  const PAGE = 30;
+  const query = { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null,
+    from_lat: fromLat, from_lng: fromLng, sort: sort === 'top' ? 'rating' : (here || fromLat !== null ? 'near' : 'best'), limit: PAGE };
+  const l = useLoader(() => Api.get('experiences', { ...query, offset: 0 }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng, sort]);
+  const d = l.data; const around = objs(d, 'around');
+  const [more, setMore] = useState<J[]>([]);
+  const [next, setNext] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const busy = useRef(false); const nextRef = useRef<number | null>(null);
+  useEffect(() => { setMore([]); const n = d ? (num(d, 'next_offset') ?? null) : null; setNext(n); nextRef.current = n; }, [d]);
+  const loadMore = async () => {
+    const at = nextRef.current;
+    if (at === null || busy.current) return;
+    busy.current = true; setLoadingMore(true);
+    try {
+      const r = await Api.get('experiences', { ...query, offset: at });
+      const n = num(r, 'next_offset') ?? null; nextRef.current = n; setNext(n);
+      setMore((m) => { const seen = new Set(m.map((x) => int(x, 'id'))); return [...m, ...objs(r, 'items').filter((x) => !seen.has(int(x, 'id')))]; });
+    } catch { /* try again when scrolled */ } finally { busy.current = false; setLoadingMore(false); }
+  };
+  const items = useMemo(() => [...objs(d, 'items'), ...more], [d, more]);
+  const total = int(d, 'total');
   const nearMe = async () => {
     setLocating(true); setLocMsg(null);
     const r = await Loc.current(15000, true);
@@ -479,12 +496,16 @@ export function ServicesScreen() {
       <ServicesHeader q={q} setQ={setQ} go={go} cat={cat} setCat={setCat} cats={[{ category: '', count: int(d, 'total') }, ...around]}
         allCats={arr<string>(d, 'categories').map(String)} place={here ? 'Near me' : applied.near} locating={locating}
         onPlace={(v) => { setHere(null); setNear(v); setApplied((a) => ({ ...a, near: v })); }} nearMe={nearMe} />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }} keyboardShouldPersistTaps="handled">
+      <FlatList {...LIST_PERF} data={l.loading && !d ? [] : items} keyExtractor={(s) => String(int(s, 'id'))} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }}
+        renderItem={({ item, index }) => <ServiceRow s={item} index={index % PAGE} />}
+        onEndReached={loadMore} onEndReachedThreshold={0.6} removeClippedSubviews
+        ListHeaderComponent={<>
         {locMsg ? <Notice tone="warn" text={locMsg} style={{ marginBottom: 10 }} /> : null}
         <CategoryTiles cats={[{ category: '', count: int(d, 'total') }, ...around]} allCats={arr<string>(d, 'categories').map(String)} cat={cat} setCat={setCat} />
         <View style={[st.row, { marginTop: 14, marginBottom: 10, gap: 8 }]}>
           <View style={{ flex: 1 }}>
-            <Txt k="titleMedium" numberOfLines={1}>{l.loading && !d ? 'Looking…' : `${int(d, 'total')} ${int(d, 'total') === 1 ? 'service' : 'services'}`}</Txt>
+            <Txt k="titleMedium" numberOfLines={1}>{l.loading && !d ? 'Looking…' : `${total.toLocaleString('en-IN')} ${total === 1 ? 'service' : 'services'}`}</Txt>
             <View style={[st.row, { gap: 3 }]}><Icon name="verified" size={13} color="#166534" /><Txt k="labelSmall" color="#166534" numberOfLines={1}>Verified local · {where}{applied.q ? ` · “${applied.q}”` : ''}</Txt></View>
           </View>
           {(['near', 'top'] as const).map((o) => (
@@ -496,13 +517,22 @@ export function ServicesScreen() {
             </Pressable>
           ))}
         </View>
-        {l.loading && !d ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : !items.length ? (
+        </>}
+        ListEmptyComponent={l.loading && !d ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
           <View style={{ alignItems: 'center', padding: 24 }}>
             <Icon name="travel-explore" size={44} color={Brand.Muted} />
             <Txt center color={Brand.InkSoft} style={{ marginTop: 8 }}>No services {where} yet. Try another word, a nearby town, or "Near me".</Txt>
           </View>
-        ) : sorted.map((s, i) => <ServiceRow key={int(s, 'id')} s={s} index={i} />)}
-      </ScrollView>
+        )}
+        ListFooterComponent={items.length ? (
+          <View style={{ alignItems: 'center', paddingVertical: 14 }}>
+            {loadingMore ? <Loading style={{ padding: 8 }} /> : next !== null ? (
+              <Pressable onPress={loadMore} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10 }}>
+                <Txt k="labelLarge" bold color="#C8102E">Show more ({items.length.toLocaleString('en-IN')} of {total.toLocaleString('en-IN')})</Txt>
+              </Pressable>
+            ) : <Txt k="labelMedium" color={Brand.Muted}>All {total.toLocaleString('en-IN')} shown</Txt>}
+          </View>
+        ) : undefined} />
     </View>
   );
 }
