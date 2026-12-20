@@ -42,7 +42,8 @@ export function MyPetsScreen() {
               </Card>
             )} />
         )}
-      {session?.user ? (
+      {/* one "Add a pet" only: the empty page has its own button, so the floating one shows once there are pets */}
+      {session?.user && objs(d, 'items').length ? (
         <Press onPress={() => Nav.navigate('petform/0')} style={[st.row, st.shadow, { position: 'absolute', right: 16, bottom: 20, borderRadius: 18, backgroundColor: Brand.Sun, paddingHorizontal: 18, paddingVertical: 14 }]}>
           <Icon name="add" color={Brand.SunInk} /><Txt k="labelLarge" color={Brand.SunInk}> Add a pet</Txt>
         </Press>

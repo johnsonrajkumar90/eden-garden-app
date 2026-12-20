@@ -201,7 +201,7 @@ function GuestChat({ start }: { start: () => Promise<J> }) {
   );
 }
 
-/** Host: a guest's chat about one of my listings, with this stay's "TripArro AI answers guests" switch. */
+/** Host: a guest's chat about one of my listings. TripArro AI always answers too (when the host's plan has AI). */
 export function HostChatScreen() {
   const id = intParam(useParams().id);
   const [head, setHead] = useState<J | null>(null);
@@ -211,35 +211,17 @@ export function HostChatScreen() {
       start={async () => { const j = await Api.get(`hostapp/chats/${id}`); setHead(j); return j; }}
       load={async (after) => { const j = await Api.get(`hostapp/chats/${id}`, { after }); setHead(j); return j; }}
       send={(body, after) => Api.post(`hostapp/chats/${id}`, { body, after })}
-      footer={(info, take) => <AiSwitch id={id} info={info || head} take={(j) => { setHead(j); take(j); }} />} />
+      footer={(info) => <AiNote info={info || head} />} />
   );
 }
 
-/** The host's switch for this stay or resort: TripArro AI answers guests straight away, or only the host answers. */
-function AiSwitch({ id, info, take }: { id: number; info: J | null; take: (j: J) => void }) {
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  if (!info || !obj(info, 'listing')) return null;
-  const on = bool(info, 'ai_answers') && bool(info, 'ai_ok');
-  const flip = async () => {
-    setBusy(true); setMsg(null);
-    try { take(await Api.post(`hostapp/chats/${id}`, { ai_answers: on ? '0' : '1' })); } catch (e) { setMsg(errorText(e)); }
-    setBusy(false);
-  };
+/** A quiet note for the host: TripArro AI always answers guests, and the host can reply in the same chat any time. */
+function AiNote({ info }: { info: J | null }) {
+  if (!info || !bool(info, 'ai_ok')) return null;
   return (
-    <View style={{ paddingHorizontal: 12, paddingBottom: 6, backgroundColor: Wallpaper }}>
-      <Press onPress={flip} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on }}
-        style={[st.row, { gap: 10, borderRadius: 16, backgroundColor: on ? '#EEF4FF' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#C7D8FF' : '#E2E8F0', paddingHorizontal: 12, paddingVertical: 9 }]}>
-        <Icon name="auto-awesome" size={18} color={on ? '#1D4ED8' : '#94A3B8'} />
-        <View style={{ flex: 1 }}>
-          <Txt k="labelLarge" semi color="#0F172A">TripArro AI answers guests</Txt>
-          <Txt k="labelSmall" color="#64748B" numberOfLines={2}>{on ? 'On for this stay · it answers from your listing; reply any time to take over' : 'Off for this stay · only you answer'}</Txt>
-        </View>
-        <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? '#C8102E' : '#CBD5E1', alignItems: on ? 'flex-end' : 'flex-start' }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF' }} />
-        </View>
-      </Press>
-      {msg ? <Txt k="labelSmall" color="#B91C1C" style={{ marginTop: 4 }}>{msg}</Txt> : null}
+    <View style={[st.row, { gap: 8, marginHorizontal: 12, marginBottom: 6, borderRadius: 14, backgroundColor: '#EEF4FF', borderWidth: 1, borderColor: '#D6E4FF', paddingHorizontal: 12, paddingVertical: 8 }]}>
+      <Icon name="auto-awesome" size={16} color="#1D4ED8" />
+      <Txt k="labelMedium" color="#1E3A8A" style={{ flex: 1 }}>TripArro AI answers this guest from your listing. You can reply here any time too.</Txt>
     </View>
   );
 }
