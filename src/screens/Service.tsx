@@ -530,7 +530,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
     <TopBar style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 }}>
       <View style={st.row}>
         <View style={{ flex: 1 }}>
-          <Txt k="headlineSmall" color={Brand.Ink}>Local services</Txt>
+          <Txt k="headlineSmall" color={Brand.Ink}>Services</Txt>
           <Txt k="labelMedium" color={Brand.Muted}>Cabs, guides, chefs and dining</Txt>
         </View>
         <OffBar><Press onPress={() => setOpen('place')} accessibilityRole="button" accessibilityLabel={'Location: ' + (place || 'Everywhere')}

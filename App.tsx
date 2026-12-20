@@ -39,7 +39,7 @@ const Stack = createNativeStackNavigator();
 const TAB_INFO: Record<string, [string, string, string]> = {
   explore: ['Home', 'home', 'home'],
   trips: ['Trips', 'work-outline', 'work'],
-  services: ['Local services', 'storefront', 'storefront'],
+  services: ['Services', 'storefront', 'storefront'],
   ai: ['TripAI', 'auto-awesome', 'auto-awesome'],
   account: ['Profile', 'person-outline', 'account-circle'],
 };
