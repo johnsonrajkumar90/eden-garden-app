@@ -249,6 +249,7 @@ function TodayTab({ home, pets, changed, go }: { home: { data: J | null; loading
         {!pets && ['host', 'admin'].includes(role) ? <QuickAction emoji="🙋" label="Book a guest" tone="rose" onPress={() => Nav.navigate('bookguest')} /> : null}
         {!pets ? <QuickAction emoji="📅" label="Close dates" tone="mint" onPress={() => go('calendar')} /> : null}
         {role === 'host' ? <QuickAction emoji="🏠" label="Add a stay" tone="peach" onPress={() => Nav.navigate('listingform/stay')} /> : null}
+        {role === 'admin' ? <QuickAction emoji="🛎️" label="Services" tone="peach" onPress={() => Nav.navigate('myservices')} /> : null}
         {pets ? <QuickAction emoji="🐶" label="Add boarding" tone="peach" onPress={() => Nav.navigate('listingform/pet')} /> : null}
         <QuickAction emoji="💬" label="Messages" tone="sky" badge={int(h, 'unread_chats')} onPress={() => (pets ? Nav.navigate('messages') : go('chats'))} />
         <QuickAction emoji="💰" label="Money" tone="lavender" onPress={() => go('money')} />
@@ -676,7 +677,7 @@ function BookingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
     try { const r = await Api.post('hostapp/ota/sync', {}); setSyncMsg([text(r, 'message', 'Synced.'), bool(r, 'ok')]); setTick((t) => t + 1); } catch (e) { setSyncMsg([errorText(e), false]); }
     setSyncing(false);
   };
-  const opts: [string, string][] = [['upcoming', '📆 Upcoming'], ['requests', '🔔 Requests'], ['today', '🏡 Today'], ['in_house', pets ? '🐾 Pets now' : '🛏️ Staying now'], ['past', '🕰️ Past']];
+  const opts: [string, string][] = [['upcoming', '📆 Upcoming'], ['requests', '🔔 Requests'], ['today', '🏡 Today'], ['in_house', pets ? '🐾 Pets now' : '🛏️ Staying now'], ['past', '🕰️ Past'], ...(pets ? [] : [['cancelled', '✖️ Cancelled'] as [string, string]])];
   return (
     <View style={{ flex: 1 }}>
       <View>

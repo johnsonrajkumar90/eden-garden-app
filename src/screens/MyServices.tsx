@@ -3,7 +3,7 @@
  * looked at its page, the group trips that saved it (who and when), enquiries, and whether it is listed. Add and edit
  * open the website form inside the app.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Api } from '../core/api';
@@ -11,10 +11,12 @@ import { useLoader } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, BackBar, ErrorBox, Gap, Icon, Loading, OutlineButton, PrimaryButton, Txt, plural, st } from '../ui/kit';
+import { Choice, Field } from '../ui/inputs';
+import { ServiceBadges } from './Service';
 import { DOCK_SPACE } from '../ui/dock';
 import { Nav } from '../nav';
 
-const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#E8F7EF', '#0B7246'], hidden: ['Hidden', '#E6EEF9', '#6B625D'], waiting: ['Waiting for approval', '#E8F0F7', '#FFF2E0'] };
+const STATE: Record<string, [string, string, string]> = { listed: ['Listed', '#E8F7EF', '#0B7246'], hidden: ['Hidden', '#EEF1F5', '#4B5563'], waiting: ['Waiting for approval', '#FFF2E0', '#9A5B00'] };
 
 function Stat({ icon, n, label }: { icon: string; n: number; label: string }) {
   return (
@@ -40,7 +42,8 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           </View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
-            <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{text(s, 'category')} · {text(s, 'location')}</Txt>
+            <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{text(s, 'category')} · {text(s, 'location')}{str(s, 'provider') ? ' · ' + text(s, 'provider') : ''}</Txt>
+            <ServiceBadges s={s} />
             <View style={{ alignSelf: 'flex-start', marginTop: 4, borderRadius: 50, backgroundColor: bg, paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color={fg}>{lbl}</Txt></View>
           </View>
         </View>
@@ -81,14 +84,31 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
 }
 
 export function MyServicesScreen() {
-  const l = useLoader(() => Api.get('my-services'), []);
-  const d = l.data;
+  const [q, setQ] = useState(''); const [qd, setQd] = useState('');
+  const [loc, setLoc] = useState(''); const [cat, setCat] = useState('');
+  useEffect(() => { const t = setTimeout(() => setQd(q.trim()), 350); return () => clearTimeout(t); }, [q]);
+  const l = useLoader(() => Api.get('my-services?' + new URLSearchParams({ q: qd, location: loc, category: cat }).toString()), [qd, loc, cat]);
+  const [d0, setD0] = useState<J | null>(null);
+  useEffect(() => { if (l.data) setD0(l.data); }, [l.data]);
+  const d = l.data || d0;
+  const admin = !!(d && (d as Record<string, unknown>).is_admin);
+  const f = obj(d, 'filters');
   const items = objs(d, 'items'); const t = obj(d, 'totals') || {};
   return (
     <View style={{ flex: 1 }}>
-      <BackBar title="My services" onBack={Nav.back} />
-      {l.loading && !d ? <Loading /> : l.error ? <View style={{ margin: 16 }}><ErrorBox message={l.error} onRetry={l.reload} /></View> : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }}>
+      <BackBar title={admin ? 'Services' : 'My services'} onBack={Nav.back} />
+      {l.loading && !d ? <Loading /> : l.error && !d ? <View style={{ margin: 16 }}><ErrorBox message={l.error} onRetry={l.reload} /></View> : (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20 }} keyboardShouldPersistTaps="handled">
+          {admin ? (
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <Field label="Search services" value={q} onChange={setQ} placeholder="Name, provider or place" />
+              <View style={[st.row, { gap: 8 }]}>
+                <Choice style={{ flex: 1 }} label="Location" value={loc} options={[['', 'All locations'], ...objs(f, 'locations').map((x) => [text(x, 'name'), `${text(x, 'name')} (${int(x, 'count')})`] as [string, string])]} onChange={setLoc} />
+                <Choice style={{ flex: 1 }} label="Category" value={cat} options={[['', 'All categories'], ...objs(f, 'categories').map((x) => [text(x, 'name'), `${text(x, 'icon')} ${text(x, 'name')}`] as [string, string])]} onChange={setCat} />
+              </View>
+              <Txt k="labelMedium" color={Brand.Muted}>{l.loading ? 'Loading…' : plural(items.length, 'service')}</Txt>
+            </View>
+          ) : null}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Stat icon="visibility" n={int(t, 'visitors_30')} label="visitors to your services (30 days)" />
             <Stat icon="groups" n={int(t, 'trips')} label="group trips saved your services" />

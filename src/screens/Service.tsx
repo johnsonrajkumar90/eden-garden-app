@@ -23,6 +23,7 @@ import * as Loc from '../core/location';
 import { DOCK_SPACE } from '../ui/dock';
 import { GoogleReviewsCard, ReviewsCard, WriteServiceReview } from '../ui/reviews';
 
+const RED_BTN = ['#C8102E', '#E12435', '#FF5A4E'] as const;
 const waLink = (n: string) => { const d = n.replace(/\D/g, ''); return 'https://wa.me/' + (d.length === 10 ? '91' + d : d); };
 
 export default function ServiceScreen() {
@@ -69,7 +70,7 @@ export default function ServiceScreen() {
           {num(s, 'rating') !== null ? <Stars rating={num(s, 'rating')} /> : null}
           {str(s, 'order_url') ? <OrderBadge /> : null}
         </View></Appear>
-        <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt></Appear>
+        <Appear index={1}><Txt k="headlineSmall" style={{ marginTop: 8, fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt><ServiceBadges s={s} big /></Appear>
         {/* real counts: people who opened it in the last 30 days, group trips that saved it */}
         {int(obj(s, 'stats'), 'visitors_30') || int(obj(s, 'stats'), 'groups') ? (
           <Appear index={1}><View style={[st.row, { gap: 8, marginTop: 8, flexWrap: 'wrap' }]}>
@@ -104,13 +105,15 @@ export default function ServiceScreen() {
         {str(s, 'order_url') ? (
           <Appear index={4} style={{ marginTop: 14 }}>
             <Press onPress={() => Linking.openURL(str(s, 'order_url')!).catch(() => {})} accessibilityRole="link" accessibilityLabel="Order online"
-              style={[st.row, { borderRadius: 22, backgroundColor: '#E0FFF0', paddingVertical: 14, paddingHorizontal: 16, overflow: 'hidden' }]}>
-              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0E8A5F', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Txt k="titleMedium" bold color="#fff">Order online</Txt>
-                <Txt k="labelSmall" color="#1F7A46">Opens their ordering page</Txt>
-              </View>
-              <Icon name="open-in-new" size={20} color="#fff" />
+              style={{ borderRadius: 20, overflow: 'hidden', shadowColor: '#0E8A5F', shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5 }}>
+              <LinearGradient colors={['#0B6E4C', '#0E8A5F', '#18B57A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { paddingVertical: 14, paddingHorizontal: 16 }]}>
+                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="delivery-dining" size={26} color="#fff" /></View>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                  <Txt k="titleMedium" bold color="#fff">Order online</Txt>
+                  <Txt k="labelSmall" color="rgba(255,255,255,0.85)">Delivery or takeaway · opens their ordering page</Txt>
+                </View>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow-forward" size={20} color="#0E8A5F" /></View>
+              </LinearGradient>
             </Press>
           </Appear>
         ) : null}
@@ -224,6 +227,7 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
         <Txt k="labelSmall" color={Brand.Blue}>{(arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')]).join(' · ')}</Txt>
         <Txt k="titleSmall" numberOfLines={2}>{text(s, 'title')}</Txt>
         <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(s, 'location')}{num(s, 'from_price') !== null ? ' · from ' + money(num(s, 'from_price')) : ''}</Txt>
+        <ServiceBadges s={s} />
       </View>
     </Press>
   );
@@ -280,47 +284,72 @@ function AddToTripDialog({ serviceId, title, onClose }: { serviceId: number; tit
     catch (e) { setState((x) => ({ ...x, [gid]: errorText(e) })); }
   };
   const groups = (l.data || []).filter((g) => !bool(g, 'ended'));
+  const addedN = Object.values(state).filter((v) => v === 'added').length;
   return (
-    <Dialog open onClose={onClose} title="Add to a group trip" actions={[['Done', onClose]]}>
-      <ScrollView style={{ maxHeight: 420 }}>
-        <Txt k="bodySmall" color={Brand.InkSoft}>{title} goes into the trip's Favourite places, for everyone in the trip. Tick it there to put it on the trip's map.</Txt>
-        <Gap h={10} />
+    <Sheet open onClose={onClose} title="Add to a group trip">
+      <View style={{ paddingHorizontal: 16, paddingBottom: 22 }}>
+        <View style={[st.row, { gap: 12, borderRadius: 18, padding: 12, backgroundColor: '#FFF5F6', borderWidth: 1, borderColor: '#FBD5DA' }]}>
+          <LinearGradient colors={RED_BTN as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}><Icon name="add-location-alt" color="#FFFFFF" /></LinearGradient>
+          <View style={{ flex: 1 }}>
+            <Txt k="titleSmall" numberOfLines={2}>{title}</Txt>
+            <Txt k="bodySmall" color={Brand.InkSoft}>Goes into the trip's Favourite places for everyone. Tick it there to put it on the trip map.</Txt>
+          </View>
+        </View>
+        <Gap h={14} />
         {!signedIn ? (
-          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <Txt color={Brand.InkSoft} center>Sign in to add services to your group trips.</Txt>
-            <Gap h={10} />
+          <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+            <Icon name="lock-outline" size={34} color={Brand.Muted} />
+            <Txt color={Brand.InkSoft} center style={{ marginTop: 6 }}>Sign in to add places to your group trips.</Txt>
+            <Gap h={12} />
             <PrimaryButton text="Sign in" icon="login" onPress={() => { onClose(); Nav.navigate('login'); }} />
           </View>
         ) : !l.data && l.loading ? <Loading /> : !groups.length ? (
-          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <Txt color={Brand.InkSoft} center>You're not in a group trip yet.</Txt>
-            <Gap h={10} />
-            <OutlineButton text="Make a group trip" icon="group-add" onPress={() => { onClose(); Nav.navigate('groups'); }} />
+          <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+            <Icon name="groups" size={38} color={Brand.Muted} />
+            <Txt k="titleSmall" center style={{ marginTop: 6 }}>No group trip yet</Txt>
+            <Txt color={Brand.InkSoft} center style={{ marginTop: 2 }}>Start one, invite friends, and plan the stops together.</Txt>
+            <Gap h={12} />
+            <PrimaryButton text="Start a group trip" icon="group-add" onPress={() => { onClose(); Nav.navigate('groups'); }} />
           </View>
-        ) : groups.map((g) => {
-          const gid = int(g, 'id'); const st8 = state[gid];
-          const done = st8 === 'added';
-          return (
-            <View key={gid}>
-              <Pressable onPress={() => (!st8 || (st8 !== 'adding' && !done) ? add(gid) : undefined)} disabled={st8 === 'adding' || done} accessibilityRole="button" accessibilityState={{ selected: done }}
-                style={({ pressed }) => [st.row, { marginVertical: 4, borderRadius: 18, borderWidth: 1.5, borderColor: done ? '#E6FAF9' : '#E2E8F0', backgroundColor: done ? '#E4F3FB' : pressed ? '#E8E8F7' : '#FFFFFF', padding: 10 }]}>
-                <View style={{ width: 46, height: 46, borderRadius: 14, overflow: 'hidden', backgroundColor: '#EAE8F8', alignItems: 'center', justifyContent: 'center' }}>
-                  {str(g, 'cover') ? <Image source={{ uri: str(g, 'cover')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="groups" color={Brand.Blue} />}
+        ) : (
+          <>
+            <Txt k="labelLarge" color={Brand.InkSoft} style={{ marginBottom: 8 }}>Your trips</Txt>
+            {groups.map((g) => {
+              const gid = int(g, 'id'); const st8 = state[gid];
+              const done = st8 === 'added'; const busy = st8 === 'adding';
+              const err = st8 && !busy && !done ? st8 : '';
+              return (
+                <View key={gid} style={{ marginBottom: 10 }}>
+                  <Pressable onPress={() => (!busy && !done ? add(gid) : undefined)} disabled={busy || done} accessibilityRole="button" accessibilityLabel={`Add to ${text(g, 'title')}`} accessibilityState={{ selected: done }}
+                    style={({ pressed }) => [st.row, { borderRadius: 18, borderWidth: 1.5, borderColor: done ? '#9ED8B5' : '#E6E9EF', backgroundColor: done ? '#EEF9F2' : pressed ? '#F6F8FB' : '#FFFFFF', padding: 10,
+                      shadowColor: '#0B1D38', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 }]}>
+                    <View style={{ width: 54, height: 54, borderRadius: 16, overflow: 'hidden', backgroundColor: '#EEF2F7', alignItems: 'center', justifyContent: 'center' }}>
+                      {str(g, 'cover') ? <Image source={{ uri: str(g, 'cover')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="luggage" color="#14305E" />}
+                    </View>
+                    <View style={{ flex: 1, paddingHorizontal: 12 }}>
+                      <Txt k="titleSmall" numberOfLines={1}>{text(g, 'title')}</Txt>
+                      <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[text(g, 'destination'), int(g, 'members') ? `${int(g, 'members')} people` : ''].filter(Boolean).join(' · ') || 'Group trip'}</Txt>
+                    </View>
+                    {done ? (
+                      <View style={[st.row, { gap: 4, borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#13945A' }]}><Icon name="check" size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff">Added</Txt></View>
+                    ) : (
+                      <LinearGradient colors={RED_BTN as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 4, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 8, opacity: busy ? 0.6 : 1 }]}>
+                        <Icon name="add" size={16} color="#fff" /><Txt k="labelMedium" bold color="#fff">{busy ? 'Adding…' : 'Add'}</Txt>
+                      </LinearGradient>
+                    )}
+                  </Pressable>
+                  {err ? <Txt k="labelSmall" color="#C8172C" style={{ marginLeft: 6, marginTop: 4 }}>{err}</Txt> : null}
                 </View>
-                <View style={{ flex: 1, paddingHorizontal: 10 }}>
-                  <Txt k="titleSmall" numberOfLines={1}>{text(g, 'title')}</Txt>
-                  <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{[text(g, 'destination'), text(g, 'dates'), int(g, 'members') ? `${int(g, 'members')} people` : ''].filter(Boolean).join(' · ')}</Txt>
-                </View>
-                <View style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: done ? '#E0FFF5' : Brand.Blue }]}>
-                  <Icon name={done ? 'check' : 'add'} size={15} color="#fff" /><Txt k="labelMedium" bold color="#fff" style={{ marginLeft: 3 }}>{done ? 'Added' : st8 === 'adding' ? '…' : 'Add'}</Txt>
-                </View>
-              </Pressable>
-              {st8 && st8 !== 'adding' && st8 !== 'added' ? <Txt k="labelSmall" color="#C8172C" style={{ marginLeft: 6, marginBottom: 4 }}>{st8}</Txt> : null}
-            </View>
-          );
-        })}
-      </ScrollView>
-    </Dialog>
+              );
+            })}
+            <Pressable onPress={() => { onClose(); Nav.navigate('groups'); }} style={[st.row, { gap: 8, justifyContent: 'center', paddingVertical: 10 }]} accessibilityRole="button">
+              <Icon name="add-circle-outline" size={18} color="#14305E" /><Txt k="labelLarge" bold color="#14305E">Start a new group trip</Txt>
+            </Pressable>
+            <PrimaryButton text={addedN ? `Done · added to ${addedN} trip${addedN === 1 ? '' : 's'}` : 'Done'} icon="check" onPress={onClose} />
+          </>
+        )}
+      </View>
+    </Sheet>
   );
 }
 
@@ -516,7 +545,7 @@ function catIcon(c: string): string {
   const x = c.toLowerCase();
   const map: [RegExp, string][] = [[/cab|taxi|transport|car|bike|rental/, 'local-taxi'], [/guide|tour/, 'tour'], [/restaurant|food|meal|dhaba/, 'restaurant'], [/caf|coffee|tea|bakery/, 'local-cafe'],
     [/chef|cook|catering/, 'soup-kitchen'], [/photo|video/, 'photo-camera'], [/spa|massage|wellness|yoga/, 'spa'], [/adventure|trek|sport|rafting/, 'hiking'], [/shop|store|market/, 'storefront'],
-    [/doctor|clinic|pharma|medical/, 'local-hospital'], [/event|party|decor/, 'celebration'], [/laundry/, 'local-laundry-service'], [/ev|charg|fuel|petrol/, 'ev-station'], [/pet/, 'pets']];
+    [/doctor|clinic|pharma|medical/, 'local-hospital'], [/event|party|decor/, 'celebration'], [/laundry/, 'local-laundry-service'], [/fuel|petrol|diesel|gas station|cng/, 'local-gas-station'], [/\bev\b|charg/, 'ev-station'], [/pet/, 'pets']];
   return (map.find(([r]) => r.test(x)) || [null, 'room-service'])[1] as string;
 }
 
@@ -587,6 +616,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
       <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12 }}>
         <Txt k="titleMedium" numberOfLines={2}>{text(s, 'title')}</Txt>
         <View style={[st.row, { gap: 4, marginTop: 3 }]}><Icon name="place" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Muted} numberOfLines={1} style={{ flex: 1 }}>{str(s, 'address') || text(s, 'location')}</Txt></View>
+        <ServiceBadges s={s} />
         {str(s, 'hours') || int(stats, 'visitors_30') || int(stats, 'groups') ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
             {str(s, 'hours') ? <View style={[st.row, { gap: 3, borderRadius: 999, backgroundColor: '#F4F6FA', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="schedule" size={12} color={Brand.InkSoft} /><Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>{str(s, 'hours')}</Txt></View> : null}
@@ -606,11 +636,38 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
   );
 }
 
+/** Open now / Closes soon (highlighted) / Closed, and a restaurant's Veg / Non-veg / Veg & non-veg. */
+export function ServiceBadges({ s, big }: { s: J; big?: boolean }) {
+  const h = obj(s, 'hours_now'); const f = obj(s, 'food');
+  if (!h && !f) return null;
+  const tone: Record<string, [string, string, string]> = { open: ['#E7F6EC', '#13723A', 'schedule'], closing: ['#FFF1D6', '#8A4B00', 'hourglass-bottom'], closed: ['#FDE8EB', '#A50E26', 'do-not-disturb-on'] };
+  const [bg, fg, icon] = tone[text(h, 'state')] || tone.open;
+  const fTone: Record<string, [string, string]> = { veg: ['#EAF7EE', '#1B7A3A'], nonveg: ['#FDECEC', '#B3261E'], both: ['#F1F3F7', '#24324A'] };
+  const [fbg, ffg] = fTone[text(f, 'type')] || fTone.both;
+  const pad = big ? { paddingHorizontal: 10, paddingVertical: 5 } : { paddingHorizontal: 8, paddingVertical: 3 };
+  const dot = (c: string) => <View style={{ width: 10, height: 10, borderRadius: 2, borderWidth: 1.5, borderColor: c, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: c }} /></View>;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: big ? 8 : 6 }}>
+      {h ? (
+        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: bg, borderWidth: text(h, 'state') === 'closing' ? 1.5 : 0, borderColor: '#F0A020' }]} accessibilityLabel={text(h, 'label')}>
+          <Icon name={icon} size={big ? 15 : 13} color={fg} /><Txt k={big ? 'labelMedium' : 'labelSmall'} bold color={fg} numberOfLines={1}>{text(h, 'label')}</Txt>
+        </View>
+      ) : null}
+      {f ? (
+        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: fbg }]} accessibilityLabel={text(f, 'label')}>
+          {text(f, 'type') === 'both' ? <>{dot('#1B7A3A')}{dot('#B3261E')}</> : dot(ffg)}
+          <Txt k={big ? 'labelMedium' : 'labelSmall'} bold color={ffg}>{text(f, 'label')}</Txt>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** "Order online" mark: the business takes orders online (Swiggy, Zomato, its own ordering page). */
 export function OrderBadge({ solid }: { solid?: boolean }) {
   return (
-    <View style={[st.row, { borderRadius: 50, backgroundColor: solid ? '#E0FFF0' : '#E3F5FC', borderWidth: solid ? 0 : 1, borderColor: '#E6FAF7', paddingHorizontal: 8, paddingVertical: 3 }]} accessibilityLabel="Order online available">
-      <Icon name="delivery-dining" size={14} color={solid ? '#fff' : '#20794E'} /><Txt k="labelSmall" bold color={solid ? '#fff' : '#20794E'} style={{ marginLeft: 3 }}>Order online</Txt>
+    <View style={[st.row, { borderRadius: 50, backgroundColor: solid ? '#0E8A5F' : '#E7F6EC', borderWidth: solid ? 0 : 1, borderColor: '#BFE6CF', paddingHorizontal: 9, paddingVertical: 4 }]} accessibilityLabel="Order online available">
+      <Icon name="delivery-dining" size={14} color={solid ? '#fff' : '#13723A'} /><Txt k="labelSmall" bold color={solid ? '#fff' : '#13723A'} style={{ marginLeft: 3 }}>Order online</Txt>
     </View>
   );
 }
