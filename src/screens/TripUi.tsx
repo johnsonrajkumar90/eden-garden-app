@@ -15,14 +15,16 @@ export const KIND_LOOK: Record<string, [string, string, string, string]> = {
 };
 
 /** The coloured card at the top of the Plan, Places and Map tabs: an emoji badge, the title, one line of summary, its buttons. */
-export function TabHero({ colors, emoji, title, sub, actions, children }: { colors: [string, string, string]; emoji: string; title: string; sub: string; actions?: ReactNode; children?: ReactNode }) {
+export function TabHero({ emoji, title, sub, actions, children }: { colors?: [string, string, string]; emoji: string; title: string; sub: string; actions?: ReactNode; children?: ReactNode }) {
+  // every section banner is TripArro crimson (the design's banner colour), whatever colour the caller passes
+  const colors: [string, string, string] = ['#E12435', '#C8102E', '#9E0F26'];
   return (
     <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ borderRadius: 20, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: colors[2], shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
       <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.12)' }} />
       <View pointerEvents="none" style={{ position: 'absolute', right: 50, bottom: -60, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.08)' }} />
         <View style={st.row}>
-          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
+          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Txt color="#FFFFFF" style={{ fontSize: 24, lineHeight: 30 }}>{emoji}</Txt></View>
           <View style={{ flex: 1, marginLeft: 12, marginRight: 6 }}>
             <Txt k="titleLarge" bold color="#fff">{title}</Txt>
             <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2}>{sub}</Txt>

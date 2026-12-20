@@ -773,7 +773,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
         </View>
         {cats.length ? (
           <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', marginTop: 14, backgroundColor: 'rgba(15,32,56,0.25)' }}>
-            {cats.map((c, i) => (int(c, 'pct') > 0 ? <View key={i} style={{ flex: int(c, 'pct'), backgroundColor: catLook(text(c, 'value'))[1], borderRightWidth: 2, borderRightColor: '#E0FFF1' }} /> : null))}
+            {cats.map((c, i) => (int(c, 'pct') > 0 ? <View key={i} style={{ flex: int(c, 'pct'), backgroundColor: catLook(text(c, 'category'))[1], borderRightWidth: 2, borderRightColor: '#E0FFF1' }} /> : null))}
           </View>
         ) : null}
       </TabHero>
@@ -781,7 +781,7 @@ function ExpensesSheet({ id, g, add, del, act }: { id: number; g: J; add: (b: Re
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
           {cats.map((c, i) => (
             <View key={i} style={[st.row, { width: '48.5%', borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 10 }]}>
-              <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: catLook(text(c, 'value'))[1] + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 17, lineHeight: 22 }}>{catLook(text(c, 'value'))[0]}</Txt></View>
+              <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: catLook(text(c, 'category'))[1] + '22', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 17, lineHeight: 22 }}>{catLook(text(c, 'category'))[0]}</Txt></View>
               <View style={{ flex: 1, marginLeft: 8 }}>
                 <Txt k="labelMedium" color={Brand.InkSoft} numberOfLines={1}>{text(c, 'label')} · {int(c, 'pct')}%</Txt>
                 <Txt k="titleSmall">{money(num(c, 'amount'))}</Txt>
