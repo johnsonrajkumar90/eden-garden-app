@@ -44,7 +44,7 @@ export function HostToolsTab() {
                   <View key={ri} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                     {row.map((t) => (
                       <Appear key={text(t, 'key') + text(t, 'path')} index={n++} style={{ flex: 1 }}>
-                        <Press onPress={() => Nav.openSite(text(t, 'path'), text(t, 'label'))} style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center' }}>
+                        <Press onPress={() => (text(t, 'key') === 'coupons' ? Nav.navigate('coupons') : Nav.openSite(text(t, 'path'), text(t, 'label')))} style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Brand.Line, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center' }}>
                           <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.Sky, alignItems: 'center', justifyContent: 'center' }}><Icon name={toolIcon(text(t, 'key'))} size={22} color={Brand.Blue} /></View>
                           <Txt k="labelMedium" center numberOfLines={2} style={{ marginTop: 8 }}>{text(t, 'label')}</Txt>
                         </Press>

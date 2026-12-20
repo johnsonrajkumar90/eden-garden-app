@@ -128,6 +128,7 @@ export default function AccountScreen() {
             <Item icon="person-outline" text="Profile and password" onPress={() => Nav.navigate('profile')} />
             <Line />
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
+            {['host', 'resort', 'admin'].includes(u.role) ? <><Item icon="local-offer" text="Coupon codes" sub={u.role === 'admin' ? 'Make TripArro codes or codes for a host' : 'Make offer codes and share them with guests'} onPress={() => Nav.navigate('coupons')} /><Line /></> : null}
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="star-rate" text="Google reviews" sub="Link your Google Business — guests see your Google rating and reviews" onPress={() => Nav.navigate('googlereviews')} /><Line /></> : null}
             <Item icon="notifications-active" text="Notification settings" sub={u.role === 'guest' ? 'Choose what reaches your phone' : 'Guests arriving today / tomorrow, messages, bookings'} onPress={() => Nav.navigate('notifyprefs')} />
             {u.role === 'guest' ? <><Line /><Item icon="account-balance-wallet" text="My wallet" sub={u.wallet !== null ? `Balance ${money(u.wallet)} — use it on your next booking` : 'Rewards for your bookings'} onPress={() => Nav.navigate('wallet')} /></> : null}

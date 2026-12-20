@@ -1,5 +1,6 @@
 /* Every screen address (same as the native app's) → the screen that shows it. Params are read inside each screen with useParams(). */
 import { GoogleSetupScreen } from './GoogleSetup';
+import { CouponsScreen } from './Coupons';
 import { GroupGuideScreen } from './GroupGuide';
 import React, { ComponentType } from 'react';
 import type { RouteName } from '../nav';
@@ -51,6 +52,7 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'groups': GroupsHub,
   'groupguide': GroupGuideScreen,
   'googlereviews': GoogleSetupScreen,
+  'coupons': CouponsScreen,
   'group/{id}': GroupTripScreen,
   'tickets?msg={msg}': TicketsScreen,
   'groupchat/{id}': TripChatScreen,
