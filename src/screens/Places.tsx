@@ -64,7 +64,7 @@ export default function PlaceScreen() {
   );
 }
 
-/** "Plan the trip": makes a group trip to this place (the place is the trip's TO and its first favourite) and opens it. */
+/** "Plan the trip": makes a group trip to this place (the place is the trip's TO, its first favourite and its cover photo) and opens it. */
 function PlanTripButton({ p, coords }: { p: J; coords: number[] }) {
   const session = useSession();
   const [busy, setBusy] = useState(false);
@@ -73,13 +73,14 @@ function PlanTripButton({ p, coords }: { p: J; coords: number[] }) {
     if (!session?.user) { Nav.navigate('login'); return; }
     setBusy(true); setErr('');
     try {
-      const body: Record<string, unknown> = { title: `Trip to ${text(p, 'title')}`.slice(0, 80), destination: text(p, 'title') };
+      // the place's own photo becomes the trip's cover
+      const body: Record<string, unknown> = { title: `Trip to ${text(p, 'title')}`.slice(0, 80), destination: text(p, 'title'), tour_place_id: int(p, 'id') || null };
       if (coords.length === 2) { body.lat = coords[0]; body.lng = coords[1]; }
       const g = obj(await Api.post('trip-groups', body), 'group');
       const gid = int(g, 'id');
       if (!gid) throw new Error('The trip could not be made.');
       try {
-        await Api.post(`trip-groups/${gid}/items`, { kind: 'fav', title: text(p, 'title'), category: 'place', address: str(p, 'location') || '',
+        await Api.post(`trip-groups/${gid}/items`, { kind: 'fav', title: text(p, 'title'), category: 'place', tour_place_id: int(p, 'id') || null, address: str(p, 'location') || '',
           ...(coords.length === 2 ? { lat: coords[0], lng: coords[1] } : {}), maps_url: str(p, 'map_url') || '' });
       } catch { /* the trip is made; the place can be added from it */ }
       Nav.navigate(`group/${gid}`);

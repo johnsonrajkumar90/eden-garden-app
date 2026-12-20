@@ -16,7 +16,7 @@ import { Dialog } from '../ui/sheets';
 import { TripCover } from './GroupsUi';
 import { Nav, intParam, useParams } from '../nav';
 
-const Wallpaper = '#F1F4F8', Mine = '#FFE4E6', WaGreen = '#E12435', TimeGrey = '#64748B';   // glass theme: the app's backdrop shows through; my messages in soft red
+const Wallpaper = '#F4F6FA', Mine = '#C8102E', WaGreen = '#E12435', TimeGrey = '#64748B', Ink = '#0F172A';   // light chat: my messages in crimson with white text, others white with dark text
 const NameColors = ['#1F7AEC', '#D62976', '#0E8A5F', '#B45309', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FULL_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -42,7 +42,7 @@ function Doodles() {
   const step = 62; const out: React.ReactElement[] = [];
   for (let row = 0, y = 0; y < height + step; row++, y += step)
     for (let col = 0, x = row % 2 === 0 ? 0 : step / 2; x < width + step; col++, x += step)
-      out.push(<MaterialIcons key={`${row}-${col}`} name={icons[(row * 3 + col) % icons.length] as any} size={22} color="#EDEDED14" style={{ position: 'absolute', left: x, top: y }} />);
+      out.push(<MaterialIcons key={`${row}-${col}`} name={icons[(row * 3 + col) % icons.length] as any} size={22} color="#C8102E0D" style={{ position: 'absolute', left: x, top: y }} />);
   return <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: Wallpaper }}>{out}</View>;
 }
 
@@ -106,35 +106,35 @@ function TripChat() {
           <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r, i) => ('day' in r ? 'd' + r.day : 'm' + (int(r.m, 'id') || 'p' + i))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 10 }}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListHeaderComponent={<>
-              <View style={{ marginHorizontal: 30, marginVertical: 6, borderRadius: 10, backgroundColor: '#F9F8E6', padding: 10 }}><Txt k="labelSmall" center color="#A2B0B9">Messages here are seen only by the people in this trip.</Txt></View>
-              {!msgs.length && !pending.length ? <Txt center color={TimeGrey} style={{ padding: 24 }}>Say hello 👋 — plan who brings what, where to meet and when to leave.</Txt> : null}
+              <View style={[st.row, { alignSelf: 'center', gap: 6, marginHorizontal: 24, marginVertical: 8, borderRadius: 14, backgroundColor: '#FFF7E6', borderWidth: 1, borderColor: '#FDE7B0', paddingHorizontal: 12, paddingVertical: 8 }]}><Icon name="lock" size={14} color="#92400E" /><Txt k="labelMedium" color="#92400E" style={{ flexShrink: 1 }}>Only the people in this trip see these messages.</Txt></View>
+              {!msgs.length && !pending.length ? <Txt k="bodyLarge" center color="#334155" style={{ padding: 24 }}>Say hello 👋 — plan who brings what, where to meet and when to leave.</Txt> : null}
             </>}
             renderItem={({ item: r }) => {
-              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 8, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" color="#A2B0B9">{r.day}</Txt></View></View>;
+              if ('day' in r) return <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={[st.shadow, { borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 5, elevation: 1 }]}><Txt k="labelMedium" semi color="#475569">{r.day}</Txt></View></View>;
               const m = r.m; const mine = bool(m, 'mine');
               return (
-                <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', marginTop: r.first ? 6 : 2 }}>
-                  {!mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderLeftWidth: 10, borderTopColor: '#E2E8F0', borderLeftColor: 'transparent', marginRight: -1 }} /> : !mine ? <View style={{ width: 9 }} /> : null}
+                <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', marginTop: r.first ? 10 : 3, paddingHorizontal: 4 }}>
                   <Pressable onLongPress={() => { if (mine && !r.pending && bool(m, 'can_delete')) setDeleting(m); }} delayLongPress={350}
-                    style={{ minWidth: 90, maxWidth: 300, backgroundColor: mine ? Mine : '#FFFFFF', borderRadius: 11, borderTopLeftRadius: !mine && r.first ? 0 : 11, borderTopRightRadius: mine && r.first ? 0 : 11,
-                      paddingHorizontal: 10, paddingTop: 6, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
-                    {!mine && r.first ? <Txt k="labelMedium" semi color={colorOf[int(m, 'uid')] || NameColors[0]}>{text(m, 'by')}</Txt> : null}
-                    <Txt style={{ fontSize: 15.5, lineHeight: 21, color: '#C7D4DB' }}>{text(m, 'body')}</Txt>
-                    <View style={[st.row, { alignSelf: 'flex-end' }]}>
-                      <Txt style={{ fontSize: 11, color: TimeGrey }}>{r.pending ? '' : timeOf(text(m, 'at'))}</Txt>
-                      {mine ? <Icon name={r.pending ? 'access-time' : 'done'} size={14} color={TimeGrey} style={{ marginLeft: 3 }} /> : null}
+                    style={{ minWidth: 84, maxWidth: '80%', backgroundColor: mine ? Mine : '#FFFFFF', borderRadius: 20, borderTopLeftRadius: !mine && r.first ? 6 : 20, borderTopRightRadius: mine && r.first ? 6 : 20,
+                      borderWidth: mine ? 0 : 1, borderColor: '#E8ECF2', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7,
+                      elevation: 2, shadowColor: mine ? '#C8102E' : '#1E293B', shadowOpacity: mine ? 0.22 : 0.07, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+                    {!mine && r.first ? <Txt k="labelLarge" semi color={colorOf[int(m, 'uid')] || NameColors[0]} style={{ marginBottom: 2 }}>{text(m, 'by')}</Txt> : null}
+                    <Txt style={{ fontFamily: Fonts.regular, fontSize: 15.5, lineHeight: 22, color: mine ? '#FFFFFF' : Ink }}>{text(m, 'body')}</Txt>
+                    <View style={[st.row, { alignSelf: 'flex-end', marginTop: 3, gap: 3 }]}>
+                      <Txt style={{ fontFamily: Fonts.medium, fontSize: 11, color: mine ? 'rgba(255,255,255,0.8)' : TimeGrey }}>{r.pending ? 'Sending…' : timeOf(text(m, 'at'))}</Txt>
+                      {mine ? <Icon name={r.pending ? 'access-time' : 'done'} size={14} color="rgba(255,255,255,0.85)" /> : null}
                     </View>
                   </Pressable>
-                  {mine && r.first ? <View style={{ width: 0, height: 0, borderTopWidth: 12, borderRightWidth: 10, borderTopColor: Mine, borderRightColor: 'transparent', marginLeft: -1 }} /> : mine ? <View style={{ width: 9 }} /> : null}
                 </View>
               );
             }} />
         )}
       </View>
       {/* the message box sits right on top of the keyboard */}
-      <View style={[st.row, { backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#E6E9EF' }]}>
-        <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message" placeholderTextColor="#8A94A6" multiline cursorColor="#E12435"
-          style={{ flex: 1, maxHeight: 130, borderRadius: 24, backgroundColor: '#F1F4F8', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink }} accessibilityLabel="Message" />
+      <View style={[st.row, { backgroundColor: 'rgba(255,255,255,0.96)', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#EEF1F5',
+        shadowColor: '#1E293B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 }, elevation: 8 }]}>
+        <TextInput value={body} onChangeText={(v) => setBody(v.slice(0, 2000))} placeholder="Message the group" placeholderTextColor="#94A3B8" multiline cursorColor="#C8102E"
+          style={{ flex: 1, maxHeight: 130, borderRadius: 24, backgroundColor: '#F4F6FA', borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Ink }} accessibilityLabel="Message" />
         <Pressable onPress={send} disabled={!body.trim()} style={{ marginLeft: 8, width: 46, height: 46, borderRadius: 23, overflow: 'hidden' }} accessibilityRole="button" accessibilityLabel="Send">
           <LinearGradient colors={body.trim() ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#E6E9EF', '#E6E9EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="send" size={21} color={body.trim() ? '#fff' : '#94A3B8'} style={{ marginLeft: 2 }} />

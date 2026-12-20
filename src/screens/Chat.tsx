@@ -9,14 +9,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 import { Api, errorText } from '../core/api';
 import { useLoader } from '../core/state';
-import { J, int, obj, objs, str, text } from '../core/json';
+import { J, bool, int, obj, objs, str, text } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand, Fonts } from '../theme';
 import { Appear, EmptyBox, ErrorBox, Icon, Loading, Notice, Photo, Press, Txt, ColorHeader, clock, initialsOf, parseIso, st , HeadButton, TopBar, LIST_PERF } from '../ui/kit';
 import { Pulse, RED_GRAD, SUN_GRAD } from '../ui/cards';
 import { Nav, intParam, useParams } from '../nav';
 
-export const Wallpaper = '#F1F4F8';   // glass: the app's backdrop shows through the chat
+export const Wallpaper = '#F4F6FA';   // glass: the app's backdrop shows through the chat
 const MineBubble = '#F8F5E7';
 const ReadBlue = '#34B7F1';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -44,7 +44,7 @@ export function WallpaperBg() {
     <Svg style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} width="100%" height="100%">
       <Defs>
         <Pattern id="dots" width={46} height={92} patternUnits="userSpaceOnUse">
-          <Circle cx={0} cy={0} r={2.4} fill="#B81D2B" fillOpacity={0.08} /><Circle cx={46} cy={0} r={2.4} fill="#B81D2B" fillOpacity={0.08} />
+          <Circle cx={0} cy={0} r={2.4} fill="#C8102E" fillOpacity={0.05} /><Circle cx={46} cy={0} r={2.4} fill="#B81D2B" fillOpacity={0.08} />
           <Circle cx={23} cy={46} r={2.4} fill="#B81D2B" fillOpacity={0.08} />
           <Circle cx={0} cy={92} r={2.4} fill="#B81D2B" fillOpacity={0.08} /><Circle cx={46} cy={92} r={2.4} fill="#B81D2B" fillOpacity={0.08} />
         </Pattern>
@@ -55,21 +55,33 @@ export function WallpaperBg() {
   );
 }
 
-/** One message bubble with its time and, on my own messages, the ticks. */
+/** One message bubble with its time and, on my own messages, the ticks. Mine in crimson, theirs white, TripArro AI's in soft blue. */
 function Bubble({ m, mine, seenUpTo, sending, otherName }: { m: J; mine: boolean; seenUpTo: number; sending: boolean; otherName: string }) {
   const from = text(m, 'from');
-  if (from === 'system') return <View style={{ alignItems: 'center', paddingHorizontal: 30, paddingVertical: 2 }}><View style={{ borderRadius: 12, backgroundColor: '#F9F7E6', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" center color={Brand.InkSoft}>{text(m, 'body')}</Txt></View></View>;
+  if (from === 'system') return (
+    <View style={{ alignItems: 'center', paddingHorizontal: 24, paddingVertical: 4 }}>
+      <View style={[st.row, { gap: 6, borderRadius: 14, backgroundColor: '#FFF7E6', borderWidth: 1, borderColor: '#FDE7B0', paddingHorizontal: 12, paddingVertical: 8 }]}>
+        <Icon name="info-outline" size={14} color="#92400E" /><Txt k="labelMedium" color="#92400E" style={{ flexShrink: 1 }}>{text(m, 'body')}</Txt>
+      </View>
+    </View>
+  );
   const o = obj(m, 'offer');
+  const ai = !mine && from === 'ai';
+  const ink = mine ? '#FFFFFF' : '#0F172A'; const sub = mine ? 'rgba(255,255,255,0.8)' : '#64748B';
   return (
-    <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
-      <View style={{ maxWidth: 300, backgroundColor: mine ? MineBubble : '#FFFFFF', borderRadius: 18, borderTopRightRadius: mine ? 4 : 18, borderTopLeftRadius: mine ? 18 : 4, paddingLeft: 12, paddingRight: 10, paddingTop: 7, paddingBottom: 5, elevation: 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 1, shadowOffset: { width: 0, height: 1 } }}>
-        {!mine && from === 'ai' ? <Txt k="labelSmall" color={Brand.Blue}>TripArro AI</Txt> : null}
-        <Txt>{text(m, 'body')}</Txt>
-        {o ? <Txt k="labelMedium" bold color={Brand.TealDark} style={{ marginTop: 4 }}>🏷 {text(o, 'percent').replace(/\.0$/, '')}% off · code {text(o, 'code')}</Txt> : null}
-        <View style={[st.row, { alignSelf: 'flex-end', marginTop: 2 }]}>
-          <Txt k="labelSmall" color={Brand.Muted}>{timeOf(str(m, 'at'))}</Txt>
-          {mine ? (sending ? <Icon name="schedule" size={14} color={Brand.Muted} style={{ marginLeft: 4 }} />
-            : <Icon name="done-all" size={16} color={int(m, 'id') <= seenUpTo ? ReadBlue : Brand.Muted} style={{ marginLeft: 4 }} />) : null}
+    <View style={{ flexDirection: 'row', justifyContent: mine ? 'flex-end' : 'flex-start', paddingHorizontal: 4 }}>
+      <View style={{ maxWidth: '82%', backgroundColor: mine ? '#C8102E' : ai ? '#EEF4FF' : '#FFFFFF', borderRadius: 20, borderTopRightRadius: mine ? 6 : 20, borderTopLeftRadius: mine ? 20 : 6,
+        borderWidth: mine ? 0 : 1, borderColor: ai ? '#D6E4FF' : '#E8ECF2', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7,
+        elevation: 2, shadowColor: mine ? '#C8102E' : '#1E293B', shadowOpacity: mine ? 0.22 : 0.07, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+        {ai ? <View style={[st.row, { gap: 4, marginBottom: 3 }]}><Icon name="auto-awesome" size={14} color="#1D4ED8" /><Txt k="labelMedium" semi color="#1D4ED8">TripArro AI</Txt></View>
+          : !mine && from === 'host' ? <Txt k="labelMedium" semi color="#B45309" style={{ marginBottom: 2 }}>{otherName}</Txt> : null}
+        <Txt style={{ fontFamily: Fonts.regular, fontSize: 15.5, lineHeight: 22, color: ink }}>{text(m, 'body')}</Txt>
+        {o ? <View style={[st.row, { gap: 5, marginTop: 6, alignSelf: 'flex-start', borderRadius: 10, backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0', paddingHorizontal: 9, paddingVertical: 5 }]}>
+          <Icon name="local-offer" size={14} color="#047857" /><Txt k="labelMedium" bold color="#047857">{text(o, 'percent').replace(/\.0$/, '')}% off · code {text(o, 'code')}</Txt></View> : null}
+        <View style={[st.row, { alignSelf: 'flex-end', marginTop: 3, gap: 3 }]}>
+          <Txt style={{ fontFamily: Fonts.medium, fontSize: 11, color: sub }}>{sending ? 'Sending…' : timeOf(str(m, 'at'))}</Txt>
+          {mine ? (sending ? <Icon name="schedule" size={14} color={sub} />
+            : <Icon name="done-all" size={16} color={int(m, 'id') <= seenUpTo ? '#BFE6FF' : sub} />) : null}
         </View>
       </View>
     </View>
@@ -128,14 +140,14 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       <View style={{ flex: 1 }}>
         <WallpaperBg />
         {!loaded ? <Loading /> : null}
-        <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(m) => String(int(m, 'id'))} contentContainerStyle={{ paddingHorizontal: 10, paddingVertical: 12, gap: 6 }}
+        <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(m) => String(int(m, 'id'))} contentContainerStyle={{ paddingHorizontal: 8, paddingVertical: 12, gap: 8 }}
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           renderItem={({ item: m, index: i }) => {
             const day = dayLabel(str(m, 'at'));
             const showDay = !m._pending && day && (i === 0 || dayLabel(str(rows[i - 1], 'at')) !== day);
             return (
               <View>
-                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 6 }}><View style={{ borderRadius: 10, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" color={Brand.InkSoft}>{day}</Txt></View></View> : null}
+                {showDay ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><View style={{ borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 5 }}><Txt k="labelMedium" semi color="#475569">{day}</Txt></View></View> : null}
                 <Appear><Bubble m={m} mine={text(m, 'from') === me} seenUpTo={seen} sending={!!m._pending} otherName={otherName} /></Appear>
               </View>
             );
@@ -144,9 +156,10 @@ function ChatWindow({ title, sub, avatar, me, otherName, start, load, send, foot
       {err ? <Notice text={err} tone="bad" style={{ margin: 8 }} /> : null}
       {footer?.(info, take)}
       {/* the message box sits right on top of the keyboard */}
-      <View style={[st.row, { backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#E6E9EF' }]}>
-        <TextInput value={body} onChangeText={setBody} placeholder="Message" placeholderTextColor="#8A94A6" multiline cursorColor={Brand.Blue}
-          style={{ flex: 1, maxHeight: 120, backgroundColor: '#F1F4F8', borderRadius: 24, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink }} accessibilityLabel="Message" />
+      <View style={[st.row, { backgroundColor: 'rgba(255,255,255,0.96)', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: '#EEF1F5',
+        shadowColor: '#1E293B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -3 }, elevation: 8 }]}>
+        <TextInput value={body} onChangeText={setBody} placeholder="Type a message" placeholderTextColor="#94A3B8" multiline cursorColor="#C8102E"
+          style={{ flex: 1, maxHeight: 120, backgroundColor: '#F4F6FA', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 24, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: Fonts.regular, fontSize: 16, color: Brand.Ink }} accessibilityLabel="Message" />
         <Press onPress={doSend} disabled={!body.trim() || !!pending} style={{ marginLeft: 8, width: 46, height: 46, borderRadius: 23, overflow: 'hidden' }} accessibilityLabel="Send">
           <LinearGradient colors={body.trim() ? ['#C8102E', '#E12435', '#FF5A4E'] : ['#E6E9EF', '#E6E9EF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="send" size={21} color={body.trim() ? '#fff' : '#94A3B8'} /></LinearGradient>
         </Press>
@@ -178,24 +191,56 @@ function GuestChat({ start }: { start: () => Promise<J> }) {
       send={async (body, after) => { const j = await Api.post(`chat/${tok.current}/message`, { body, after }); setHead(j); return j; }}
       footer={(info, take) => info && text(info, 'mode') === 'ai' ? (
         <View style={{ backgroundColor: Wallpaper, paddingHorizontal: 12, alignItems: 'center' }}>
-          <Press onPress={() => { if (tok.current) Api.post(`chat/${tok.current}/human`, {}).then(take).catch(() => {}); }} style={{ borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 8 }}>
-            <Txt k="labelLarge" color={Brand.BlueDark}>🙋 Talk to the host</Txt>
+          <Press onPress={() => { if (tok.current) Api.post(`chat/${tok.current}/human`, {}).then(take).catch(() => {}); }}
+            style={[st.row, { gap: 6, marginBottom: 6, borderRadius: 50, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3C7CE', paddingHorizontal: 16, paddingVertical: 9,
+              shadowColor: '#C8102E', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
+            <Icon name="support-agent" size={18} color="#C8102E" /><Txt k="labelLarge" semi color="#C8102E">Talk to the host</Txt>
           </Press>
         </View>
       ) : null} />
   );
 }
 
-/** Host: a guest's chat about one of my listings. */
+/** Host: a guest's chat about one of my listings, with this stay's "TripArro AI answers guests" switch. */
 export function HostChatScreen() {
   const id = intParam(useParams().id);
   const [head, setHead] = useState<J | null>(null);
   const guest = head ? text(head, 'guest', 'Guest') : 'Guest';
   return (
-    <ChatWindow title={guest} sub={text(obj(head, 'listing'), 'title')} avatar={initialsOf(guest)} me="host" otherName={guest}
+    <ChatWindow title={guest} sub={text(obj(head, 'listing'), 'title')} avatar={initialsOf(guest)} me="host" otherName="You"
       start={async () => { const j = await Api.get(`hostapp/chats/${id}`); setHead(j); return j; }}
-      load={(after) => Api.get(`hostapp/chats/${id}`, { after })}
-      send={(body, after) => Api.post(`hostapp/chats/${id}`, { body, after })} />
+      load={async (after) => { const j = await Api.get(`hostapp/chats/${id}`, { after }); setHead(j); return j; }}
+      send={(body, after) => Api.post(`hostapp/chats/${id}`, { body, after })}
+      footer={(info, take) => <AiSwitch id={id} info={info || head} take={(j) => { setHead(j); take(j); }} />} />
+  );
+}
+
+/** The host's switch for this stay or resort: TripArro AI answers guests straight away, or only the host answers. */
+function AiSwitch({ id, info, take }: { id: number; info: J | null; take: (j: J) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!info || !obj(info, 'listing')) return null;
+  const on = bool(info, 'ai_answers') && bool(info, 'ai_ok');
+  const flip = async () => {
+    setBusy(true); setMsg(null);
+    try { take(await Api.post(`hostapp/chats/${id}`, { ai_answers: on ? '0' : '1' })); } catch (e) { setMsg(errorText(e)); }
+    setBusy(false);
+  };
+  return (
+    <View style={{ paddingHorizontal: 12, paddingBottom: 6, backgroundColor: Wallpaper }}>
+      <Press onPress={flip} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on }}
+        style={[st.row, { gap: 10, borderRadius: 16, backgroundColor: on ? '#EEF4FF' : '#FFFFFF', borderWidth: 1, borderColor: on ? '#C7D8FF' : '#E2E8F0', paddingHorizontal: 12, paddingVertical: 9 }]}>
+        <Icon name="auto-awesome" size={18} color={on ? '#1D4ED8' : '#94A3B8'} />
+        <View style={{ flex: 1 }}>
+          <Txt k="labelLarge" semi color="#0F172A">TripArro AI answers guests</Txt>
+          <Txt k="labelSmall" color="#64748B" numberOfLines={2}>{on ? 'On for this stay · it answers from your listing; reply any time to take over' : 'Off for this stay · only you answer'}</Txt>
+        </View>
+        <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? '#C8102E' : '#CBD5E1', alignItems: on ? 'flex-end' : 'flex-start' }}>
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF' }} />
+        </View>
+      </Press>
+      {msg ? <Txt k="labelSmall" color="#B91C1C" style={{ marginTop: 4 }}>{msg}</Txt> : null}
+    </View>
   );
 }
 

@@ -1,7 +1,7 @@
 // A stay or resort: photos, details, rules, reviews and the booking panel (dates, guests, extra guests, rooms, live price).
 import { GoogleReviewsCard } from '../ui/reviews';
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
 import { WebView } from 'react-native-webview';
@@ -113,6 +113,7 @@ export default function PropertyScreen() {
             </DetailSection>
           ) : null}
           {str(p, 'description') ? <DetailSection title="About this place" icon="info-outline"><ExpandText text={str(p, 'description')!} /></DetailSection> : null}
+          <NearbyEssentials list={objs(p, 'essentials')} />
           {objs(obj(p, 'beds'), 'rooms').length || int(obj(obj(p, 'beds'), 'baths'), 'common') > 0 ? (
             <DetailSection title="Where you'll sleep" icon="bed" sub={(() => { const t = [text(obj(p, 'beds'), 'summary'), text(obj(obj(p, 'beds'), 'baths'), 'text')].filter(Boolean).join(' · '); return t.charAt(0).toUpperCase() + t.slice(1); })()}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
@@ -487,3 +488,44 @@ function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string 
   );
 }
 
+
+
+/** The nearest hospital, airport and railway station, with the distance from the stay and Directions — from TripArro's services list (opens the service), else the stay's saved Google Maps list. */
+const ESSENTIAL: Record<string, { icon: string; color: string; bg: string }> = {
+  hospital: { icon: 'local-hospital', color: '#DC2626', bg: '#FEF2F2' },
+  airport: { icon: 'flight', color: '#1D4ED8', bg: '#EFF6FF' },
+  rail: { icon: 'train', color: '#047857', bg: '#ECFDF5' },
+};
+function NearbyEssentials({ list }: { list: J[] }) {
+  const items = list.filter((e) => text(e, 'name') && ESSENTIAL[text(e, 'key')]);
+  if (!items.length) return null;
+  const km = (v: number) => (v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v))) + ' km';
+  const open = (u: string) => { if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(u)) Linking.openURL(u).catch(() => {}); };
+  return (
+    <DetailSection title="Nearby essentials" icon="emergency">
+      <View style={{ gap: 10 }}>
+        {items.map((e) => {
+          const c = ESSENTIAL[text(e, 'key')];
+          return (
+            <Press key={text(e, 'key')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${km(num(e, 'km') || 0)} away`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color,
+                paddingVertical: 12, paddingHorizontal: 12, shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={24} color={c.color} /></View>
+              <View style={{ flex: 1 }}>
+                <Txt k="labelMedium" semi color={c.color}>{text(e, 'title')}</Txt>
+                <Txt k="titleSmall" color="#0F172A" numberOfLines={2}>{text(e, 'name')}</Txt>
+              </View>
+              <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
+                <Press onPress={() => open(text(e, 'directions'))} accessibilityLabel={`Directions to ${text(e, 'name')}`}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#FFF1F2', borderWidth: 1, borderColor: '#FECDD3', paddingHorizontal: 10, paddingVertical: 5 }}>
+                  <Icon name="directions" size={14} color="#A10019" /><Txt k="labelSmall" bold color="#A10019">Directions</Txt>
+                </Press>
+              </View>
+            </Press>
+          );
+        })}
+      </View>
+    </DetailSection>
+  );
+}
