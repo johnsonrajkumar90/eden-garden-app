@@ -26,6 +26,17 @@ export function bookedSpot(g: J | null | undefined): Spot | null {
   return null;
 }
 
+/**
+ * Where the trip is going, as a TO point: the booked stay / resort first, otherwise the place where the group was
+ * created (saved from the creator's location when the trip was made) — or null.
+ */
+export function tripSpot(g: J | null | undefined): Spot | null {
+  const b = bookedSpot(g);
+  if (b) return b;
+  const d = arr<number>(g, 'dest');
+  return d.length === 2 ? { name: text(g, 'destination') || text(g, 'title') || 'Trip place', lat: d[0], lng: d[1], sub: 'Where the trip was created' } : null;
+}
+
 export const kmText = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
 
 /** The town of a GPS spot from the phone's own map data (Google's on Android), e.g. "RS Puram, Coimbatore" ('' if unknown). */

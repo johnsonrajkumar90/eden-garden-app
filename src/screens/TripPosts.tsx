@@ -16,7 +16,9 @@ import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts } from '../theme';
 import { Gap, Icon, Notice, Txt, parseIso, st, MONTHS, LIST_PERF } from '../ui/kit';
 import { Nav } from '../nav';
-import { Dialog } from '../ui/sheets';
+import { Dialog, Sheet } from '../ui/sheets';
+import { ServiceBadges } from './Service';
+import { DaySchedule } from './TripAiPlan';
 import { openGroupUrl } from './Groups';
 
 
@@ -273,16 +275,55 @@ function PostCard({ id, p, act }: { id: number; p: J; act: (path: string, b?: Re
 
 /** What was added to the plan, as a card in the post: what kind, its name and details. */
 function AutoCard({ a }: { a: J }) {
-  const [icon, colour] = ({ place: ['place', '#13945A'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['place', '#13945A'];
+  const [icon, colour] = ({ place: ['place', '#13945A'], booking: ['hotel', '#1F6FEB'], ticket: ['confirmation-number', '#7C3AED'], plan: ['route', '#B45309'], todo: ['task-alt', '#0891B2'], fav: ['favorite', '#E8452F'] } as Record<string, [string, string]>)[text(a, 'kind')] || ['event-note', '#13945A'];
+  const [open, setOpen] = useState(false);
   return (
-    <View style={[st.row, { marginHorizontal: 14, marginTop: 10, borderRadius: 16, backgroundColor: colour + '12', borderWidth: 1, borderColor: colour + '40', padding: 12 }]}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={22} color="#fff" /></View>
-      <View style={{ flex: 1, paddingLeft: 12 }}>
-        <Txt k="labelSmall" bold color={colour}>{text(a, 'label')}</Txt>
-        <Txt k="titleSmall" bold numberOfLines={2}>{text(a, 'title')}</Txt>
-        {text(a, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(a, 'sub')}</Txt> : null}
-      </View>
-    </View>
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${text(a, 'label')}: ${text(a, 'title')} — show details`}
+        style={({ pressed }) => [st.row, { marginHorizontal: 14, marginTop: 10, borderRadius: 16, backgroundColor: colour + (pressed ? '22' : '12'), borderWidth: 1, borderColor: colour + '40', padding: 12 }]}>
+        {str(a, 'photo') ? <Image source={{ uri: str(a, 'photo')! }} style={{ width: 52, height: 52, borderRadius: 12 }} contentFit="cover" />
+          : <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={22} color="#fff" /></View>}
+        <View style={{ flex: 1, paddingLeft: 12 }}>
+          <Txt k="labelSmall" bold color={colour}>{text(a, 'label')}</Txt>
+          <Txt k="titleSmall" bold numberOfLines={2}>{text(a, 'title')}</Txt>
+          {text(a, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft} numberOfLines={2}>{text(a, 'sub')}</Txt> : null}
+          <ServiceBadges s={a} />
+        </View>
+        <Icon name="chevron-right" size={22} color={colour} />
+      </Pressable>
+      {open ? (
+        <Sheet open onClose={() => setOpen(false)} title={text(a, 'label')}>
+          <View style={{ paddingHorizontal: 16, paddingBottom: 22 }}>
+            {str(a, 'photo') ? <Image source={{ uri: str(a, 'photo')! }} style={{ width: '100%', height: 180, borderRadius: 18, marginBottom: 12 }} contentFit="cover" /> : null}
+            <View style={[st.row, { gap: 10 }]}>
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colour, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={24} color="#fff" /></View>
+              <View style={{ flex: 1 }}><Txt k="titleMedium" bold>{text(a, 'title')}</Txt>{text(a, 'sub') ? <Txt k="bodySmall" color={Brand.InkSoft}>{text(a, 'sub')}</Txt> : null}</View>
+            </View>
+            <ServiceBadges s={a} big />
+            <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: '#F6F8FB', padding: 12, gap: 10 }}>
+              {objs(a, 'details').length ? (arr<unknown>(a, 'details') as [string, string][]).map(([ic, t], i) => (
+                <View key={i} style={[st.row, { gap: 10, alignItems: 'flex-start' }]}><Icon name={ic} size={18} color={colour} /><Txt k="bodyMedium" style={{ flex: 1 }}>{t}</Txt></View>
+              )) : <Txt k="bodySmall" color={Brand.Muted}>Added to the trip plan.</Txt>}
+            </View>
+            {obj(a, 'schedule') ? <DaySchedule schedule={obj(a, 'schedule')!} /> : null}
+            <View style={[st.row, { gap: 8, marginTop: 14 }]}>
+              {str(a, 'maps_url') ? (
+                <Pressable onPress={() => openGroupUrl(str(a, 'maps_url')!)} style={({ pressed }) => [st.row, { flex: 1, gap: 6, justifyContent: 'center', borderRadius: 50, paddingVertical: 12, backgroundColor: pressed ? '#E3E8F0' : '#EEF2F8' }]} accessibilityRole="link">
+                  <Icon name="directions" size={18} color="#14305E" /><Txt k="labelLarge" bold color="#14305E">Directions</Txt>
+                </Pressable>
+              ) : null}
+              {int(a, 'service_id') ? (
+                <Pressable onPress={() => { setOpen(false); Nav.navigate(`service/${int(a, 'service_id')}`); }} style={{ flex: 1, borderRadius: 50, overflow: 'hidden' }} accessibilityRole="button">
+                  <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 6, justifyContent: 'center', paddingVertical: 12 }]}>
+                    <Icon name="storefront" size={18} color="#fff" /><Txt k="labelLarge" bold color="#fff">Open the service</Txt>
+                  </LinearGradient>
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        </Sheet>
+      ) : null}
+    </>
   );
 }
 

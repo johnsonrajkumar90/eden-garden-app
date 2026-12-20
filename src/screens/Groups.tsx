@@ -2,7 +2,8 @@
  * Group trips: make a trip, invite friends and family with a link or code, and plan it together —
  * bookings each person chooses to share, saved trip plans, places on a Google map, notes, a to-do list and a chat.
  */
-import { Spot } from './RoutePick';
+import { Spot, townOf } from './RoutePick';
+import * as Loc from '../core/location';
 import { GuideCard } from './GroupGuide';
 import React, { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -137,49 +138,58 @@ function HowGroupTrips() {
 
 function NewGroupDialog({ idea, onClose, onMade }: { idea: string; onClose: () => void; onMade: (g: J) => void }) {
   const [title, setTitle] = useState(idea);
-  const [cover, setCover] = useState<J | null>(null);   // a photo that matches the name (or the place), looked up as you type
-  const [dest, setDest] = useState<J | null>(null);
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
+  const [cover, setCover] = useState<J | null>(null);   // a photo that matches the name, looked up as you type
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pickDates, setPickDates] = useState(false);
-  const [a, setA] = useState(''); const [b, setB] = useState('');
-  const destName = text(dest, 'name');
+  // where the trip is made: the phone's location becomes the trip's place (TO for favourites, the plan and the AI drive)
+  const [here, setHere] = useState<{ name: string; lat: number; lng: number } | null>(null);
   useEffect(() => {
-    if (title.trim().length < 3 && !destName) { setCover(null); return; }
     let alive = true;
-    const t = setTimeout(() => Api.get('trip-groups/cover-suggest', { title: title.trim(), destination: destName }).then((r) => alive && setCover(r)).catch(() => alive && setCover(null)), 650);
+    (async () => {
+      const r = await Loc.current(12000, true);
+      if (!alive || r.kind !== 'found') return;
+      const name = await townOf(r.lat, r.lng);
+      if (alive) setHere({ name: name || 'Trip place', lat: r.lat, lng: r.lng });
+    })();
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (title.trim().length < 3) { setCover(null); return; }
+    let alive = true;
+    const t = setTimeout(() => Api.get('trip-groups/cover-suggest', { title: title.trim(), destination: '' }).then((r) => alive && setCover(r)).catch(() => alive && setCover(null)), 650);
     return () => { alive = false; clearTimeout(t); };
-  }, [title, destName]);
+  }, [title]);
   const make = async () => {
     setBusy(true); setErr(null);
     try {
-      const body: Record<string, any> = { title, start_date: start || null, end_date: end || null };
-      if (dest) { body.destination = text(dest, 'name'); body.lat = num(dest, 'lat'); body.lng = num(dest, 'lng'); }
+      const body: Record<string, any> = { title };
+      if (here) { body.destination = here.name; body.lat = here.lat; body.lng = here.lng; }
       if (str(cover, 'photo')) body.cover_photo = str(cover, 'photo');
       onMade(obj(await Api.post('trip-groups', body), 'group') || {});
     } catch (e) { setErr(errorText(e)); }
     setBusy(false);
   };
+  const d = new Date();
+  const created = `Created ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getFullYear()}`;
   return (
     <Dialog open onClose={onClose} title="New trip" actions={[['Cancel', onClose, Brand.InkSoft], [busy ? 'Making…' : 'Make the trip', () => { if (!busy) make(); }]]}>
       <ScrollView style={{ maxHeight: 460 }} keyboardShouldPersistTaps="handled">
         <View style={{ height: 150, borderRadius: 20, overflow: 'hidden' }}>
-          <TripCover cover={str(cover, 'photo_url')} name={`${title} ${destName}`} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={96} />
+          <TripCover cover={str(cover, 'photo_url')} name={title} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={96} />
           <LinearGradient colors={['#00000000', '#15161CCC']} locations={[0.4, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
           <Txt k="titleLarge" bold color="#fff" numberOfLines={2} style={{ position: 'absolute', left: 14, right: 14, bottom: 14 }}>{title || 'Your trip'}</Txt>
         </View>
         <Gap />
         <Field label="Name the trip" value={title} onChange={(v) => setTitle(v.slice(0, 80))} placeholder="Ooty with family" />
-        <Gap h={8} />
-        <PlacePicker label="Where to (optional)" chosen={dest} onChoose={setDest} />
-        <Gap h={8} />
-        <OutlineButton text={start ? prettyRange(start, end) : 'Add dates (optional)'} onPress={() => { setA(start); setB(end); setPickDates(true); }} />
+        <View style={[st.row, { gap: 6, marginTop: 10 }]}>
+          <Icon name="event" size={16} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.InkSoft}>{created}</Txt>
+        </View>
+        <View style={[st.row, { gap: 6, marginTop: 4 }]}>
+          <Icon name="place" size={16} color={Brand.Muted} />
+          <Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{here ? `Trip place: ${here.name} — used as TO when you plan` : 'Finding where you are…'}</Txt>
+        </View>
         {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
       </ScrollView>
-      <DateRangeSheet open={pickDates} start={a} end={b} title="Trip dates" onClose={() => setPickDates(false)} onPick={(x, y) => { setA(x); setB(y); }}
-        onDone={() => { setStart(a); setEnd(b || a); setPickDates(false); }} />
     </Dialog>
   );
 }
@@ -261,7 +271,7 @@ export function GroupJoinScreen() {
   const [relation, setRelation] = useState('');
   const p = l.data;
   useEffect(() => { if (p && bool(p, 'member')) Nav.replace(`group/${int(p, 'id')}`); }, [p]);
-  const sub = [text(p, 'destination'), text(p, 'dates')].filter(Boolean).join(' · ');
+  const sub = [text(p, 'destination'), text(p, 'dates') || text(p, 'created')].filter(Boolean).join(' · ');
   return (
     <View style={{ flex: 1 }}>
       <BackBar title="Join a group trip" onBack={Nav.back} />

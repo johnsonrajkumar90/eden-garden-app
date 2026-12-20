@@ -106,7 +106,7 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
           {int(g, 'items') > 0 ? <View style={{ position: 'absolute', bottom: 10, right: 10, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold>{int(g, 'items')} in the plan</Txt></View> : null}
         </View>
         <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
-          {text(g, 'dates') ? <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 8, backgroundColor: '#EAF2FF', paddingHorizontal: 8, paddingVertical: 4 }]}><Icon name="event" size={14} color="#0B6BD6" /><Txt k="labelMedium" semi color="#0B4FA0"> {text(g, 'dates')}</Txt></View> : null}
+          {text(g, 'dates') || text(g, 'created') ? <View style={[st.row, { alignSelf: 'flex-start', borderRadius: 8, backgroundColor: '#EAF2FF', paddingHorizontal: 8, paddingVertical: 4 }]}><Icon name="event" size={14} color="#0B6BD6" /><Txt k="labelMedium" semi color="#0B4FA0"> {text(g, 'dates') || text(g, 'created')}</Txt></View> : null}
           <View style={[st.row, { marginTop: 10 }]}>
             <View style={{ width: people.length ? 32 + (Math.min(4, people.length) - 1) * 21 : 32, height: 32 }}>
               {people.slice(0, 4).map((n, i) => (
@@ -134,7 +134,7 @@ export function MakeTripCard({ onNew, onJoin }: { onNew: (idea: string) => void;
         <View style={st.row}>
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="groups" size={22} color="#FFC21A" /></View>
           <View style={{ flex: 1, marginLeft: 10 }}>
-            <Txt k="titleLarge" bold color="#fff">Where to next?</Txt>
+            <Txt k="titleLarge" bold color="#fff">Start a group trip</Txt>
             <Txt k="bodySmall" color="rgba(255,255,255,0.85)">Name a trip, share its link — everyone who joins plans it with you.</Txt>
           </View>
         </View>

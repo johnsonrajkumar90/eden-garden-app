@@ -1,10 +1,10 @@
 // A tourist place (photos, today's weather and whether to go now, tips, nearest stays) and the weather card.
-import React from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
-import { Api } from '../core/api';
-import { useLoader } from '../core/state';
+import { Api, errorText } from '../core/api';
+import { useLoader, useSession } from '../core/state';
 import { J, arr, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, RoundAction, SectionTitle, Txt, st } from '../ui/kit';
@@ -47,6 +47,8 @@ export default function PlaceScreen() {
           {str(p, 'visit_tips') ? <InfoTile icon="tips-and-updates" label="Tips" text={str(p, 'visit_tips')!} /> : null}
         </View>
         <Gap h={14} />
+        <PlanTripButton p={p} coords={c} />
+        <Gap h={10} />
         <PrimaryButton text="Directions" icon="directions" onPress={() => { if (c.length === 2) openMaps(c[0], c[1], text(p, 'title')); else if (str(p, 'map_url')) Linking.openURL(str(p, 'map_url')!).catch(() => {}); }} />
       </View>
       {stays.length ? <><SectionTitle text={`Stays around ${text(p, 'title')}`} sub="Nearest first — homestays and resorts" style={{ paddingHorizontal: 16 }} />{chunk(stays).map((row, i) => <GridRow key={i} row={row} index={i} />)}</> : null}
@@ -59,6 +61,46 @@ export default function PlaceScreen() {
         </>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** "Plan the trip": makes a group trip to this place (the place is the trip's TO and its first favourite) and opens it. */
+function PlanTripButton({ p, coords }: { p: J; coords: number[] }) {
+  const session = useSession();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const go = async () => {
+    if (!session?.user) { Nav.navigate('login'); return; }
+    setBusy(true); setErr('');
+    try {
+      const body: Record<string, unknown> = { title: `Trip to ${text(p, 'title')}`.slice(0, 80), destination: text(p, 'title') };
+      if (coords.length === 2) { body.lat = coords[0]; body.lng = coords[1]; }
+      const g = obj(await Api.post('trip-groups', body), 'group');
+      const gid = int(g, 'id');
+      if (!gid) throw new Error('The trip could not be made.');
+      try {
+        await Api.post(`trip-groups/${gid}/items`, { kind: 'fav', title: text(p, 'title'), category: 'place', address: str(p, 'location') || '',
+          ...(coords.length === 2 ? { lat: coords[0], lng: coords[1] } : {}), maps_url: str(p, 'map_url') || '' });
+      } catch { /* the trip is made; the place can be added from it */ }
+      Nav.navigate(`group/${gid}`);
+    } catch (e) { setErr(errorText(e)); }
+    setBusy(false);
+  };
+  return (
+    <View>
+      <Pressable onPress={go} disabled={busy} accessibilityRole="button" accessibilityLabel={`Plan a group trip to ${text(p, 'title')}`}
+        style={{ borderRadius: 18, overflow: 'hidden', shadowColor: '#0B1D38', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5, opacity: busy ? 0.7 : 1 }}>
+        <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { padding: 14, gap: 12 }]}>
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="luggage" color="#FFFFFF" /></View>
+          <View style={{ flex: 1 }}>
+            <Txt k="titleMedium" bold color="#FFFFFF">{busy ? 'Making your trip…' : 'Plan the trip'}</Txt>
+            <Txt k="labelSmall" color="rgba(255,255,255,0.85)">Make a group trip to {text(p, 'title')} and invite friends</Txt>
+          </View>
+          <Icon name="arrow-forward" color="#FFFFFF" />
+        </LinearGradient>
+      </Pressable>
+      {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
+    </View>
   );
 }
 

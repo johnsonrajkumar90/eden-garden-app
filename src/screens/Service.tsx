@@ -636,6 +636,19 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
   );
 }
 
+/** Is a place open at a moment (from its opening / closing time "HH:MM")? Same rules as the server; null when unknown. */
+export function openStateAt(opens: string | null | undefined, closes: string | null | undefined, at: Date): { state: 'open' | 'closing' | 'closed'; label: string } | null {
+  if (!opens || !closes) return null;
+  const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const lab = (t: string) => { const h = Number(t.slice(0, 2)); const mi = Number(t.slice(3, 5)); return `${h % 12 || 12}${mi ? ':' + String(mi).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; };
+  const o = m(opens); const c = m(closes); const now = at.getHours() * 60 + at.getMinutes();
+  if (o === c) return { state: 'open', label: 'Open 24 hours' };
+  const open = o < c ? now >= o && now < c : now >= o || now < c;
+  if (!open) return { state: 'closed', label: `Closed when you get there · opens ${lab(opens)}` };
+  const left = (c - now + 1440) % 1440;
+  return left <= 60 ? { state: 'closing', label: `Closes at ${lab(closes)} — soon after you arrive` } : { state: 'open', label: `Open when you arrive · closes ${lab(closes)}` };
+}
+
 /** Open now / Closes soon (highlighted) / Closed, and a restaurant's Veg / Non-veg / Veg & non-veg. */
 export function ServiceBadges({ s, big }: { s: J; big?: boolean }) {
   const h = obj(s, 'hours_now'); const f = obj(s, 'food');

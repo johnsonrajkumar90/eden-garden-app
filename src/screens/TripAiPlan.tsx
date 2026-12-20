@@ -12,7 +12,8 @@ import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
 import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st } from '../ui/kit';
-import { AddPill, RouteBox, bookedSpot } from './RoutePick';
+import { AddPill, RouteBox, tripSpot } from './RoutePick';
+import { ServiceBadges, openStateAt } from './Service';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { openGroupUrl } from './Groups';
 import { TabHero } from './TripUi';
@@ -99,11 +100,11 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   const id = int(g, 'id');
   const dest = arr<number>(g, 'dest');
   // TO starts at the booked stay / resort when there is one, else the trip's place
-  const tripSpot: Spot | null = bookedSpot(g) || (dest.length === 2 ? { name: text(g, 'destination') || text(g, 'title'), lat: dest[0], lng: dest[1] } : null);
+  const toSpot: Spot | null = tripSpot(g);
   const startDay = str(g, 'start_date') && str(g, 'start_date')! >= isoDay(new Date()) ? str(g, 'start_date')! : isoDay(new Date(Date.now() + 86400000));
   // the form
   const [from, setFrom] = useState<Spot | null>(null);
-  const [to, setTo] = useState<Spot | null>(tripSpot);
+  const [to, setTo] = useState<Spot | null>(toSpot);
   const [day, setDay] = useState(startDay);
   const [dayOpen, setDayOpen] = useState(false);
   const [hour, setHour] = useState(7);
@@ -219,7 +220,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
     <View>
       <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji="✨" title="Plan the drive with AI" sub="Breaks, meals, fuel and EV charging — real places along your road, timed for you." />
       <Gap h={12} />
-      <RouteBox groupId={id} from={from} to={to} onFrom={setFrom} onTo={setTo} toDefault={tripSpot} />
+      <RouteBox groupId={id} from={from} to={to} onFrom={setFrom} onTo={setTo} toDefault={toSpot} />
       <Gap h={8} />
       {when}
       <Gap h={14} />
@@ -290,6 +291,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
             <TimelineRow time={clock(s.arrive)} dot={[emoji, col, soft]} title={text(s.c, 'name')} last={false}
               sub={`${label} · ${fromLast} km ${i ? 'after the last stop' : 'from the start'}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ' · on the road'}${what ? ` · ${what}` : ''}`}
               badge={bool(s.c, 'triparro') ? 'TripArro service' : bool(s.c, 'custom') ? 'Your place' : undefined} why={s.why || undefined}>
+              {(() => { const os = openStateAt(str(s.c, 'opens_at'), str(s.c, 'closes_at'), s.arrive); return os ? <ServiceBadges s={{ hours_now: os } as unknown as J} /> : null; })()}
               <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
                 <View style={[st.row, { borderRadius: 50, backgroundColor: soft }]}>
                   <Pressable onPress={() => setStop(s.cid, (x) => ({ ...x, minutes: Math.max(5, x.minutes - 5) }))} hitSlop={4} style={{ padding: 6 }} accessibilityLabel="5 minutes less"><Icon name="remove" size={16} color={col} /></Pressable>
@@ -470,12 +472,15 @@ export function DaySchedule({ schedule }: { schedule: J }) {
       {stops.map((s, i) => {
         const t = new Date(text(s, 'arrive'));
         return (
-          <Pressable key={i} onPress={() => openGroupUrl(text(s, 'directions_url'))} style={[st.row, { marginTop: 6 }]}>
+          <View key={i}>
+          <Pressable onPress={() => openGroupUrl(text(s, 'directions_url'))} style={[st.row, { marginTop: 6 }]}>
             <Txt k="labelSmall" bold color={Brand.Ink} style={{ width: 62 }}>{isNaN(t.getTime()) ? '' : clock(t)}</Txt>
             <Txt style={{ fontSize: 14, width: 22 }}>{text(s, 'emoji') || '📍'}</Txt>
             <Txt k="bodySmall" numberOfLines={1} style={{ flex: 1 }}>{text(s, 'label') ? <Txt k="bodySmall" bold>{text(s, 'label')} · </Txt> : null}{text(s, 'name')}</Txt>
             <Txt k="labelSmall" color={Brand.Muted}>{int(s, 'minutes')} min</Txt>
           </Pressable>
+          {obj(s, 'open_at_arrival') && text(obj(s, 'open_at_arrival'), 'state') !== 'open' ? <View style={{ marginLeft: 84 }}><ServiceBadges s={{ hours_now: obj(s, 'open_at_arrival') } as unknown as J} /></View> : null}
+          </View>
         );
       })}
       {!stops.length ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 4 }}>Straight through — no stops.</Txt> : null}

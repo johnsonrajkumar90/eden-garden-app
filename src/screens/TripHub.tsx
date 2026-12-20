@@ -26,7 +26,8 @@ import { PostsPanel } from './TripPosts';
 import { SosBar, SosSheet } from './TripSos';
 import { AlbumsPanel } from './TripAlbums';
 import { CoverSheet, LiveSpot, PlaceSource, ServicesFinder } from './TripExtras';
-import { bookedSpot, kmBetween, kmText } from './RoutePick';
+import { kmBetween, kmText, tripSpot } from './RoutePick';
+import { ServiceBadges } from './Service';
 import * as Loc from '../core/location';
 import { UpiAppPicker } from '../ui/upi';
 import { TripMapPanel } from './TripMap';
@@ -178,8 +179,8 @@ export default function GroupTripScreen() {
       <Sheet open={!!sheet} onClose={() => { setSheet(''); setErr(null); }} style={{ backgroundColor: 'rgba(255,255,255,0.98)' }}>
         {/* what went wrong shows here, on the sheet — not hidden behind it */}
         {err ? <Notice text={err} tone="bad" style={{ marginBottom: 8 }} /> : null}
-        {sheet === 'add' ? <AddToGroup id={id} stay={bookedSpot(g)} dest={dest} destName={text(g, 'destination')} onAiPlan={() => setSheet('ai')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
-          : sheet === 'addmap' ? <AddToGroup id={id} stay={bookedSpot(g)} startKind="plan" onAiPlan={() => setSheet('ai')} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
+        {sheet === 'add' ? <AddToGroup id={id} stay={tripSpot(g)} dest={dest} destName={text(g, 'destination')} onAiPlan={() => setSheet('ai')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('plan'); }} />
+          : sheet === 'addmap' ? <AddToGroup id={id} stay={tripSpot(g)} startKind="plan" onAiPlan={() => setSheet('ai')} dest={dest} destName={text(g, 'destination')} onUpdate={(nd) => setData(nd)} done={(nd) => { setData(nd); setSheet(''); setTab('map'); }} />
           : sheet === 'edit' && editing ? <AddToGroup id={id} item={editing} done={(nd) => { setData(nd); setSheet(''); setEditing(null); }} />
           : sheet === 'sos' ? <SosSheet id={id} onData={setData} />
           : sheet === 'people' ? <PeopleSheet g={g} newCode={() => act(`trip-groups/${id}/code`)} remove={(uid) => act(`trip-groups/${id}/members/${uid}/remove`)}
@@ -591,6 +592,7 @@ function FavCard({ item, toggle, del, wish, onOpen, members, me }: { item: J; to
               {int(f, 'stars') ? <View style={[st.row, { marginLeft: 6 }]}><Icon name="star" size={13} color="#F5A700" /><Txt k="labelSmall" bold style={{ marginLeft: 1 }}>{int(f, 'stars')}</Txt></View> : null}
               {num(f, 'google_rating') !== null ? <Txt k="labelSmall" color={Brand.Muted} style={{ marginLeft: 6 }}>Google {num(f, 'google_rating')}</Txt> : null}
             </View>
+            <ServiceBadges s={f as J} />
             <Txt k="titleSmall" bold numberOfLines={2} style={{ marginTop: 3 }}>{text(item, 'title')}</Txt>
             <View style={[st.row, { marginTop: 3 }]}>
               <Icon name="place" size={13} color={Brand.Muted} />
@@ -639,7 +641,7 @@ function AddFavourite({ g, busy, save, onAdded }: { g: J; busy: boolean; save: (
       <Gap h={10} />
       <PlaceSource here={!svc} onHere={() => setSvc(false)} services={svc} onServices={setSvc} />
       <Gap h={10} />
-      {svc ? <ServicesFinder groupId={int(g, 'id')} dest={arr<number>(g, 'dest')} destName={text(g, 'destination')} stay={bookedSpot(g)} onAdded={onAdded} /> : (
+      {svc ? <ServicesFinder groupId={int(g, 'id')} dest={arr<number>(g, 'dest')} destName={text(g, 'destination')} stay={tripSpot(g)} onAdded={onAdded} /> : (
         <>
           <LiveSpot onSpot={(n, la, ln) => { setSpot([n, la, ln]); if (n) setName(n); }} />
           <Gap h={10} />

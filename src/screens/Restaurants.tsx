@@ -10,9 +10,9 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api } from '../core/api';
 import { Nav } from '../nav';
-import { OrderBadge } from './Service';
+import { OrderBadge, ServiceBadges } from './Service';
 import { useLoader } from '../core/state';
-import { J, bool, int, num, objs, str, text } from '../core/json';
+import { J, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, Icon, Press, Txt, st } from '../ui/kit';
 import { Shimmer } from '../ui/cards';
@@ -81,6 +81,7 @@ function RestaurantCard({ r, index, onSave }: { r: J; index: number; onSave?: (r
             {int(r, 'price') > 0 ? <Txt k="labelMedium" color={Brand.InkSoft}>  ·  {'₹'.repeat(int(r, 'price'))}</Txt> : null}
           </View>
           <Txt k="labelSmall" color={Brand.Blue} numberOfLines={1}>{text(r, 'type')}</Txt>
+          {obj(r, 'hours_now') || obj(r, 'food') ? <ServiceBadges s={r} /> : null}
           <Txt k="labelSmall" color={Brand.Muted} numberOfLines={2} style={{ minHeight: 30 }}>{text(r, 'address')}</Txt>
           {onSave ? (
             <Pressable onPress={add} disabled={!!state} accessibilityRole="button" accessibilityLabel={state === 'added' ? 'Added to favourites and the map' : 'Add to favourites and the map'}

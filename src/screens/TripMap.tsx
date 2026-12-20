@@ -13,6 +13,7 @@ import { markSeen, openGroupUrl } from './Groups';
 import { DayHeader, HeroButton, TabHero } from './TripUi';
 import * as Loc from '../core/location';
 import { kmBetween, kmText, townOf } from './RoutePick';
+import { ServiceBadges } from './Service';
 
 /** About how long to get there by road from a straight-line distance (roads wind: ×1.3; slower in town). */
 function etaText(km: number): string {
@@ -194,6 +195,7 @@ export function TripMapPanel({ g, onAdd, visit, unmap }: { g: J; onAdd: () => vo
                               <View style={[st.row, { gap: 3, borderRadius: 50, backgroundColor: '#FFF4E5', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="schedule" size={12} color="#8A4B00" /><Txt k="labelSmall" bold color="#8A4B00">{etaText(kmTo(p)!)}</Txt></View>
                             </View>
                           ) : null}
+                          {obj(p, 'hours_now') || obj(p, 'food') ? <ServiceBadges s={p} /> : null}
                         </Pressable>
                         <Pressable onPress={() => { markSeen(int(g, 'id'), int(p, 'item_id')); openGroupUrl(`https://www.google.com/maps/dir/?api=1&destination=${num(p, 'lat')},${num(p, 'lng')}`); }} hitSlop={6} accessibilityLabel={'Directions to ' + text(p, 'label')}
                           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E4F3FC', alignItems: 'center', justifyContent: 'center', marginLeft: 6 }}>
