@@ -46,6 +46,8 @@ export const OnBar = createContext<boolean | 'light'>(false);
 const ON_BAR: Record<string, string> = {
   [Brand.Ink]: '#FFFFFF', '#0B1C30': '#FFFFFF', [Brand.InkSoft]: 'rgba(255,255,255,0.92)', [Brand.Muted]: 'rgba(255,255,255,0.8)',
   [Brand.Blue]: '#FFD15C', [Brand.BlueDark]: '#FFD15C', '#BB0022': '#FFD15C', '#2E4D6B': '#FFFFFF',
+  '#0F172A': '#FFFFFF', '#1E293B': '#FFFFFF', '#475569': 'rgba(255,255,255,0.85)', '#334155': 'rgba(255,255,255,0.92)', '#94A3B8': 'rgba(255,255,255,0.75)',
+  '#166534': '#BBF7D0', '#047857': '#BBF7D0', '#1D4ED8': '#FFD15C', '#B45309': '#FFD15C', '#E12435': '#FFD15C',
 };
 export const readable = (c?: string) => c;
 /** Keeps text dark inside a white card that sits on the top bar. */
@@ -209,7 +211,7 @@ export function HeadButton({ icon, label, onPress, tint = '#0B1C30' }: { icon: s
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}
       style={({ pressed }) => [st.barRound, bar === true ? st.barRoundOn : null, pressed ? { opacity: 0.75 } : null]}>
-      <Icon name={icon} size={21} color={tint} />
+      <Icon name={icon} size={21} color={bar === true && tint === '#0B1C30' ? '#FFFFFF' : tint} />
     </Pressable>
   );
 }
@@ -230,16 +232,20 @@ export function GlassBlur({ intensity = 40, radius = 0, dark = false }: { intens
 
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle>; extend?: number }) {   // extend: no longer used (the glass bar never runs under the page)
   return (
-    // Sticky frosted-glass header: see-through white over the sunlit page, a hairline edge and a soft shadow; dark text on it
+    // Sticky red-glass header on every screen: the page blurs behind a see-through TripArro crimson, a bright hairline
+    // edge and a soft red glow; white text and buttons on it
     <View style={[{ paddingHorizontal: 12, paddingVertical: 8, zIndex: 2 }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden',
-        backgroundColor: 'rgba(255,255,255,0.30)', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(203,213,225,0.7)',
-        shadowColor: '#1E3A5F', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
-        <GlassBlur intensity={55} />
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.55)' }} />
-        <LinearGradient colors={['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.55)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1.5 }} />
+        backgroundColor: 'rgba(179,18,43,0.35)', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.28)',
+        shadowColor: '#9E0F26', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
+        <GlassBlur intensity={60} />
+        <LinearGradient colors={['rgba(158,15,38,0.90)', 'rgba(200,16,46,0.84)', 'rgba(225,36,53,0.80)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        {/* soft light along the lower edge, like frosted glass */}
+        <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.10)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 40 }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.35)' }} />
       </View>
-      <OnBar.Provider value="light">{children}</OnBar.Provider>
+      <OnBar.Provider value={true}>{children}</OnBar.Provider>
     </View>
   );
 }
@@ -485,7 +491,7 @@ export const st = StyleSheet.create({
   field8: { borderRadius: 12, borderWidth: 1, borderColor: '#E2E6EC', paddingHorizontal: 12, paddingVertical: 9 },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  barRoundOn: { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.3)' },
+  barRoundOn: { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.38)' },
   barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#CBD5E1' },
   headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   card: { backgroundColor: 'rgba(255,255,255,0.86)', borderRadius: 22, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 6 },

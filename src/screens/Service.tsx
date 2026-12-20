@@ -542,6 +542,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
         </Press></OffBar>
       </View>
       {/* the floating search capsule */}
+      <OffBar>
       <View style={[st.row, { marginTop: 12, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', paddingLeft: 14, paddingRight: 5, paddingVertical: 5,
         shadowColor: '#94A3B8', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }]}>
         <Icon name="search" size={20} color="#B45309" />
@@ -552,6 +553,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
           <OffBar><Txt k="labelLarge" bold color="#1A1300">Search</Txt></OffBar>
         </Press>
       </View>
+      </OffBar>
       <Sheet open={open === 'cat'} onClose={() => setOpen('')} title="Category">
         {row('apps', 'All categories', null, !cat, () => { setCat(''); setOpen(''); }, counts[''] !== undefined ? String(int(cats[0], 'count')) : undefined)}
         {list.map((c) => row('label', c, null, cat === c, () => { setCat(c); setOpen(''); }, counts[c] ? String(counts[c]) : undefined))}

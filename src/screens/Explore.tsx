@@ -7,7 +7,7 @@ import { Api, errorText } from '../core/api';
 import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts, SunBtn, CrimsonGrad } from '../theme';
-import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
+import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
 import { CurrencyButton } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
@@ -72,7 +72,7 @@ export default function ExploreScreen() {
     <View>
       <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 14 }}>
         <View style={st.row}>
-          <Image source={require('../../assets/logo_full.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
           <View style={{ flex: 1 }} />
           <CurrencyButton />
           <WalletChip />
@@ -82,6 +82,7 @@ export default function ExploreScreen() {
           </View>
         </View>
         {/* the menu of what TripArro does, at the top: glass chips on the colour */}
+        <OffBar>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 10 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
           {([
             ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
@@ -102,9 +103,11 @@ export default function ExploreScreen() {
             </Appear>
           ))}
         </ScrollView>
+        </OffBar>
         <Appear><Txt k="headlineMedium" bold color={Brand.Ink} style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
         <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="verified" size={15} color="#166534" /><Txt k="bodySmall" color="#166534">Ground-verified stays · full price before you pay</Txt></View>
         {/* where to: the search capsule in the top bar */}
+        <OffBar>
         <View style={[st.row, { marginTop: 12, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1,
           borderColor: 'rgba(203,213,225,0.9)', shadowColor: '#1E3A5F', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }]}>
           <Icon name="search" size={21} color="#B45309" />
@@ -117,6 +120,7 @@ export default function ExploreScreen() {
             <Icon name="auto-awesome" size={19} color="#1A1300" />
           </Press>
         </View>
+        </OffBar>
       </TopBar>
       {holiday ? <HolidayStrip h={holiday} /> : null}
       {/* what TripArro does: one white card of coloured service icons over the top bar (MakeMyTrip style) */}

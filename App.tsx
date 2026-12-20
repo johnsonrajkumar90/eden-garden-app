@@ -121,12 +121,12 @@ function Shell() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#FFF8EC' }}>
-      <StatusBar style={darkTop(current) ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <GlassBackdrop />
       {/* the status bar strip carries on the top bar's navy-to-red colours, so the phone's clock and icons sit on colour, never on white */}
       {darkTop(current)
         ? <View style={{ height: insets.top, backgroundColor: '#000' }} />
-        : <View style={{ height: insets.top, backgroundColor: 'rgba(255,255,255,0.80)' }} />}
+        : <View style={{ height: insets.top, backgroundColor: '#9E0F26' }} />}
       {/* every page scrolls under the floating menu (it floats over the page); pages with their own box at the bottom (AI, trip run) end above it */}
       <View style={{ flex: 1, paddingBottom: showDock && (current === 'ai' || current.startsWith('triprun')) ? dockH : 0 }}>
         <NavigationContainer
