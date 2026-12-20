@@ -12,7 +12,7 @@ import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { OffBar, Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF, GlassBlur } from '../ui/kit';
+import { OffBar, SponsoredTag, Appear, ErrorBox, Gap, HeadButton, Icon, Loading, Notice, OutlineButton, Press, PrimaryButton, RoundAction, SectionTitle, Stars, TopBar, Txt, money, shareLink, st, LIST_PERF, GlassBlur } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { GridRow, RED_GRAD, chunk } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
@@ -255,6 +255,7 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
       <View style={[st.row, { position: 'absolute', left: 10, top: 10, gap: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 8, paddingVertical: 3 }]}>
         <Icon name={catIcon(cats[0] || '')} size={12} color="#B45309" /><Txt k="labelSmall" bold color="#0F172A" numberOfLines={1}>{cats[0]}</Txt>
       </View>
+      {bool(s, 'sponsored') ? <SponsoredTag onPhoto style={{ position: 'absolute', left: 10, top: 38 }} /> : null}
       {num(s, 'rating') !== null ? <View style={[st.row, { position: 'absolute', right: 10, top: 10, gap: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 7, paddingVertical: 3 }]}><Icon name="star" size={12} color="#D97706" /><Txt k="labelSmall" mono color="#0F172A">{num(s, 'rating')}</Txt></View> : null}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
         <Txt k="titleSmall" bold color="#FFFFFF" numberOfLines={2} style={{ textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 }}>{text(s, 'title')}</Txt>
@@ -460,7 +461,9 @@ export function ServicesScreen() {
   const l = useLoader(() => Api.get('experiences', { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null, from_lat: fromLat, from_lng: fromLng }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng]);
   const d = l.data; const items = objs(d, 'items'); const around = objs(d, 'around');
   const [sort, setSort] = useState<'near' | 'top'>('near');
-  const sorted = [...items].sort((a, b) => sort === 'top' ? (num(b, 'rating') || 0) - (num(a, 'rating') || 0) : (num(a, 'km') ?? 1e9) - (num(b, 'km') ?? 1e9));
+  // paid ads (Sponsored) always first, then the chosen order
+  const sorted = [...items].sort((a, b) => (bool(b, 'sponsored') ? 1 : 0) - (bool(a, 'sponsored') ? 1 : 0)
+    || (sort === 'top' ? (num(b, 'rating') || 0) - (num(a, 'rating') || 0) : (num(a, 'km') ?? 1e9) - (num(b, 'km') ?? 1e9)));
   const nearMe = async () => {
     setLocating(true); setLocMsg(null);
     const r = await Loc.current(15000, true);
@@ -624,6 +627,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           <View style={[st.row, { gap: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 9, paddingVertical: 4 }]}>
             <Icon name={catIcon(cats[0] || '')} size={13} color="#B45309" /><Txt k="labelSmall" bold color="#0F172A" numberOfLines={1}>{cats[0]}</Txt>
           </View>
+          {bool(s, 'sponsored') ? <SponsoredTag onPhoto style={{ paddingVertical: 4 }} /> : null}
           {popular ? <LinearGradient colors={['#9E0F26', '#C8102E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#FFFFFF">POPULAR</Txt></LinearGradient> : null}
         </View>
         {km !== null ? (

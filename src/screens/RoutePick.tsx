@@ -8,11 +8,11 @@ import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
-import { J, arr, int, num, obj, objs, str, text } from '../core/json';
+import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import * as Location from 'expo-location';
 import { Brand, Fonts } from '../theme';
-import { Icon, Press, Txt, st } from '../ui/kit';
+import { Icon, Press, SponsoredTag, Txt, st } from '../ui/kit';
 
 export type Spot = { name: string; lat: number; lng: number; sub?: string };
 
@@ -253,11 +253,12 @@ export function ServicesOnRoute({ from, to, added, onAdd }: { from: Spot | null;
             const sid = int(s, 'id'); const km = num(s, 'km');
             const cats = arr<string>(s, 'categories').length ? arr<string>(s, 'categories') : [text(s, 'category')];
             return (
-              <View key={sid} style={[st.row, st.card8, { padding: 8, marginBottom: 8 }]}>
+              <View key={sid} style={[st.row, st.card8, { padding: 8, marginBottom: 8 }, bool(s, 'sponsored') ? { borderColor: '#F5C451', backgroundColor: '#FFFDF5' } : null]}>
                 <View style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: '#F3F5F9', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
                   {str(s, 'image') ? <Image source={{ uri: str(s, 'image')! }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Icon name="storefront" color="#E12435" />}
                 </View>
                 <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                  {bool(s, 'sponsored') ? <SponsoredTag style={{ marginBottom: 3 }} /> : null}
                   <Txt k="titleSmall" bold numberOfLines={1}>{text(s, 'title')}</Txt>
                   <Txt k="labelSmall" semi color="#C8102E" numberOfLines={1}>{cats.join(' · ')}</Txt>
                   <View style={[st.row, { marginTop: 3 }]}>

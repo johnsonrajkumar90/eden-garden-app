@@ -11,7 +11,7 @@ import { Api, errorText } from '../core/api';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st } from '../ui/kit';
+import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st, SponsoredTag } from '../ui/kit';
 import { AddPill, RouteBox, tripSpot } from './RoutePick';
 import { ServiceBadges, openStateAt } from './Service';
 import { DateRangeSheet, Field } from '../ui/inputs';
@@ -186,7 +186,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   const near = (type: string, km: number, exclude: Set<string>) => Object.values(cands)
     .filter((c) => (type === 'break' ? ['break', 'meal', 'sight', 'stop'] : type === 'meal' ? ['meal'] : [type]).some((k) => kinds(c).includes(k)) && !exclude.has(text(c, 'cid'))
       && Math.abs((num(c, 'km') || 0) - km) <= Math.max(40, routeKm * 0.2))   // only places near that point of the road
-    .sort((a, b) => (Math.abs((num(a, 'km') || 0) - km) - (bool(a, 'triparro') ? 25 : 0)) - (Math.abs((num(b, 'km') || 0) - km) - (bool(b, 'triparro') ? 25 : 0)))
+    .sort((a, b) => (Math.abs((num(a, 'km') || 0) - km) - (bool(a, 'triparro') ? 25 : 0) - (bool(a, 'sponsored') ? 20 : 0)) - (Math.abs((num(b, 'km') || 0) - km) - (bool(b, 'triparro') ? 25 : 0) - (bool(b, 'sponsored') ? 20 : 0)))
     .slice(0, 8);
 
   const save = async () => {
@@ -290,7 +290,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
             {adding === i ? <AddPicker type={addType} setType={setAddType} list={near(addType, i === 0 ? timed[0].km / 2 : (timed[i - 1].km + s.km) / 2, used)} onPick={(c) => { setStops((xs) => [...xs, { cid: text(c, 'cid'), type: addType, minutes: DEFAULT_MIN[addType], why: 'Added by you' }]); setAdding(null); }} onOwn={(sp, nm, ty) => putOwn(null, sp, nm, ty)} /> : null}
             <TimelineRow time={clock(s.arrive)} dot={[emoji, col, soft]} title={text(s.c, 'name')} last={false}
               sub={`${label} · ${fromLast} km ${i ? 'after the last stop' : 'from the start'}${(num(s.c, 'off_km') || 0) > 0.5 ? ` · ${num(s.c, 'off_km')} km off the road` : ' · on the road'}${what ? ` · ${what}` : ''}`}
-              badge={bool(s.c, 'triparro') ? 'TripArro service' : bool(s.c, 'custom') ? 'Your place' : undefined} why={s.why || undefined}>
+              badge={bool(s.c, 'sponsored') ? 'Sponsored · TripArro service' : bool(s.c, 'triparro') ? 'TripArro service' : bool(s.c, 'custom') ? 'Your place' : undefined} why={s.why || undefined}>
               {(() => { const os = openStateAt(str(s.c, 'opens_at'), str(s.c, 'closes_at'), s.arrive); return os ? <ServiceBadges s={{ hours_now: os } as unknown as J} /> : null; })()}
               <View style={[st.row, { marginTop: 8, gap: 6, flexWrap: 'wrap' }]}>
                 <View style={[st.row, { borderRadius: 50, backgroundColor: soft }]}>
@@ -448,7 +448,7 @@ function TimelineRow({ time, dot, title, sub, badge, why, last, children }: { ti
       <View style={{ flex: 1, marginLeft: 6, marginBottom: 4, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', padding: 12 }}>
         <View style={st.row}>
           <Txt k="titleSmall" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
-          {badge ? <View style={{ borderRadius: 50, backgroundColor: '#EAE8F8', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
+          {badge?.startsWith('Sponsored') ? <SponsoredTag style={{ marginLeft: 6 }} /> : badge ? <View style={{ borderRadius: 50, backgroundColor: '#EAE8F8', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
         </View>
         <Txt k="labelSmall" color={Brand.Muted}>{sub}</Txt>
         {why ? <Txt k="bodySmall" color="#B3122B" style={{ marginTop: 4 }}>✨ {why}</Txt> : null}

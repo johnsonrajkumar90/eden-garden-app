@@ -250,6 +250,19 @@ export function TopBar({ children, style }: { children: ReactNode; style?: Style
   );
 }
 
+/** "Sponsored": a paid ad (Admin → Advertising). Always shown on a sponsored listing, so travellers know it is an ad. */
+export function SponsoredTag({ onPhoto, style }: { onPhoto?: boolean; style?: StyleProp<ViewStyle> }) {
+  return (
+    <OffBar>
+      <View accessibilityLabel="Sponsored — a paid ad" style={[st.row, { alignSelf: 'flex-start', gap: 3, borderRadius: 999, paddingLeft: 6, paddingRight: 8, paddingVertical: 2,
+        backgroundColor: onPhoto ? 'rgba(255,244,214,0.95)' : '#FFF4D6', borderWidth: 1, borderColor: '#F5C451' }, style]}>
+        <Icon name="campaign" size={12} color="#92400E" />
+        <Txt k="labelSmall" bold color="#92400E" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>Sponsored</Txt>
+      </View>
+    </OffBar>
+  );
+}
+
 /** The red gradient action pill (BOOK NOW, SEARCH, START): bold caps on TripArro red, springs when pressed. */
 export function GradButton({ label, onPress, icon, style, big, disabled, a11y }: { label: string; onPress?: () => void; icon?: string; style?: StyleProp<ViewStyle>; big?: boolean; disabled?: boolean; a11y?: string }) {
   return (
