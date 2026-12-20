@@ -14,16 +14,58 @@ import { contactMessage, photoContact } from '../core/photoGuard';
 import { Brand } from '../theme';
 import { BackBar, ErrorBox, Gap, Icon, Loading, Notice, OutlineButton, Photo, PrimaryButton, Txt, plural, st } from '../ui/kit';
 import { CheckRow, Choice, Field, Stepper } from '../ui/inputs';
+import { Sheet } from '../ui/sheets';
 import { Nav, useParams } from '../nav';
 
 type V = Record<string, string>;
 type Pic = { path: string; url: string; busy?: boolean; failed?: string };
 
-const TIMES: [string, string][] = Array.from({ length: 48 }, (_, i) => {
-  const h = Math.floor(i / 2), m = i % 2 ? 30 : 0;
-  return [`${String(h).padStart(2, '0')}:${m ? '30' : '00'}`, `${((h + 11) % 12) + 1}:${m ? '30' : '00'} ${h < 12 ? 'am' : 'pm'}`];
-});
 const abs = (p: string) => (/^https?:/i.test(p) ? p : Api.url(p.replace(/^\//, '')));
+
+const label12 = (hhmm: string) => { if (!hhmm) return 'Not set'; const h = +hhmm.slice(0, 2), m = hhmm.slice(3, 5); return `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`; };
+
+/** A time picker: tap to open, then hour, minutes and AM / PM (or a quick time). */
+function TimePick({ label, value, onChange, quick }: { label: string; value: string; onChange: (v: string) => void; quick: string[] }) {
+  const [open, setOpen] = useState(false);
+  const h0 = value ? +value.slice(0, 2) : 9; const m0 = value ? +value.slice(3, 5) : 0;
+  const [h12, setH12] = useState(((h0 + 11) % 12) + 1); const [min, setMin] = useState(m0 - (m0 % 15)); const [pm, setPm] = useState(h0 >= 12);
+  useEffect(() => { if (open) { const h = value ? +value.slice(0, 2) : 9; setH12(((h + 11) % 12) + 1); setMin(value ? +value.slice(3, 5) - (+value.slice(3, 5) % 15) : 0); setPm(h >= 12); } }, [open]);
+  const pick = (hh: number, mm: number, p: boolean) => `${String((hh % 12) + (p ? 12 : 0)).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  const chip = (on: boolean, t: string, press: () => void, wide?: boolean) => (
+    <Pressable key={t} onPress={press} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={({ pressed }) => [{ minWidth: wide ? 64 : 48, paddingVertical: 11, paddingHorizontal: 10, borderRadius: 14, alignItems: 'center', borderWidth: 1.2,
+        borderColor: on ? '#C8102E' : Brand.Line, backgroundColor: on ? '#C8102E' : '#FFFFFF', transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+      <Txt k="labelLarge" bold color={on ? '#FFFFFF' : Brand.Ink}>{t}</Txt>
+    </Pressable>
+  );
+  return (
+    <View>
+      <Txt k="labelMedium" color={Brand.InkSoft}>{label}</Txt>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${label12(value)}. Change`}
+        style={[st.row, { marginTop: 6, borderRadius: 14, borderWidth: 1.2, borderColor: Brand.Line, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 13, gap: 10 }]}>
+        <Icon name="schedule" size={20} color="#C8102E" />
+        <Txt k="titleMedium" bold mono style={{ flex: 1 }} color={value ? Brand.Ink : Brand.Muted}>{label12(value)}</Txt>
+        <Txt k="labelMedium" bold color="#1D4ED8">{value ? 'Change' : 'Pick'}</Txt>
+      </Pressable>
+      <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+        <Txt k="headlineMedium" bold mono style={{ textAlign: 'center', marginVertical: 6 }}>{label12(pick(h12, min, pm))}</Txt>
+        <Txt k="labelMedium" color={Brand.Muted} style={{ marginTop: 8 }}>Hour</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hh) => chip(h12 === hh, String(hh), () => setH12(hh)))}</View>
+        <Txt k="labelMedium" color={Brand.Muted} style={{ marginTop: 12 }}>Minutes</Txt>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>{[0, 15, 30, 45].map((mm) => chip(min === mm, ':' + String(mm).padStart(2, '0'), () => setMin(mm), true))}</View>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 12 }}>{chip(!pm, 'AM', () => setPm(false), true)}{chip(pm, 'PM', () => setPm(true), true)}</View>
+        <Txt k="labelMedium" color={Brand.Muted} style={{ marginTop: 14 }}>Quick times</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+          {quick.map((q) => chip(value === q, label12(q), () => { onChange(q); setOpen(false); }, true))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+          <OutlineButton text="Clear" onPress={() => { onChange(''); setOpen(false); }} style={{ flex: 1 }} />
+          <PrimaryButton text="Done" onPress={() => { onChange(pick(h12, min, pm)); setOpen(false); }} style={{ flex: 2 }} />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
 
 /** Does a field show (the website's "only when…" rules)? */
 function shows(f: J, v: V): boolean {
@@ -199,7 +241,7 @@ export default function ListingFormScreen() {
     } else if (t === 'checkbox') {
       input = <CheckRow text={text(f, 'label')} checked={!!v[n] && v[n] !== '0'} onChange={(c) => set(n, c ? '1' : '')} />;
     } else if (t === 'time') {
-      input = <Choice label={label} value={(v[n] || '').slice(0, 5)} options={[['', 'Not set'], ...TIMES]} onChange={(x) => set(n, x)} />;
+      input = <TimePick label={label} value={(v[n] || '').slice(0, 5)} onChange={(x) => set(n, x)} quick={n === 'closes_at' || n === 'checkout_time' ? ['13:00', '18:00', '20:00', '22:00', '23:00', '23:59'] : ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00']} />;
     } else if (t === 'multi') {
       const on = (v[n] || '').split(',').filter(Boolean);
       input = (

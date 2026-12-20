@@ -718,6 +718,12 @@ export function ServiceBadges({ s, big }: { s: J; big?: boolean }) {
           <Txt k={big ? 'labelMedium' : 'labelSmall'} mono color="#0F172A" numberOfLines={1}>{range}</Txt>
         </View>
       ) : null}
+      {str(h, 'days') ? (
+        <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' }]} accessibilityLabel={`Open ${text(h, 'days')}. ${text(h, 'days_off')}`}>
+          <Icon name="event-available" size={big ? 14 : 12} color="#334155" />
+          <Txt k={big ? 'labelMedium' : 'labelSmall'} bold color="#0F172A" numberOfLines={1}>{text(h, 'days')}</Txt>
+        </View>
+      ) : null}
       {f ? (
         <View style={[st.row, pad, { gap: 4, borderRadius: 999, backgroundColor: fbg }]} accessibilityLabel={text(f, 'label')}>
           {text(f, 'type') === 'both' ? <>{dot('#1B7A3A')}{dot('#B3261E')}</> : dot(ffg)}
