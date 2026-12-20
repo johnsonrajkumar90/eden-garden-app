@@ -75,9 +75,10 @@ export function GroupTripsList() {
         : (
           <>
             <View style={[st.row, { paddingLeft: 4, paddingBottom: 12 }]}>
-              <Txt k="titleLarge" bold style={{ flex: 1 }}>Your trips</Txt>
-              <Pressable onPress={() => setJoining(true)} style={[st.row, { marginRight: 8, borderRadius: 50, backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: Brand.Line, paddingHorizontal: 10, paddingVertical: 5 }]} accessibilityLabel="Join a trip with a code"><Icon name="vpn-key" size={15} color={Brand.Blue} /><Txt k="labelMedium" semi color={Brand.Blue}> Join with code</Txt></Pressable>
-              <View style={{ borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold>{objs(data, 'items').length}</Txt></View>
+              <Txt k="titleLarge" bold>Your trips</Txt>
+              <View style={{ marginLeft: 8, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#C8102E', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Txt k="labelSmall" mono color="#FFFFFF">{objs(data, 'items').length}</Txt></View>
+              <View style={{ flex: 1 }} />
+              <Pressable onPress={() => setJoining(true)} style={[st.row, { gap: 4, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1', paddingHorizontal: 12, paddingVertical: 6 }]} accessibilityLabel="Join a trip with a code"><Icon name="vpn-key" size={15} color="#1D4ED8" /><Txt k="labelMedium" bold color="#1D4ED8">Join with code</Txt></Pressable>
             </View>
             {objs(data, 'items').map((g) => <TripCard key={int(g, 'id')} g={g} onOpen={() => Nav.navigate(`group/${int(g, 'id')}`)} onShare={() => setSharing(g)} onRemove={() => { setRemoveErr(null); setRemoving(g); }} />)}
           </>
@@ -590,7 +591,7 @@ export function AddToGroup({ id, done, item, dest = [], destName = '', onUpdate,
   const shownPhoto = photo ? photo.uri : !dropPhoto ? oldPhoto : null;
   return (
     <View>
-      <TabHero colors={['#FF8A5C', '#E12435', '#BB0022']} emoji={editing ? '✏️' : KIND_LOOK[kind]?.[0] || '➕'}
+      <TabHero colors={['#E12435', '#C8102E', '#9E0F26']} emoji={editing ? '✏️' : KIND_LOOK[kind]?.[0] || '➕'}
         title={editing ? 'Change ' + (kind === 'todo' ? 'to-do' : kind) : 'Add to the plan'}
         sub={editing ? 'Everyone in the trip sees the change.' : 'Shared with everyone in the trip, and posted for them.'} />
       {!editing ? (

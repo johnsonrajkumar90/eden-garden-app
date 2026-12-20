@@ -7,9 +7,10 @@ import { Image } from 'expo-image';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LiquidLayer, useReduceMotion } from './liquid';
-import { Brand, T, Fonts, Mono } from '../theme';
+import { Brand, SunBtn, T, Fonts, Mono } from '../theme';
 import { fxFormat } from '../core/fx';
 
 /* ---------- Formatting ---------- */
@@ -53,6 +54,7 @@ const lightInk = (c?: string) => {
   if (!c) return c;
   const s = c.replace(/\s/g, '').toLowerCase();
   if (s === '#fff' || s === '#ffffff' || s === 'white') return Brand.Ink;
+  if (s === '#ffc21a' || s === '#ffd15c' || s === '#ffd84d' || s === '#ffc72c') return '#9A5B00';   // sun-yellow text on white glass → deep amber (AA contrast)
   const m = /^#ffffff([0-9a-f]{2})$/.exec(s) || /^rgba\(255,255,255,(0?\.\d+|1)\)$/.exec(s);
   if (m) { const a = m[1].startsWith('0') || m[1].startsWith('.') || m[1] === '1' ? parseFloat(m[1]) : parseInt(m[1], 16) / 255; return a > 0.85 ? Brand.InkSoft : Brand.Muted; }
   return c;
@@ -61,10 +63,40 @@ const lightInk = (c?: string) => {
 export function LightCard({ style, children }: { style?: StyleProp<ViewStyle>; children?: ReactNode; colors?: unknown; start?: unknown; end?: unknown; locations?: unknown }) {
   return <View style={[{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E9EF' }, style]}><OnBar.Provider value="light">{children}</OnBar.Provider></View>;
 }
+
+/** Emoji never show as icons: each travel emoji is drawn as its Material icon, in its colour role (or the text's colour). */
+const EMOJI_ICON: Record<string, [string, string]> = {
+  '🏡': ['home', '#166534'], '🏠': ['home', '#166534'], '🏨': ['hotel', '#166534'], '🎫': ['confirmation-number', '#1D4ED8'], '🎟': ['confirmation-number', '#1D4ED8'],
+  '🧭': ['explore', '#1D4ED8'], '📍': ['location-on', '#B45309'], '✅': ['check-circle', '#166534'], '📝': ['edit-note', '#475569'], '🗓': ['event-note', '#B3122B'],
+  '📅': ['event', '#B3122B'], '🍽': ['restaurant', '#B45309'], '🍴': ['restaurant', '#B45309'], '☕': ['local-cafe', '#92400E'], '🥐': ['bakery-dining', '#B45309'],
+  '🏞': ['landscape', '#166534'], '⛰': ['terrain', '#166534'], '🏖': ['beach-access', '#1D4ED8'], '🛍': ['shopping-bag', '#B3122B'], '💸': ['payments', '#166534'],
+  '💰': ['payments', '#166534'], '💗': ['favorite', '#B3122B'], '❤': ['favorite', '#B3122B'], '🚆': ['train', '#1D4ED8'], '🚗': ['directions-car', '#1D4ED8'],
+  '🚕': ['local-taxi', '#B45309'], '🚌': ['directions-bus', '#1D4ED8'], '✈': ['flight', '#1D4ED8'], '🧳': ['luggage', '#B45309'], '📨': ['send', '#1D4ED8'],
+  '💬': ['chat-bubble', '#1D4ED8'], '✏': ['edit', '#475569'], '➕': ['add-circle', '#B45309'], '⛽': ['local-gas-station', '#B45309'], '🛢': ['local-gas-station', '#475569'],
+  '🔌': ['ev-station', '#047857'], '📸': ['photo-camera', '#475569'], '📷': ['photo-camera', '#475569'], '✨': ['auto-awesome', '#B45309'], '🏁': ['sports-score', '#166534'],
+  '👋': ['waving-hand', '#B45309'], '✔': ['check', '#166534'], '🛕': ['temple-hindu', '#B45309'], '🙏': ['self-improvement', '#B45309'], '🌅': ['wb-twilight', '#B45309'],
+  '🌄': ['wb-twilight', '#B45309'], '🚶': ['directions-walk', '#1D4ED8'], '🛌': ['hotel', '#166534'], '🍳': ['restaurant', '#B45309'], '🥘': ['restaurant', '#B45309'],
+  '🍦': ['icecream', '#B3122B'], '🧘': ['self-improvement', '#166534'], '🎉': ['celebration', '#B3122B'], '🔥': ['local-fire-department', '#B3122B'], '⭐': ['star', '#B45309'],
+  '🆘': ['sos', '#B3122B'], '🐾': ['pets', '#B45309'], '🏛': ['account-balance', '#475569'], '🌊': ['waves', '#1D4ED8'], '🚤': ['directions-boat', '#1D4ED8'],
+  '⛵': ['sailing', '#1D4ED8'], '🛶': ['kayaking', '#1D4ED8'], '🏕': ['cabin', '#166534'], '🌳': ['park', '#166534'], '🌿': ['eco', '#166534'],
+};
+const EMOJI_RE = new RegExp('(' + Object.keys(EMOJI_ICON).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?', 'u');
+function emojiToIcons(node: ReactNode, size: number, color?: string): ReactNode {
+  if (typeof node !== 'string' || !EMOJI_RE.test(node)) return Array.isArray(node) ? node.map((n, i) => typeof n === 'string' ? <React.Fragment key={i}>{emojiToIcons(n, size, color)}</React.Fragment> : n) : node;
+  const parts = node.split(new RegExp(EMOJI_RE.source, 'gu'));
+  return parts.map((part, i) => {
+    if (i % 2 === 0) return part.replace(/^\uFE0F/, '');
+    const hit = EMOJI_ICON[part]; if (!hit) return part;
+    return <MaterialIcons key={i} name={hit[0] as any} size={size} color={color || hit[1]} />;
+  });
+}
+
 export function Txt({ k = 'bodyMedium', color, bold, semi, center, mono, style, ...p }: TextProps & { k?: Kind; color?: string; bold?: boolean; semi?: boolean; center?: boolean; mono?: boolean }) {
   const bar = useContext(OnBar);
   const c = bar === 'light' ? lightInk(color) : bar ? (color ? ON_BAR[color] || color : '#FFFFFF') : color;
-  return <Text {...p} style={[T[k], c ? { color: c } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, mono ? { fontFamily: Mono, letterSpacing: 0.5 } : null, center ? { textAlign: 'center' } : null, style]} />;
+  const fs = (StyleSheet.flatten([T[k], style]) as TextStyle | undefined)?.fontSize || 14;
+  const kids = emojiToIcons(p.children, Math.round(fs * 1.05), c);
+  return <Text {...p} children={kids} style={[T[k], c ? { color: c } : null, bold ? { fontFamily: k.startsWith('display') || k.startsWith('headline') || k === 'titleLarge' ? Fonts.b : Fonts.bold } : null, semi ? { fontFamily: Fonts.semi } : null, mono ? { fontFamily: Mono, letterSpacing: 0.5 } : null, center ? { textAlign: 'center' } : null, style]} />;
 }
 
 /** Material icon by name ("mc:" prefix = community set, for outlines Material doesn't have). */
@@ -190,13 +222,24 @@ export function GlassSheen({ radius = 24 }: { radius?: number }) {
   return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
 
-export function TopBar({ children, style, extend = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; extend?: number }) {
+/** Frosted blur behind a glass surface: what is under it softens, the white fill on top keeps text readable. */
+export function GlassBlur({ intensity = 40, radius = 0, dark = false }: { intensity?: number; radius?: number; dark?: boolean }) {
+  return <BlurView pointerEvents="none" intensity={intensity} tint={dark ? 'dark' : 'light'} experimentalBlurMethod="dimezisBlurView"
+    style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: radius, overflow: 'hidden' }} />;
+}
+
+export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle>; extend?: number }) {   // extend: no longer used (the glass bar never runs under the page)
   return (
-    // MakeMyTrip-style top bar: navy fading into red, under the status bar too, rounded at the bottom; white text on it
-    <View style={[{ paddingHorizontal: 12, paddingVertical: 8 }, style]}>
-      <LinearGradient pointerEvents="none" colors={BAR_GRAD} locations={[0, 0.42, 0.78, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }}
-        style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: -extend, borderBottomLeftRadius: 22, borderBottomRightRadius: 22 }} />
-      <OnBar.Provider value>{children}</OnBar.Provider>
+    // Sticky frosted-glass header: see-through white over the sunlit page, a hairline edge and a soft shadow; dark text on it
+    <View style={[{ paddingHorizontal: 12, paddingVertical: 8, zIndex: 2 }, style]}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden',
+        backgroundColor: 'rgba(255,255,255,0.30)', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(203,213,225,0.7)',
+        shadowColor: '#1E3A5F', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+        <GlassBlur intensity={55} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.55)' }} />
+        <LinearGradient colors={['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.55)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1.5 }} />
+      </View>
+      <OnBar.Provider value="light">{children}</OnBar.Provider>
     </View>
   );
 }
@@ -204,11 +247,11 @@ export function TopBar({ children, style, extend = 0 }: { children: ReactNode; s
 /** The red gradient action pill (BOOK NOW, SEARCH, START): bold caps on TripArro red, springs when pressed. */
 export function GradButton({ label, onPress, icon, style, big, disabled, a11y }: { label: string; onPress?: () => void; icon?: string; style?: StyleProp<ViewStyle>; big?: boolean; disabled?: boolean; a11y?: string }) {
   return (
-    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y || label} style={[st.redShadow, { borderRadius: 50, overflow: 'hidden', opacity: disabled ? 0.55 : 1 }, style]}>
-      <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }}
+    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y || label} style={[st.sunShadow, { borderRadius: 50, overflow: 'hidden', opacity: disabled ? 0.55 : 1 }, style]}>
+      <LinearGradient colors={SunBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }}
         style={[st.row, { justifyContent: 'center', paddingHorizontal: big ? 28 : 24, paddingVertical: big ? 17 : 15, gap: 8 }]}>
-        {icon ? <Icon name={icon} size={20} color="#fff" /> : null}
-        <Txt k="titleSmall" bold color="#fff" numberOfLines={1} style={{ letterSpacing: 0.6, fontSize: big ? 16 : 14.5 }}>{label.toUpperCase()}</Txt>
+        <OffBar>{icon ? <Icon name={icon} size={20} color={Brand.CtaInk} /> : null}
+        <Txt k="titleSmall" bold color={Brand.CtaInk} numberOfLines={1} style={{ letterSpacing: 0.6, fontSize: big ? 16 : 14.5 }}>{label.toUpperCase()}</Txt></OffBar>
       </LinearGradient>
     </Press>
   );
@@ -287,8 +330,8 @@ export function EmptyBox({ title, text, action, icon, onAction }: { title: strin
 const CardFrost = () => <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56 }} />;
 
 export function Card({ children, style, padding = 16, onPress, index = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; padding?: number; onPress?: () => void; index?: number }) {
-  if (onPress) return <Press card index={index} onPress={onPress} scaleTo={0.98} style={[st.card, { padding, overflow: 'hidden' }, style]}><CardFrost />{children}</Press>;
-  return <Appear index={index}><View style={[st.card, { padding, overflow: 'hidden' }, style]}><CardFrost />{children}</View></Appear>;
+  if (onPress) return <Press card index={index} onPress={onPress} scaleTo={0.98} style={[st.card, { padding, overflow: 'hidden' }, style]}><GlassBlur intensity={30} /><CardFrost />{children}</Press>;
+  return <Appear index={index}><View style={[st.card, { padding, overflow: 'hidden' }, style]}><GlassBlur intensity={30} /><CardFrost />{children}</View></Appear>;
 }
 
 export function SectionTitle({ text, sub, action, onAction, style }: { text: string; sub?: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) {
@@ -298,7 +341,7 @@ export function SectionTitle({ text, sub, action, onAction, style }: { text: str
         <Txt k="titleLarge">{text}</Txt>
         {sub ? <Txt k="bodySmall" color={Brand.Muted}>{sub}</Txt> : null}
       </View>
-      {action && onAction ? <Pressable onPress={onAction} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 50, backgroundColor: Brand.Field }}><Txt k="labelMedium" semi color={Brand.Ink}>{action}</Txt></Pressable> : null}
+      {action && onAction ? <Pressable onPress={onAction} hitSlop={8} style={{ paddingVertical: 6, paddingHorizontal: 4 }} accessibilityRole="link"><Txt k="labelLarge" bold color="#1D4ED8">{action}</Txt></Pressable> : null}
     </View>
   );
 }
@@ -355,22 +398,22 @@ export function Photo({ url, style, corner = 14, label }: { url?: string | null;
    Primary = solid crimson; secondary = navy glass with a thin edge; accent = amber with navy text; text links are amber. */
 const PILL = { borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' } as const;
 export const BTN = {
-  primary: { backgroundColor: '#E12435' },
+  primary: { backgroundColor: '#FFC21A' },
   secondary: { backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: '#CBD5E1' },
   accent: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E12435' },
   off: { backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
 } as const;
-export const BTN_SHADOW = { shadowColor: '#94A3B8', shadowOpacity: 0.55, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
+export const BTN_SHADOW = { shadowColor: '#F0A800', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;   // warm glow under the yellow action
 
 /** The main action: a solid crimson pill with white text. */
 export function PrimaryButton({ text, onPress, disabled, loading, icon, style }: { text: string; onPress: () => void; disabled?: boolean; loading?: boolean; icon?: string; style?: StyleProp<ViewStyle>; coral?: boolean }) {
   const on = !disabled && !loading;
-  const tint = on || loading ? '#FFFFFF' : Brand.Muted;
+  const tint = on || loading ? Brand.CtaInk : Brand.Muted;
   return (
     <Press onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }} disabled={!on} style={[PILL, { minHeight: 50, paddingHorizontal: 24, paddingVertical: 12 }, on || loading ? BTN.primary : BTN.off, on ? BTN_SHADOW : null, style]} accessibilityRole="button" accessibilityLabel={text} accessibilityState={{ disabled: !on, busy: !!loading }}>
-      {/* TripArro red, a soft gradient from crimson to coral */}
-      {on || loading ? <LinearGradient pointerEvents="none" colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: 999 }} /> : null}
-      {loading ? <ActivityIndicator color="#FFFFFF" /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint} style={{ letterSpacing: 0.3 }}>{text}</Txt></>}
+      {/* sun yellow, dark ink and a warm glow — the main action on every screen */}
+      {on || loading ? <LinearGradient pointerEvents="none" colors={SunBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: 999 }} /> : null}
+      <OffBar>{loading ? <ActivityIndicator color={Brand.CtaInk} /> : <>{icon ? <Icon name={icon} size={19} color={tint} style={{ marginRight: 8 }} /> : null}<Txt k="labelLarge" bold color={tint} style={{ letterSpacing: 0.3 }}>{text}</Txt></>}</OffBar>
     </Press>
   );
 }
@@ -438,17 +481,17 @@ export function StatusSpace({ color = 'transparent' }: { color?: string }) {
 
 export const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  card8: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#EEF0F4', shadowColor: '#1E2A44', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  card8: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(203,213,225,0.75)', shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
   field8: { borderRadius: 12, borderWidth: 1, borderColor: '#E2E6EC', paddingHorizontal: 12, paddingVertical: 9 },
   bar: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 12, paddingVertical: 8 },
   barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   barRoundOn: { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.3)' },
   barRound: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#CBD5E1' },
   headBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#E12435', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#94A3B8', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  glass: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#94A3B8', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  card: { backgroundColor: 'rgba(255,255,255,0.86)', borderRadius: 22, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
+  glass: { backgroundColor: 'rgba(255,255,255,0.84)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
   shadow: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
-  sunShadow: { shadowColor: '#F8EEE8', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  sunShadow: { shadowColor: '#F0A800', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   redShadow: { shadowColor: '#E12435', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   page: { flex: 1, backgroundColor: 'transparent' },
 });

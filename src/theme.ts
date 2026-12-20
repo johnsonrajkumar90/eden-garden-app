@@ -1,4 +1,5 @@
-// TripArro "Editorial Bento" look (Stitch design): a deep midnight-navy page, frosted navy glass cards, crimson-red actions and amber-yellow highlights.
+// TripArro "Bright Sunlit Glass" look: a sunlit pastel page (sky → cream → peach), frosted white glass cards, crimson-red highlights
+// (live, alerts, active chips), sun-yellow main actions with dark ink, blue links and the open tab, green for verified / distances.
 import { TextStyle } from 'react-native';
 
 export const Brand = {
@@ -10,16 +11,25 @@ export const Brand = {
   Card: '#FFFFFF', Field: '#F8FAFC', Glass: 'rgba(255,255,255,0.86)', GlassLine: '#E2E8F0',
   Warn: '#FFC21A', WarnSoft: '#FFEDE3', Danger: '#FF7A7A', DangerSoft: '#FFEDEB', Star: '#FFC21A',
   Night: '#061527', NightPlum: '#0E223B',
+  Link: '#1D4ED8', LinkSoft: '#E6EEFF', Crimson: '#B3122B', Forest: '#166534', Mint: '#DCFCE7', Emerald: '#047857', Amber: '#B45309', AmberSoft: '#FFF4D6',
+  CtaInk: '#1A1300',
 };
+
+/** Main actions (Book, Invite, Open, + Add, Build plan): sun yellow with dark ink and a warm glow. */
+export const SunBtn = ['#FFD84D', '#FFC21A', '#F7AE0A'] as const;
+/** Crimson highlight (active chips, LIVE, SOS, banners): always white text on it. */
+export const CrimsonGrad = ['#9E0F26', '#C8102E', '#E12435'] as const;
+/** The page behind the glass: soft sky blue at the top, warm cream in the middle, soft peach at the bottom. */
+export const Sunlit = ['#D9EAFF', '#EEF5FF', '#FFF8EC', '#FFEFE2'] as const;
 
 /** The crimson brand bar, for the few brand moments (sign-in, AI, group trip covers). */
 export const RedBar = ['#BB0022', '#E12435', '#FF4D5A'] as const;
 /** The navy hero behind headers (with a faint crimson and amber glow). */
 export const HeroBar = ['#FFFFFF', '#FFFFFF', '#FFFFFF'] as const;
 
-// Inter (Google Fonts) everywhere: bold / extra bold for titles and prices, regular to semibold for text, labels and pills; JetBrains Mono for codes and IDs.
+// Plus Jakarta Sans for headings and titles; Inter for text, labels and pills; JetBrains Mono for times, codes, counts and money.
 // Numbers are tabular and lining in the font files themselves (assets/fonts, names = file names), so prices, dates and counts line up everywhere.
-const P = { m: 'inter_bold', s: 'inter_bold', b: 'inter_extrabold' };
+const P = { m: 'jakarta_semibold', s: 'jakarta_bold', b: 'jakarta_extrabold' };
 const I = { r: 'inter_regular', m: 'inter_medium', s: 'inter_semibold', b: 'inter_bold' };
 export const Mono = 'jetbrains_semibold';
 

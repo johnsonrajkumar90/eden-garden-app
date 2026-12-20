@@ -2,6 +2,7 @@
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Linking, Modal, PanResponder, PanResponderGestureState, Platform, Pressable, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brand } from '../theme';
 import { LinkButton, OffBar, Txt, st } from './kit';
@@ -50,9 +51,9 @@ export function Sheet({ open, onClose, title, children, scroll = true, style }: 
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent><OffBar>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <Animated.View style={{ flex: 1, opacity: dim }}><Pressable style={{ flex: 1, backgroundColor: 'rgba(4,11,22,0.6)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
+        <Animated.View style={{ flex: 1, opacity: dim }}><BlurView intensity={28} tint="dark" experimentalBlurMethod="dimezisBlurView" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /><Pressable style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.45)' }} onPress={onClose} accessibilityLabel="Close" /></Animated.View>
         <Animated.View {...pan.panHandlers} onLayout={(e) => { h.current = e.nativeEvent.layout.height; }}
-          style={[{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, borderColor: '#E2E8F0', maxHeight: '92%', paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
+          style={[{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderBottomWidth: 0, borderColor: '#E2E8F0', maxHeight: '92%', shadowColor: '#0F172A', shadowOpacity: 0.25, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 24, paddingBottom: insets.bottom + 12, transform: [{ translateY: y }] }, style]}>
           <View {...handlePan.panHandlers} style={{ paddingTop: 10, paddingBottom: 8, alignItems: 'center' }} accessibilityRole="adjustable" accessibilityLabel="Swipe down to close" accessibilityHint="Closes this panel">
             <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: 'rgba(148,163,184,0.45)' }} />
           </View>
@@ -70,8 +71,9 @@ export function Dialog({ open, onClose, title, text, children, actions }: { open
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent><OffBar>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
-          <Pressable style={{ backgroundColor: '#FFFFFF', borderRadius: 28, padding: 22 }} onPress={() => {}}>
+        <BlurView intensity={28} tint="dark" experimentalBlurMethod="dimezisBlurView" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.40)', justifyContent: 'center', padding: 24 }} onPress={onClose}>
+          <Pressable style={{ backgroundColor: '#FFFFFF', borderRadius: 28, padding: 22, shadowColor: '#0F172A', shadowOpacity: 0.3, shadowRadius: 28, shadowOffset: { width: 0, height: 12 }, elevation: 24 }} onPress={() => {}}>
             {title ? <Txt k="titleLarge" style={{ marginBottom: 8 }}>{title}</Txt> : null}
             {text ? <Txt color={Brand.InkSoft}>{text}</Txt> : null}
             {children}

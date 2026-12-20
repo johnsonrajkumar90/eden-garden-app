@@ -25,7 +25,7 @@ import * as Notifier from './src/core/notifier';
 import * as Push from './src/core/push';
 import { Dock } from './src/ui/dock';
 import { int } from './src/core/json';
-import { Brand } from './src/theme';
+import { Brand, Sunlit } from './src/theme';
 import { Icon, Txt } from './src/ui/kit';
 import { Nav, ROUTES, TABS, navRef } from './src/nav';
 import { flushPendingLink, handleIncomingLink } from './src/links';
@@ -38,10 +38,10 @@ const Stack = createNativeStackNavigator();
 
 const TAB_INFO: Record<string, [string, string, string]> = {
   explore: ['Home', 'home', 'home'],
-  trips: ['My trips', 'work-outline', 'work'],
-  groups: ['Group', 'people-outline', 'people'],
-  ai: ['TripArro AI', 'auto-awesome', 'auto-awesome'],
-  account: ['Account', 'person-outline', 'account-circle'],
+  trips: ['Trips', 'work-outline', 'work'],
+  services: ['Local services', 'storefront', 'storefront'],
+  ai: ['TripAI', 'auto-awesome', 'auto-awesome'],
+  account: ['Profile', 'person-outline', 'account-circle'],
 };
 
 /** Screens with a web page inside (payment, website pages, PDFs): they appear at once, without a slide. */
@@ -112,7 +112,7 @@ function Shell() {
   }, [uid]);
 
   const isTab = (TABS as readonly string[]).includes(current);
-  const dockH = 58 + Math.max(insets.bottom, 10) + 6;   // the floating pill and the gap under it   // the floating dock's height (pages leave room for it)
+  const dockH = 62 + Math.max(insets.bottom, 10) + 6;   // the floating pill and the gap under it   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform', 'property/', 'petlisting/'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
@@ -120,13 +120,13 @@ function Shell() {
   const showWelcome = !welcomeDone && !!session && !session.user && startLink === null && current === 'explore';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
-      <StatusBar style="light" />
+    <View style={{ flex: 1, backgroundColor: '#FFF8EC' }}>
+      <StatusBar style={darkTop(current) ? 'light' : 'dark'} />
       <GlassBackdrop />
       {/* the status bar strip carries on the top bar's navy-to-red colours, so the phone's clock and icons sit on colour, never on white */}
       {darkTop(current)
         ? <View style={{ height: insets.top, backgroundColor: '#000' }} />
-        : <LinearGradient colors={['#0B1D38', '#14305E', '#86122F']} locations={[0, 0.57, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: insets.top }} />}
+        : <View style={{ height: insets.top, backgroundColor: 'rgba(255,255,255,0.80)' }} />}
       {/* every page scrolls under the floating menu (it floats over the page); pages with their own box at the bottom (AI, trip run) end above it */}
       <View style={{ flex: 1, paddingBottom: showDock && (current === 'ai' || current.startsWith('triprun')) ? dockH : 0 }}>
         <NavigationContainer
@@ -169,8 +169,8 @@ function Shell() {
 export function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
   // Instagram style: a frosted-glass bar with a hairline on top, icons only — outlined, and filled black on the open tab;
   // Account is the person's round photo / initial, with a ring when open
-  const idx = Math.max(0, TABS.findIndex((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current))));
-  const onTab = TABS.some((t) => current === t || (t === 'groups' && /^(group|tickets)/.test(current)));
+  const idx = Math.max(0, TABS.findIndex((t) => current === t || (t === 'services' && /^service\//.test(current))));
+  const onTab = TABS.some((t) => current === t || (t === 'services' && /^service\//.test(current)));
   const pop = useRef(new Animated.Value(1)).current;
   const session = useSession();
   const initial = (session?.user?.name || '').trim().charAt(0).toUpperCase();
@@ -185,7 +185,7 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
       <View style={{ borderRadius: 30, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' }}>
       <BlurView pointerEvents="none" intensity={70} tint="light" experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.72)' }]} />
-      <View style={{ flexDirection: 'row', height: 58 }}>
+      <View style={{ flexDirection: 'row', height: 62 }}>
         {TABS.map((t, i) => {
           const [label, icon, iconOn] = TAB_INFO[t];
           const on = onTab && i === idx;
@@ -193,19 +193,21 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
             <Pressable key={t} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); if (t === 'explore') Nav.home(); else Nav.navigate(t); }}
               style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', opacity: pressed && !on ? 0.5 : 1 })}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
-              <Animated.View style={on ? { transform: [{ scale: pop }] } : null}>
+              <Animated.View style={[{ alignItems: 'center' }, on ? { transform: [{ scale: pop }] } : null]}>
                 {t === 'account' ? (
-                  <View style={{ width: 30, height: 30, borderRadius: 15, padding: on ? 2 : 0, borderWidth: on ? 2 : 0, borderColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 28, height: 28, borderRadius: 14, padding: on ? 2 : 0, borderWidth: on ? 2 : 0, borderColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' }}>
                     {initial ? (
-                      <LinearGradient colors={['#C8102E', '#FF5A4E', '#14305E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: on ? 22 : 27, height: on ? 22 : 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
-                        <Txt k="labelMedium" bold color="#FFFFFF" style={{ fontSize: on ? 11 : 13, lineHeight: on ? 13 : 15 }}>{initial}</Txt>
+                      <LinearGradient colors={['#FFD84D', '#FFC21A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: on ? 20 : 26, height: on ? 20 : 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+                        shadowColor: '#F0A800', shadowOpacity: 0.5, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}>
+                        <Txt k="labelMedium" bold color="#1A1300" style={{ fontSize: on ? 10.5 : 12.5, lineHeight: on ? 13 : 15 }}>{initial}</Txt>
                       </LinearGradient>
-                    ) : <Icon name={on ? 'account-circle' : 'person-outline'} color="#0F172A" size={on ? 22 : 27} />}
+                    ) : <Icon name={on ? 'account-circle' : 'person-outline'} color={on ? '#1D4ED8' : '#475569'} size={on ? 22 : 26} />}
                   </View>
-                ) : <Icon name={on ? iconOn : icon} color={on ? '#0F172A' : '#6B7385'} size={27} />}
+                ) : <Icon name={on ? iconOn : icon} color={on ? '#1D4ED8' : '#475569'} size={25} />}
+                <Txt k="labelSmall" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? '#1D4ED8' : '#475569'} style={{ fontSize: 10.5, lineHeight: 13, marginTop: 2 }}>{label}</Txt>
               </Animated.View>
               {t === 'account' && unread > 0 ? <View style={{ position: 'absolute', top: 9, right: '26%', width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF3040', borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : null}
-              {on ? <View style={{ position: 'absolute', bottom: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: '#C8102E' }} /> : null}
+              {on ? <View pointerEvents="none" style={{ position: 'absolute', top: 6, bottom: 6, left: 6, right: 6, borderRadius: 22, backgroundColor: 'rgba(29,78,216,0.10)' }} /> : null}
             </Pressable>
           );
         })}
@@ -238,7 +240,7 @@ export function GroupTripsFab({ onPress, bottom = 16 }: { onPress: () => void; b
 
 
 /** The light behind the glass: a warm white page with soft red and sun-yellow glows drifting slowly. */
-function GlassBackdrop() {
+export function GlassBackdrop() {
   const { width: w, height: h } = useWindowDimensions();
   const a = useRef(new Animated.Value(0)).current;
   const b = useRef(new Animated.Value(0)).current;
@@ -258,11 +260,13 @@ function GlassBackdrop() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {/* mostly white, with soft red and sun-yellow glows at the edges */}
-      <LinearGradient colors={['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF']} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
-      {blob([0.05, 0.3], [0.06, 0.14], w * 0.75, '#E12435', 0, a, b, 1)}
-      {blob([1.0, 0.75], [0.3, 0.4], w * 0.7, '#E2EEFD', 0, b, a, 2)}
-      {blob([0.15, 0.4], [0.68, 0.58], w * 0.6, '#FBBC0E', 0, b, a, 3)}
-      {blob([0.95, 0.7], [0.9, 0.84], w * 0.7, '#E12435', 0, a, b, 4)}
+      {/* bright sunlit pastel page: soft sky blue at the top, warm cream in the middle, soft peach at the bottom */}
+      <LinearGradient colors={Sunlit} locations={[0, 0.28, 0.62, 1]} style={StyleSheet.absoluteFill} />
+      {/* blurred ambient orbs behind the glass: sky blue, warm amber, soft rose */}
+      {blob([0.05, 0.3], [0.06, 0.14], w * 0.8, '#7DB7FF', 0.38, a, b, 1)}
+      {blob([1.0, 0.75], [0.34, 0.44], w * 0.7, '#FFC24D', 0.30, b, a, 2)}
+      {blob([0.15, 0.4], [0.7, 0.6], w * 0.65, '#FF9FB0', 0.26, b, a, 3)}
+      {blob([0.95, 0.7], [0.92, 0.86], w * 0.7, '#FFB088', 0.28, a, b, 4)}
       {/* a faint tide along the bottom and bubbles drifting up the page */}
     </View>
   );

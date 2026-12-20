@@ -68,7 +68,7 @@ export default function PetSearchScreen() {
       <TopBar extend={70} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 }}>
         <View style={st.row}>
           <HeadButton icon="arrow-back" label="Back" onPress={() => Nav.back()} />
-          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+          <Image source={require('../../assets/logo_full.png')} style={{ height: 30, width: 112, marginLeft: 10 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
         </View>
         <Floaty distance={6} ms={2400} style={{ position: 'absolute', right: 28, top: 58, opacity: 0.9, transform: [{ rotate: '18deg' }] }}><Text style={{ fontSize: 38 }}>🐾</Text></Floaty>
         <Floaty distance={5} ms={2100} style={{ position: 'absolute', right: 86, top: 62, opacity: 0.75 }}><Text style={{ fontSize: 22 }}>🦴</Text></Floaty>

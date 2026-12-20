@@ -6,8 +6,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
-import { Brand, Fonts } from '../theme';
-import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF } from '../ui/kit';
+import { Brand, Fonts, SunBtn, CrimsonGrad } from '../theme';
+import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
 import { CurrencyButton } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
@@ -15,6 +15,7 @@ import { GridPropertyCard, GridRow, PlaceCard, SkeletonGrid, StayListCard, Walle
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { Frost } from '../ui/glass';
+import { ServiceCard } from './Service';
 
 type Row = { key: string; render: () => React.ReactElement };
 
@@ -34,6 +35,7 @@ export default function ExploreScreen() {
   const [error, setError] = useState<string | null>(null);
   const home = useLoader(() => Api.get('home'));
   const sights = useLoader(() => Api.get('explore', { limit: 10 }));
+  const svc = useLoader(() => Api.get('experiences', {}));   // popular services (real listings)
   const list = useRef<FlatList<Row>>(null);
   const session = useSession();
   const holiday = useHoliday();   // festive look around Indian holidays (from the website)
@@ -69,9 +71,8 @@ export default function ExploreScreen() {
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
       <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 14 }}>
-        {holiday ? <HolidayTint h={holiday} /> : null}
         <View style={st.row}>
-          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+          <Image source={require('../../assets/logo_full.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
           <View style={{ flex: 1 }} />
           <CurrencyButton />
           <WalletChip />
@@ -93,25 +94,27 @@ export default function ExploreScreen() {
             ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
           ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
             <Appear key={l} index={i}>
-              <Press onPress={go} accessibilityLabel={l} style={[st.row, { gap: 7, borderRadius: 999, paddingLeft: 5, paddingRight: 13, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' }]}>
+              <Press onPress={go} accessibilityLabel={l} style={[st.row, { gap: 7, borderRadius: 999, paddingLeft: 5, paddingRight: 13, paddingVertical: 5, backgroundColor: i === 0 ? '#FFF4D6' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: i === 0 ? '#F5C451' : 'rgba(203,213,225,0.8)',
+                shadowColor: '#1E3A5F', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
                 <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={c} /></View>
-                <Txt k="labelLarge" bold color="#FFFFFF" numberOfLines={1}>{l}</Txt>
+                <Txt k="labelLarge" bold color={Brand.Ink} numberOfLines={1}>{l}</Txt>
               </Press>
             </Appear>
           ))}
         </ScrollView>
-        <Appear><Txt k="headlineSmall" bold color="#FFFFFF" style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
-        <Txt k="bodySmall" color="rgba(255,255,255,0.8)">Ground-verified stays · the full price before you pay</Txt>
+        <Appear><Txt k="headlineMedium" bold color={Brand.Ink} style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
+        <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="verified" size={15} color="#166534" /><Txt k="bodySmall" color="#166534">Ground-verified stays · full price before you pay</Txt></View>
         {/* where to: the search capsule in the top bar */}
-        <View style={[st.row, { marginTop: 12, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
-          shadowColor: '#0B1D38', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }]}>
-          <Icon name="search" size={21} color="#C8102E" />
+        <View style={[st.row, { marginTop: 12, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1,
+          borderColor: 'rgba(203,213,225,0.9)', shadowColor: '#1E3A5F', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 }]}>
+          <Icon name="search" size={21} color="#B45309" />
           <TextInput value={q} onChangeText={(v) => { setQ(v); setTyping(true); }} onFocus={() => setTyping(true)} onBlur={() => setTimeout(() => setTyping(false), 200)}
             placeholder="Ooty, Munnar, Goa or a stay name" placeholderTextColor="#5B6474" returnKeyType="search" onSubmitEditing={() => { setTyping(false); search(); }}
             style={{ flex: 1, marginLeft: 8, fontFamily: Fonts.m, fontSize: 16, color: Brand.Ink, paddingVertical: 10 }} accessibilityLabel="Where to" />
           {q ? <Pressable onPress={() => { setQ(''); setTyping(true); }} hitSlop={8} style={{ paddingHorizontal: 6 }} accessibilityLabel="Clear"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
-          <Press onPress={() => Nav.navigate('ai')} accessibilityLabel="Ask TripArro AI" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFEAEC', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="auto-awesome" size={19} color="#C8102E" />
+          <Press onPress={() => Nav.navigate('ai')} accessibilityLabel="Ask TripArro AI" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFC21A', alignItems: 'center', justifyContent: 'center',
+            shadowColor: '#F0A800', shadowOpacity: 0.5, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+            <Icon name="auto-awesome" size={19} color="#1A1300" />
           </Press>
         </View>
       </TopBar>
@@ -146,8 +149,9 @@ export default function ExploreScreen() {
           {holiday ? <HolidayGreeting h={holiday} /> : null}
           {/* the search card: stay type, where to, big date boxes, guests and the red SEARCH STAYS pill on its edge */}
           <Appear index={2}>
-            <Frost radius={24} fill="rgba(255,255,255,0.62)" style={{ padding: 14 }}>
-              <Txt k="titleMedium" style={{ marginBottom: 10 }}>Find a stay</Txt>
+            <View style={[st.glass, { borderRadius: 24, padding: 14, backgroundColor: 'rgba(255,255,255,0.94)' }]}>
+              <GlassBlur radius={24} />
+              <View style={[st.row, { marginBottom: 10 }]}><Txt k="titleLarge" style={{ flex: 1 }}>Find a stay</Txt><Icon name="verified" size={15} color="#166534" /><Txt k="labelMedium" color="#166534"> No hidden fees</Txt></View>
               <View style={[st.row, { gap: 6, marginBottom: 12 }]}>
                 {([['all', 'Overnight', 'bed'], ...(hourlyOn ? [['hourly', 'By the hour', 'schedule']] : []), ['force', 'Tonight', 'bolt']] as [string, string, string][]).map(([k, l, ic]) => {
                   const on = kind === k || (k === 'all' && ['all', 'stay', 'resort'].includes(kind));
@@ -181,16 +185,16 @@ export default function ExploreScreen() {
                   <TicketGuests value={adults} onChange={setAdults} min={1} max={30} />
                 </TicketRows>
               ) : null}
-              <Press onPress={() => { setTyping(false); setMore(false); search(); }} accessibilityRole="button" accessibilityLabel="Search stays" style={{ marginTop: 12, borderRadius: 14, overflow: 'hidden' }}>
-                <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { justifyContent: 'center', gap: 8, paddingVertical: 14 }]}>
-                  {loading && page === 1 ? <ActivityIndicator color="#fff" size="small" /> : <><Icon name="search" size={20} color="#fff" /><Txt k="titleMedium" bold color="#fff">Search stays</Txt></>}
+              <Press onPress={() => { setTyping(false); setMore(false); search(); }} accessibilityRole="button" accessibilityLabel="Search stays" style={{ marginTop: 12, borderRadius: 999, overflow: 'hidden', shadowColor: '#F0A800', shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 }}>
+                <LinearGradient colors={SunBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { justifyContent: 'center', gap: 8, paddingVertical: 14 }]}>
+                  {loading && page === 1 ? <ActivityIndicator color="#1A1300" size="small" /> : <><Icon name="search" size={20} color="#1A1300" /><Txt k="titleMedium" bold color="#1A1300">Search stays</Txt></>}
                 </LinearGradient>
               </Press>
-            </Frost>
+            </View>
           </Appear>
         </View>
       </View>
-      <OffersRow items={[...objs(home.data, 'favourites'), ...objs(home.data, 'sponsored')]} />
+      <OffersRow items={objs(home.data, 'offer_banners')} />
       {/* real stay photos, shuffled and crossfading */}
       <View style={{ paddingHorizontal: 14, paddingTop: 18 }}>
         <StaySlides stays={objs(home.data, 'favourites').filter((x) => str(x, 'image'))} i={3} onPress={() => { setKind('stay'); search(1, 'stay'); }} />
@@ -241,19 +245,29 @@ export default function ExploreScreen() {
       const places = objs(h, 'destinations');
       if (places.length) rows.push({ key: 'dest', render: () => (
         <View>
-          <SectionTitle text="Popular places" sub="Tap a place to see its stays" style={{ paddingHorizontal: 16, paddingTop: 18 }} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
+          <SectionTitle text="Top destinations" sub="Ground-verified stays in each place" style={{ paddingHorizontal: 16, paddingTop: 22 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
             {places.map((d, i) => (
-              <Press key={i} onPress={() => { setQ(text(d, 'name')); search(1, kind, text(d, 'name')); }} accessibilityLabel={text(d, 'name')} style={{ width: 86, alignItems: 'center' }}>
-                <LinearGradient colors={['#C8102E', '#FF5A4E', '#14305E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 80, height: 80, borderRadius: 40, padding: 3 }}>
-                  <View style={{ flex: 1, borderRadius: 37, overflow: 'hidden', borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: Brand.Field }}>
-                    <LivePhoto url={str(d, 'image')} corner={0} style={{ width: '100%', height: '100%' }} />
+              <Appear key={i} index={i}>
+                <Press card onPress={() => { setQ(text(d, 'name')); search(1, kind, text(d, 'name')); }} accessibilityLabel={`${text(d, 'name')}, ${int(d, 'count')} stays`}
+                  style={{ width: 158, height: 200, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E293B', shadowColor: '#1E3A5F', shadowOpacity: 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 5 }}>
+                  <LivePhoto url={str(d, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                  <LinearGradient colors={['rgba(15,23,42,0)', 'rgba(15,23,42,0.70)', 'rgba(15,23,42,0.95)']} locations={[0.35, 0.68, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                  <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
+                    <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={1} style={{ textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6 }}>{text(d, 'name')}</Txt>
+                    <Txt k="labelMedium" bold color="#6EE7B7">{int(d, 'count')} verified {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
                   </View>
-                </LinearGradient>
-                <Txt k="labelLarge" bold numberOfLines={1} style={{ marginTop: 6 }}>{text(d, 'name')}</Txt>
-                <Txt k="labelSmall" color={Brand.Muted}>{int(d, 'count')} {int(d, 'count') === 1 ? 'stay' : 'stays'}</Txt>
-              </Press>
+                </Press>
+              </Appear>
             ))}
+          </ScrollView>
+        </View>
+      ) });
+      if (objs(svc.data, 'items').length) rows.push({ key: 'svc', render: () => (
+        <View>
+          <SectionTitle text="Popular services" sub="Restaurants, chefs, guides and cabs near your stay" action="See all" onAction={() => Nav.navigate('services')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+            {objs(svc.data, 'items').slice(0, 8).map((x, i) => <Appear key={int(x, 'id')} index={i}><ServiceCard s={x} width={230} /></Appear>)}
           </ScrollView>
         </View>
       ) });
@@ -353,47 +367,72 @@ function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; titl
   );
 }
 
-/** "Offers for you": the hosts' real offers on stays and resorts (from the home feed), with a tab per kind. */
+/**
+ * Active offers: a medium-size picture slider with the offer written over the photo — the admin's offer banners
+ * (Admin → Home page & menu), or the hosts' real offers while there are none. Slides by itself every 5 s.
+ */
 function OffersRow({ items }: { items: J[] }) {
-  const [tab, setTab] = useState('all');
-  const seen = new Set<string>();
-  const all = items.filter((x) => { const k = text(x, 'kind') + int(x, 'id'); if (seen.has(k) || !obj(obj(x, 'price'), 'offer')) return false; seen.add(k); return true; });
-  if (!all.length) return null;
-  const list = all.filter((x) => tab === 'all' || text(x, 'kind', 'stay') === tab).slice(0, 10);
+  const list = items.filter((b) => str(b, 'image') && str(b, 'title'));
+  const [w, setW] = useState(0);
+  const [at, setAt] = useState(0);
+  const ref = useRef<any>(null);
+  const touching = useRef(false);
+  useEffect(() => {
+    if (list.length < 2 || !w) return;
+    const t = setInterval(() => {
+      if (touching.current) return;
+      setAt((i) => { const n = (i + 1) % list.length; ref.current?.scrollTo({ x: n * (w + 12), animated: true }); return n; });
+    }, 5000);
+    return () => clearInterval(t);
+  }, [list.length, w]);
+  if (!list.length) return null;
+  const open = (b: J) => {
+    const link = str(b, 'link');
+    if (int(b, 'listing_id')) Nav.navigate(`property/${text(b, 'kind', 'stay')}/${int(b, 'listing_id')}`);
+    else if (link) Nav.openLink(link.startsWith('/') ? Api.url(link) : link);
+  };
   return (
-    <View style={{ paddingTop: 26 }}>
-      <View style={[st.row, { paddingHorizontal: 16 }]}>
-        <Txt k="headlineSmall" style={{ flex: 1, fontSize: 19 }}>Offers for you</Txt>
+    <View style={{ paddingTop: 26 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
+      <View style={[st.row, { paddingHorizontal: 16, marginBottom: 12 }]}>
+        <Txt k="headlineSmall" style={{ fontSize: 19 }}>Active offers</Txt>
+        <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 3, marginLeft: 8, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }]}>
+          <Icon name="local-fire-department" size={13} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF">HOT</Txt>
+        </LinearGradient>
       </View>
-      <View style={[st.row, { paddingHorizontal: 16, paddingTop: 8, gap: 18 }]}>
-        {([['all', 'All offers'], ['stay', 'Homestays'], ['resort', 'Resorts']] as [string, string][]).map(([k, l]) => (
-          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ paddingBottom: 6, borderBottomWidth: 2.5, borderBottomColor: tab === k ? Brand.Blue : 'transparent' }}>
-            <Txt k="labelLarge" bold={tab === k} color={tab === k ? Brand.Blue : Brand.Muted}>{l}</Txt>
-          </Pressable>
-        ))}
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 6, gap: 12 }}>
-        {list.map((x, i) => {
-          const o = obj(obj(x, 'price'), 'offer')!;
-          return (
-            <Appear key={text(x, 'kind') + int(x, 'id')} index={i}>
-              <Press card onPress={() => Nav.navigate(`property/${text(x, 'kind', 'stay')}/${int(x, 'id')}`)} accessibilityLabel={`${text(o, 'badge')} at ${text(x, 'title')}`}
-                style={[st.card8, st.row, { width: 290, padding: 10, gap: 10, alignItems: 'flex-start' }]}>
-                <Photo url={str(x, 'image')} corner={10} style={{ width: 78, height: 78 }} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Txt k="labelSmall" bold color={Brand.Muted} numberOfLines={1} style={{ letterSpacing: 0.5 }}>{(str(x, 'place') || text(x, 'kind', 'stay')).toUpperCase()}</Txt>
-                  <Txt k="titleSmall" bold numberOfLines={2}>{text(o, 'badge')} at {text(x, 'title')}</Txt>
-                  <View style={[st.row, { marginTop: 6, justifyContent: 'space-between' }]}>
-                    <View style={{ borderRadius: 5, borderWidth: 1, borderStyle: 'dashed', borderColor: Brand.Blue, backgroundColor: '#FFEDEE', paddingHorizontal: 6, paddingVertical: 1 }}><Txt k="labelSmall" mono color={Brand.Blue}>{text(o, 'code')}</Txt></View>
-                    <Txt k="labelMedium" bold color="#0B6BD6">Book now</Txt>
-                  </View>
+      {w > 0 ? (
+        <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={w + 12} snapToAlignment="start"
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+          onScrollBeginDrag={() => { touching.current = true; }}
+          onMomentumScrollEnd={(e) => { touching.current = false; setAt(Math.max(0, Math.min(list.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + 12))))); }}>
+          {list.map((b, i) => (
+            <Press key={text(b, 'id') || String(i)} card onPress={() => open(b)} accessibilityLabel={text(b, 'title')} scaleTo={0.98}
+              style={{ width: w, height: 190, borderRadius: 24, overflow: 'hidden', backgroundColor: '#1E293B',
+                shadowColor: '#1E3A5F', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 7 }}>
+              <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              <LinearGradient pointerEvents="none" colors={['rgba(15,23,42,0.95)', 'rgba(15,23,42,0.70)', 'rgba(15,23,42,0)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              <View style={{ flex: 1, padding: 16, paddingRight: '22%', justifyContent: 'center' }}>
+                <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { alignSelf: 'flex-start', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }]}>
+                  <Icon name="local-offer" size={12} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF" style={{ letterSpacing: 0.6 }}>ACTIVE OFFER</Txt>
+                </LinearGradient>
+                <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={2} style={{ marginTop: 8, fontSize: 20, lineHeight: 25 }}>{text(b, 'title')}</Txt>
+                {str(b, 'text') ? <Txt k="bodySmall" color="rgba(255,255,255,0.86)" numberOfLines={1} style={{ marginTop: 3 }}>{text(b, 'text')}</Txt> : null}
+                <View style={[st.row, { gap: 8, marginTop: 12 }]}>
+                  <LinearGradient colors={SunBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { gap: 2, borderRadius: 999, paddingLeft: 14, paddingRight: 10, paddingVertical: 8 }]}>
+                    <Txt k="labelLarge" bold color="#1A1300">{text(b, 'button') || 'View offer'}</Txt><Icon name="chevron-right" size={18} color="#1A1300" />
+                  </LinearGradient>
+                  {str(b, 'code') ? <View style={{ borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.75)', backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 6 }}>
+                    <Txt k="labelMedium" mono color="#FFFFFF">{text(b, 'code')}</Txt></View> : null}
                 </View>
-              </Press>
-            </Appear>
-          );
-        })}
-        {!list.length ? <Txt color={Brand.Muted} style={{ paddingVertical: 20 }}>No offers here right now.</Txt> : null}
-      </ScrollView>
+              </View>
+            </Press>
+          ))}
+        </ScrollView>
+      ) : <View style={{ height: 190 }} />}
+      {list.length > 1 ? (
+        <View style={[st.row, { justifyContent: 'center', gap: 6, marginTop: 10 }]}>
+          {list.map((b, i) => <View key={i} style={{ width: i === at ? 20 : 7, height: 7, borderRadius: 4, backgroundColor: i === at ? '#FFC21A' : 'rgba(71,85,105,0.3)' }} />)}
+        </View>
+      ) : null}
     </View>
   );
 }

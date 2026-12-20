@@ -218,7 +218,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
 
   if (!plan) return (
     <View>
-      <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji="✨" title="Plan the drive with AI" sub="Breaks, meals, fuel and EV charging — real places along your road, timed for you." />
+      <TabHero colors={['#E12435', '#C8102E', '#9E0F26']} emoji="✨" title="Plan the drive with AI" sub="Breaks, meals, fuel and EV charging — real places along your road, timed for you." />
       <Gap h={12} />
       <RouteBox groupId={id} from={from} to={to} onFrom={setFrom} onTo={setTo} toDefault={toSpot} />
       <Gap h={8} />
@@ -268,7 +268,7 @@ export function AiDayPlanner({ g, onSaved }: { g: J; onSaved: (g: J) => void }) 
   const used = new Set(stops.map((s) => s.cid));
   return (
     <View>
-      <TabHero colors={['#8E6CFF', '#6A3FE0', '#4B22B8']} emoji={text(plan, 'source') === 'ai' ? '✨' : '🧭'} title={text(plan, 'source') === 'ai' ? 'Planned by TripArro AI' : 'Your day plan'}
+      <TabHero colors={['#E12435', '#C8102E', '#9E0F26']} emoji={text(plan, 'source') === 'ai' ? '✨' : '🧭'} title={text(plan, 'source') === 'ai' ? 'Planned by TripArro AI' : 'Your day plan'}
         sub={`${Math.round(routeKm)} km · ${hm(routeMin)} driving${stopMin ? ` + ${hm(stopMin)} at stops` : ''}`}>
         <Txt k="bodySmall" color="rgba(255,255,255,0.92)" style={{ marginTop: 10 }}>{text(plan, 'summary')}</Txt>
       </TabHero>
@@ -451,7 +451,7 @@ function TimelineRow({ time, dot, title, sub, badge, why, last, children }: { ti
           {badge ? <View style={{ borderRadius: 50, backgroundColor: '#EAE8F8', paddingHorizontal: 8, paddingVertical: 2, marginLeft: 6 }}><Txt k="labelSmall" bold color={Brand.Blue}>{badge}</Txt></View> : null}
         </View>
         <Txt k="labelSmall" color={Brand.Muted}>{sub}</Txt>
-        {why ? <Txt k="bodySmall" color="#5B3CC4" style={{ marginTop: 4 }}>✨ {why}</Txt> : null}
+        {why ? <Txt k="bodySmall" color="#B3122B" style={{ marginTop: 4 }}>✨ {why}</Txt> : null}
         {children}
       </View>
     </View>
@@ -466,7 +466,7 @@ export function DaySchedule({ schedule }: { schedule: J }) {
   return (
     <View style={{ marginTop: 6, borderRadius: 18, backgroundColor: '#E3E8FC', borderWidth: 1, borderColor: '#E2E8F0', padding: 10 }}>
       <View style={st.row}>
-        <Txt k="labelMedium" bold color="#5B3CC4" style={{ flex: 1 }}>{text(schedule, 'source') === 'ai' ? '✨ Day plan by TripArro AI' : '🧭 Day plan'}</Txt>
+        <Txt k="labelMedium" bold color="#B3122B" style={{ flex: 1 }}>{text(schedule, 'source') === 'ai' ? '✨ Day plan by TripArro AI' : '🧭 Day plan'}</Txt>
         {ok ? <Txt k="labelSmall" color={Brand.InkSoft}>{clock(d0)} → {isNaN(d1.getTime()) ? '' : clock(d1)}</Txt> : null}
       </View>
       {stops.map((s, i) => {
