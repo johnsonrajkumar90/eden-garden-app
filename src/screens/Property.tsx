@@ -497,18 +497,18 @@ const ESSENTIAL: Record<string, { icon: string; color: string; bg: string }> = {
   rail: { icon: 'train', color: '#047857', bg: '#ECFDF5' },
 };
 function NearbyEssentials({ list, hospitals }: { list: J[]; hospitals: J[] }) {
-  // only the hospitals within 25 km (services in the Hospital category, with their own photos), nearest first
-  void list;
+  // Railway station and Airport (the stay's own city first, from its map pin), then every hospital within 25 km, with their own photos
+  const fixed = list.filter((e) => text(e, 'name') && (text(e, 'key') === 'rail' || text(e, 'key') === 'airport'));
   const hosp = hospitals.filter((h) => text(h, 'name'));
   const [allHosp, setAllHosp] = useState(false);
-  const items: J[] = (allHosp ? hosp : hosp.slice(0, 6)).map((h) => ({ key: 'hospital', title: text(h, 'place') ? `Hospital · ${text(h, 'place')}` : 'Hospital', name: text(h, 'name'),
-    km: h.km, eta: h.eta, image: h.image, url: h.url, directions: h.directions, city: text(h, 'place'), service_id: int(h, 'id') }));
-  if (!hosp.length) return null;
+  const items: J[] = [...fixed, ...(allHosp ? hosp : hosp.slice(0, 4)).map((h) => ({ key: 'hospital', title: text(h, 'place') ? `Hospital · ${text(h, 'place')}` : 'Hospital', name: text(h, 'name'),
+    km: h.km, eta: h.eta, image: h.image, url: h.url, directions: h.directions, city: text(h, 'place'), service_id: int(h, 'id') }))];
+  if (!items.length) return null;
   const km = (v: number) => (v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v))) + ' km';
   const open = (u: string) => { if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(u)) Linking.openURL(u).catch(() => {}); };
   return (
     <DetailSection title="Nearby essentials" icon="emergency">
-      <Txt k="labelMedium" color="#64748B" style={{ marginTop: -4, marginBottom: 10 }}>Hospitals within 25 km · {hosp.length} found</Txt>
+      <Txt k="labelMedium" color="#64748B" style={{ marginTop: -4, marginBottom: 10 }}>{fixed.length ? 'Railway station, airport and hospitals within 25 km' : 'Hospitals within 25 km'}{hosp.length ? ` · ${hosp.length} hospital${hosp.length > 1 ? 's' : ''}` : ''}</Txt>
       <View style={{ gap: 10 }}>
         {items.map((e) => {
           const c = ESSENTIAL[text(e, 'key')];
@@ -546,7 +546,7 @@ function NearbyEssentials({ list, hospitals }: { list: J[]; hospitals: J[] }) {
             </Press>
           );
         })}
-        {hosp.length > 6 ? (
+        {hosp.length > 4 ? (
           <Press onPress={() => setAllHosp((v) => !v)} accessibilityLabel={allHosp ? 'Show fewer hospitals' : `Show all ${hosp.length} hospitals`}
             style={{ alignSelf: 'flex-start', borderRadius: 999, borderWidth: 1, borderColor: '#FECACA', backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 8 }}>
             <Txt k="labelLarge" bold color="#DC2626">{allHosp ? 'Show fewer' : `Show all ${hosp.length} hospitals`}</Txt>
