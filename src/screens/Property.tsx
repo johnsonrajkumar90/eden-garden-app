@@ -70,7 +70,6 @@ export default function PropertyScreen() {
           <View style={[st.row, { marginTop: 4 }]}>
             <Icon name="place" size={15} color={Brand.Muted} />
             <Txt color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1 }}> {[str(p, 'area'), str(p, 'location')].filter(Boolean).join(', ')}</Txt>
-            {coords.length === 2 ? <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} hitSlop={6} accessibilityRole="link"><Txt bold color="#0B6BD6"> · View on map</Txt></Pressable> : null}
           </View>
           <View style={{ marginTop: 8 }}><RatingBadge rating={num(p, 'rating')} count={int(p, 'reviews')} /></View>
           {canc && canc.refundable === false ? <View style={{ marginTop: 8, alignSelf: 'flex-start' }}><Pill text="🚫 Non-refundable" tone="bad" /></View> : null}
@@ -228,11 +227,6 @@ export default function PropertyScreen() {
                       <LinearGradient colors={['#C8102E', '#E12435', '#FF5A4E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[st.row, { justifyContent: 'center', gap: 7, paddingVertical: 13 }]}>
                         <Icon name="chat" size={18} color="#FFFFFF" /><Txt k="labelLarge" bold color="#FFFFFF" numberOfLines={1}>Chat with {host ? text(host, 'name').split(' ')[0] : 'the host'}</Txt>
                       </LinearGradient>
-                    </Pressable>
-                  ) : null}
-                  {coords.length === 2 ? (
-                    <Pressable onPress={() => openMaps(coords[0], coords[1], text(p, 'title'))} accessibilityRole="button" style={[st.row, { flex: 1, justifyContent: 'center', gap: 6, borderRadius: 999, borderWidth: 1.2, borderColor: '#DCE1E8', backgroundColor: '#FFFFFF', paddingVertical: 12 }]}>
-                      <Icon name="directions" size={18} color="#14305E" /><Txt k="labelLarge" bold color="#14305E">Directions</Txt>
                     </Pressable>
                   ) : null}
                 </View>
@@ -474,16 +468,13 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
   );
 }
 
-/** Google Maps on the stay page: the stay's spot, which the guest can move and zoom; the button opens Google Maps. */
-/** The stay on a map inside the app (Google Maps); tap the pin for directions. */
+/** The stay on a Google map inside the app — nothing opens Google Maps from here (the location is shared after booking). */
 function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string }) {
   return (
     <View>
-      <WebMap embed height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
-      <Pressable onPress={() => openMaps(lat, lng, title)} accessibilityRole="button" accessibilityLabel="Open in Google Maps"
-        style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }]}>
-        <Icon name="open-in-new" size={15} color={Brand.Blue} /><Txt k="labelMedium" bold color={Brand.Blue} style={{ marginLeft: 4 }}>Google Maps</Txt>
-      </Pressable>
+      {/* the map only: no link out to Google Maps — the exact location is sent with the confirmed booking */}
+      <WebMap embed noLinks height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
+      <View style={[st.row, { gap: 6, marginTop: 8 }]}><Icon name="lock-outline" size={14} color={Brand.Muted} /><Txt k="labelSmall" color={Brand.Muted}>The exact location and directions are sent once your booking is confirmed.</Txt></View>
     </View>
   );
 }

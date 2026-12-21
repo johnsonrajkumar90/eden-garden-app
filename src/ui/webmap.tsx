@@ -46,7 +46,7 @@ export function embedHtml(pins: MapPin[], route: boolean, zoom = 14): string {
     + `<body><iframe src="${esc(url)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></body></html>`;
 }
 
-export function WebMap({ pins, height = 360, route = false, radius = 24, embed = false }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number; embed?: boolean }) {
+export function WebMap({ pins, height = 360, route = false, radius = 24, embed = false, noLinks = false }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number; embed?: boolean; noLinks?: boolean }) {
   const [failed, setFailed] = useState(false);   // the Google key was refused (or Google didn't load)
   const key = str(obj(Api.session?.raw, 'features'), 'maps_key');
   const useEmbed = !!pins.length && (embed || !key || failed);
@@ -71,8 +71,9 @@ export function WebMap({ pins, height = 360, route = false, radius = 24, embed =
   return (
     <View style={{ height, overflow: 'hidden', borderRadius: radius }}>
       <WebView key={useEmbed ? 'embed' : 'js'} originWhitelist={['*']} source={{ html: src, baseUrl: Api.base + '/' }} javaScriptEnabled domStorageEnabled
-        onShouldStartLoadWithRequest={(r) => { if (useEmbed && r.isTopFrame && /^https?:\/\/(www\.|maps\.)?google\./.test(r.url) && !/output=embed/.test(r.url)) { Linking.openURL(r.url).catch(() => {}); return false; } return true; }}
-        onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
+        onShouldStartLoadWithRequest={(r) => { if (noLinks && r.isTopFrame !== false && /^https?:/.test(r.url) && !r.url.startsWith(Api.base)) return false;   // a link out of the map: blocked
+          if (useEmbed && r.isTopFrame && /^https?:\/\/(www\.|maps\.)?google\./.test(r.url) && !/output=embed/.test(r.url)) { Linking.openURL(r.url).catch(() => {}); return false; } return true; }}
+        onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (!noLinks && /^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
         setSupportMultipleWindows={false} style={{ flex: 1, backgroundColor: '#EEE' }} />
     </View>
   );
