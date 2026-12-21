@@ -17,6 +17,7 @@ import { DOCK_SPACE } from '../ui/dock';
 import { Frost } from '../ui/glass';
 import { ServiceCard } from './Service';
 import { useSaver } from '../core/power';
+import { current, lastFix } from '../core/location';
 
 type Row = { key: string; render: () => React.ReactElement };
 
@@ -34,7 +35,12 @@ export default function ExploreScreen() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const home = useLoader(() => Api.get('home'));
+  // the home rows; Guest favourites near the person when the phone already allows location (no prompt here)
+  const home = useLoader(async () => {
+    let pos: { lat: number; lng: number } | null = lastFix;
+    if (!pos) { try { const r = await current(4000, false); if (r.kind === 'found') pos = r; } catch {} }
+    return Api.get('home', pos ? { lat: pos.lat.toFixed(3), lng: pos.lng.toFixed(3) } : undefined);
+  });
   const sights = useLoader(() => Api.get('explore', { limit: 10 }));
   const svc = useLoader(() => Api.get('experiences', {}));   // popular services (real listings)
   const list = useRef<FlatList<Row>>(null);
