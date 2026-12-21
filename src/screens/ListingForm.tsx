@@ -262,7 +262,7 @@ export default function ListingFormScreen() {
     } else if (t === 'gmaps') {
       input = <GmapsInput label={text(f, 'label')} value={v[n] ?? ''} onChange={(x) => set(n, x)} onFound={fromGoogle} />;
     } else if (t === 'location') {
-      input = <LocationInput v={v} set={set} noArea={bool(f, 'no_area')} follow={bool(f, 'follow_pin')} />;
+      input = <LocationInput v={v} set={set} noArea={bool(f, 'no_area')} follow={bool(f, 'follow_pin')} split={bool(f, 'split_town')} />;
     } else if (t === 'pin') {
       input = <PinInput v={v} set={set} label={text(f, 'label')} />;
     } else if (t === 'beds') {
@@ -392,7 +392,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
 }
 
 /** Country / state / city / place, and the map position from the phone's GPS. */
-function LocationInput({ v, set, noArea = false, follow = false }: { v: V; set: (k: string, x: string) => void; noArea?: boolean; follow?: boolean }) {
+function LocationInput({ v, set, noArea = false, follow = false, split = false }: { v: V; set: (k: string, x: string) => void; noArea?: boolean; follow?: boolean; split?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const here = async () => {
@@ -407,8 +407,15 @@ function LocationInput({ v, set, noArea = false, follow = false }: { v: V; set: 
         if (a) {
           // services: State and City always follow the pin (as on the website); stays: only fill what is empty
           if ((follow || !v.state) && a.region) set('state', a.region);
-          if ((follow || !v.city) && (a.city || a.subregion)) set('city', (a.city || a.subregion)!);
-          if (!noArea && !v.area && (a.district || a.name)) set('area', (a.district || a.name)!);
+          if (split) {
+            // services: City = the city when the spot is a part of it (Podanur → Coimbatore), else the district's name; Town = the part / the town or village
+            const dist = (a.subregion || '').replace(/\s+(district|taluk)$/i, '');
+            const city = a.city && a.district ? a.city : dist || a.city || '';
+            const town = a.city && a.district ? a.district : a.city && a.city !== city ? a.city : a.district || '';
+            if (city) set('city', city);
+            set('town', town && town !== city ? town : '');
+          } else if ((follow || !v.city) && (a.city || a.subregion)) set('city', (a.city || a.subregion)!);
+          if (!noArea && !split && !v.area && (a.district || a.name)) set('area', (a.district || a.name)!);
           if ((follow || !v.country) && a.country) set('country', a.country);
         }
       } catch {}
@@ -424,9 +431,10 @@ function LocationInput({ v, set, noArea = false, follow = false }: { v: V; set: 
       <Gap h={6} />
       <Field label="State" value={v.state ?? ''} onChange={(x) => set('state', x)} />
       <Gap h={6} />
-      <Field label="City / town *" value={v.city ?? ''} onChange={(x) => set('city', x)} />
+      <Field label={split ? 'City *' : 'City / town *'} value={v.city ?? ''} onChange={(x) => set('city', x)} />
       <Gap h={6} />
-      {noArea ? null : <><Field label="Place (area or village)" value={v.area ?? ''} onChange={(x) => set('area', x)} /><Gap h={8} /></>}
+      {split ? <><Field label="Town (town, village or area)" value={v.town ?? ''} onChange={(x) => set('town', x)} /><Gap h={6} /></> : null}
+      {noArea || split ? null : <><Field label="Place (area or village)" value={v.area ?? ''} onChange={(x) => set('area', x)} /><Gap h={8} /></>}
       <PinRow v={v} busy={busy} onPress={here} note={note} />
     </View>
   );
