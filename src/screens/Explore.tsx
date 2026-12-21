@@ -374,8 +374,8 @@ function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; titl
 }
 
 /**
- * Active offers: a medium-size picture slider with the offer written over the photo — the admin's offer banners
- * (Admin → Home page & menu), or the hosts' real offers while there are none. Slides by itself every 5 s.
+ * Home banners: the admin's banners (Admin → Home page & menu → Home page banners) as a simple full-width slider,
+ * the title and short line written over the picture. Slides by itself every 5 s (not in battery saver).
  */
 function OffersRow({ items }: { items: J[] }) {
   const list = items.filter((b) => str(b, 'image') && str(b, 'title'));
@@ -399,13 +399,7 @@ function OffersRow({ items }: { items: J[] }) {
     else if (link) Nav.openLink(link.startsWith('/') ? Api.url(link) : link);
   };
   return (
-    <View style={{ paddingTop: 26 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
-      <View style={[st.row, { paddingHorizontal: 16, marginBottom: 12 }]}>
-        <Txt k="headlineSmall" style={{ fontSize: 19 }}>Active offers</Txt>
-        <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 3, marginLeft: 8, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }]}>
-          <Icon name="local-fire-department" size={13} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF">HOT</Txt>
-        </LinearGradient>
-      </View>
+    <View style={{ paddingTop: 22 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
       {w > 0 ? (
         <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={w + 12} snapToAlignment="start"
           contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
@@ -413,31 +407,26 @@ function OffersRow({ items }: { items: J[] }) {
           onMomentumScrollEnd={(e) => { touching.current = false; setAt(Math.max(0, Math.min(list.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + 12))))); }}>
           {list.map((b, i) => (
             <Press key={text(b, 'id') || String(i)} card onPress={() => open(b)} accessibilityLabel={text(b, 'title')} scaleTo={0.98}
-              style={{ width: w, height: 190, borderRadius: 24, overflow: 'hidden', backgroundColor: '#1E293B',
+              style={{ width: w, height: Math.round(w * 9 / 16), borderRadius: 24, overflow: 'hidden', backgroundColor: '#1E293B',
                 shadowColor: '#1E3A5F', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 7 }}>
               <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
               <LinearGradient pointerEvents="none" colors={['rgba(15,23,42,0.95)', 'rgba(15,23,42,0.70)', 'rgba(15,23,42,0)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-              <View style={{ flex: 1, padding: 16, paddingRight: '22%', justifyContent: 'center' }}>
-                <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { alignSelf: 'flex-start', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }]}>
-                  <Icon name="local-offer" size={12} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF" style={{ letterSpacing: 0.6 }}>ACTIVE OFFER</Txt>
-                </LinearGradient>
-                <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={2} style={{ marginTop: 8, fontSize: 20, lineHeight: 25 }}>{text(b, 'title')}</Txt>
-                {str(b, 'text') ? <Txt k="bodySmall" color="rgba(255,255,255,0.86)" numberOfLines={1} style={{ marginTop: 3 }}>{text(b, 'text')}</Txt> : null}
-                <View style={[st.row, { gap: 8, marginTop: 12 }]}>
-                  <LinearGradient colors={SunBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { gap: 2, borderRadius: 999, paddingLeft: 14, paddingRight: 10, paddingVertical: 8 }]}>
-                    <Txt k="labelLarge" bold color="#1A1300">{text(b, 'button') || 'View offer'}</Txt><Icon name="chevron-right" size={18} color="#1A1300" />
+              <View style={{ flex: 1, padding: 18, paddingRight: '18%', justifyContent: 'center' }}>
+                <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={3} style={{ fontSize: 22, lineHeight: 27, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 }}>{text(b, 'title')}</Txt>
+                {str(b, 'text') ? <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2} style={{ marginTop: 4 }}>{text(b, 'text')}</Txt> : null}
+                {str(b, 'button') && (str(b, 'link') || int(b, 'listing_id')) ? (
+                  <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { alignSelf: 'flex-start', gap: 2, borderRadius: 999, paddingLeft: 14, paddingRight: 10, paddingVertical: 8, marginTop: 12 }]}>
+                    <Txt k="labelLarge" bold color="#FFFFFF">{text(b, 'button')}</Txt><Icon name="chevron-right" size={18} color="#FFFFFF" />
                   </LinearGradient>
-                  {str(b, 'code') ? <View style={{ borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.75)', backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 6 }}>
-                    <Txt k="labelMedium" mono color="#FFFFFF">{text(b, 'code')}</Txt></View> : null}
-                </View>
+                ) : null}
               </View>
             </Press>
           ))}
         </ScrollView>
-      ) : <View style={{ height: 190 }} />}
+      ) : <View style={{ height: 200 }} />}
       {list.length > 1 ? (
         <View style={[st.row, { justifyContent: 'center', gap: 6, marginTop: 10 }]}>
-          {list.map((b, i) => <View key={i} style={{ width: i === at ? 20 : 7, height: 7, borderRadius: 4, backgroundColor: i === at ? '#FFC21A' : 'rgba(71,85,105,0.3)' }} />)}
+          {list.map((b, i) => <View key={i} style={{ width: i === at ? 20 : 7, height: 7, borderRadius: 4, backgroundColor: i === at ? '#C81E2B' : 'rgba(71,85,105,0.3)' }} />)}
         </View>
       ) : null}
     </View>
