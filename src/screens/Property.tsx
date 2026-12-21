@@ -497,19 +497,23 @@ const ESSENTIAL: Record<string, { icon: string; color: string; bg: string }> = {
   rail: { icon: 'train', color: '#047857', bg: '#ECFDF5' },
 };
 function NearbyEssentials({ list, hospitals }: { list: J[]; hospitals: J[] }) {
-  const items = list.filter((e) => text(e, 'name') && ESSENTIAL[text(e, 'key')]);
+  // only the hospitals within 25 km (services in the Hospital category, with their own photos), nearest first
+  void list;
   const hosp = hospitals.filter((h) => text(h, 'name'));
   const [allHosp, setAllHosp] = useState(false);
-  if (!items.length && !hosp.length) return null;
+  const items: J[] = (allHosp ? hosp : hosp.slice(0, 6)).map((h) => ({ key: 'hospital', title: text(h, 'place') ? `Hospital · ${text(h, 'place')}` : 'Hospital', name: text(h, 'name'),
+    km: h.km, eta: h.eta, image: h.image, url: h.url, directions: h.directions, city: text(h, 'place'), service_id: int(h, 'id') }));
+  if (!hosp.length) return null;
   const km = (v: number) => (v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v))) + ' km';
   const open = (u: string) => { if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(u)) Linking.openURL(u).catch(() => {}); };
   return (
     <DetailSection title="Nearby essentials" icon="emergency">
+      <Txt k="labelMedium" color="#64748B" style={{ marginTop: -4, marginBottom: 10 }}>Hospitals within 25 km · {hosp.length} found</Txt>
       <View style={{ gap: 10 }}>
         {items.map((e) => {
           const c = ESSENTIAL[text(e, 'key')];
           return (
-            <Press key={text(e, 'key')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${typeof e.km === 'number' ? km(num(e, 'km') || 0) + ' away' : 'in ' + (text(e, 'city') || 'this city')}`}
+            <Press key={int(e, 'service_id') || text(e, 'name')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${typeof e.km === 'number' ? km(num(e, 'km') || 0) + ' away' : 'in ' + (text(e, 'city') || 'this city')}`}
               style={{ flexDirection: 'row', alignItems: 'stretch', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color, overflow: 'hidden',
                 shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
               <View style={{ width: 104, minHeight: 104, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -542,39 +546,11 @@ function NearbyEssentials({ list, hospitals }: { list: J[]; hospitals: J[] }) {
             </Press>
           );
         })}
-        {hosp.length ? (
-          <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4,
-            shadowColor: '#061527', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <Txt k="titleSmall" bold color="#061527">Hospitals within 25 km</Txt>
-              <View style={{ borderRadius: 999, backgroundColor: '#FDECEC', paddingHorizontal: 9, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#DC2626">{hosp.length} found</Txt></View>
-            </View>
-            {(allHosp ? hosp : hosp.slice(0, 4)).map((h, i) => (
-              <Press key={int(h, 'id') || i} onPress={() => (int(h, 'id') ? Nav.navigate(`service/${int(h, 'id')}`) : undefined)} accessibilityLabel={`${text(h, 'name')}, ${typeof h.km === 'number' ? km(num(h, 'km') || 0) : 'in town'}`}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: '#F1F4F8' }}>
-                <View style={{ width: 46, height: 46, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' }}>
-                  {text(h, 'image') ? <Photo url={text(h, 'image')} corner={0} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <Icon name="local-hospital" size={22} color="#DC2626" />}
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Txt k="titleSmall" color="#0F172A" numberOfLines={2}>{text(h, 'name')}</Txt>
-                  <Txt k="labelSmall" color="#64748B" numberOfLines={1}>{[text(h, 'place'), text(h, 'eta') ? text(h, 'eta') + ' by road' : ''].filter(Boolean).join(' · ')}</Txt>
-                </View>
-                <View style={{ borderRadius: 999, backgroundColor: '#F1F5F9', paddingHorizontal: 9, paddingVertical: 4 }}>
-                  <Txt k="labelMedium" bold color="#061527">{typeof h.km === 'number' ? km(num(h, 'km') || 0) : 'In town'}</Txt>
-                </View>
-                <Press onPress={() => open(text(h, 'directions'))} accessibilityLabel={`Directions to ${text(h, 'name')}`} hitSlop={6}
-                  style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="directions" size={18} color="#FFFFFF" />
-                </Press>
-              </Press>
-            ))}
-            {hosp.length > 4 ? (
-              <Press onPress={() => setAllHosp((v) => !v)} accessibilityLabel={allHosp ? 'Show fewer hospitals' : `Show all ${hosp.length} hospitals`}
-                style={{ alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1F4F8' }}>
-                <Txt k="labelLarge" bold color="#DC2626">{allHosp ? 'Show fewer' : `Show all ${hosp.length} hospitals`}</Txt>
-              </Press>
-            ) : null}
-          </View>
+        {hosp.length > 6 ? (
+          <Press onPress={() => setAllHosp((v) => !v)} accessibilityLabel={allHosp ? 'Show fewer hospitals' : `Show all ${hosp.length} hospitals`}
+            style={{ alignSelf: 'flex-start', borderRadius: 999, borderWidth: 1, borderColor: '#FECACA', backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 8 }}>
+            <Txt k="labelLarge" bold color="#DC2626">{allHosp ? 'Show fewer' : `Show all ${hosp.length} hospitals`}</Txt>
+          </Press>
         ) : null}
       </View>
     </DetailSection>
