@@ -109,12 +109,13 @@ export default function ListingFormScreen() {
   const set = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((e) => { const c = { ...e }; delete c[k]; return c; }); };
   const cur = steps[step];
   const minPhotos = int(form, 'min_photos', 1);
+  const photosLocked = str(form, 'photos_locked');   // a new service provider: photos open after approval
 
   /** Required fields of a step that are still empty. */
   const missingIn = (i: number): Record<string, string> => {
     const out: Record<string, string> = {};
     const s = steps[i];
-    if (s.photos) { if (pics.filter((p) => p.path).length < 1) out.photos = 'Add at least one photo.'; return out; }
+    if (s.photos) { if (!photosLocked && pics.filter((p) => p.path).length < 1) out.photos = 'Add at least one photo.'; return out; }
     s.fields.forEach((f) => {
       if (!bool(f, 'required') || !shows(f, v)) return;
       const n = text(f, 'name');
@@ -202,7 +203,9 @@ export default function ListingFormScreen() {
       put('address', str(j, 'address'), 'address', fresh); put('area', str(j, 'area'), 'area', fresh); put('city', str(j, 'town'), 'city', fresh);
       put('state', str(j, 'state'), 'state', fresh); put('pin', str(j, 'pin'), 'PIN code', fresh);
     } else {
-      put('location', str(j, 'town'), 'town'); put('address', str(j, 'address'), 'address'); put('phone', str(j, 'phone'), 'phone');
+      if (kind === 'service') { put('city', str(j, 'town'), 'city', fresh); put('state', str(j, 'state'), 'state', fresh); }
+      else put('location', str(j, 'town'), 'town');
+      put('address', str(j, 'address'), 'address'); put('phone', str(j, 'phone'), 'phone');
       put('website', str(j, 'website'), 'website'); put('hours', str(j, 'hours'), 'working hours'); put('google_place_id', str(j, 'place_id'), '');
       const hl = ((j as any).highlights || []) as string[];
       if (hl.length) put('includes', hl.join(', '), "what's included");
@@ -259,7 +262,7 @@ export default function ListingFormScreen() {
     } else if (t === 'gmaps') {
       input = <GmapsInput label={text(f, 'label')} value={v[n] ?? ''} onChange={(x) => set(n, x)} onFound={fromGoogle} />;
     } else if (t === 'location') {
-      input = <LocationInput v={v} set={set} />;
+      input = <LocationInput v={v} set={set} noArea={bool(f, 'no_area')} follow={bool(f, 'follow_pin')} />;
     } else if (t === 'pin') {
       input = <PinInput v={v} set={set} label={text(f, 'label')} />;
     } else if (t === 'beds') {
@@ -306,7 +309,12 @@ export default function ListingFormScreen() {
         <Txt k="titleLarge">{cur.title}</Txt>
         {cur.note ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>{cur.note}</Txt> : null}
         <Gap h={10} />
-        {cur.photos ? (
+        {cur.photos && photosLocked ? (
+          <View style={{ borderRadius: 16, backgroundColor: '#FFF7E6', borderWidth: 1, borderColor: '#FCE3B0', padding: 14, flexDirection: 'row', gap: 10 }}>
+            <Icon name="lock" size={20} color="#B45309" />
+            <Txt color="#7A4A05" style={{ flex: 1 }}>{photosLocked}</Txt>
+          </View>
+        ) : cur.photos ? (
           <View>
             <Txt color={Brand.InkSoft}>The first photo is the cover. {minPhotos > 1 ? `Add at least ${minPhotos}. ` : ''}Bright daytime photos of every room work best.</Txt>
             <Gap h={10} />
@@ -384,7 +392,7 @@ function GmapsInput({ label, value, onChange, onFound }: { label: string; value:
 }
 
 /** Country / state / city / place, and the map position from the phone's GPS. */
-function LocationInput({ v, set }: { v: V; set: (k: string, x: string) => void }) {
+function LocationInput({ v, set, noArea = false, follow = false }: { v: V; set: (k: string, x: string) => void; noArea?: boolean; follow?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const here = async () => {
@@ -397,10 +405,11 @@ function LocationInput({ v, set }: { v: V; set: (k: string, x: string) => void }
       try {
         const a = (await Location.reverseGeocodeAsync({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }))[0];
         if (a) {
-          if (!v.state && a.region) set('state', a.region);
-          if (!v.city && (a.city || a.subregion)) set('city', (a.city || a.subregion)!);
-          if (!v.area && (a.district || a.name)) set('area', (a.district || a.name)!);
-          if (!v.country && a.country) set('country', a.country);
+          // services: State and City always follow the pin (as on the website); stays: only fill what is empty
+          if ((follow || !v.state) && a.region) set('state', a.region);
+          if ((follow || !v.city) && (a.city || a.subregion)) set('city', (a.city || a.subregion)!);
+          if (!noArea && !v.area && (a.district || a.name)) set('area', (a.district || a.name)!);
+          if ((follow || !v.country) && a.country) set('country', a.country);
         }
       } catch {}
       setNote('Pinned on the map here.');
@@ -417,8 +426,7 @@ function LocationInput({ v, set }: { v: V; set: (k: string, x: string) => void }
       <Gap h={6} />
       <Field label="City / town *" value={v.city ?? ''} onChange={(x) => set('city', x)} />
       <Gap h={6} />
-      <Field label="Place (area or village)" value={v.area ?? ''} onChange={(x) => set('area', x)} />
-      <Gap h={8} />
+      {noArea ? null : <><Field label="Place (area or village)" value={v.area ?? ''} onChange={(x) => set('area', x)} /><Gap h={8} /></>}
       <PinRow v={v} busy={busy} onPress={here} note={note} />
     </View>
   );

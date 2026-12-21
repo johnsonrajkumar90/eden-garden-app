@@ -8,7 +8,7 @@ import { AppState, useAppState } from '../core/state';
 import { J, int, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts, RedBar } from '../theme';
-import { Gap, Icon, OutlineButton, Photo, Press, Txt, st, TopBar, LIST_PERF } from '../ui/kit';
+import { Gap, HeadButton, Icon, OutlineButton, Photo, Press, Txt, st, TopBar, LIST_PERF } from '../ui/kit';
 import { PropertyCard } from '../ui/cards';
 import { PetHostCard } from '../ui/petcards';
 import { Nav } from '../nav';
@@ -68,6 +68,9 @@ function AiChat() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}>
         <View style={st.row}>
+          {/* the menu bar is hidden here: back to where the traveller came from (Home when there is nothing before) */}
+          <HeadButton icon="arrow-back" label="Back" onPress={() => Nav.back()} />
+          <View style={{ width: 8 }} />
           <View style={{ width: 44, height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: 'rgba(15,32,56,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" color={Brand.Sun} /></View>
           <View style={{ paddingLeft: 10 }}>
             <Txt k="headlineSmall" color="#fff">TripArro AI</Txt>

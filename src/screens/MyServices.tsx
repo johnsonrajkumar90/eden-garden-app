@@ -75,7 +75,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           </View>
         )) : null}
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-          <OutlineButton text="Edit" icon="edit" onPress={() => Nav.openSite(text(s, 'edit'), 'Edit service')} style={{ flex: 1 }} />
+          <OutlineButton text="Edit" icon="edit" onPress={() => Nav.navigate(`listingform/service?id=${int(s, 'id')}`)} style={{ flex: 1 }} />
           {text(s, 'state') === 'listed' ? <OutlineButton text="View page" icon="open-in-new" onPress={() => Nav.navigate(`service/${int(s, 'id')}`)} style={{ flex: 1 }} /> : null}
         </View>
       </View>
@@ -116,7 +116,7 @@ export function MyServicesScreen() {
           </View>
           {int(t, 'trips') ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 8 }}>{plural(int(t, 'travellers'), 'traveller')} in those trips · {int(t, 'trip_clickers')} opened your services from their trip. You get a notification and an email each time a group trip adds one.</Txt> : null}
           <Gap h={12} />
-          <PrimaryButton text="Add a service" icon="add-business" onPress={() => Nav.openSite(text(d, 'add'), 'Add a service')} />
+          <PrimaryButton text="Add a service" icon="add-business" onPress={() => Nav.navigate('listingform/service')} />
           {int(t, 'enquiries') ? <><Gap h={8} /><OutlineButton text="Enquiries" icon="mail" onPress={() => Nav.openSite(text(d, 'enquiries_page'), 'Enquiries')} /></> : null}
           <Gap h={14} />
           {!items.length ? (

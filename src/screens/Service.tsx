@@ -445,7 +445,10 @@ function EnquiryCard({ id, provider }: { id: number; provider: string | null }) 
  * provider decides whether their own page shows a price list.
  */
 export function ServicesScreen() {
-  const [q, setQ] = useState(''); const [near, setNear] = useState(''); const [cat, setCat] = useState('');
+  // opens on Restaurants (there is no "All", as on the website); a search by name looks in every category until one is picked
+  const [q, setQ] = useState(''); const [near, setNear] = useState(''); const [cat, setCatRaw] = useState('Restaurants');
+  const [catPicked, setCatPicked] = useState(false);
+  const setCat = (c: string) => { setCatRaw(c || 'Restaurants'); setCatPicked(true); };
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState<string | null>(null); const [locating, setLocating] = useState(false);
   const [applied, setApplied] = useState({ q: '', near: '' });
@@ -461,9 +464,9 @@ export function ServicesScreen() {
   const [sort, setSort] = useState<'near' | 'top'>('near');
   // pages of 30 from the server (sponsored first, then open now, then the chosen order) — fine for 1000+ services
   const PAGE = 30;
-  const query = { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: cat || null, radius: here ? 40 : null,
+  const query = { q: applied.q || null, near: here ? null : applied.near || null, lat: here?.lat ?? null, lng: here?.lng ?? null, category: applied.q && !catPicked ? null : cat || null, radius: here ? 40 : null,
     from_lat: fromLat, from_lng: fromLng, sort: sort === 'top' ? 'rating' : (here || fromLat !== null ? 'near' : 'best'), limit: PAGE };
-  const l = useLoader(() => Api.get('experiences', { ...query, offset: 0 }), [applied.q, applied.near, here?.lat, here?.lng, cat, fromLat, fromLng, sort]);
+  const l = useLoader(() => Api.get('experiences', { ...query, offset: 0 }), [applied.q, applied.near, here?.lat, here?.lng, cat, catPicked, fromLat, fromLng, sort]);
   const d = l.data; const around = objs(d, 'around');
   const [more, setMore] = useState<J[]>([]);
   const [next, setNext] = useState<number | null>(null);
@@ -547,7 +550,7 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
   const places = useLoader(() => (open === 'place' ? Api.get('destinations', { q: town.trim() || null }) : Promise.resolve(null)), [open, town]);
   // every category with its count where there is one (the admin's list first, then any others in use)
   const counts: Record<string, number> = {}; cats.forEach((c) => { if (text(c, 'category')) counts[text(c, 'category')] = int(c, 'count'); });
-  const list = Array.from(new Set([...allCats, ...Object.keys(counts)]));
+  const list = Array.from(new Set(['Restaurants', ...allCats, ...Object.keys(counts)]));   // Restaurants first
   const row = (icon: string, title: string, sub: string | null, on: boolean, onPress: () => void, right?: string) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
       style={({ pressed }) => [st.row, { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 6, backgroundColor: on ? '#E12435' : pressed ? '#EFF4FF' : '#F1F5F9', borderWidth: 1, borderColor: on ? '#E12435' : 'rgba(148,163,184,0.14)' }]}>
@@ -589,7 +592,6 @@ function ServicesHeader({ q, setQ, go, cat, setCat, cats, allCats, place, onPlac
       </View>
       </OffBar>
       <Sheet open={open === 'cat'} onClose={() => setOpen('')} title="Category">
-        {row('apps', 'All categories', null, !cat, () => { setCat(''); setOpen(''); }, counts[''] !== undefined ? String(int(cats[0], 'count')) : undefined)}
         {list.map((c) => row('label', c, null, cat === c, () => { setCat(c); setOpen(''); }, counts[c] ? String(counts[c]) : undefined))}
       </Sheet>
       <Sheet open={open === 'place'} onClose={() => setOpen('')} title="Location">
@@ -617,10 +619,10 @@ function catIcon(c: string): string {
   return (map.find(([r]) => r.test(x)) || [null, 'room-service'])[1] as string;
 }
 
-/** Categories as round icon tiles in one row: All first, then each category with how many there are. */
+/** Categories as round icon tiles in one row: each category with how many there are (no "All"). */
 function CategoryTiles({ cats, allCats, cat, setCat }: { cats: J[]; allCats: string[]; cat: string; setCat: (v: string) => void }) {
   const counts: Record<string, number> = {}; cats.forEach((c) => { if (text(c, 'category')) counts[text(c, 'category')] = int(c, 'count'); });
-  const list = ['', ...Array.from(new Set([...Object.keys(counts), ...allCats]))];
+  const list = Array.from(new Set(['Restaurants', ...Object.keys(counts), ...allCats]));   // Restaurants first (the one the screen opens on)
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 2, paddingBottom: 4, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
       {list.map((c) => {

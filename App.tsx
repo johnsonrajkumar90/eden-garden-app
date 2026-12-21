@@ -116,7 +116,8 @@ function Shell() {
   const dockH = 62 + Math.max(insets.bottom, 10) + 6;   // the floating pill and the gap under it   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform', 'property/', 'petlisting/'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
-  const showDock = isTab || !NO_DOCK.some((n) => current.startsWith(n));
+  // TripArro AI: full screen (its own message box at the bottom, a back arrow at the top) — no menu bar
+  const showDock = current !== 'ai' && (isTab || !NO_DOCK.some((n) => current.startsWith(n)));
   Dock.h = showDock ? dockH : 0;   // floating bars (the price bar) sit just above the menu
   const showWelcome = !welcomeDone && !!session && !session.user && startLink === null && current === 'explore';
 
