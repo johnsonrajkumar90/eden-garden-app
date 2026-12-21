@@ -52,7 +52,14 @@ jobs:
           export BUILD_NUMBER=${{ github.run_number }}
           mkdir -p logs
           set -o pipefail
-          cd android && ./gradlew --no-daemon assembleRelease bundleRelease 2>&1 | tee ../logs/build.log
+          cd android
+          # the Gradle plugin portal sometimes fails to answer for a while: try up to 3 times before giving up
+          for try in 1 2 3; do
+            if ./gradlew --no-daemon assembleRelease bundleRelease 2>&1 | tee ../logs/build.log; then exit 0; fi
+            grep -q "was not found in any of the following sources\|Could not resolve\|Could not GET\|Read timed out" ../logs/build.log || exit 1
+            echo "Download problem (try $try of 3) - waiting before the next try"; sleep 90
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: success()
         with:
