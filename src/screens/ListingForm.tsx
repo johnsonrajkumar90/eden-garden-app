@@ -4,7 +4,7 @@
  * website's rules check the answers. Photos are picked from the phone (album or camera) and uploaded one by one.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import * as Location from 'expo-location';
 import { Api, ApiError, errorText } from '../core/api';
 import { AppState } from '../core/state';
@@ -85,6 +85,7 @@ export default function ListingFormScreen() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<[string, string] | null>(null);
+  const [ai, setAi] = useState<{ busy: boolean; note: string; ok: boolean }>({ busy: false, note: '', ok: true });
   const [saving, setSaving] = useState(false);
 
   const load = async (theId = id) => {
@@ -106,6 +107,27 @@ export default function ListingFormScreen() {
 
   if (!form) return <View style={{ flex: 1 }}><BackBar title={kind === 'pet' ? 'Pet boarding' : kind === 'service' ? 'Service' : 'Stay'} onBack={Nav.back} />{loadErr ? <ErrorBox message={loadErr} onRetry={() => load()} /> : <Loading />}</View>;
 
+  // "Fill with TripArro AI" (services): the About text, what's included, duration, and — when empty — the category and food type,
+  // written only from what is already on the form (name, category, town, address, Google Maps details). Nothing is saved until Save.
+  const aiFill = async (replace: boolean) => {
+    setAi({ busy: true, note: 'TripArro AI is filling the form…', ok: true });
+    try {
+      const r = await Api.post('hostapp/forms/service-ai', { fill_all: 1, title: v.title || '', category: (v.category || '').split(',').filter(Boolean).join(', '),
+        location: [v.town, v.city, v.state].filter(Boolean).join(', '), address: v.address || '', duration: v.duration || '', includes: v.includes || '', description: replace ? '' : v.description || '' });
+      const filled: string[] = [];
+      const put = (k: string, val: string, name: string, always = false) => { if (val && (always || !(v[k] || '').trim())) { set(k, val); filled.push(name); } };
+      put('description', str(r, 'description') || '', 'About the service', true);
+      put('includes', ((r as any).includes || []).join(', '), "What's included");
+      put('duration', str(r, 'duration') || '', 'Duration');
+      put('category', str(r, 'category') || '', 'Category');
+      put('food_type', str(r, 'food_type') || '', 'Food served');
+      setAi({ busy: false, note: `${text(r, 'message', 'Filled by TripArro AI.')} ${filled.length ? 'Filled: ' + filled.join(', ') + '.' : ''}`, ok: true });
+    } catch (e) { setAi({ busy: false, note: errorText(e), ok: false }); }
+  };
+  const askAi = () => {
+    if ((v.description || '').trim().length > 40) Alert.alert('Fill with TripArro AI', 'Replace the About text with TripArro AI\'s version? Your other entries are kept.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Replace', onPress: () => aiFill(true) }]);
+    else aiFill(false);
+  };
   const set = (k: string, val: string) => { setV((o) => ({ ...o, [k]: val })); if (errors[k]) setErrors((e) => { const c = { ...e }; delete c[k]; return c; }); };
   const cur = steps[step];
   const minPhotos = int(form, 'min_photos', 1);
@@ -282,6 +304,20 @@ export default function ListingFormScreen() {
           ); })}
         </View></>;
       }
+    }
+    if (kind === 'service' && n === 'description') {
+      input = <>
+        <Pressable onPress={askAi} disabled={ai.busy} accessibilityRole="button" accessibilityLabel="Fill the form with TripArro AI"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 12, marginBottom: 10, backgroundColor: '#F5F3FF', borderWidth: 1, borderColor: '#DDD6FE', opacity: ai.busy ? 0.7 : 1 }}>
+          <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' }}><Icon name="auto-awesome" size={20} color="#FFFFFF" /></View>
+          <View style={{ flex: 1 }}>
+            <Txt k="titleSmall" bold color="#4C1D95">{ai.busy ? 'TripArro AI is filling…' : '✨ Fill with TripArro AI'}</Txt>
+            <Txt k="bodySmall" color="#6D28D9">Writes About, What's included and Duration, and picks the category — from the name, place and Google Maps details.</Txt>
+          </View>
+        </Pressable>
+        {ai.note ? <Txt k="bodySmall" color={ai.ok ? Brand.TealDark : Brand.Danger} style={{ marginBottom: 8 }}>{ai.note}</Txt> : null}
+        {input}
+      </>;
     }
     return <View key={n} style={{ marginBottom: 12 }}>{input}{foot}</View>;
   };
