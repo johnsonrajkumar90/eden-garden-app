@@ -7,7 +7,7 @@ import { Api, errorText } from '../core/api';
 import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts, SunBtn, CrimsonGrad } from '../theme';
-import { Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
+import { money, Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
 import { CurrencyButton } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
@@ -200,10 +200,8 @@ export default function ExploreScreen() {
         </View>
       </View>
       <OffersRow items={objs(home.data, 'offer_banners')} />
-      {/* real stay photos, shuffled and crossfading */}
-      <View style={{ paddingHorizontal: 14, paddingTop: 18 }}>
-        <StaySlides stays={objs(home.data, 'favourites').filter((x) => str(x, 'image'))} i={3} onPress={() => { setKind('stay'); search(1, 'stay'); }} />
-      </View>
+      {/* advertisement pictures: hosts' paid ads first (highlighted), then the stays and resorts the admin picked */}
+      <AdStrip items={objs(home.data, 'ad_strip')} />
     </View>
   ) }];
 
@@ -305,6 +303,51 @@ export default function ExploreScreen() {
   return (
     <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
       keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />
+  );
+}
+
+/**
+ * Below the banners: big stay / resort pictures as advertisements. Hosts who paid for an ad (a live Spotlight ad) come
+ * first in a gold frame with a "Sponsored" tag; then the stays and resorts the admin picked (Admin → Home page & menu).
+ */
+function AdStrip({ items }: { items: J[] }) {
+  const list = items.filter((x) => str(x, 'image') && str(x, 'title'));
+  if (!list.length) return null;
+  return (
+    <View style={{ paddingTop: 22 }}>
+      <SectionTitle text="Featured stays" sub="Sponsored stays are paid ads, marked" style={{ paddingHorizontal: 16, marginBottom: 10 }} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={292} snapToAlignment="start" contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+        {list.map((p, i) => {
+          const paid = str(p, 'ad') === 'paid';
+          const price = obj(p, 'price') || {};
+          const n = (price as any).offer_nightly ?? (price as any).nightly;
+          return (
+            <Press key={`${text(p, 'kind')}-${int(p, 'id')}`} card onPress={() => openProperty(p)} scaleTo={0.98} accessibilityLabel={`${paid ? 'Sponsored: ' : ''}${text(p, 'title')}`}
+              style={{ width: 280, height: 200, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E293B', borderWidth: paid ? 2.5 : 0, borderColor: '#F5B700',
+                shadowColor: paid ? '#F59E0B' : '#1E3A5F', shadowOpacity: paid ? 0.45 : 0.25, shadowRadius: paid ? 16 : 12, shadowOffset: { width: 0, height: 8 }, elevation: paid ? 9 : 5 }}>
+              <Photo url={str(p, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              <LinearGradient pointerEvents="none" colors={['rgba(6,17,33,0.35)', 'rgba(6,17,33,0)', 'rgba(6,17,33,0.88)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              <View style={{ flex: 1, padding: 12, justifyContent: 'space-between' }}>
+                <View style={[st.row, { justifyContent: 'space-between' }]}>
+                  {paid ? (
+                    <LinearGradient colors={['#FFD54A', '#F5B700']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }]}>
+                      <Icon name="campaign" size={13} color="#3B2600" /><Txt k="labelSmall" bold color="#3B2600">Sponsored</Txt>
+                    </LinearGradient>
+                  ) : <View style={{ borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#0B1C30">{text(p, 'kind') === 'resort' ? 'Resort' : 'Stay'}</Txt></View>}
+                </View>
+                <View>
+                  <Txt k="titleMedium" bold color="#FFFFFF" numberOfLines={1}>{text(p, 'title')}</Txt>
+                  <View style={[st.row, { justifyContent: 'space-between', marginTop: 2 }]}>
+                    <Txt k="labelSmall" color="rgba(255,255,255,0.85)" numberOfLines={1} style={{ flex: 1 }}>{str(p, 'place') || str(p, 'location') || ''}</Txt>
+                    {typeof n === 'number' ? <Txt k="labelLarge" bold color="#FFFFFF">{(price as any).from ? 'from ' : ''}{money(n)}<Txt k="labelSmall" color="rgba(255,255,255,0.8)"> /night</Txt></Txt> : null}
+                  </View>
+                </View>
+              </View>
+            </Press>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
