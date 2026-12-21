@@ -507,7 +507,7 @@ function NearbyEssentials({ list }: { list: J[] }) {
         {items.map((e) => {
           const c = ESSENTIAL[text(e, 'key')];
           return (
-            <Press key={text(e, 'key')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${km(num(e, 'km') || 0)} away`}
+            <Press key={text(e, 'key')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${typeof e.km === 'number' ? km(num(e, 'km') || 0) + ' away' : 'in ' + (text(e, 'city') || 'this city')}`}
               style={{ flexDirection: 'row', alignItems: 'stretch', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color, overflow: 'hidden',
                 shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
               <View style={{ width: 104, minHeight: 104, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -522,7 +522,8 @@ function NearbyEssentials({ list }: { list: J[] }) {
                 <Txt k="labelMedium" semi color={c.color}>{text(e, 'title')}</Txt>
                 <Txt k="titleSmall" color="#0F172A" numberOfLines={2}>{text(e, 'name')}</Txt>
                 <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                  <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
+                  {typeof e.km === 'number' ? <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
+                    : <Txt k="labelLarge" semi color="#334155">In {text(e, 'city') || 'this city'}</Txt>}
                   {text(e, 'eta') ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3 }}>
                       <Icon name="directions-car" size={13} color="#334155" /><Txt k="labelSmall" bold color="#334155">{text(e, 'eta')} by road</Txt>
