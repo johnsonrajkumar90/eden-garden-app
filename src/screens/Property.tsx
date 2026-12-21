@@ -490,7 +490,7 @@ function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string 
 
 
 
-/** The nearest hospital, airport and railway station, with the distance from the stay and Directions — from TripArro's services list (opens the service), else the stay's saved Google Maps list. */
+/** The nearest hospital, airport and railway station (services in those categories), with the photo, distance, about how long by road and Directions — from TripArro's services list (opens the service), else the stay's saved Google Maps list. */
 const ESSENTIAL: Record<string, { icon: string; color: string; bg: string }> = {
   hospital: { icon: 'local-hospital', color: '#DC2626', bg: '#FEF2F2' },
   airport: { icon: 'flight', color: '#1D4ED8', bg: '#EFF6FF' },
@@ -508,15 +508,29 @@ function NearbyEssentials({ list }: { list: J[] }) {
           const c = ESSENTIAL[text(e, 'key')];
           return (
             <Press key={text(e, 'key')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${km(num(e, 'km') || 0)} away`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color,
-                paddingVertical: 12, paddingHorizontal: 12, shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={24} color={c.color} /></View>
-              <View style={{ flex: 1 }}>
+              style={{ flexDirection: 'row', alignItems: 'stretch', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color, overflow: 'hidden',
+                shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
+              <View style={{ width: 104, minHeight: 104, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+                {text(e, 'image') ? (
+                  <>
+                    <Photo url={text(e, 'image')} corner={0} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+                    <View style={{ position: 'absolute', left: 6, bottom: 6, width: 28, height: 28, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={17} color={c.color} /></View>
+                  </>
+                ) : <Icon name={c.icon} size={38} color={c.color} />}
+              </View>
+              <View style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
                 <Txt k="labelMedium" semi color={c.color}>{text(e, 'title')}</Txt>
                 <Txt k="titleSmall" color="#0F172A" numberOfLines={2}>{text(e, 'name')}</Txt>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                  <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
+                  {text(e, 'eta') ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3 }}>
+                      <Icon name="directions-car" size={13} color="#334155" /><Txt k="labelSmall" bold color="#334155">{text(e, 'eta')} by road</Txt>
+                    </View>
+                  ) : null}
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
+              <View style={{ justifyContent: 'center', paddingRight: 10 }}>
                 <Press onPress={() => open(text(e, 'directions'))} accessibilityLabel={`Directions to ${text(e, 'name')}`}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#FFF1F2', borderWidth: 1, borderColor: '#FECDD3', paddingHorizontal: 10, paddingVertical: 5 }}>
                   <Icon name="directions" size={14} color="#A10019" /><Txt k="labelSmall" bold color="#A10019">Directions</Txt>
