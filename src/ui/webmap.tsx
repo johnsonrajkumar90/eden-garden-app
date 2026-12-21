@@ -36,11 +36,22 @@ if(P.length>1)m.fitBounds(b,40);}
   return '';
 }
 
-export function WebMap({ pins, height = 360, route = false, radius = 24 }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number }) {
+/** Google's own embedded map (needs no Maps key, so it still shows when the key is refused or its daily limit is used up). */
+export function embedHtml(pins: MapPin[], route: boolean, zoom = 14): string {
+  const p = pins[0];
+  const url = route && pins.length > 1
+    ? `https://maps.google.com/maps?saddr=${pins[0].lat},${pins[0].lng}&daddr=${pins.slice(1).map((x) => x.lat + ',' + x.lng).join('+to:')}&hl=en&output=embed`
+    : `https://maps.google.com/maps?q=${p.lat},${p.lng}&z=${zoom}&hl=en&output=embed`;
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>html,body{margin:0;height:100%;background:#eef2f7}iframe{border:0;width:100%;height:100%;display:block}</style></head>`
+    + `<body><iframe src="${esc(url)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></body></html>`;
+}
+
+export function WebMap({ pins, height = 360, route = false, radius = 24, embed = false }: { pins: MapPin[]; height?: number; route?: boolean; radius?: number; embed?: boolean }) {
   const [failed, setFailed] = useState(false);   // the Google key was refused (or Google didn't load)
   const key = str(obj(Api.session?.raw, 'features'), 'maps_key');
-  const src = useMemo(() => (key ? mapHtml(pins, key, route) : ''), [JSON.stringify(pins), key, route]);
-  if (!key || failed || !pins.length) {
+  const useEmbed = !!pins.length && (embed || !key || failed);
+  const src = useMemo(() => (!pins.length ? '' : useEmbed ? embedHtml(pins, route) : mapHtml(pins, key || '', route)), [JSON.stringify(pins), key, route, useEmbed]);
+  if (!pins.length) {
     // no in-app map: a tidy card that opens Google Maps (directions to the first pin, or all pins as a route)
     const p = pins[0];
     const url = !p ? 'https://www.google.com/maps' : route && pins.length > 1
@@ -59,7 +70,8 @@ export function WebMap({ pins, height = 360, route = false, radius = 24 }: { pin
   }
   return (
     <View style={{ height, overflow: 'hidden', borderRadius: radius }}>
-      <WebView originWhitelist={['*']} source={{ html: src, baseUrl: Api.base + '/' }} javaScriptEnabled domStorageEnabled
+      <WebView key={useEmbed ? 'embed' : 'js'} originWhitelist={['*']} source={{ html: src, baseUrl: Api.base + '/' }} javaScriptEnabled domStorageEnabled
+        onShouldStartLoadWithRequest={(r) => { if (useEmbed && r.isTopFrame && /^https?:\/\/(www\.|maps\.)?google\./.test(r.url) && !/output=embed/.test(r.url)) { Linking.openURL(r.url).catch(() => {}); return false; } return true; }}
         onMessage={(e) => { const u = e.nativeEvent.data; if (u === 'maps-failed') { setFailed(true); return; } if (/^https:\/\/www\.google\.com\/maps\//.test(u)) Linking.openURL(u).catch(() => {}); }}
         setSupportMultipleWindows={false} style={{ flex: 1, backgroundColor: '#EEE' }} />
     </View>

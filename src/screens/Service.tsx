@@ -181,7 +181,7 @@ export default function ServiceScreen() {
         {c.length === 2 ? (
           <>
             <Gap h={18} /><Txt k="titleMedium">Where it is</Txt><Gap h={8} />
-            <WebMap height={220} pins={[{ lat: c[0], lng: c[1], label: text(s, 'title'), color: Brand.Blue, big: true }]} />
+            <WebMap embed height={220} pins={[{ lat: c[0], lng: c[1], label: text(s, 'title'), color: Brand.Blue, big: true }]} />
             <Gap h={8} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <PrimaryButton text="Directions" icon="directions" onPress={() => openMaps(c[0], c[1], text(s, 'title'))} style={{ flex: 1 }} />

@@ -479,7 +479,7 @@ function ListingOfferDialog({ k, title, price, o, book }: { k: string; title: st
 function StayMap({ lat, lng, title }: { lat: number; lng: number; title: string }) {
   return (
     <View>
-      <WebMap height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
+      <WebMap embed height={220} radius={18} pins={[{ lat, lng, label: title, color: Brand.Blue, big: true }]} />
       <Pressable onPress={() => openMaps(lat, lng, title)} accessibilityRole="button" accessibilityLabel="Open in Google Maps"
         style={[st.row, st.shadow, { position: 'absolute', right: 10, bottom: 10, borderRadius: 50, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 7 }]}>
         <Icon name="open-in-new" size={15} color={Brand.Blue} /><Txt k="labelMedium" bold color={Brand.Blue} style={{ marginLeft: 4 }}>Google Maps</Txt>
