@@ -508,10 +508,16 @@ export function MyPgHomeScreen() {
         {!session ? <EmptyBox icon="login" title="Sign in" text="Sign in to link your PG and see services near it." action="Sign in" onAction={() => Nav.navigate('login')} />
           : l.loading && !d ? <Loading /> : !pg ? (
             <>
-              <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ borderRadius: 20, padding: 16 }}>
-                <Txt k="titleLarge" bold color="#fff">Link the PG you live in</Txt>
-                <Txt k="labelMedium" bold color="#C7D2FE" style={{ marginTop: 2 }}>PGs listed on TripArro</Txt>
-                <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 4 }}>Then see restaurants, cafés and other services around it — the ones that take online orders first.</Txt>
+              <LinearGradient colors={['#1E1B4B', '#312E81', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={{ borderRadius: 22, padding: 18, gap: 10 }}>
+                <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students</Txt></View>
+                <Txt k="headlineSmall" bold color="#fff">Your PG, and everything around it</Txt>
+                <Txt k="bodySmall" color="rgba(255,255,255,0.86)">Link the PG or hostel you live in (listed on TripArro) and see the services near it — order food online in a tap.</Txt>
+                {([['🛵', 'Order online', 'Food places that deliver to your PG, first'], ['📍', 'Distance from your PG', 'Nearest first, with open now'], ['🧺', 'Daily needs', 'Laundry, cafés, stores and more']] as [string, string, string][]).map(([e, t, d2]) => (
+                  <View key={t} style={[st.row, { gap: 10, borderRadius: 16, padding: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }]}>
+                    <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 18 }}>{e}</Txt></View>
+                    <View style={{ flex: 1 }}><Txt k="titleSmall" bold color="#fff">{t}</Txt><Txt k="labelSmall" color="rgba(255,255,255,0.75)">{d2}</Txt></View>
+                  </View>
+                ))}
               </LinearGradient>
               <View style={[card, { gap: 10 }]}>
                 <Txt k="titleMedium" bold>Find your PG on TripArro</Txt>
@@ -531,15 +537,19 @@ export function MyPgHomeScreen() {
             </>
           ) : (
             <>
-              <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ borderRadius: 20, padding: 16 }}>
+              <View style={{ borderRadius: 22, overflow: 'hidden', minHeight: str(pg, 'image') ? 230 : 0, backgroundColor: '#1E1B4B' }}>
+              {str(pg, 'image') ? <Photo url={str(pg, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} /> : null}
+              <LinearGradient colors={(str(pg, 'image') ? ['rgba(15,12,46,0.10)', 'rgba(15,12,46,0.55)', 'rgba(15,12,46,0.94)'] : NAVY_GRAD) as any} locations={str(pg, 'image') ? [0, 0.45, 1] : undefined}
+                start={str(pg, 'image') ? { x: 0, y: 0 } : { x: 0, y: 0 }} end={str(pg, 'image') ? { x: 0, y: 1 } : { x: 1, y: 0.6 }} style={{ flex: 1, padding: 16, justifyContent: 'flex-end', minHeight: str(pg, 'image') ? 230 : 0 }}>
                 <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 My PG · since {text(pg, 'since')}</Txt></View>
-                <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 8 }}>{text(pg, 'name')}</Txt>
+                <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 8 }}>{text(pg, 'name')}</Txt>
                 <Txt k="bodySmall" color="rgba(255,255,255,0.85)">{[str(pg, 'area'), str(pg, 'city')].filter(Boolean).join(', ')}</Txt>
-                <View style={[st.row, { gap: 14, marginTop: 10 }]}>
+                <View style={[st.row, { gap: 14, marginTop: 10, alignItems: 'center' }]}>
                   {int(pg, 'pg_id') ? <Pressable onPress={() => Nav.navigate(`pg/${int(pg, 'pg_id')}`)} accessibilityRole="link"><Txt bold color="#C7D2FE">PG page</Txt></Pressable> : null}
-                  <Pressable onPress={() => post('end', 'pg/my-pg/end', {})} accessibilityRole="button"><Txt bold color="#fff">{busy === 'end' ? '…' : 'I moved out / change PG'}</Txt></Pressable>
+                  <Pressable onPress={() => post('end', 'pg/my-pg/end', {})} accessibilityRole="button" style={{ borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 10, paddingVertical: 5 }}><Txt bold color="#fff">{busy === 'end' ? '…' : 'I moved out / change PG'}</Txt></Pressable>
                 </View>
               </LinearGradient>
+              </View>
               <SectionTitle text="Near your PG" sub={`${svc.length} services${int(d, 'online_count') ? ` · ${int(d, 'online_count')} take online orders` : ''}`} />
               {svc.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
