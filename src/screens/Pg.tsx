@@ -16,7 +16,9 @@ import { HeroGallery } from '../ui/detail';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-const NAVY_GRAD = ['#0B1C30', '#2A2240', '#C81E2B'] as const;
+// PG & Hostels has its own indigo look so guests never mix it up with holiday stays (crimson)
+const NAVY_GRAD = ['#1E1B4B', '#312E81', '#4F46E5'] as const;
+const INDIGO = '#3730A3';
 const FOR_COLOR: Record<string, string> = { girls: '#BE185D', boys: '#1D4ED8', coliving: '#0F766E' };
 const SHARING: Record<string, string> = { single: 'Single room', double: 'Double sharing', triple: 'Triple or more' };
 
@@ -40,10 +42,10 @@ export function PgCard({ p, width }: { p: J; width?: number }) {
       style={{ width, backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden', borderWidth: spons ? 2 : 1, borderColor: spons ? '#F5B700' : Brand.Line }}>
       <View style={{ height: width ? 110 : 150 }}>
         {str(p, 'image') ? <Photo url={str(p, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-          : <LinearGradient colors={['#1E3A5F', '#3B6EA8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={34} color="rgba(255,255,255,0.6)" /></LinearGradient>}
+          : <LinearGradient colors={['#312E81', '#6366F1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={34} color="rgba(255,255,255,0.6)" /></LinearGradient>}
         <View style={[st.row, { position: 'absolute', left: 8, top: 8, gap: 5 }]}>
           {spons ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
-          <Tag label={text(p, 'for_label')} color={FOR_COLOR[text(p, 'for')] || Brand.Ink} />
+          <Tag label={`${text(p, 'for_label')} PG`} color={FOR_COLOR[text(p, 'for')] || Brand.Ink} />
         </View>
         {km !== null ? <View style={{ position: 'absolute', right: 8, top: 8, backgroundColor: 'rgba(11,28,48,0.78)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`}</Txt></View> : null}
       </View>
@@ -73,18 +75,18 @@ export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | nu
     <View style={{ paddingTop: 22 }}>
       <Press onPress={open} accessibilityRole="button" accessibilityLabel="Find a PG or hostel" style={{ marginHorizontal: 16, borderRadius: 20, overflow: 'hidden' }}>
         <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ padding: 16 }}>
-          <Txt k="labelMedium" bold color="#FDE68A">New on TripArro</Txt>
-          <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 2, maxWidth: 260 }}>PG & Hostels near your college</Txt>
-          <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 2 }}>Boys, girls and co-living. Visit before you pay.</Txt>
-          <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color="#C81E2B">Find a PG</Txt></View>
+          <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
+          <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 8, maxWidth: 260 }}>Student PG & Hostels near your college</Txt>
+          <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 2, maxWidth: 270 }}>Rooms for students moving to a new city — not holiday stays.</Txt>
+          <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={INDIGO}>Find a student PG</Txt></View>
           <Icon name="school" size={84} color="rgba(255,255,255,0.18)" style={{ position: 'absolute', right: 10, bottom: 6 }} />
         </LinearGradient>
       </Press>
-      <SectionTitle text={`PGs in ${city}`} sub={items.length >= 20 ? '20 picks from your city, new order each visit' : 'New order each visit'} action="See all" onAction={open} style={{ paddingHorizontal: 16, marginTop: 16, marginBottom: 10 }} />
+      <SectionTitle text={`Student PGs in ${city}`} sub={items.length >= 20 ? '20 picks from your city, new order each visit' : 'New order each visit'} action="See all" onAction={open} style={{ paddingHorizontal: 16, marginTop: 16, marginBottom: 10 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={172} snapToAlignment="start" contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
         {items.map((p) => <PgCard key={int(p, 'id')} p={p} width={160} />)}
-        <Press onPress={open} accessibilityRole="button" style={{ width: 120, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C81E2B', alignItems: 'center', justifyContent: 'center', padding: 10 }}>
-          <Txt k="labelLarge" bold center color="#C81E2B">See all PGs in {city}</Txt>
+        <Press onPress={open} accessibilityRole="button" style={{ width: 120, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: INDIGO, alignItems: 'center', justifyContent: 'center', padding: 10 }}>
+          <Txt k="labelLarge" bold center color={INDIGO}>See all student PGs in {city}</Txt>
         </Press>
       </ScrollView>
     </View>
@@ -115,11 +117,12 @@ export function PgSearchScreen() {
         <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ paddingHorizontal: 16, paddingTop: 50, paddingBottom: 56 }}>
           <View style={[st.row, { gap: 10 }]}>
             <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
-            <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>PG & Hostels</Txt>
+            <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>Student PG & Hostels</Txt>
             <Press onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">My visits</Txt></Press>
           </View>
-          <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 16 }}>Find a safe PG near your college</Txt>
-          <Txt k="bodyMedium" color="rgba(255,255,255,0.84)" style={{ marginTop: 4 }}>See the rent, food and rules. Book a free visit before you pay.</Txt>
+          <View style={{ alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
+          <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8 }}>Find a safe PG near your college</Txt>
+          <Txt k="bodyMedium" color="rgba(255,255,255,0.84)" style={{ marginTop: 4 }}>Not holiday stays. See the rent, food and rules, and book a free visit before you pay.</Txt>
         </LinearGradient>
         <View style={{ marginHorizontal: 16, marginTop: -40, backgroundColor: '#fff', borderRadius: 20, padding: 12, gap: 10, shadowColor: '#061527', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
           <View style={[st.row, { gap: 8, backgroundColor: '#F1F4F8', borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: Brand.Line }]}>
@@ -131,7 +134,7 @@ export function PgSearchScreen() {
           <View style={[st.row, { gap: 6, backgroundColor: '#F1F4F8', borderRadius: 14, padding: 4 }]}>
             {([['', 'Anyone'], ['boys', 'Boys'], ['girls', 'Girls'], ['coliving', 'Co-living']] as [string, string][]).map(([k, lb]) => (
               <Pressable key={k} onPress={() => setFor(k)} accessibilityRole="button" accessibilityState={{ selected: forWho === k }} style={{ flex: 1, paddingVertical: 9, borderRadius: 11, backgroundColor: forWho === k ? '#fff' : 'transparent', alignItems: 'center' }}>
-                <Txt k="labelMedium" bold color={forWho === k ? '#C81E2B' : Brand.InkSoft}>{lb}</Txt>
+                <Txt k="labelMedium" bold color={forWho === k ? INDIGO : Brand.InkSoft}>{lb}</Txt>
               </Pressable>
             ))}
           </View>
@@ -213,14 +216,15 @@ export function PgScreen() {
         <TopBar style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10, marginBottom: 12 }]}>
           <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
           <View style={{ flex: 1 }}>
-            <Txt k="titleMedium" bold numberOfLines={1}>PG details</Txt>
+            <Txt k="titleMedium" bold numberOfLines={1}>Student PG details</Txt>
             <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}</Txt>
           </View>
         </TopBar>
         {photos.length ? <HeroGallery inset={14} ratio={1.55} urls={photos} onOpen={() => {}} />
-          : <LinearGradient colors={['#1E3A5F', '#3B6EA8']} style={{ height: 170, marginHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={60} color="rgba(255,255,255,0.6)" /></LinearGradient>}
+          : <LinearGradient colors={['#312E81', '#6366F1']} style={{ height: 170, marginHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={60} color="rgba(255,255,255,0.6)" /></LinearGradient>}
         <View style={{ padding: 14 }}>
           <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
+            <Tag label="🎓 Student PG · monthly rent" bg="#C7D2FE" color="#1E1B4B" />
             <Tag label={text(p, 'for') === 'coliving' ? 'Co-living' : `${text(p, 'for_label')} only`} color={FOR_COLOR[text(p, 'for')]} bg="#fff" />
             {(p as any).verified ? <Tag label="Verified owner" bg={Brand.Mint} color={Brand.Forest} /> : null}
             {(p as any).sponsored ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
@@ -249,7 +253,7 @@ export function PgScreen() {
           {list('near_colleges').length ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 8 }}>Colleges nearby</Txt><View style={[st.row, { flexWrap: 'wrap', gap: 6 }]}>{list('near_colleges').map(pill)}</View></View> : null}
           <Notice text="🔒 The exact address is shared once the owner confirms your visit." style={{ marginBottom: 12 }} />
 
-          <View style={[box, { borderColor: '#C81E2B', borderWidth: 1.5 }]}>
+          <View style={[box, { borderColor: INDIGO, borderWidth: 1.5 }]}>
             <Txt k="titleLarge" bold>{num(p, 'rent_from') ? <>{money(num(p, 'rent_from') as number)}<Txt k="bodySmall" color={Brand.Muted}> /month · from</Txt></> : 'Rent on request'}</Txt>
             <Txt k="titleMedium" bold style={{ marginTop: 10, marginBottom: 8 }}>Book a free visit</Txt>
             {done || mine ? (
@@ -270,7 +274,7 @@ export function PgScreen() {
                     const on = d.iso === day;
                     return (
                       <Pressable key={d.iso} onPress={() => setDay(d.iso)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${d.top} ${d.day}`}
-                        style={{ width: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', backgroundColor: on ? '#C81E2B' : '#F1F4F8' }}>
+                        style={{ width: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', backgroundColor: on ? INDIGO : '#F1F4F8' }}>
                         <Txt k="labelSmall" color={on ? '#fff' : Brand.Muted}>{d.top}</Txt>
                         <Txt k="titleMedium" bold color={on ? '#fff' : Brand.Ink}>{d.day}</Txt>
                       </Pressable>
@@ -281,8 +285,8 @@ export function PgScreen() {
                 <View style={{ gap: 6 }}>
                   {Object.keys(slots).map((k) => (
                     <Pressable key={k} onPress={() => setSlot(k)} accessibilityRole="radio" accessibilityState={{ checked: slot === k }}
-                      style={[st.row, { gap: 8, padding: 10, borderRadius: 12, borderWidth: 1.5, borderColor: slot === k ? '#C81E2B' : Brand.Line, backgroundColor: slot === k ? '#FFF1F2' : '#fff' }]}>
-                      <Icon name={slot === k ? 'radio-button-checked' : 'radio-button-unchecked'} size={18} color={slot === k ? '#C81E2B' : Brand.Muted} />
+                      style={[st.row, { gap: 8, padding: 10, borderRadius: 12, borderWidth: 1.5, borderColor: slot === k ? INDIGO : Brand.Line, backgroundColor: slot === k ? '#EEF2FF' : '#fff' }]}>
+                      <Icon name={slot === k ? 'radio-button-checked' : 'radio-button-unchecked'} size={18} color={slot === k ? INDIGO : Brand.Muted} />
                       <Txt bold={slot === k}>{slots[k]}</Txt>
                     </Pressable>
                   ))}
@@ -346,7 +350,7 @@ export function PgVisitsScreen() {
                 {str(v, 'address') ? <Txt bold>📍 {str(v, 'address')}</Txt> : null}
                 {str(v, 'owner_note') ? <Txt k="bodySmall" color={Brand.Muted}>Owner: {str(v, 'owner_note')}</Txt> : null}
                 <View style={[st.row, { gap: 14, marginTop: 4 }]}>
-                  {dir ? <Pressable onPress={() => Linking.openURL(dir)} accessibilityRole="link"><Txt bold color="#C81E2B">Directions</Txt></Pressable> : null}
+                  {dir ? <Pressable onPress={() => Linking.openURL(dir)} accessibilityRole="link"><Txt bold color={INDIGO}>Directions</Txt></Pressable> : null}
                   {(s === 'requested' || s === 'confirmed') ? <Pressable onPress={() => cancel(int(v, 'id'))} disabled={busy === int(v, 'id')}><Txt bold color={Brand.Muted}>{busy === int(v, 'id') ? 'Cancelling…' : 'Cancel visit'}</Txt></Pressable> : null}
                 </View>
               </View>
