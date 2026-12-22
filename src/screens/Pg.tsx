@@ -64,7 +64,7 @@ export function PgCard({ p, width }: { p: J; width?: number }) {
   );
 }
 
-/** Home page: the PG & Hostels banner and up to 20 PGs from the person's city, shuffled by the server. Nothing when no PGs are listed. */
+/** Home page (below Guest favourites): one Student PG & Hostels banner with how many PGs are in the person's city; it opens the search. Nothing when no PGs are listed. */
 export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | null }) {
   const l = useLoader(() => Api.get('pg/home', { lat: lat ?? null, lng: lng ?? null }), [lat, lng]);
   const items = objs(l.data, 'items');
@@ -78,17 +78,13 @@ export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | nu
           <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
           <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 8, maxWidth: 260 }}>Student PG & Hostels near your college</Txt>
           <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 2, maxWidth: 270 }}>Rooms for students moving to a new city — not holiday stays.</Txt>
-          <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={INDIGO}>Find a student PG</Txt></View>
+          <View style={[st.row, { gap: 10, marginTop: 10 }]}>
+            <View style={{ backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={INDIGO}>Find a student PG</Txt></View>
+            {int(l.data, 'total') ? <Txt k="labelMedium" bold color="rgba(255,255,255,0.9)">{int(l.data, 'total')} in {city}</Txt> : null}
+          </View>
           <Icon name="school" size={84} color="rgba(255,255,255,0.18)" style={{ position: 'absolute', right: 10, bottom: 6 }} />
         </LinearGradient>
       </Press>
-      <SectionTitle text={`Student PGs in ${city}`} sub={items.length >= 20 ? '20 picks from your city, new order each visit' : 'New order each visit'} action="See all" onAction={open} style={{ paddingHorizontal: 16, marginTop: 16, marginBottom: 10 }} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={172} snapToAlignment="start" contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
-        {items.map((p) => <PgCard key={int(p, 'id')} p={p} width={160} />)}
-        <Press onPress={open} accessibilityRole="button" style={{ width: 120, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: INDIGO, alignItems: 'center', justifyContent: 'center', padding: 10 }}>
-          <Txt k="labelLarge" bold center color={INDIGO}>See all student PGs in {city}</Txt>
-        </Press>
-      </ScrollView>
     </View>
   );
 }

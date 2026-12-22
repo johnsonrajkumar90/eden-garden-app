@@ -290,8 +290,6 @@ export default function ExploreScreen() {
           </ScrollView>
         </View>
       ) });
-      // PG & Hostels for students, below the places to visit (as on the website, below Explore): nothing when none are listed
-      rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
       const fav = objs(h, 'favourites');
       if (fav.length) {
         rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
@@ -301,6 +299,8 @@ export default function ExploreScreen() {
           </ScrollView>
         ) });
       }
+      // Student PG & Hostels: one banner below Guest favourites (opens the PG search). Nothing when no PGs are listed.
+      rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
       const sp = objs(h, 'sponsored');
       if (sp.length) {
         rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Paid placements, labelled" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
