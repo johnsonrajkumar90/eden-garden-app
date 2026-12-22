@@ -40,11 +40,15 @@ import { PdfScreen, PetReceiptScreen, PhotoScreen, VideoScreen } from './Viewers
 import { PayScreen, SiteScreen } from './Web';
 import { HostAdsScreen, HostMoneyScreen } from './HostMoney';
 import { MyServicesScreen } from './MyServices';
+import { PgScreen, PgSearchScreen, PgVisitsScreen } from './Pg';
 
 const SignUpScreen = () => <AuthScreen startSignUp />;
 
 export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'explore': ExploreScreen,
+  'pgs?city={city}&q={q}': PgSearchScreen,
+  'pg/{id}': PgScreen,
+  'pgvisits': PgVisitsScreen,
   'pets': PetSearchScreen,
   'chargers': ChargersScreen,
   'planner': PlannerScreen,

@@ -18,6 +18,7 @@ import { Frost } from '../ui/glass';
 import { ServiceCard } from './Service';
 import { useSaver } from '../core/power';
 import { current, lastFix } from '../core/location';
+import { PgHomeRow } from './Pg';
 
 type Row = { key: string; render: () => React.ReactElement };
 
@@ -289,6 +290,8 @@ export default function ExploreScreen() {
           </ScrollView>
         </View>
       ) });
+      // PG & Hostels for students, below the places to visit (as on the website, below Explore): nothing when none are listed
+      rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
       const fav = objs(h, 'favourites');
       if (fav.length) {
         rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
