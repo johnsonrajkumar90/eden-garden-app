@@ -537,7 +537,7 @@ function PgPickCard({ x, km, busy, onPick }: { x: J; km: number | null; busy: bo
             {rent ? <View style={{ alignItems: 'flex-end' }}><Txt k="labelSmall" color={Brand.Muted}>from</Txt><Txt k="titleSmall" bold color={INDIGO}>{money(rent)}<Txt k="labelSmall" color={Brand.Muted}>/mo</Txt></Txt></View> : null}
           </View>
           <Press onPress={onPick} accessibilityRole="button" accessibilityLabel={`${text(x, 'title')} is my PG`} style={{ borderRadius: 14, overflow: 'hidden' }}>
-            <LinearGradient colors={['#312E81', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 8, height: 48, alignItems: 'center', justifyContent: 'center' }]}>
+            <LinearGradient colors={['#9E0F26', '#C8102E', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 8, height: 48, alignItems: 'center', justifyContent: 'center' }]}>
               <Icon name="home" size={18} color="#fff" /><Txt k="labelLarge" bold color="#fff">{busy ? 'Sending…' : 'This is my PG'}</Txt>
             </LinearGradient>
           </Press>

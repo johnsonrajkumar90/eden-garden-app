@@ -6,7 +6,7 @@ import { Spot, townOf } from './RoutePick';
 import * as Loc from '../core/location';
 import { GuideCard } from './GroupGuide';
 import React, { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Constants from 'expo-constants';
 import MapView, { Marker, PROVIDER_GOOGLE, PROVIDER_DEFAULT, Callout } from 'react-native-maps';
@@ -173,25 +173,54 @@ function NewGroupDialog({ idea, onClose, onMade }: { idea: string; onClose: () =
   const d = new Date();
   const created = `Created ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getFullYear()}`;
   return (
-    <Dialog open onClose={onClose} title="New trip" actions={[['Cancel', onClose, Brand.InkSoft], [busy ? 'Making…' : 'Make the trip', () => { if (!busy) make(); }]]}>
-      <ScrollView style={{ maxHeight: 460 }} keyboardShouldPersistTaps="handled">
-        <View style={{ height: 150, borderRadius: 20, overflow: 'hidden' }}>
-          <TripCover cover={str(cover, 'photo_url')} name={title} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={96} />
-          <LinearGradient colors={['#00000000', '#15161CCC']} locations={[0.4, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-          <Txt k="titleLarge" bold color="#fff" numberOfLines={2} style={{ position: 'absolute', left: 14, right: 14, bottom: 14 }}>{title || 'Your trip'}</Txt>
-        </View>
-        <Gap />
-        <Field label="Name the trip" value={title} onChange={(v) => setTitle(v.slice(0, 80))} placeholder="Ooty with family" />
-        <View style={[st.row, { gap: 6, marginTop: 10 }]}>
-          <Icon name="event" size={16} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.InkSoft}>{created}</Txt>
-        </View>
-        <View style={[st.row, { gap: 6, marginTop: 4 }]}>
-          <Icon name="place" size={16} color={Brand.Muted} />
-          <Txt k="bodySmall" color={Brand.InkSoft} style={{ flex: 1 }}>{here ? `Trip place: ${here.name} — used as TO when you plan` : 'Finding where you are…'}</Txt>
-        </View>
-        {err ? <Notice text={err} tone="bad" style={{ marginTop: 8 }} /> : null}
-      </ScrollView>
-    </Dialog>
+    <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(30,6,12,0.62)', justifyContent: 'center', padding: 20 }}>
+          <Pressable onPress={() => {}} style={{ borderRadius: 30, backgroundColor: '#FFFFFF', overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 30, shadowOffset: { width: 0, height: 14 }, elevation: 24 }}>
+            <ScrollView style={{ maxHeight: 560 }} keyboardShouldPersistTaps="handled" bounces={false}>
+              {/* the cover: a photo that matches the name, with the name over it */}
+              <View style={{ height: 200 }}>
+                <TripCover cover={str(cover, 'photo_url')} name={title} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} iconSize={96} />
+                <LinearGradient colors={['rgba(20,4,10,0.25)', 'rgba(20,4,10,0)', 'rgba(20,4,10,0.85)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                <View style={[st.row, { position: 'absolute', top: 14, left: 14, right: 14 }]}>
+                  <View style={[st.row, { gap: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 10, paddingVertical: 5 }]}><Icon name="groups" size={14} color="#B3122B" /><Txt k="labelSmall" bold color="#B3122B">New group trip</Txt></View>
+                  <View style={{ flex: 1 }} />
+                  <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="close" size={20} color="#FFFFFF" />
+                  </Pressable>
+                </View>
+                <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16 }}>
+                  <Txt k="headlineSmall" bold color="#FFFFFF" numberOfLines={2} style={{ textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 8 }}>{title || 'Your trip'}</Txt>
+                  <Txt k="labelMedium" color="rgba(255,255,255,0.85)">{created}</Txt>
+                </View>
+              </View>
+              <View style={{ padding: 18, gap: 12 }}>
+                <Field label="Name the trip" value={title} onChange={(v) => setTitle(v.slice(0, 80))} placeholder="Ooty with family" />
+                <View style={[st.row, { gap: 10, borderRadius: 16, backgroundColor: '#FFF4F5', borderWidth: 1, borderColor: '#FBD5DA', padding: 12 }]}>
+                  <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}><Icon name="place" size={20} color="#B3122B" /></View>
+                  <View style={{ flex: 1 }}>
+                    <Txt k="titleSmall" bold>{here ? here.name : 'Finding where you are…'}</Txt>
+                    <Txt k="labelSmall" color={Brand.Muted}>{here ? 'Trip place — used as TO when you plan' : 'The trip place is set from your location'}</Txt>
+                  </View>
+                </View>
+                <View style={[st.row, { gap: 8 }]}>
+                  {[['📨', 'Invite by link'], ['🗓️', 'Plan together'], ['💸', 'Split costs']].map(([e, t]) => (
+                    <View key={t} style={{ flex: 1, alignItems: 'center', borderRadius: 14, backgroundColor: '#F6F8FB', paddingVertical: 10 }}><Txt style={{ fontSize: 18 }}>{e}</Txt><Txt k="labelSmall" bold color="#334155" style={{ marginTop: 2 }}>{t}</Txt></View>
+                  ))}
+                </View>
+                {err ? <Notice text={err} tone="bad" /> : null}
+                <Press onPress={() => { if (!busy && title.trim()) make(); }} disabled={busy || !title.trim()} accessibilityRole="button" style={{ borderRadius: 18, overflow: 'hidden', opacity: title.trim() ? 1 : 0.55 }}>
+                  <LinearGradient colors={['#FFD84D', '#FFC21A', '#F7AE0A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { height: 54, justifyContent: 'center', gap: 8 }]}>
+                    <Icon name="rocket-launch" size={20} color="#1A1300" /><Txt k="titleSmall" bold color="#1A1300">{busy ? 'Making…' : 'Make the trip'}</Txt>
+                  </LinearGradient>
+                </Press>
+                <Pressable onPress={onClose} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 12 }}><Txt k="labelLarge" bold color={Brand.InkSoft}>Cancel</Txt></Pressable>
+              </View>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
 

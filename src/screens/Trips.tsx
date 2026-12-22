@@ -1,14 +1,15 @@
 // My trips (stays, resorts and pet services; group trips, tickets, route plans) and one booking's page.
 import { PostOnGoogle } from '../ui/reviews';
-import React, { useState } from 'react';
-import { FlatList, Linking, Pressable, ScrollView, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { Animated, FlatList, Linking, Pressable, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { AppState, useAppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, RedBar } from '../theme';
-import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar, LIST_PERF } from '../ui/kit';
+import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar, LIST_PERF, GlassBlur, BlurTargetView, OffBar } from '../ui/kit';
 import { GatewayPicker, chosenGateway } from '../ui/gateway';
 import { CheckRow, Field } from '../ui/inputs';
 import { Dialog, dial } from '../ui/sheets';
@@ -34,6 +35,7 @@ export default function TripsScreen() {
       <TopBar style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
         <Txt k="displaySmall" color={Brand.Ink}>My trips</Txt>
         <Txt color="rgba(255,255,255,0.88)" style={{ marginTop: 2 }}>Trips with family & friends, bookings and tickets</Txt>
+        {session?.user ? <TripTabs tab={tab} setTab={setTab} /> : null}
       </TopBar>
       {!session?.user ? <EmptyBox title="Sign in to see your trips" text="Your stays, resorts and pet services bookings appear here." action="Sign in" icon="luggage" onAction={() => Nav.navigate('login')} />
         : <TripsList tab={tab} setTab={setTab} l={l} />}
@@ -42,8 +44,6 @@ export default function TripsScreen() {
 }
 
 function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => void; l: ReturnType<typeof useLoader<[J, J] | null>> }) {
-  // chips in the order people use them: their named trips first, then bookings and tickets
-  const tabs: [number, string][] = [[5, 'My trips'], [0, 'Upcoming'], [1, 'Staying now'], [2, 'Completed'], [3, 'Cancelled'], [6, 'Tickets']];
   let body: React.ReactNode;
   if (tab === 5) body = <GroupTripsList />;
   else if (tab === 6) body = <TicketsList />;
@@ -84,19 +84,55 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
         )} />
     );
   }
+  return <View style={{ flex: 1 }}>{body}</View>;
+}
+
+// the menu, in the order people use it: their named trips first, then bookings and tickets
+const TRIP_TABS: [number, string, string][] = [[5, 'My trips', 'groups'], [0, 'Upcoming', 'flight-takeoff'], [1, 'Staying now', 'hotel'], [2, 'Completed', 'task-alt'], [3, 'Cancelled', 'event-busy'], [6, 'Tickets', 'confirmation-number']];
+
+/**
+ * The My trips menu in the red bar: glass buttons. Soft lights sit behind them and are blurred through the glass
+ * (a real blur on Android too: they are the buttons' blur target). The open one is solid white; a tap sinks and lights the button.
+ */
+function TripTabs({ tab, setTab }: { tab: number; setTab: (n: number) => void }) {
+  const lights = useRef<any>(null);
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor: '#FFFFFF' }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
-          {tabs.map(([i, t]) => (
-            <Pressable key={i} onPress={() => setTab(i)} style={{ borderRadius: 50, backgroundColor: tab === i ? '#FFEDEE' : '#FFFFFF', borderWidth: 1, borderColor: tab === i ? Brand.Blue : '#DCE1E8', paddingHorizontal: 15, paddingVertical: 8 }}>
-              <Txt k="labelLarge" bold={tab === i} color={tab === i ? Brand.Blue : Brand.Ink}>{t}</Txt>
-            </Pressable>
+    <OffBar>
+      <View style={{ marginHorizontal: -16, marginTop: 14 }}>
+        <BlurTargetView ref={lights} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}>
+          {[[30, 'rgba(255,194,26,0.30)'], [190, 'rgba(255,255,255,0.22)'], [330, 'rgba(255,122,154,0.32)'], [480, 'rgba(255,194,26,0.26)'], [620, 'rgba(255,255,255,0.20)']].map(([x, c]) => (
+            <View key={String(x)} style={{ position: 'absolute', left: x as number, top: 4, width: 96, height: 42, borderRadius: 21, backgroundColor: c as string }} />
           ))}
+        </BlurTargetView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4, gap: 8 }}>
+          {TRIP_TABS.map(([i, t, ic]) => <GlassTab key={i} label={t} icon={ic} on={tab === i} onPress={() => setTab(i)} target={lights} />)}
         </ScrollView>
       </View>
-      <View style={{ flex: 1 }}>{body}</View>
-    </View>
+    </OffBar>
+  );
+}
+
+function GlassTab({ label, icon, on, onPress, target }: { label: string; icon: string; on: boolean; onPress: () => void; target: React.RefObject<any> }) {
+  const p = useRef(new Animated.Value(0)).current;
+  const to = (v: number) => Animated.spring(p, { toValue: v, useNativeDriver: true, speed: v ? 40 : 20, bounciness: v ? 0 : 10 }).start();
+  return (
+    <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }} onPressIn={() => to(1)} onPressOut={() => to(0)}
+      accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+      <Animated.View style={{ borderRadius: 16, transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.93] }) }],
+        shadowColor: '#5A0714', shadowOpacity: on ? 0.35 : 0.18, shadowRadius: on ? 10 : 6, shadowOffset: { width: 0, height: on ? 5 : 3 }, elevation: on ? 6 : 2 }}>
+        <View style={{ borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: on ? '#FFFFFF' : 'rgba(255,255,255,0.5)' }}>
+          {on ? null : <GlassBlur intensity={60} target={target} />}
+          <View style={[st.row, { gap: 6, paddingHorizontal: 14, height: 42, backgroundColor: on ? '#FFFFFF' : 'rgba(255,255,255,0.16)' }]}>
+            {/* light on glass: a bright top edge */}
+            <LinearGradient pointerEvents="none" colors={on ? ['rgba(255,237,238,0)', 'rgba(255,237,238,0.9)'] : ['rgba(255,255,255,0.38)', 'rgba(255,255,255,0)']}
+              style={{ position: 'absolute', left: 0, right: 0, top: on ? undefined : 0, bottom: on ? 0 : undefined, height: 20 }} />
+            <Icon name={icon} size={17} color={on ? '#C8102E' : '#FFFFFF'} />
+            <Txt k="labelLarge" bold color={on ? '#C8102E' : '#FFFFFF'}>{label}</Txt>
+            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#FFFFFF', opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, on ? 0 : 0.3] }) }} />
+          </View>
+        </View>
+      </Animated.View>
+    </Pressable>
   );
 }
 

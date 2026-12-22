@@ -129,37 +129,54 @@ export function TripCard({ g, onOpen, onShare, onRemove }: { g: J; onOpen: () =>
   );
 }
 
-/** Top of the Trips list: a frosted glass card to start a trip (name it, or tap an idea), and join one with a code. */
+/**
+ * Top of the Trips list: start a group trip. A deep red card with soft lights, a glass name field with a gold
+ * Start button, trip ideas as glass chips, and joining a friend's trip with a code.
+ */
 export function MakeTripCard({ onNew, onJoin }: { onNew: (idea: string) => void; onJoin: () => void }) {
   return (
-    <Appear style={{ borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: 'rgba(203,213,225,0.8)', padding: 16, elevation: 4, shadowColor: '#1E3A5F', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
-      <View style={st.row}>
-        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFF4D6', borderWidth: 1, borderColor: '#F5C451', alignItems: 'center', justifyContent: 'center' }}><Icon name="groups" size={24} color="#B45309" /></View>
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <Txt k="titleLarge" bold>Start a group trip</Txt>
-          <Txt k="bodySmall" color="#475569">Name a trip, share its link — everyone who joins plans it with you.</Txt>
-        </View>
-      </View>
-      <Press onPress={() => onNew('')} style={[st.row, { marginTop: 14, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1', paddingLeft: 16, paddingRight: 6 }]} accessibilityRole="button" accessibilityLabel="Start a new trip">
-        <Icon name="edit" size={18} color="#B45309" />
-        <Txt k="bodyLarge" color="#64748B" style={{ flex: 1, marginLeft: 8 }}>Name your trip…</Txt>
-        <LinearGradient colors={['#FFD84D', '#FFC21A', '#F7AE0A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { height: 42, borderRadius: 21, paddingHorizontal: 16, gap: 4, shadowColor: '#F0A800', shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 }]}>
-          <Icon name="add" size={18} color="#1A1300" /><Txt k="labelLarge" bold color="#1A1300">Start</Txt>
+    <Appear style={{ borderRadius: 28, shadowColor: '#9E0F26', shadowOpacity: 0.35, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 }}>
+      <View style={{ borderRadius: 28, overflow: 'hidden' }}>
+        <LinearGradient colors={['#7A0A1E', '#B3122B', '#E12435']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 18 }}>
+          {/* soft lights */}
+          <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,194,26,0.22)' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: -30, bottom: -60, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.10)' }} />
+          <View style={st.row}>
+            <View style={{ flex: 1 }}>
+              <View style={[st.row, { alignSelf: 'flex-start', gap: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 10, paddingVertical: 4 }]}>
+                <Icon name="groups" size={14} color="#FFD666" /><Txt k="labelSmall" bold color="#FFFFFF">Group trip</Txt>
+              </View>
+              <Txt k="headlineSmall" bold color="#FFFFFF" style={{ marginTop: 10 }}>Plan a trip together</Txt>
+              <Txt k="bodySmall" color="rgba(255,255,255,0.86)" style={{ marginTop: 2 }}>Name it, share the link — family and friends plan, chat and split costs with you.</Txt>
+            </View>
+            <View style={{ width: 64, height: 64, borderRadius: 22, marginLeft: 10, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' }}>
+              <Txt style={{ fontSize: 32 }}>🧳</Txt>
+            </View>
+          </View>
+          <Press onPress={() => onNew('')} style={[st.row, { marginTop: 16, height: 56, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.95)', paddingLeft: 16, paddingRight: 6,
+            shadowColor: '#3B0410', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 }]} accessibilityRole="button" accessibilityLabel="Start a new trip">
+            <Icon name="edit" size={18} color="#B3122B" />
+            <Txt k="bodyLarge" color="#64748B" style={{ flex: 1, marginLeft: 8 }}>Name your trip…</Txt>
+            <LinearGradient colors={['#FFD84D', '#FFC21A', '#F7AE0A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { height: 44, borderRadius: 14, paddingHorizontal: 16, gap: 4 }]}>
+              <Icon name="add" size={18} color="#1A1300" /><Txt k="labelLarge" bold color="#1A1300">Start</Txt>
+            </LinearGradient>
+          </Press>
+          <Txt k="labelMedium" bold color="rgba(255,255,255,0.8)" style={{ marginTop: 14 }}>Or start from an idea</Txt>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingTop: 8, paddingHorizontal: 18 }}>
+            {['Ooty with family', 'Goa with friends', 'Munnar weekend', 'Tirupati darshan'].map((idea) => {
+              const th = tripTheme(idea);
+              return (
+                <Press key={idea} onPress={() => onNew(idea)} accessibilityRole="button" style={[st.row, { gap: 6, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', paddingHorizontal: 12, paddingVertical: 9 }]}>
+                  <Icon name={th.icon} size={16} color="#FFD666" /><Txt k="labelLarge" bold color="#FFFFFF">{idea}</Txt>
+                </Press>
+              );
+            })}
+          </ScrollView>
+          <Press onPress={onJoin} accessibilityRole="button" style={[st.row, { marginTop: 14, gap: 8, alignSelf: 'flex-start', borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.18)', paddingHorizontal: 12, paddingVertical: 9 }]}>
+            <Icon name="vpn-key" size={16} color="#FFD666" /><Txt k="labelLarge" bold color="#FFFFFF">Got a code? Join a friend's trip</Txt>
+          </Press>
         </LinearGradient>
-      </Press>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }}>
-        {['Ooty with family', 'Goa with friends', 'Munnar weekend', 'Tirupati darshan'].map((idea) => {
-          const th = tripTheme(idea);
-          return (
-            <Pressable key={idea} onPress={() => onNew(idea)} style={[st.row, { borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1', paddingHorizontal: 12, paddingVertical: 7 }]}>
-              <Icon name={th.icon} size={15} color="#B45309" /><Txt k="labelLarge" bold color="#0F172A"> {idea}</Txt>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      <Pressable onPress={onJoin} style={[st.row, { marginTop: 12, paddingVertical: 4 }]} accessibilityRole="button">
-        <Icon name="vpn-key" size={16} color="#1D4ED8" /><Txt k="labelLarge" bold color="#1D4ED8" style={{ marginLeft: 6 }}>Got a code from a friend? Join their trip</Txt>
-      </Pressable>
+      </View>
     </Appear>
   );
 }
