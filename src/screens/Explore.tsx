@@ -85,9 +85,6 @@ export default function ExploreScreen() {
             ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets'), false, 'Pet stays'],
             ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rowsRef.current.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }, false, 'Places'],
             ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services'), false, 'Services'],
-            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers'), false, 'EV charge'],
-            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups'), false, 'Group trips'],
-            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai'), false, 'AI planner'],
           ];
 
   const rows: Row[] = [{ key: 'head', render: () => (
@@ -120,11 +117,11 @@ export default function ExploreScreen() {
           </Press>
         </View>
         </OffBar>
-        {/* what TripArro does: icon tiles under the search bar */}
+        {/* what TripArro does: five icon tiles under the search bar (EV charging, Group trips and TripArro AI are in Account) */}
         <OffBar>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 14 }} contentContainerStyle={{ paddingHorizontal: 10 }}>
-          {menu.map((m, i) => <Appear key={m[1]} index={i}><MenuTile m={m} /></Appear>)}
-        </ScrollView>
+        <View style={[st.row, { marginHorizontal: -10, marginTop: 14, justifyContent: 'space-between' }]}>
+          {menu.map((m, i) => <Appear key={m[1]} index={i} style={{ flex: 1, alignItems: 'center' }}><MenuTile m={m} /></Appear>)}
+        </View>
         </OffBar>
       </TopBar>
       {holiday ? <HolidayStrip h={holiday} /> : null}
@@ -324,7 +321,7 @@ function MenuTile({ m }: { m: [string, string, string, string, () => void, boole
   const to = (v: number) => Animated.spring(p, { toValue: v, useNativeDriver: true, speed: v ? 40 : 20, bounciness: v ? 0 : 10 }).start();
   return (
     <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); go(); }} onPressIn={() => to(1)} onPressOut={() => to(0)}
-      accessibilityRole="button" accessibilityLabel={l} accessibilityState={{ selected: !!on }} style={{ width: 76, alignItems: 'center' }}>
+      accessibilityRole="button" accessibilityLabel={l} accessibilityState={{ selected: !!on }} style={{ width: '100%', alignItems: 'center' }}>
       <Animated.View style={{ width: 54, height: 54, borderRadius: 18, padding: on ? 2 : 0, backgroundColor: on ? '#FFD666' : 'transparent',
         transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) }, { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, 2] }) }],
         shadowColor: '#5A0714', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 5 }}>

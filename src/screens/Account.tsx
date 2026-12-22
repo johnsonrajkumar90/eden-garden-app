@@ -151,6 +151,13 @@ export default function AccountScreen() {
             <Item icon="favorite-border" text="Saved pet hosts" onPress={() => Nav.navigate('saved')} />
           </Section>
         )}
+        <Section title="More from TripArro">
+          <Item icon="ev-station" text="EV charging" sub="Charging stations on your route and near your stay" onPress={() => Nav.navigate('chargers')} />
+          <Line />
+          <Item icon="groups" text="Group trips" sub="Plan one trip with family and friends, split the costs" onPress={() => Nav.navigate('groups')} />
+          <Line />
+          <Item icon="auto-awesome" text="TripArro AI" sub="Plan a trip, day by day" onPress={() => Nav.navigate('ai')} />
+        </Section>
         <Section title="Host with TripArro">
           <Item icon="home" text="List your property" sub="A homestay, villa or resort — free to join" onPress={() => Nav.navigate('become-host')} />
           <Line />
