@@ -3,7 +3,8 @@
  * and My PG visits. Public data only: the full address arrives in My PG visits once the owner confirms the visit.
  * Nothing here takes money: rent and deposit are agreed with the owner after the visit.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
@@ -352,6 +353,100 @@ export function PgVisitsScreen() {
               </View>
             );
           })}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Owners: my PGs (status, beds free, show / hide, edit) and students' visit requests (confirm, decline, visited). */
+export function MyPgsScreen() {
+  const l = useLoader(() => Api.get('hostapp/pgs'), []);
+  const [data, setData] = useState<J | null>(null);
+  const first = useRef(true);
+  useFocusEffect(useCallback(() => { if (first.current) { first.current = false; return; } setData(null); l.reload(); }, [l.reload]));   // back from Add / Edit PG: fresh list
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const d = data || l.data;
+  const pgs = objs(d, 'pgs'); const visits = objs(d, 'visits');
+  const act = async (key: string, path: string, body: Record<string, any> = {}) => {
+    setBusy(key); setErr(null);
+    try { setData(await Api.post(path, body)); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
+  };
+  const tone: Record<string, [string, string]> = { requested: ['#FEF3C7', '#92400E'], confirmed: ['#DCFCE7', '#166534'], declined: ['#FEE2E2', '#991B1B'] };
+  const card = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 } as const;
+  const btn = (label: string, onPress: () => void, primary = false, k = '') => (
+    <Pressable onPress={onPress} disabled={!!busy} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, backgroundColor: primary ? INDIGO : '#F1F4F8', opacity: busy && busy !== k ? 0.6 : 1 }}>
+      <Txt k="labelLarge" bold color={primary ? '#fff' : Brand.Ink}>{k && busy === k ? '…' : label}</Txt>
+    </Pressable>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
+      <TopBar style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
+        <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+        <Txt k="titleMedium" bold style={{ flex: 1 }}>My PGs & hostels</Txt>
+        <Press onPress={() => Nav.navigate('listingform/pg')} accessibilityRole="button" style={{ backgroundColor: INDIGO, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">+ Add PG</Txt></Press>
+      </TopBar>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }}>
+        {err ? <Notice tone="error" text={err} /> : null}
+        {l.loading && !d ? <Loading /> : l.error && !d ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
+          <>
+            {!pgs.length ? <EmptyBox icon="school" title="Add your first PG or hostel" text="Students near colleges in your city find it on TripArro and book a free visit. A new PG shows once our team approves it." action="+ Add a PG" onAction={() => Nav.navigate('listingform/pg')} /> : null}
+            {pgs.map((p) => {
+              const id = int(p, 'id'); const beds = num(p, 'beds_free') ?? 0;
+              const approved = !!(p as any).approved; const active = !!(p as any).active;
+              return (
+                <View key={id} style={[card, { gap: 8 }]}>
+                  <View style={[st.row, { gap: 10 }]}>
+                    <View style={{ width: 64, height: 64, borderRadius: 14, overflow: 'hidden' }}>
+                      {str(p, 'image') ? <Photo url={str(p, 'image')} corner={0} style={{ width: 64, height: 64 }} /> : <LinearGradient colors={['#312E81', '#6366F1']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={26} color="rgba(255,255,255,0.7)" /></LinearGradient>}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Txt k="titleSmall" bold numberOfLines={1}>{text(p, 'title')}</Txt>
+                      <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{text(p, 'for_label')} PG · {[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}</Txt>
+                      <View style={[st.row, { gap: 6, marginTop: 4, flexWrap: 'wrap' }]}>
+                        {!approved ? <Tag label="Waiting for approval" bg="#FEF3C7" color="#92400E" /> : <Tag label={active ? 'Listed' : 'Hidden'} bg={active ? '#DCFCE7' : '#F1F4F8'} color={active ? '#166534' : Brand.Muted} />}
+                        {int(p, 'waiting') ? <Tag label={`${int(p, 'waiting')} visit ${int(p, 'waiting') === 1 ? 'request' : 'requests'}`} bg="#EEF2FF" color={INDIGO} /> : null}
+                      </View>
+                    </View>
+                  </View>
+                  <View style={[st.row, { justifyContent: 'space-between', alignItems: 'center' }]}>
+                    <Txt k="labelLarge" bold>Beds free</Txt>
+                    <View style={[st.row, { gap: 8, alignItems: 'center' }]}>
+                      {btn('−', () => act('b' + id, `hostapp/pgs/${id}/beds`, { beds_free: Math.max(0, beds - 1) }), false, 'b' + id)}
+                      <Txt k="titleMedium" bold style={{ minWidth: 28, textAlign: 'center' }}>{beds}</Txt>
+                      {btn('+', () => act('b' + id, `hostapp/pgs/${id}/beds`, { beds_free: beds + 1 }), false, 'b' + id)}
+                    </View>
+                  </View>
+                  <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
+                    {btn('Edit', () => Nav.navigate(`listingform/pg?id=${id}`))}
+                    {approved ? btn(active ? 'Hide' : 'Show', () => act('t' + id, `hostapp/pgs/${id}/toggle`), false, 't' + id) : null}
+                    {approved && active ? btn('View', () => Nav.navigate(`pg/${id}`)) : null}
+                  </View>
+                </View>
+              );
+            })}
+            <SectionTitle text="Visit requests" sub="Confirm a visit and the student gets the address" style={{ marginTop: 8 }} />
+            {!visits.length ? <Txt color={Brand.Muted}>When a student asks to visit one of your PGs, it shows here and you get a notification.</Txt> : null}
+            {visits.map((v) => {
+              const id = int(v, 'id'); const s = text(v, 'status'); const [bg, fg] = tone[s] || ['#F1F4F8', Brand.Muted];
+              return (
+                <View key={id} style={[card, { gap: 6 }]}>
+                  <View style={[st.row, { justifyContent: 'space-between', gap: 8 }]}>
+                    <Txt k="titleSmall" bold style={{ flex: 1 }} numberOfLines={1}>{text(v, 'name')} · {text(v, 'title')}</Txt>
+                    <Tag label={text(v, 'status_label')} bg={bg} color={fg} />
+                  </View>
+                  <Txt color={Brand.Muted}>{text(v, 'visit_date')} · {text(v, 'slot_label')}{str(v, 'sharing') ? ` · wants ${str(v, 'sharing')} sharing` : ''}</Txt>
+                  {str(v, 'note') ? <Txt k="bodySmall">“{str(v, 'note')}”</Txt> : null}
+                  <Pressable onPress={() => Linking.openURL('tel:' + text(v, 'phone'))} accessibilityRole="link"><Txt bold color={INDIGO}>📞 {text(v, 'phone')}</Txt></Pressable>
+                  <View style={[st.row, { gap: 8, flexWrap: 'wrap', marginTop: 2 }]}>
+                    {s === 'requested' ? <>{btn('Confirm', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'confirmed' }), true, 'v' + id)}{btn('Decline', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'declined' }), false, 'v' + id)}</> : null}
+                    {s === 'confirmed' ? btn('Mark visited', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'done' }), false, 'v' + id) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </>
+        )}
       </ScrollView>
     </View>
   );

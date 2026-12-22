@@ -76,7 +76,7 @@ function shows(f: J, v: V): boolean {
 
 export default function ListingFormScreen() {
   const prm = useParams();
-  const kind = prm.kind === 'pet' ? 'pet' : prm.kind === 'service' ? 'service' : 'stay';
+  const kind = prm.kind === 'pet' ? 'pet' : prm.kind === 'service' ? 'service' : prm.kind === 'pg' ? 'pg' : 'stay';
   const [id, setId] = useState(int(prm, 'id'));
   const [form, setForm] = useState<J | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
@@ -105,7 +105,7 @@ export default function ListingFormScreen() {
     return s as { title: string; note: string; fields: J[]; photos?: boolean }[];
   }, [form]);
 
-  if (!form) return <View style={{ flex: 1 }}><BackBar title={kind === 'pet' ? 'Pet boarding' : kind === 'service' ? 'Service' : 'Stay'} onBack={Nav.back} />{loadErr ? <ErrorBox message={loadErr} onRetry={() => load()} /> : <Loading />}</View>;
+  if (!form) return <View style={{ flex: 1 }}><BackBar title={kind === 'pet' ? 'Pet boarding' : kind === 'service' ? 'Service' : kind === 'pg' ? 'PG or hostel' : 'Stay'} onBack={Nav.back} />{loadErr ? <ErrorBox message={loadErr} onRetry={() => load()} /> : <Loading />}</View>;
 
   // "Fill with TripArro AI" (services): the About text, what's included, duration, and — when empty — the category and food type,
   // written only from what is already on the form (name, category, town, address, Google Maps details). Nothing is saved until Save.
@@ -225,7 +225,7 @@ export default function ListingFormScreen() {
       put('address', str(j, 'address'), 'address', fresh); put('area', str(j, 'area'), 'area', fresh); put('city', str(j, 'town'), 'city', fresh);
       put('state', str(j, 'state'), 'state', fresh); put('pin', str(j, 'pin'), 'PIN code', fresh);
     } else {
-      if (kind === 'service') { put('city', str(j, 'town'), 'city', fresh); put('state', str(j, 'state'), 'state', fresh); }
+      if (kind === 'service' || kind === 'pg') { put('city', str(j, 'town'), 'city', fresh); put('state', str(j, 'state'), 'state', fresh); }
       else put('location', str(j, 'town'), 'town');
       put('address', str(j, 'address'), 'address'); put('phone', str(j, 'phone'), 'phone');
       put('website', str(j, 'website'), 'website'); put('hours', str(j, 'hours'), 'working hours'); put('google_place_id', str(j, 'place_id'), '');
