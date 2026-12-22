@@ -11,11 +11,13 @@ import { Api, errorText } from '../core/api';
 import { J, arr, bool, int, num, obj, objs, str, text } from '../core/json';
 import * as Loc from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { Gap, Icon, Notice, PrimaryButton, Txt, prettyDate, st, SponsoredTag } from '../ui/kit';
+import { Gap, Icon, Notice, Photo, PrimaryButton, Txt, prettyDate, st, SponsoredTag } from '../ui/kit';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AddPill, RouteBox, tripSpot } from './RoutePick';
 import { ServiceBadges, openStateAt } from './Service';
 import { DateRangeSheet, Field } from '../ui/inputs';
 import { openGroupUrl } from './Groups';
+import { Nav } from '../nav';
 import { TabHero } from './TripUi';
 
 const TYPES: Record<string, [string, string, string, string]> = {   // label, emoji, colour, soft
@@ -344,40 +346,66 @@ const ALONG: [string, string, string, (c: J) => boolean][] = [
   ['EV charging', 'ev-station', '#0E8A5F', (c) => kinds(c).includes('ev')],
   ['Fuel', 'local-gas-station', '#0B6BD6', (c) => kinds(c).includes('fuel')],
 ];
-function AlongTheWay({ cands, used, onAdd }: { cands: J[]; used: Set<string>; onAdd: (c: J) => void }) {
+export function AlongTheWay({ cands, used, onAdd }: { cands: J[]; used: Set<string>; onAdd: (c: J) => void }) {
   const [k, setK] = useState(0);
   const counts = ALONG.map(([, , , f]) => cands.filter(f).length);
   const list = cands.filter(ALONG[k][3]).sort((a, b) => (num(a, 'km') || 0) - (num(b, 'km') || 0)).slice(0, 25);
   if (!cands.length) return null;
+  const [, icon, col] = ALONG[k];
   return (
-    <View style={[st.card8, { marginTop: 14, padding: 12 }]}>
-      <Txt k="titleMedium" bold>Along the way</Txt>
-      <Txt k="bodySmall" color={Brand.Muted}>Real places on your road — add any of them as a stop</Txt>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingTop: 10 }}>
-        {ALONG.map(([label, icon, col], i) => {
+    <View style={{ marginTop: 18 }}>
+      <View style={[st.row, { gap: 10, marginBottom: 2 }]}>
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: '#FFF1F2', alignItems: 'center', justifyContent: 'center' }}><Icon name="route" size={20} color="#C81E2B" /></View>
+        <View style={{ flex: 1 }}>
+          <Txt k="titleLarge" bold>Along the way</Txt>
+          <Txt k="bodySmall" color={Brand.Muted}>Real places on your road, nearest first — add any as a stop</Txt>
+        </View>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+        {ALONG.map(([label, ic, c], i) => {
           const on = k === i;
           return (
-            <Pressable key={label} onPress={() => setK(i)} style={[st.row, { borderRadius: 50, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: on ? col : '#FFFFFF', borderWidth: 1, borderColor: on ? col : '#DCE1E8' }]}>
-              <Icon name={icon} size={16} color={on ? '#fff' : col} />
+            <Pressable key={label} onPress={() => setK(i)} accessibilityRole="button" accessibilityState={{ selected: on }}
+              style={[st.row, { borderRadius: 50, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: on ? c : '#FFFFFF', borderWidth: 1, borderColor: on ? c : '#DCE1E8' }]}>
+              <Icon name={ic} size={16} color={on ? '#fff' : c} />
               <Txt k="labelLarge" bold={on} color={on ? '#fff' : Brand.Ink} style={{ marginLeft: 5 }}>{label}</Txt>
-              <Txt k="labelSmall" bold color={on ? '#fff' : Brand.Muted} style={{ marginLeft: 5 }}>{counts[i]}</Txt>
+              <View style={{ marginLeft: 6, minWidth: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: on ? 'rgba(255,255,255,0.25)' : '#F1F4F8', alignItems: 'center' }}><Txt k="labelSmall" bold color={on ? '#fff' : Brand.Muted}>{counts[i]}</Txt></View>
             </Pressable>
           );
         })}
       </ScrollView>
-      <View style={{ marginTop: 10 }}>
-        {!list.length ? <Txt k="bodySmall" color={Brand.Muted}>None found along this road.</Txt> : list.map((c, i) => (
-          <View key={text(c, 'cid')} style={[st.row, { paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: '#F0F2F6' }]}>
-            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#F3F5F9', alignItems: 'center', justifyContent: 'center' }}><Icon name={ALONG[k][1]} size={18} color={ALONG[k][2]} /></View>
-            <View style={{ flex: 1, marginHorizontal: 10 }}>
-              <Txt k="titleSmall" semi numberOfLines={1}>{text(c, 'name')}</Txt>
-              <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>km {Math.round(num(c, 'km') || 0)}{(num(c, 'off_km') || 0) > 0.5 ? ` · ${num(c, 'off_km')} km off the road` : ' · on the road'}{bool(c, 'triparro') ? ' · TripArro' : ''}</Txt>
-            </View>
-            {used.has(text(c, 'cid')) ? <Icon name="check-circle" size={22} color="#13945A" />
-              : <AddPill onPress={() => onAdd(c)} />}
-          </View>
-        ))}
-      </View>
+      {!list.length ? <View style={{ borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E8F0', padding: 16 }}><Txt k="bodySmall" color={Brand.Muted}>None found along this road.</Txt></View> : (
+        <View style={{ gap: 10 }}>
+          {list.map((c) => {
+            const added = used.has(text(c, 'cid'));
+            const off = num(c, 'off_km') || 0;
+            const photo = str(c, 'photo');
+            const sid = int(c, 'service_id');
+            return (
+              <View key={text(c, 'cid')} style={{ flexDirection: 'row', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: added ? '#86EFAC' : '#E2E8F0', overflow: 'hidden',
+                shadowColor: '#0B1C30', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 1 }}>
+                <Pressable onPress={() => (sid ? Nav.navigate(`service/${sid}`) : openGroupUrl(text(c, 'directions_url')))} accessibilityRole="button" accessibilityLabel={`Open ${text(c, 'name')}`} style={{ width: 104 }}>
+                  {photo ? <Photo url={photo} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                    : <LinearGradient colors={[col + 'CC', col]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={34} color="rgba(255,255,255,0.9)" /></LinearGradient>}
+                  <View style={{ position: 'absolute', left: 6, bottom: 6, borderRadius: 999, backgroundColor: 'rgba(11,28,48,0.82)', paddingHorizontal: 7, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff">km {Math.round(num(c, 'km') || 0)}</Txt></View>
+                </Pressable>
+                <View style={{ flex: 1, padding: 11, gap: 3 }}>
+                  <View style={[st.row, { gap: 6 }]}>
+                    <Txt k="titleSmall" bold numberOfLines={2} style={{ flex: 1 }}>{text(c, 'name')}</Txt>
+                    {bool(c, 'sponsored') ? <SponsoredTag /> : null}
+                  </View>
+                  <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{off > 0.5 ? `${off} km off the road` : 'On the road'}{bool(c, 'triparro') ? ' · TripArro' : ''}</Txt>
+                  {str(c, 'hours') ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>🕒 {str(c, 'hours')}</Txt> : arr<string>(c, 'cats').length ? <Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={1}>{arr<string>(c, 'cats').slice(0, 3).join(' · ')}</Txt> : null}
+                  <View style={[st.row, { gap: 8, marginTop: 4 }]}>
+                    {added ? <View style={[st.row, { gap: 4 }]}><Icon name="check-circle" size={18} color="#13945A" /><Txt k="labelMedium" bold color="#13945A">In your plan</Txt></View> : <AddPill onPress={() => onAdd(c)} />}
+                    <Pressable onPress={() => openGroupUrl(text(c, 'directions_url'))} accessibilityRole="link" hitSlop={6} style={[st.row, { gap: 3 }]}><Icon name="directions" size={16} color={Brand.Link} /><Txt k="labelMedium" bold color={Brand.Link}>Map</Txt></Pressable>
+                  </View>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }

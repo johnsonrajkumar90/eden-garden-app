@@ -227,7 +227,7 @@ export function PgScreen() {
             {(p as any).sponsored ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
           </View>
           <Txt k="headlineSmall" bold style={{ marginTop: 8 }}>{text(p, 'title')}</Txt>
-          <Txt k="bodyMedium" color={Brand.Muted} style={{ marginTop: 2, marginBottom: 14 }}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}{list('near_colleges').length ? ` · near ${list('near_colleges').slice(0, 2).join(', ')}` : ''}</Txt>
+          <Txt k="bodyMedium" color={Brand.Muted} style={{ marginTop: 2, marginBottom: 14 }}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}{objs(p, 'colleges').length ? ` · near ${objs(p, 'colleges').slice(0, 2).map((c) => text(c, 'name')).join(', ')}` : ''}</Txt>
 
           <View style={box}>
             <Txt k="titleMedium" bold style={{ marginBottom: 8 }}>Rooms and rent</Txt>
@@ -247,7 +247,32 @@ export function PgScreen() {
             </View>
           ) : null}
           {list('amenities').length ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 8 }}>What's included</Txt><View style={[st.row, { flexWrap: 'wrap', gap: 6 }]}>{list('amenities').map(pill)}</View></View> : null}
-          {list('near_colleges').length ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 8 }}>Colleges nearby</Txt><View style={[st.row, { flexWrap: 'wrap', gap: 6 }]}>{list('near_colleges').map(pill)}</View></View> : null}
+          {objs(p, 'colleges').length ? (
+            <View style={box}>
+              <Txt k="titleMedium" bold>Colleges nearby</Txt>
+              <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 10 }}>From TripArro Services, by distance from this PG</Txt>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                {objs(p, 'colleges').map((c) => {
+                  const km = num(c, 'km');
+                  const dist = km === null ? null : km < 1 ? `${Math.round(km * 100) * 10} m` : `${km} km`;
+                  return (
+                    <Press key={int(c, 'id')} card onPress={() => Nav.navigate(`service/${int(c, 'id')}`)} accessibilityLabel={`${text(c, 'name')}${dist ? ', ' + dist + ' away' : ''}`}
+                      style={{ width: 170, borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line }}>
+                      <View style={{ height: 100 }}>
+                        {str(c, 'image') ? <Photo url={str(c, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                          : <LinearGradient colors={['#312E81', '#6366F1']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="school" size={34} color="rgba(255,255,255,0.75)" /></LinearGradient>}
+                        {dist ? <View style={{ position: 'absolute', right: 8, top: 8, backgroundColor: 'rgba(30,27,75,0.85)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{dist}</Txt></View> : null}
+                      </View>
+                      <View style={{ padding: 10 }}>
+                        <Txt k="titleSmall" bold numberOfLines={2}>{text(c, 'name')}</Txt>
+                        <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{dist ? `${dist} from this PG` : `In ${str(c, 'area') || 'this city'}`}</Txt>
+                      </View>
+                    </Press>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ) : null}
           <Notice text="🔒 The exact address is shared once the owner confirms your visit." style={{ marginBottom: 12 }} />
 
           <View style={[box, { borderColor: INDIGO, borderWidth: 1.5 }]}>
