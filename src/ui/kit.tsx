@@ -7,7 +7,8 @@ import { Image } from 'expo-image';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
+import { BlurView, BlurTargetView } from 'expo-blur';
+export { BlurTargetView };
 import * as Haptics from 'expo-haptics';
 import { LiquidLayer, useReduceMotion } from './liquid';
 import { Brand, SunBtn, T, Fonts, Mono } from '../theme';
@@ -224,9 +225,13 @@ export function GlassSheen({ radius = 24 }: { radius?: number }) {
   return <LinearGradient pointerEvents="none" colors={['rgba(148,163,184,0.10)', 'rgba(15,32,56,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%', borderTopLeftRadius: radius, borderTopRightRadius: radius }} />;
 }
 
-/** Frosted blur behind a glass surface: what is under it softens, the white fill on top keeps text readable. */
-export function GlassBlur({ intensity = 40, radius = 0, dark = false }: { intensity?: number; radius?: number; dark?: boolean }) {
-  return <BlurView pointerEvents="none" intensity={intensity} tint={dark ? 'dark' : 'light'} experimentalBlurMethod="dimezisBlurView"
+/**
+ * Frosted glass behind a bar or card. On Android a real blur needs "target": a ref to the BlurTargetView that holds
+ * the content scrolling behind (the glass itself must sit outside that view). Without a target Android shows a
+ * see-through colour only; iOS always blurs.
+ */
+export function GlassBlur({ intensity = 40, radius = 0, dark = false, target }: { intensity?: number; radius?: number; dark?: boolean; target?: React.RefObject<any> }) {
+  return <BlurView pointerEvents="none" intensity={intensity} tint={dark ? 'dark' : 'light'} blurMethod={target ? 'dimezisBlurView' : 'none'} blurTarget={target as any} blurReductionFactor={3}
     style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: radius, overflow: 'hidden' }} />;
 }
 

@@ -1,13 +1,14 @@
 // Explore: find homestays, villas and resorts (search, dates, guests), with favourites and places on the home view.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, FlatList, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useAppState, useLoader, useSession } from '../core/state';
 import { J, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts, SunBtn, CrimsonGrad } from '../theme';
-import { money, Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
+import { money, Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur, BlurTargetView, OnBar } from '../ui/kit';
+import * as Haptics from 'expo-haptics';
 import { CurrencyButton } from '../ui/currency';
 import { HolidayGreeting, HolidayLayer, HolidayStrip, HolidayTint, useHoliday } from '../ui/holiday';
 import { TicketDates, TicketGuests, TicketRows } from '../ui/searchcard';
@@ -78,39 +79,23 @@ export default function ExploreScreen() {
 
   // the top menu, used in the header and in the glass bar that stays pinned while the page scrolls
   const rowsRef = useRef<Row[]>([]);
-  const menu: [string, string, string, string, () => void][] = [
-            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
-            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
-            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
-            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rowsRef.current.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
-            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
-            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
-            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
-            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
+  const menu: [string, string, string, string, () => void, boolean?, string?][] = [
+            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }, kind === 'stay', 'Homestays'],
+            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }, kind === 'resort', 'Resorts'],
+            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets'), false, 'Pet stays'],
+            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rowsRef.current.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true, viewOffset: barH }); else Nav.navigate('planner'); }, false, 'Places'],
+            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services'), false, 'Services'],
+            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers'), false, 'EV charge'],
+            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups'), false, 'Group trips'],
+            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai'), false, 'AI planner'],
           ];
-  const [pinned, setPinned] = useState(false);
-  const pin = useRef(new Animated.Value(0)).current;
-  useEffect(() => { Animated.timing(pin, { toValue: pinned ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [pinned, pin]);
+  const [barH, setBarH] = useState(112);
+  const target = useRef<any>(null);   // what scrolls behind the glass bar (Android blurs this view)
+  const scrolled = useRef(new Animated.Value(0)).current;
 
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
-      <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 14 }}>
-        <View style={st.row}>
-          <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
-          <View style={{ flex: 1 }} />
-          <CurrencyButton />
-          <WalletChip />
-          <View>
-            <HeadButton icon="notifications-none" label="Notifications" onPress={() => Nav.navigate(session?.user ? 'notifications' : 'login')} />
-            {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
-          </View>
-        </View>
-        {/* the menu of what TripArro does, at the top: frosted-glass chips on the colour */}
-        <OffBar>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 10 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-          {menu.map((m, i) => <Appear key={m[1]} index={i}><MenuChip m={m} first={i === 0} /></Appear>)}
-        </ScrollView>
-        </OffBar>
+      <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: barH + 4, paddingBottom: 14 }}>
         <Appear><Txt k="headlineMedium" bold color={Brand.Ink} style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
         <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="verified" size={15} color="#166534" /><Txt k="bodySmall" color="#166534">Ground-verified stays · full price before you pay</Txt></View>
         {/* where to: the search capsule in the top bar */}
@@ -311,39 +296,78 @@ export default function ExploreScreen() {
   rowsRef.current = rows;
   return (
     <View style={{ flex: 1 }}>
-      <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
-        keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} scrollEventThrottle={32}
-        onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if ((y > 260) !== pinned) setPinned(y > 260); }} />
-      {/* scrolled past the header: the menu stays on top in a frosted-glass bar — the page blurs behind it */}
-      <Animated.View pointerEvents={pinned ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: pin, transform: [{ translateY: pin.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }}>
-        <View style={{ borderBottomLeftRadius: 22, borderBottomRightRadius: 22, overflow: 'hidden', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.7)',
-          shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
-          <GlassBlur intensity={80} />
-          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.62)', 'rgba(255,240,242,0.45)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8 }}>
-            {menu.map((m, i) => <MenuChip key={m[1]} m={m} first={i === 0} light />)}
-          </ScrollView>
+      <BlurTargetView ref={target} style={{ flex: 1 }}>
+        <Animated.FlatList {...LIST_PERF} ref={list as any} data={rows} keyExtractor={(r: Row) => r.key} renderItem={({ item }: { item: Row }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
+          keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: Platform.OS !== 'web' })} />
+      </BlurTargetView>
+      {/* the top menu: a red frosted-glass bar fixed on top — the page blurs behind it as it scrolls */}
+      <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden',
+          borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.35)' }}>
+          <GlassBlur intensity={95} target={target} />
+          {/* see-through at the top of the page (the red header shows through); a deeper red once the page scrolls under it */}
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: scrolled.interpolate({ inputRange: [0, 120], outputRange: [0, 1], extrapolate: 'clamp' }) }}>
+            <LinearGradient colors={['rgba(158,15,38,0.86)', 'rgba(200,16,46,0.78)', 'rgba(225,36,53,0.72)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          </Animated.View>
+          <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.14)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 34 }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.45)' }} />
         </View>
-      </Animated.View>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24,
+          shadowColor: '#9E0F26', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, opacity: scrolled.interpolate({ inputRange: [0, 120], outputRange: [0, 1], extrapolate: 'clamp' }) }} />
+        <OnBar.Provider value={true}>
+          <View style={{ paddingTop: 8, paddingBottom: 10 }}>
+            <View style={[st.row, { paddingLeft: 16, paddingRight: 12 }]}>
+              <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
+              <View style={{ flex: 1 }} />
+              <CurrencyButton />
+              <WalletChip />
+              <View>
+                <HeadButton icon="notifications-none" label="Notifications" onPress={() => Nav.navigate(session?.user ? 'notifications' : 'login')} />
+                {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
+              </View>
+            </View>
+            <OffBar>
+            <View style={{ marginTop: 10, marginHorizontal: 10, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.10)' }}>
+              <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.02)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 6, paddingTop: 10, paddingBottom: 8 }}>
+                {menu.map((m, i) => <Appear key={m[1]} index={i}><MenuTile m={m} /></Appear>)}
+              </ScrollView>
+            </View>
+            </OffBar>
+          </View>
+        </OnBar.Provider>
+      </View>
     </View>
   );
 }
 
-/** One item of the top menu as a frosted-glass chip: on the crimson header (white glass), or in the pinned light glass bar. */
-function MenuChip({ m, first, light }: { m: [string, string, string, string, () => void]; first?: boolean; light?: boolean }) {
-  const [ic, l, bg, c, go] = m;
+/**
+ * One item of the top menu: a colourful icon tile with a short name under it, on the glass strip of the red bar.
+ * Tap effect: the tile sinks, lights up and the phone gives a soft tick. The filter in use (Homestays, Resorts)
+ * keeps a gold ring and a gold dot.
+ */
+function MenuTile({ m }: { m: [string, string, string, string, () => void, boolean?, string?] }) {
+  const [ic, l, bg, c, go, on, short] = m;
+  const p = useRef(new Animated.Value(0)).current;
+  const to = (v: number) => Animated.spring(p, { toValue: v, useNativeDriver: true, speed: v ? 40 : 20, bounciness: v ? 0 : 10 }).start();
   return (
-    <Press onPress={go} accessibilityLabel={l} style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1,
-      borderColor: light ? (first ? '#F5C451' : 'rgba(255,255,255,0.95)') : first ? 'rgba(255,214,102,0.9)' : 'rgba(255,255,255,0.45)' }}>
-      {light ? null : <GlassBlur intensity={30} />}
-      <View style={[st.row, { gap: 7, paddingLeft: 5, paddingRight: 13, paddingVertical: 5,
-        backgroundColor: light ? (first ? 'rgba(255,244,214,0.92)' : 'rgba(255,255,255,0.72)') : first ? 'rgba(255,214,102,0.28)' : 'rgba(255,255,255,0.16)' }]}>
-        {/* a bright edge along the top, like light on glass */}
-        {light ? null : <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 18 }} />}
-        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: light ? bg : 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={c} /></View>
-        <Txt k="labelLarge" bold color={light ? Brand.Ink : '#fff'} numberOfLines={1}>{l}</Txt>
-      </View>
-    </Press>
+    <Pressable onPress={() => { Haptics.selectionAsync().catch(() => {}); go(); }} onPressIn={() => to(1)} onPressOut={() => to(0)}
+      accessibilityRole="button" accessibilityLabel={l} accessibilityState={{ selected: !!on }} style={{ width: 76, alignItems: 'center' }}>
+      <Animated.View style={{ width: 54, height: 54, borderRadius: 18, padding: on ? 2 : 0, backgroundColor: on ? '#FFD666' : 'transparent',
+        transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) }, { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, 2] }) }],
+        shadowColor: '#5A0714', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 5 }}>
+        <View style={{ flex: 1, borderRadius: on ? 16 : 18, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' }}>
+          {/* glossy top half, like light on a glass tile */}
+          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%' }} />
+          <Icon name={ic} size={26} color={c} />
+          {/* the tap: the tile lights up while pressed */}
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#FFFFFF', opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] }) }} />
+        </View>
+      </Animated.View>
+      <Txt k="labelSmall" bold color="#fff" numberOfLines={1} style={{ marginTop: 6, fontSize: 12, textShadowColor: 'rgba(60,0,10,0.35)', textShadowRadius: 4 }}>{short || l}</Txt>
+      <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: on ? '#FFD666' : 'transparent' }} />
+    </Pressable>
   );
 }
 
