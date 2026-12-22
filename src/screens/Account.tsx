@@ -138,6 +138,7 @@ export default function AccountScreen() {
             <Item icon="person-outline" text="Profile and password" onPress={() => Nav.navigate('profile')} />
             <Line />
             {u.role === 'admin' ? <><Item icon="storefront" text="Services" sub="Every service — find by place or category, add and edit" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
+            <Item icon="night-shelter" text="My PG" sub="The PG you live in, and services and online orders near it" onPress={() => Nav.navigate('mypg')} /><Line />
             {['host', 'admin'].includes(u.role) ? <><Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Student PGs: add and edit, beds free, visit requests" onPress={() => Nav.navigate('mypgs')} /><Line /></> : null}
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
             {['host', 'resort', 'admin'].includes(u.role) ? <><Item icon="local-offer" text="Coupon codes" sub={u.role === 'admin' ? 'Make TripArro codes or codes for a host' : 'Make offer codes and share them with guests'} onPress={() => Nav.navigate('coupons')} /><Line /></> : null}

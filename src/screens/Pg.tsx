@@ -115,6 +115,7 @@ export function PgSearchScreen() {
           <View style={[st.row, { gap: 10 }]}>
             <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
             <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>Student PG & Hostels</Txt>
+            <Press onPress={() => Nav.navigate('mypg')} accessibilityRole="button" style={{ borderRadius: 999, backgroundColor: '#C7D2FE', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#1E1B4B">My PG</Txt></Press>
             <Press onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">My visits</Txt></Press>
           </View>
           <View style={{ alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
@@ -397,7 +398,7 @@ export function MyPgsScreen() {
     setBusy(key); setErr(null);
     try { setData(await Api.post(path, body)); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
   };
-  const tone: Record<string, [string, string]> = { requested: ['#FEF3C7', '#92400E'], confirmed: ['#DCFCE7', '#166534'], declined: ['#FEE2E2', '#991B1B'] };
+  const tone: Record<string, [string, string]> = { requested: ['#FEF3C7', '#92400E'], confirmed: ['#DCFCE7', '#166534'], declined: ['#FEE2E2', '#991B1B'], moved_in: ['#E0E7FF', '#3730A3'] };
   const card = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 } as const;
   const btn = (label: string, onPress: () => void, primary = false, k = '') => (
     <Pressable onPress={onPress} disabled={!!busy} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, backgroundColor: primary ? INDIGO : '#F1F4F8', opacity: busy && busy !== k ? 0.6 : 1 }}>
@@ -466,12 +467,112 @@ export function MyPgsScreen() {
                   <View style={[st.row, { gap: 8, flexWrap: 'wrap', marginTop: 2 }]}>
                     {s === 'requested' ? <>{btn('Confirm', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'confirmed' }), true, 'v' + id)}{btn('Decline', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'declined' }), false, 'v' + id)}</> : null}
                     {s === 'confirmed' ? btn('Mark visited', () => act('v' + id, `hostapp/pgs/visits/${id}`, { action: 'done' }), false, 'v' + id) : null}
+                    {s === 'confirmed' || s === 'done' ? btn('Moved in', () => act('m' + id, `hostapp/pgs/visits/${id}`, { action: 'moved_in' }), true, 'm' + id) : null}
                   </View>
                 </View>
               );
             })}
           </>
         )}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Students: My PG — a PG listed on TripArro that they live in (linked by the owner on move-in, or picked by them) and the services around it, online orders first. */
+export function MyPgHomeScreen() {
+  const session = useSession();
+  const l = useLoader(() => (session ? Api.get('pg/my-pg') : Promise.resolve({ pg: null } as J)), [session?.user?.id]);
+  const [data, setData] = useState<J | null>(null);
+  const d = data || l.data;
+  const pg = obj(d, 'pg');
+  const [q, setQ] = useState(''); const [found, setFound] = useState<J[] | null>(null);
+  const [busy, setBusy] = useState(''); const [err, setErr] = useState<string | null>(null);
+  const [f, setF] = useState('');
+  const post = async (k: string, path: string, body: Record<string, any>) => {
+    setBusy(k); setErr(null);
+    try { setData(await Api.post(path, body)); setFound(null); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
+  };
+  const find = async () => { if (q.trim().length < 2) return; setBusy('find'); try { setFound(objs(await Api.get('pg/search', { q: q.trim() }), 'items')); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); } };
+  const svc = objs(d, 'services');
+  const shown = svc.filter((x) => (f === 'order' ? !!(x as any).online_order : f ? text(x, 'category') === f : true));
+  const card = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 } as const;
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
+      <TopBar style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
+        <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+        <Txt k="titleMedium" bold style={{ flex: 1 }}>My PG</Txt>
+      </TopBar>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }} keyboardShouldPersistTaps="handled">
+        {err ? <Notice tone="error" text={err} /> : null}
+        {!session ? <EmptyBox icon="login" title="Sign in" text="Sign in to link your PG and see services near it." action="Sign in" onAction={() => Nav.navigate('login')} />
+          : l.loading && !d ? <Loading /> : !pg ? (
+            <>
+              <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ borderRadius: 20, padding: 16 }}>
+                <Txt k="titleLarge" bold color="#fff">Link the PG you live in</Txt>
+                <Txt k="labelMedium" bold color="#C7D2FE" style={{ marginTop: 2 }}>PGs listed on TripArro</Txt>
+                <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 4 }}>Then see restaurants, cafés and other services around it — the ones that take online orders first.</Txt>
+              </LinearGradient>
+              <View style={[card, { gap: 10 }]}>
+                <Txt k="titleMedium" bold>Find your PG on TripArro</Txt>
+                <View style={[st.row, { gap: 8 }]}>
+                  <TextInput value={q} onChangeText={setQ} onSubmitEditing={find} placeholder="Name of your PG, area or college" placeholderTextColor={Brand.Muted} accessibilityLabel="Find your PG"
+                    style={{ flex: 1, height: 46, borderRadius: 12, backgroundColor: '#F1F4F8', paddingHorizontal: 12, fontSize: 15, color: Brand.Ink }} />
+                  <Press onPress={find} accessibilityRole="button" style={{ height: 46, borderRadius: 12, backgroundColor: INDIGO, paddingHorizontal: 16, justifyContent: 'center' }}><Txt k="labelLarge" bold color="#fff">{busy === 'find' ? '…' : 'Find'}</Txt></Press>
+                </View>
+                {found ? (found.length ? found.map((x) => (
+                  <View key={int(x, 'id')} style={[st.row, { gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Brand.Line }]}>
+                    <View style={{ flex: 1 }}><Txt k="titleSmall" bold numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(x, 'for_label')} PG · {[str(x, 'area'), str(x, 'city')].filter(Boolean).join(', ')}</Txt></View>
+                    <Press onPress={() => post('l' + int(x, 'id'), 'pg/my-pg', { pg_id: int(x, 'id') })} accessibilityRole="button" style={{ borderRadius: 10, backgroundColor: INDIGO, paddingHorizontal: 12, paddingVertical: 8 }}><Txt k="labelMedium" bold color="#fff">{busy === 'l' + int(x, 'id') ? '…' : 'This is my PG'}</Txt></Press>
+                  </View>
+                )) : <Txt k="bodySmall" color={Brand.Muted}>No PG with that name on TripArro yet.</Txt>) : null}
+                <Txt k="bodySmall" color={Brand.Muted}>Only PGs listed on TripArro can be linked. Is yours not here? Ask your PG owner to list it — it is free.</Txt>
+              </View>
+            </>
+          ) : (
+            <>
+              <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ borderRadius: 20, padding: 16 }}>
+                <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 My PG · since {text(pg, 'since')}</Txt></View>
+                <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 8 }}>{text(pg, 'name')}</Txt>
+                <Txt k="bodySmall" color="rgba(255,255,255,0.85)">{[str(pg, 'area'), str(pg, 'city')].filter(Boolean).join(', ')}</Txt>
+                <View style={[st.row, { gap: 14, marginTop: 10 }]}>
+                  {int(pg, 'pg_id') ? <Pressable onPress={() => Nav.navigate(`pg/${int(pg, 'pg_id')}`)} accessibilityRole="link"><Txt bold color="#C7D2FE">PG page</Txt></Pressable> : null}
+                  <Pressable onPress={() => post('end', 'pg/my-pg/end', {})} accessibilityRole="button"><Txt bold color="#fff">{busy === 'end' ? '…' : 'I moved out / change PG'}</Txt></Pressable>
+                </View>
+              </LinearGradient>
+              <SectionTitle text="Near your PG" sub={`${svc.length} services${int(d, 'online_count') ? ` · ${int(d, 'online_count')} take online orders` : ''}`} />
+              {svc.length ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {[['', 'All'], ...(int(d, 'online_count') ? [['order', '🛵 Online order']] : []), ...objs(d, 'categories').slice(0, 8).map((c) => [text(c, 'name'), `${text(c, 'name')} (${int(c, 'n')})`])].map(([k, lb]) => (
+                    <Pressable key={k || 'all'} onPress={() => setF(k)} accessibilityRole="button" accessibilityState={{ selected: f === k }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: f === k ? '#1E1B4B' : '#fff', borderWidth: 1, borderColor: f === k ? '#1E1B4B' : Brand.Line }}>
+                      <Txt k="labelMedium" bold color={f === k ? '#fff' : Brand.Ink}>{lb}</Txt>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              ) : <Txt color={Brand.Muted}>No TripArro services near your PG yet.</Txt>}
+              {shown.map((x) => {
+                const km = num(x, 'km'); const order = !!(x as any).online_order;
+                const os = str(x, 'open_state');
+                return (
+                  <View key={int(x, 'id')} style={{ flexDirection: 'row', borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: order ? '#86EFAC' : Brand.Line, overflow: 'hidden' }}>
+                    <Pressable onPress={() => Nav.navigate(`service/${int(x, 'id')}`)} accessibilityRole="button" accessibilityLabel={`Open ${text(x, 'title')}`} style={{ width: 104, minHeight: 104 }}>
+                      {str(x, 'image') ? <Photo url={str(x, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                        : <LinearGradient colors={['#312E81', '#6366F1']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={32} color="rgba(255,255,255,0.8)" /></LinearGradient>}
+                      {km !== null ? <View style={{ position: 'absolute', left: 6, bottom: 6, borderRadius: 999, backgroundColor: 'rgba(30,27,75,0.85)', paddingHorizontal: 7, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#fff">{km < 1 ? `${Math.round(km * 100) * 10} m` : `${km} km`}</Txt></View> : null}
+                    </Pressable>
+                    <View style={{ flex: 1, padding: 11, gap: 3 }}>
+                      <Txt k="titleSmall" bold numberOfLines={2}>{text(x, 'title')}</Txt>
+                      <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(x, 'category')}{str(x, 'open') ? ' · ' : ''}{str(x, 'open') ? <Txt k="labelSmall" bold color={os === 'closed' ? '#B91C1C' : os === 'closing' ? '#B45309' : '#15803D'}>{str(x, 'open')}</Txt> : null}</Txt>
+                      <View style={[st.row, { gap: 10, marginTop: 4 }]}>
+                        {order ? <Press onPress={() => Linking.openURL(text(x, 'order_url'))} accessibilityRole="link" style={[st.row, { gap: 4, borderRadius: 10, backgroundColor: '#16A34A', paddingHorizontal: 10, paddingVertical: 6 }]}><Txt k="labelMedium" bold color="#fff">🛵 Order online</Txt></Press> : null}
+                        <Pressable onPress={() => Nav.navigate(`service/${int(x, 'id')}`)} accessibilityRole="link"><Txt k="labelMedium" bold color={INDIGO}>Details</Txt></Pressable>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </>
+          )}
       </ScrollView>
     </View>
   );
