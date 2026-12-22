@@ -16,6 +16,7 @@ import { Field } from '../ui/inputs';
 import { HeroGallery } from '../ui/detail';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { current as currentLoc, lastFix, locMessage } from '../core/location';
 
 // PG & Hostels has its own indigo look so guests never mix it up with holiday stays (crimson)
 const NAVY_GRAD = ['#1E1B4B', '#312E81', '#4F46E5'] as const;
@@ -451,6 +452,26 @@ export function MyPgsScreen() {
                 </View>
               );
             })}
+            {objs(d, 'requests').length ? (
+              <>
+                <SectionTitle text="Students asking to link your PG" sub="Accept only if they stay in your PG" style={{ marginTop: 8 }} />
+                {objs(d, 'requests').map((q) => {
+                  const rid = int(q, 'id');
+                  return (
+                    <View key={'r' + rid} style={[card, { gap: 10, borderColor: '#A5B4FC', borderWidth: 1.5 }]}>
+                      <View style={[st.row, { gap: 10 }]}>
+                        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' }}><Txt bold color={INDIGO}>{text(q, 'student').slice(0, 1).toUpperCase()}</Txt></View>
+                        <View style={{ flex: 1 }}><Txt k="titleSmall" bold>{text(q, 'student')}</Txt><Txt k="labelSmall" color={Brand.Muted}>Says they stay at {text(q, 'pg')} · {text(q, 'asked')}</Txt></View>
+                      </View>
+                      <View style={[st.row, { gap: 8 }]}>
+                        {btn('Accept', () => act('ra' + rid, `hostapp/pgs/residents/${rid}`, { action: 'accept' }), true, 'ra' + rid)}
+                        {btn('Decline', () => act('rd' + rid, `hostapp/pgs/residents/${rid}`, { action: 'decline' }), false, 'rd' + rid)}
+                      </View>
+                    </View>
+                  );
+                })}
+              </>
+            ) : null}
             <SectionTitle text="Visit requests" sub="Confirm a visit and the student gets the address" style={{ marginTop: 8 }} />
             {!visits.length ? <Txt color={Brand.Muted}>When a student asks to visit one of your PGs, it shows here and you get a notification.</Txt> : null}
             {visits.map((v) => {
@@ -479,21 +500,89 @@ export function MyPgsScreen() {
   );
 }
 
+const kmLabel = (k: number) => (k < 1 ? `${Math.max(1, Math.round(k * 10)) * 100} m` : `${Math.round(k * 10) / 10} km`);
+
+/** One PG to pick in My PG: big photo, kind of PG, distance from the student, address (area, city — the exact address stays private), rent. */
+function PgPickCard({ x, km, busy, onPick }: { x: J; km: number | null; busy: boolean; onPick: () => void }) {
+  const addr = [str(x, 'area'), str(x, 'city')].filter(Boolean).join(', ') || str(x, 'location');
+  const rent = num(x, 'rent_from');
+  return (
+    <Appear>
+      <View style={{ borderRadius: 24, backgroundColor: '#fff', overflow: 'hidden', borderWidth: 1, borderColor: '#E0E7FF', shadowColor: '#312E81', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 5 }}>
+        <Pressable onPress={() => Nav.navigate(`pg/${int(x, 'id')}`)} accessibilityRole="link" accessibilityLabel={`${text(x, 'title')}, open the PG page`}>
+          <View style={{ height: 170, backgroundColor: '#1E1B4B' }}>
+            {str(x, 'image') ? <Photo url={str(x, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              : <LinearGradient colors={['#312E81', '#6366F1']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={40} color="rgba(255,255,255,0.6)" /></LinearGradient>}
+            <LinearGradient colors={['rgba(15,12,46,0)', 'rgba(15,12,46,0.15)', 'rgba(15,12,46,0.88)'] as any} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+            <View style={[st.row, { position: 'absolute', top: 12, left: 12, right: 12, justifyContent: 'space-between' }]}>
+              <View style={{ backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color={INDIGO}>🎓 {text(x, 'for_label')} PG</Txt></View>
+              {km != null ? (
+                <View style={[st.row, { gap: 4, backgroundColor: 'rgba(30,27,75,0.78)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: 'rgba(199,210,254,0.45)' }]}>
+                  <Icon name="near-me" size={13} color="#C7D2FE" /><Txt k="labelMedium" bold color="#fff">{kmLabel(km)}</Txt>
+                </View>
+              ) : null}
+            </View>
+            <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12 }}>
+              <Txt k="titleLarge" bold color="#fff" numberOfLines={1} style={{ textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6 }}>{text(x, 'title')}</Txt>
+            </View>
+          </View>
+        </Pressable>
+        <View style={{ padding: 14, gap: 10 }}>
+          <View style={[st.row, { gap: 10, alignItems: 'flex-start' }]}>
+            <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="location-on" size={18} color={INDIGO} /></View>
+            <View style={{ flex: 1 }}>
+              <Txt k="bodyMedium" bold numberOfLines={2}>{addr}</Txt>
+              <Txt k="labelSmall" color={Brand.Muted}>{km != null ? `${kmLabel(km)} from where you are now` : 'Turn on location to see the distance'}</Txt>
+            </View>
+            {rent ? <View style={{ alignItems: 'flex-end' }}><Txt k="labelSmall" color={Brand.Muted}>from</Txt><Txt k="titleSmall" bold color={INDIGO}>{money(rent)}<Txt k="labelSmall" color={Brand.Muted}>/mo</Txt></Txt></View> : null}
+          </View>
+          <Press onPress={onPick} accessibilityRole="button" accessibilityLabel={`${text(x, 'title')} is my PG`} style={{ borderRadius: 14, overflow: 'hidden' }}>
+            <LinearGradient colors={['#312E81', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.row, { gap: 8, height: 48, alignItems: 'center', justifyContent: 'center' }]}>
+              <Icon name="home" size={18} color="#fff" /><Txt k="labelLarge" bold color="#fff">{busy ? 'Sending…' : 'This is my PG'}</Txt>
+            </LinearGradient>
+          </Press>
+          <Txt k="labelSmall" color={Brand.Muted} style={{ textAlign: 'center' }}>The owner gets a request and accepts it</Txt>
+        </View>
+      </View>
+    </Appear>
+  );
+}
+
 /** Students: My PG — a PG listed on TripArro that they live in (linked by the owner on move-in, or picked by them) and the services around it, online orders first. */
 export function MyPgHomeScreen() {
   const session = useSession();
   const l = useLoader(() => (session ? Api.get('pg/my-pg') : Promise.resolve({ pg: null } as J)), [session?.user?.id]);
   const [data, setData] = useState<J | null>(null);
   const d = data || l.data;
-  const pg = obj(d, 'pg');
+  const pg = obj(d, 'pg'); const pend = obj(d, 'pending');
   const [q, setQ] = useState(''); const [found, setFound] = useState<J[] | null>(null);
   const [busy, setBusy] = useState(''); const [err, setErr] = useState<string | null>(null);
-  const [f, setF] = useState('');
+  const [f, setF] = useState(''); const [nearMsg, setNearMsg] = useState('');
   const post = async (k: string, path: string, body: Record<string, any>) => {
     setBusy(k); setErr(null);
     try { setData(await Api.post(path, body)); setFound(null); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
   };
-  const find = async () => { if (q.trim().length < 2) return; setBusy('find'); try { setFound(objs(await Api.get('pg/search', { q: q.trim() }), 'items')); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); } };
+  const find = async () => {
+    if (q.trim().length < 2) return;
+    setBusy('find'); setNearMsg('');
+    try {
+      let at = lastFix;
+      if (!at) { const r = await currentLoc(5000, false); if (r.kind === 'found') at = r; }   // only if location is already allowed — never asks here
+      setFound(objs(await Api.get('pg/search', { q: q.trim(), ...(at ? { lat: at.lat.toFixed(5), lng: at.lng.toFixed(5) } : {}) }), 'items'));
+    } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
+  };
+  // GPS: the PGs listed on TripArro nearest to where the student is now (within 25 km), nearest first
+  const findNear = async () => {
+    setBusy('near'); setNearMsg(''); setFound(null);
+    try {
+      const r = await currentLoc();
+      if (r.kind !== 'found') { setNearMsg(locMessage(r) + ' Or type the name of your PG.'); return; }
+      const list = objs(await Api.get('pg/search', { sort: 'near', lat: r.lat.toFixed(5), lng: r.lng.toFixed(5) }), 'items')
+        .filter((x) => (num(x, 'km') ?? 99) <= 25).sort((a, b) => (num(a, 'km') ?? 99) - (num(b, 'km') ?? 99)).slice(0, 12);
+      setFound(list);
+      if (!list.length) setNearMsg('No PGs listed on TripArro within 25 km of you — try typing the name.');
+    } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
+  };
   const svc = objs(d, 'services');
   const shown = svc.filter((x) => (f === 'order' ? !!(x as any).online_order : f ? text(x, 'category') === f : true));
   const card = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 } as const;
@@ -505,6 +594,20 @@ export function MyPgHomeScreen() {
       </TopBar>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }} keyboardShouldPersistTaps="handled">
         {err ? <Notice tone="error" text={err} /> : null}
+        {session && pend ? (
+          <View style={{ borderRadius: 20, padding: 14, gap: 10, backgroundColor: '#EEF0FF', borderWidth: 1.5, borderColor: '#A5B4FC' }}>
+            <View style={[st.row, { gap: 12 }]}>
+              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 22 }}>⏳</Txt></View>
+              <View style={{ flex: 1 }}>
+                <Txt k="titleSmall" bold color="#1E1B4B">Waiting for the owner to accept</Txt>
+                <Txt k="bodySmall" color="#4338CA">We told the owner of {text(pend, 'name')} that you stay there. Once they accept, it becomes your PG{pg ? ` in place of ${text(pg, 'name')}` : ''} and we let you know.</Txt>
+              </View>
+            </View>
+            <Pressable onPress={() => post('cancel', 'pg/my-pg/cancel', {})} accessibilityRole="button" style={{ alignSelf: 'flex-start', borderRadius: 12, borderWidth: 1, borderColor: '#A5B4FC', backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Txt k="labelMedium" bold color={INDIGO}>{busy === 'cancel' ? '…' : 'Cancel request'}</Txt>
+            </Pressable>
+          </View>
+        ) : null}
         {!session ? <EmptyBox icon="login" title="Sign in" text="Sign in to link your PG and see services near it." action="Sign in" onAction={() => Nav.navigate('login')} />
           : l.loading && !d ? <Loading /> : !pg ? (
             <>
@@ -526,14 +629,20 @@ export function MyPgHomeScreen() {
                     style={{ flex: 1, height: 46, borderRadius: 12, backgroundColor: '#F1F4F8', paddingHorizontal: 12, fontSize: 15, color: Brand.Ink }} />
                   <Press onPress={find} accessibilityRole="button" style={{ height: 46, borderRadius: 12, backgroundColor: INDIGO, paddingHorizontal: 16, justifyContent: 'center' }}><Txt k="labelLarge" bold color="#fff">{busy === 'find' ? '…' : 'Find'}</Txt></Press>
                 </View>
-                {found ? (found.length ? found.map((x) => (
-                  <View key={int(x, 'id')} style={[st.row, { gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Brand.Line }]}>
-                    <View style={{ flex: 1 }}><Txt k="titleSmall" bold numberOfLines={1}>{text(x, 'title')}</Txt><Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{text(x, 'for_label')} PG · {[str(x, 'area'), str(x, 'city')].filter(Boolean).join(', ')}</Txt></View>
-                    <Press onPress={() => post('l' + int(x, 'id'), 'pg/my-pg', { pg_id: int(x, 'id') })} accessibilityRole="button" style={{ borderRadius: 10, backgroundColor: INDIGO, paddingHorizontal: 12, paddingVertical: 8 }}><Txt k="labelMedium" bold color="#fff">{busy === 'l' + int(x, 'id') ? '…' : 'This is my PG'}</Txt></Press>
-                  </View>
-                )) : <Txt k="bodySmall" color={Brand.Muted}>No PG with that name on TripArro yet.</Txt>) : null}
-                <Txt k="bodySmall" color={Brand.Muted}>Only PGs listed on TripArro can be linked. Is yours not here? Ask your PG owner to list it — it is free.</Txt>
+                <Press onPress={findNear} accessibilityRole="button" accessibilityLabel="Use my location to find PGs near me"
+                  style={[st.row, { gap: 8, height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: INDIGO, backgroundColor: '#EEF0FF', justifyContent: 'center' }]}>
+                  <Icon name="my-location" size={18} color={INDIGO} /><Txt k="labelLarge" bold color={INDIGO}>{busy === 'near' ? 'Finding PGs near you…' : 'Use my location — PGs near me'}</Txt>
+                </Press>
+                {nearMsg ? <Txt k="bodySmall" color={Brand.Muted}>{nearMsg}</Txt> : null}
+                {found && !found.length && !nearMsg ? <Txt k="bodySmall" color={Brand.Muted}>No PG with that name on TripArro yet.</Txt> : null}
+                <Txt k="bodySmall" color={Brand.Muted}>Only PGs listed on TripArro can be linked. Your PG owner accepts it first. Is yours not here? Ask your owner to list it — it is free.</Txt>
               </View>
+              {found && found.length ? (
+                <>
+                  <SectionTitle text={nearMsg === '' && busy !== 'find' && found.some((x) => num(x, 'km') != null) ? 'PGs near you' : 'Pick your PG'} sub={`${found.length} listed on TripArro${found.some((x) => num(x, 'km') != null) ? ' · distance from where you are' : ''}`} />
+                  {found.map((x) => <PgPickCard key={int(x, 'id')} x={x} km={num(x, 'km')} busy={busy === 'l' + int(x, 'id')} onPick={() => post('l' + int(x, 'id'), 'pg/my-pg', { pg_id: int(x, 'id') })} />)}
+                </>
+              ) : null}
             </>
           ) : (
             <>
