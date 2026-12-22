@@ -76,6 +76,22 @@ export default function ExploreScreen() {
     if (p === 1) setTimeout(() => { try { list.current?.scrollToOffset({ offset: 0, animated: false }); } catch {} }, 50);
   };
 
+  // the top menu, used in the header and in the glass bar that stays pinned while the page scrolls
+  const rowsRef = useRef<Row[]>([]);
+  const menu: [string, string, string, string, () => void][] = [
+            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
+            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
+            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
+            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rowsRef.current.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
+            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
+            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
+            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
+            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
+          ];
+  const [pinned, setPinned] = useState(false);
+  const pin = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(pin, { toValue: pinned ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [pinned, pin]);
+
   const rows: Row[] = [{ key: 'head', render: () => (
     <View>
       <TopBar extend={235} style={{ paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 14 }}>
@@ -89,27 +105,10 @@ export default function ExploreScreen() {
             {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
           </View>
         </View>
-        {/* the menu of what TripArro does, at the top: glass chips on the colour */}
+        {/* the menu of what TripArro does, at the top: frosted-glass chips on the colour */}
         <OffBar>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 10 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-          {([
-            ['cottage', 'Homestays', '#FFEDEE', Brand.Blue, () => { setKind('stay'); search(1, 'stay'); }],
-            ['villa', 'Resorts & Villas', '#EAF3FF', '#0B6BD6', () => { setKind('resort'); search(1, 'resort'); }],
-            ['pets', 'Pet Boarding', '#FFF4E0', '#C26A00', () => Nav.navigate('pets')],
-            ['place', 'Tourist Places', '#E8F7EF', '#0E8A5F', () => { const i = rows.findIndex((r) => r.key === 'spots'); if (i > 0) list.current?.scrollToIndex({ index: i, animated: true }); else Nav.navigate('planner'); }],
-            ['room-service', 'Local Services', '#F1ECFF', '#6D4AD6', () => Nav.navigate('services')],
-            ['ev-station', 'EV Charging', '#E6F8F6', '#0B8A7E', () => Nav.navigate('chargers')],
-            ['groups', 'Group Trips', '#FFEEF5', '#C2185B', () => Nav.navigate('groups')],
-            ['auto-awesome', 'TripArro AI', '#EEF1F6', '#334155', () => Nav.navigate('ai')],
-          ] as [string, string, string, string, () => void][]).map(([ic, l, bg, c, go], i) => (
-            <Appear key={l} index={i}>
-              <Press onPress={go} accessibilityLabel={l} style={[st.row, { gap: 7, borderRadius: 999, paddingLeft: 5, paddingRight: 13, paddingVertical: 5, backgroundColor: i === 0 ? '#FFF4D6' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: i === 0 ? '#F5C451' : 'rgba(203,213,225,0.8)',
-                shadowColor: '#1E3A5F', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
-                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={c} /></View>
-                <Txt k="labelLarge" bold color={Brand.Ink} numberOfLines={1}>{l}</Txt>
-              </Press>
-            </Appear>
-          ))}
+          {menu.map((m, i) => <Appear key={m[1]} index={i}><MenuChip m={m} first={i === 0} /></Appear>)}
         </ScrollView>
         </OffBar>
         <Appear><Txt k="headlineMedium" bold color={Brand.Ink} style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
@@ -309,9 +308,42 @@ export default function ExploreScreen() {
     }
   }
 
+  rowsRef.current = rows;
   return (
-    <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
-      keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />
+    <View style={{ flex: 1 }}>
+      <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
+        keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} scrollEventThrottle={32}
+        onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if ((y > 260) !== pinned) setPinned(y > 260); }} />
+      {/* scrolled past the header: the menu stays on top in a frosted-glass bar — the page blurs behind it */}
+      <Animated.View pointerEvents={pinned ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: pin, transform: [{ translateY: pin.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }}>
+        <View style={{ borderBottomLeftRadius: 22, borderBottomRightRadius: 22, overflow: 'hidden', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.7)',
+          shadowColor: '#1E3A5F', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
+          <GlassBlur intensity={80} />
+          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.62)', 'rgba(255,240,242,0.45)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 8 }}>
+            {menu.map((m, i) => <MenuChip key={m[1]} m={m} first={i === 0} light />)}
+          </ScrollView>
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+/** One item of the top menu as a frosted-glass chip: on the crimson header (white glass), or in the pinned light glass bar. */
+function MenuChip({ m, first, light }: { m: [string, string, string, string, () => void]; first?: boolean; light?: boolean }) {
+  const [ic, l, bg, c, go] = m;
+  return (
+    <Press onPress={go} accessibilityLabel={l} style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1,
+      borderColor: light ? (first ? '#F5C451' : 'rgba(255,255,255,0.95)') : first ? 'rgba(255,214,102,0.9)' : 'rgba(255,255,255,0.45)' }}>
+      {light ? null : <GlassBlur intensity={30} />}
+      <View style={[st.row, { gap: 7, paddingLeft: 5, paddingRight: 13, paddingVertical: 5,
+        backgroundColor: light ? (first ? 'rgba(255,244,214,0.92)' : 'rgba(255,255,255,0.72)') : first ? 'rgba(255,214,102,0.28)' : 'rgba(255,255,255,0.16)' }]}>
+        {/* a bright edge along the top, like light on glass */}
+        {light ? null : <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 18 }} />}
+        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: light ? bg : 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color={c} /></View>
+        <Txt k="labelLarge" bold color={light ? Brand.Ink : '#fff'} numberOfLines={1}>{l}</Txt>
+      </View>
+    </Press>
   );
 }
 
