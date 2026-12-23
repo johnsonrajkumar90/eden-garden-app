@@ -57,48 +57,72 @@ export function ModeSwitch() {
   );
 }
 
-/** The two modes as big cards. */
-function ModeCard({ m, onPress }: { m: AppMode; onPress: () => void }) {
+/** The photo for each mode (Admin → Home page → app screens, else a real stay / PG). */
+function modePhoto(m: AppMode): string | null {
+  return str(obj(Api.session?.raw || null, 'mode_photos'), m === 'pg' ? 'pg' : 'stay');
+}
+
+/** One mode as a tall photo card: the photo, the mode's colour fading up from the bottom, its name and what it is for. */
+function ModeTile({ m, here, onPress }: { m: AppMode; here: boolean; onPress: () => void }) {
   const pg = m === 'pg';
+  const img = modePhoto(m);
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={pg ? 'PG and Hostels' : 'Homestays and Resorts'} style={{ borderRadius: 22, overflow: 'hidden' }}>
-      <LinearGradient colors={(pg ? PG_GRAD : RED_GRAD) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16 }}>
-        <View style={[st.row, { gap: 12 }]}>
-          <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={pg ? 'school' : 'cottage'} size={26} color="#fff" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt k="titleMedium" bold color="#fff">{pg ? 'PG & Hostels' : 'Homestays & Resorts'}</Txt>
-            <Txt k="bodySmall" color={pg ? '#C7D2FE' : 'rgba(255,255,255,0.88)'}>{pg ? 'For students and working people · rent by the month' : 'Holiday stays, resorts, pet stays and places to visit'}</Txt>
-          </View>
+    <View style={{ flex: 1 }}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: here }} accessibilityLabel={(pg ? 'PG and Hostels' : 'Homestays and Resorts') + (here ? ', you are here' : '')}
+      style={{ height: 250, borderRadius: 24, overflow: 'hidden', backgroundColor: pg ? '#312E81' : '#9E0F26', borderWidth: here ? 3 : 0, borderColor: pg ? '#A5B4FC' : '#FDA4AF' }}>
+      {img ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : null}
+      <LinearGradient colors={pg ? ['rgba(30,27,75,0.05)', 'rgba(30,27,75,0.55)', 'rgba(30,27,75,0.96)'] : ['rgba(90,7,20,0.05)', 'rgba(110,10,25,0.55)', 'rgba(120,10,28,0.96)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+      {here ? (
+        <View style={[st.row, { position: 'absolute', top: 10, left: 10, gap: 4, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }]}>
+          <Icon name="check-circle" size={14} color={pg ? PG_INDIGO : '#C8102E'} /><Txt k="labelSmall" bold color={pg ? PG_INDIGO : '#C8102E'}>You're here</Txt>
         </View>
-        <View style={[st.row, { gap: 6, marginTop: 12, flexWrap: 'wrap' }]}>
-          {(pg ? ['PGs near college', 'Free visit', 'My PG'] : ['By the night', 'Pet stays', 'TripArro AI']).map((c) => (
-            <View key={c} style={{ backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#fff">{c}</Txt></View>
-          ))}
+      ) : null}
+      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={pg ? 'school' : 'cottage'} size={21} color="#fff" />
         </View>
-      </LinearGradient>
+        <Txt k="titleMedium" bold color="#fff" style={{ marginTop: 8 }}>{pg ? 'PG & Hostels' : 'Homestays & Resorts'}</Txt>
+        <Txt k="labelSmall" color="rgba(255,255,255,0.88)" numberOfLines={2}>{pg ? 'Rent by the month, near your college' : 'Holiday stays, resorts and pet stays'}</Txt>
+        {here ? null : (
+          <View style={[st.row, { marginTop: 10, alignSelf: 'flex-start', gap: 4, backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 }]}>
+            <Txt k="labelMedium" bold color={pg ? PG_INDIGO : '#C8102E'}>Switch</Txt><Icon name="arrow-forward" size={15} color={pg ? PG_INDIGO : '#C8102E'} />
+          </View>
+        )}
+      </View>
     </Press>
+    </View>
   );
 }
 
-/** "What are you looking for?": the sheet the switch opens. */
+/** "What are you looking for?": the sheet the switch opens — the two modes side by side, the one you're in marked. */
 export function ModeSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
-  const pick = (m: AppMode) => { onClose(); goMode(m); };
+  const mode = useAppState('mode');
+  const pick = (m: AppMode) => { onClose(); if (m !== mode) setTimeout(() => goMode(m), 180); };
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent><OffBar>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,10,30,0.55)' }} onPress={onClose} accessibilityLabel="Close" />
-      <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 18, paddingTop: 12, paddingBottom: insets.bottom + 22 }}>
+      <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 18 }}>
         <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#CBD5E1', alignSelf: 'center', marginBottom: 14 }} />
-        <Txt k="headlineSmall" bold accessibilityRole="header">What are you looking for?</Txt>
-        <Txt k="bodyMedium" color={Brand.InkSoft} style={{ marginTop: 4, marginBottom: 14 }}>TripArro shows only what fits. You can switch any time from the top of Home.</Txt>
-        <ModeCard m="travel" onPress={() => pick('travel')} />
-        <View style={{ height: 12 }} />
-        <ModeCard m="pg" onPress={() => pick('pg')} />
-        <View style={[st.row, { gap: 10, marginTop: 12, borderRadius: 16, backgroundColor: '#F1F5F9', padding: 12 }]}>
-          <Icon name="swap-horiz" size={20} color="#475569" />
-          <Txt k="bodySmall" color="#334155" style={{ flex: 1 }}><Txt k="bodySmall" bold>Services</Txt> and <Txt k="bodySmall" bold>Group trips</Txt> are in both modes.</Txt>
+        <View style={[st.row, { alignItems: 'flex-start' }]}>
+          <View style={{ flex: 1 }}>
+            <Txt k="headlineSmall" bold color={Brand.Ink} accessibilityRole="header">What are you looking for?</Txt>
+            <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>TripArro shows only what fits.</Txt>
+          </View>
+          <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close" size={20} color="#334155" />
+          </Pressable>
+        </View>
+        <View style={[st.row, { gap: 12, marginTop: 14 }]}>
+          <ModeTile m="travel" here={mode === 'travel'} onPress={() => pick('travel')} />
+          <ModeTile m="pg" here={mode === 'pg'} onPress={() => pick('pg')} />
+        </View>
+        <View style={[st.row, { gap: 10, marginTop: 14, borderRadius: 16, backgroundColor: '#F1F5F9', paddingHorizontal: 12, paddingVertical: 10 }]}>
+          <View style={[st.row, { gap: -6 }]}>
+            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#F1ECFF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1F5F9' }}><Icon name="room-service" size={14} color="#6D4AD6" /></View>
+            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFEEF5', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1F5F9' }}><Icon name="groups" size={14} color="#C2185B" /></View>
+          </View>
+          <Txt k="bodySmall" color="#334155" style={{ flex: 1 }}><Txt k="bodySmall" bold color="#0F172A">Services</Txt> and <Txt k="bodySmall" bold color="#0F172A">Group trips</Txt> are in both.</Txt>
         </View>
       </View>
     </OffBar></Modal>
@@ -362,42 +386,64 @@ export function PgModeHome() {
 }
 
 /**
- * The switch between modes: a circle of the new mode's colour grows from the middle of the screen, the mode's
- * icon and name show for a moment, then it fades away over the new Home. Less motion on the phone: a quick fade.
+ * The switch between modes: the new mode's photo fills the screen under its colour, its icon pops in with a ring that
+ * widens, "Switching to …" and a short progress line show, then it all fades away over the new Home.
+ * Less motion on the phone: a quick fade with no movement.
  */
 export function ModeFlash() {
   const mode = useAppState('mode');
   const calm = useCalm();
-  const { width, height } = useWindowDimensions();
   const prev = useRef(mode);
   const [show, setShow] = useState<AppMode | null>(null);
-  const grow = useRef(new Animated.Value(0)).current;
-  const fade = useRef(new Animated.Value(0)).current;
+  const cover = useRef(new Animated.Value(0)).current;   // the colour sweeps in
+  const pop = useRef(new Animated.Value(0)).current;     // the icon and words
+  const ring = useRef(new Animated.Value(0)).current;
+  const bar = useRef(new Animated.Value(0)).current;
+  const out = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (prev.current === mode) return;
     prev.current = mode;
     setShow(mode);
-    grow.setValue(calm ? 1 : 0); fade.setValue(1);
+    [cover, pop, ring, bar].forEach((v) => v.setValue(calm ? 1 : 0)); out.setValue(1);
+    const T = (v: Animated.Value, ms: number, e = Easing.out(Easing.cubic)) => Animated.timing(v, { toValue: 1, duration: calm ? 1 : ms, easing: e, useNativeDriver: true });
     Animated.sequence([
-      Animated.timing(grow, { toValue: 1, duration: calm ? 1 : 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.delay(calm ? 200 : 380),
-      Animated.timing(fade, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      T(cover, 300),
+      Animated.parallel([
+        Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 10 }),
+        T(ring, 900),
+        T(bar, 760, Easing.inOut(Easing.quad)),
+      ]),
+      Animated.timing(out, { toValue: 0, duration: 340, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start(() => setShow(null));
   }, [mode]);
   if (!show) return null;
   const pg = show === 'pg';
-  const d = Math.hypot(width, height) * 1.1;
+  const img = modePhoto(show);
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }]}>
-      <Animated.View style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, overflow: 'hidden', transform: [{ scale: grow }] }}>
-        <LinearGradient colors={(pg ? PG_GRAD : RED_GRAD) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: Animated.multiply(cover, out) }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: cover.interpolate({ inputRange: [0, 1], outputRange: [1.12, 1] }) }] }]}>
+        {img ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
       </Animated.View>
-      <Animated.View style={{ alignItems: 'center', opacity: grow, transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
-        <View style={{ width: 88, height: 88, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={pg ? 'school' : 'cottage'} size={44} color="#fff" />
+      <LinearGradient colors={pg ? ['rgba(30,27,75,0.88)', 'rgba(49,46,129,0.84)', 'rgba(30,27,75,0.95)'] : ['rgba(120,10,28,0.86)', 'rgba(200,16,46,0.8)', 'rgba(110,8,24,0.94)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 }}>
+        <View style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={{ position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 2, borderColor: pg ? '#C7D2FE' : '#FECDD3',
+            opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }] }} />
+          <Animated.View style={{ width: 96, height: 96, borderRadius: 30, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
+            shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12,
+            opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '0deg'] }) }] }}>
+            <Icon name={pg ? 'school' : 'cottage'} size={48} color={pg ? PG_INDIGO : '#C8102E'} />
+          </Animated.View>
         </View>
-        <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 14 }}>{pg ? 'PG & Hostels' : 'Homestays & Resorts'}</Txt>
-      </Animated.View>
+        <Animated.View style={{ alignItems: 'center', marginTop: 18, opacity: pop, transform: [{ translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+          <Txt k="labelLarge" bold color={pg ? '#C7D2FE' : '#FECDD3'}>Switching to</Txt>
+          <Txt k="headlineMedium" bold color="#fff" style={{ marginTop: 2 }}>{pg ? 'PG & Hostels' : 'Homestays & Resorts'}</Txt>
+          <Txt k="bodyMedium" color="rgba(255,255,255,0.85)" style={{ marginTop: 4, textAlign: 'center' }}>{pg ? 'PGs near your college, visits and My PG' : 'Holiday stays, resorts, pet stays and places'}</Txt>
+        </Animated.View>
+        <View style={{ width: 140, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.25)', marginTop: 22, overflow: 'hidden' }}>
+          <Animated.View style={{ width: 140, height: 4, borderRadius: 2, backgroundColor: '#FFFFFF', transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-140, 0] }) }] }} />
+        </View>
+      </View>
     </Animated.View>
   );
 }
