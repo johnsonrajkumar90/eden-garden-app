@@ -4,13 +4,15 @@
  */
 import { createNavigationContainerRef, StackActions, CommonActions } from '@react-navigation/native';
 import { Api } from './core/api';
+import { AppState } from './core/state';
+import { setMode, tabsFor } from './core/mode';
 
 export const ROUTES = [
   'explore', 'pets', 'chargers', 'planner', 'tripplans', 'groups', 'groupguide', 'googlereviews', 'coupons', 'group/{id}', 'tickets?msg={msg}', 'groupchat/{id}', 'groupjoin/{code}', 'tripplan/{id}',
   'wallet', 'notifyprefs', 'triprun/{id}', 'myplaces', 'placeedit/{id}', 'trips', 'ai', 'account', 'login', 'signup', 'profile', 'notifications', 'mypets',
   'saved', 'reserve', 'property/{kind}/{id}', 'booking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petlisting/{id}',
   'petbooking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petform/{id}', 'listingform/{kind}?id={id}', 'page/{slug}', 'delete-account', 'become-host', 'become-pet-host', 'hostkyc',
-  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}', 'service/{id}', 'services', 'pgs?city={city}&q={q}', 'pg/{id}', 'pgvisits', 'mypgs', 'mypg',
+  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}', 'service/{id}', 'services', 'pgs?city={city}&q={q}&for={for}', 'pg/{id}', 'pgvisits', 'mypgs', 'mypg',
   'checkin?url={url}', 'chat/{kind}/{id}', 'pdf?url={url}&title={title}', 'photo?url={url}&title={title}', 'video?url={url}', 'petreceipt/{ref}', 'pay',
 ] as const;
 export type RouteName = (typeof ROUTES)[number];
@@ -51,7 +53,7 @@ export const Nav = {
     const cur = navRef.getCurrentRoute();
     // tabs and single screens: don't stack copies (launchSingleTop)
     if (cur?.name === r.name && JSON.stringify(cur.params || {}) === JSON.stringify(r.params)) return;
-    if ((TABS as readonly string[]).includes(r.name)) {
+    if ((TABS as readonly string[]).includes(r.name) || tabsFor(AppState.get().mode).includes(r.name)) {   // a tab of this mode (My PG is a tab in PG mode)
       if (r.name === 'explore') { Nav.home(); return; }
       navRef.dispatch(CommonActions.navigate({ name: r.name, params: r.params }));
       return;
@@ -83,6 +85,9 @@ export const Nav = {
     const first = seg[0] || '';
     const q = (k: string) => u.searchParams.get(k) || '';
     const isInt = (s?: string) => !!s && /^\d+$/.test(s);
+    // a PG link opens the app in PG & Hostels mode; a stay, resort or pet link in travel mode
+    if (first === 'pg-hostels' || (first === 'host' && seg[1] === 'pg')) setMode('pg');
+    else if (['stays', 'resorts', 'pet-boarding', 'pets', 'booking', 'pay', 'resort-booking', 'resort-pay', 'pet-booking'].includes(first)) setMode('travel');
     if (seg.length >= 2 && first === 'stays' && isInt(seg[1])) return Nav.navigate(`property/stay/${seg[1]}`);
     if (seg.length >= 2 && first === 'resorts' && isInt(seg[1])) return Nav.navigate(`property/resort/${seg[1]}`);
     if (q('chat') && (first === 'stays' || first === 'resorts')) return Nav.navigate(`chatt/${q('chat')}`);

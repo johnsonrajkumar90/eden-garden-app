@@ -15,14 +15,22 @@ import { Fonts } from '../theme';
 import { J, objs, str, text } from '../core/json';
 import { GoogleButton, startGoogleSignIn } from './Auth';
 
-const slides = [
+const travelSlides = [
   { tag: 'Verified stays', icon: 'verified', title: "Stays you'll love,\nchecked in person", sub: 'Homestays, villas and resorts — every one visited by our local team.' },
   { tag: 'TripArro AI', icon: 'auto-awesome', title: 'Plan the whole trip\nin one chat', sub: 'Ask in your own words. It finds stays, checks live dates and books when you say yes.' },
   { tag: 'Group trips', icon: 'groups', title: 'Travel together,\nplan together', sub: 'One plan for family and friends — places on a map, bookings and costs split by UPI.' },
 ];
+// PG & Hostels picked on the first screen: the same welcome, in indigo, about PGs
+const pgSlides = [
+  { tag: 'For students', icon: 'school', title: 'Find a PG near\nyour college', sub: 'See the rent, food and rules, then book a free visit. The address is shared once the owner confirms.' },
+  { tag: 'Boys · Girls · Co-living', icon: 'night-shelter', title: 'Rent by the month,\nnot by the night', sub: 'Single, double and triple sharing — with the deposit and notice period shown up front.' },
+  { tag: 'My PG', icon: 'delivery-dining', title: 'Your PG, and\neverything around it', sub: 'Link your PG and see the restaurants, laundry and services near it — order food online.' },
+];
 const SLIDE_MS = 4800;
 
-export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welcome: J | null; onEmail: () => void; onExplore: () => void; onPage: (slug: string) => void }) {
+export default function Welcome({ welcome, onEmail, onExplore, onPage, mode = 'travel' }: { welcome: J | null; onEmail: () => void; onExplore: () => void; onPage: (slug: string) => void; mode?: 'travel' | 'pg' }) {
+  const pg = mode === 'pg';
+  const slides = pg ? pgSlides : travelSlides;
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [page, setPage] = useState(0);
@@ -30,7 +38,7 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
   const [calm, setCalm] = useState(false);   // "reduce motion" on the phone: no flying, no dealing
   const words = useRef(new Animated.Value(1)).current;
   const fly = useRef(new Animated.Value(0)).current;
-  const cards = objs(welcome, 'cards').slice(0, 3);
+  const cards = objs(welcome, pg ? 'pg_cards' : 'cards').slice(0, 3);
   const bg = str(welcome, 'background');
 
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {}); }, []);
@@ -53,9 +61,9 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onExplore}>
       <View style={{ flex: 1, backgroundColor: '#F2F4F7' }}>
         {bg ? <Image source={{ uri: bg }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-        <LinearGradient style={StyleSheet.absoluteFill} colors={bg ? ['rgba(6,17,33,0.94)', 'rgba(13,43,82,0.78)', 'rgba(10,31,60,0.86)', 'rgba(6,17,33,0.97)'] : ['#E2EDFD', '#F2F4F7', '#EEF2F7', '#061121']}
+        <LinearGradient style={StyleSheet.absoluteFill} colors={pg ? ['rgba(30,27,75,0.97)', 'rgba(49,46,129,0.9)', 'rgba(67,56,202,0.9)', 'rgba(30,27,75,0.98)'] : bg ? ['rgba(6,17,33,0.94)', 'rgba(13,43,82,0.78)', 'rgba(10,31,60,0.86)', 'rgba(6,17,33,0.97)'] : ['#E2EDFD', '#F2F4F7', '#EEF2F7', '#061121']}
           locations={[0, 0.35, 0.7, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} />
-        <RouteLine width={width} top={insets.top + 64} fly={fly} calm={calm} />
+        <RouteLine width={width} top={insets.top + 64} fly={fly} calm={calm} icon={pg ? 'location-on' : 'flight'} />
 
         <View style={{ flex: 1, paddingTop: insets.top + 8 }}>
           {/* the logo and "look around" */}
@@ -70,13 +78,13 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
 
           {/* the stays as postcards */}
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Postcards cards={cards} page={page} cardW={cardW} calm={calm} />
+            <Postcards cards={cards} page={page} cardW={cardW} calm={calm} pg={pg} />
           </View>
 
           {/* what the app does */}
           <Animated.View style={{ paddingHorizontal: 26, opacity: words, transform: [{ translateY: words.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 50, backgroundColor: '#FFC42E', paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Icon name={s.icon} size={14} color="#825A17" /><Txt k="labelMedium" bold color="#825A17" style={{ marginLeft: 4 }}>{s.tag}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: 50, backgroundColor: pg ? '#C7D2FE' : '#FFC42E', paddingHorizontal: 10, paddingVertical: 4 }}>
+              <Icon name={s.icon} size={14} color={pg ? '#1E1B4B' : '#825A17'} /><Txt k="labelMedium" bold color={pg ? '#1E1B4B' : '#825A17'} style={{ marginLeft: 4 }}>{s.tag}</Txt>
             </View>
             <Text style={{ fontFamily: Fonts.b, fontSize: short ? 27 : 31, lineHeight: short ? 32 : 37, color: '#fff', marginTop: 10 }} accessibilityRole="header">{s.title}</Text>
             <Txt color="rgba(255,255,255,0.88)" style={{ marginTop: 8 }}>{s.sub}</Txt>
@@ -115,7 +123,7 @@ export default function Welcome({ welcome, onEmail, onExplore, onPage }: { welco
  * The real stays as postcards on a little pile: the front one shows a stay with its place; every few seconds the
  * next one is dealt onto the top. Without stays yet, a drawn hill-country card is shown.
  */
-function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; cardW: number; calm: boolean }) {
+function Postcards({ cards, page, cardW, calm, pg = false }: { cards: J[]; page: number; cardW: number; calm: boolean; pg?: boolean }) {
   const deal = useRef(new Animated.Value(1)).current;
   const n = Math.max(cards.length, 1);
   const front = page % n;
@@ -141,11 +149,11 @@ function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; car
               <LinearGradient colors={['transparent', 'rgba(20,4,6,0.62)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' }} />
               {/* a postmark in the corner */}
               <View style={{ position: 'absolute', top: 10, right: 10, width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: '#E2E8F0', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-14deg' }] }}>
-                <Icon name="flight" size={20} color="#fff" />
+                <Icon name={pg ? 'school' : 'flight'} size={20} color="#fff" />
               </View>
               <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center' }}>
                 <Icon name="place" size={16} color="#FFC42E" />
-                <Txt k="titleSmall" bold color="#fff" numberOfLines={1} style={{ marginLeft: 4, flex: 1 }}>{c ? text(c, 'label') || 'TripArro stay' : 'Your next trip'}</Txt>
+                <Txt k="titleSmall" bold color="#fff" numberOfLines={1} style={{ marginLeft: 4, flex: 1 }}>{c ? text(c, 'label') || (pg ? 'TripArro PG' : 'TripArro stay') : pg ? 'Your PG' : 'Your next trip'}</Txt>
               </View>
             </View>
           </Animated.View>
@@ -156,7 +164,7 @@ function Postcards({ cards, page, cardW, calm }: { cards: J[]; page: number; car
 }
 
 /** The dashed route across the top with a small plane flying along it (still when the phone asks for less motion). */
-export function RouteLine({ width: w, top, fly, calm }: { width: number; top: number; fly: Animated.Value; calm: boolean }) {
+export function RouteLine({ width: w, top, fly, calm, icon = 'flight' }: { width: number; top: number; fly: Animated.Value; calm: boolean; icon?: string }) {
   const y = (x: number) => 44 - 32 * Math.sin((x / w) * Math.PI);
   let d = `M-10 ${y(-10).toFixed(1)}`;
   for (let i = 0; i <= 30; i++) { const x = (w + 20) * (i / 30) - 10; d += ` L${x.toFixed(1)} ${y(x).toFixed(1)}`; }
@@ -169,8 +177,8 @@ export function RouteLine({ width: w, top, fly, calm }: { width: number; top: nu
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top, height: 64 }}>
       <Svg width={w} height={64}><Path d={d} stroke="#E2E8F0" strokeWidth={2} strokeDasharray="6 8" fill="none" /></Svg>
       {calm ? null : (
-        <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }, { translateY: ty }, { rotate: rot }] }}>
-          <Icon name="flight" size={22} color="#FFC42E" />
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: tx }, { translateY: ty }, { rotate: icon === 'flight' ? rot : '0deg' }] }}>
+          <Icon name={icon} size={22} color="#FFC42E" />
         </Animated.View>
       )}
     </View>

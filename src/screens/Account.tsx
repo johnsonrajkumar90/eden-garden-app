@@ -16,6 +16,8 @@ import { fxCurrency, fxList } from '../core/fx';
 import { CurrencyFlag, CurrencySheet } from '../ui/currency';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { goMode } from './PgMode';
+import { PG_GRAD } from '../core/mode';
 import { SaverPref, saverPref, setSaverPref, useSaver } from '../core/power';
 
 const roleNames: Record<string, string> = { guest: 'Guest', host: 'Host', resort: 'Resort owner', admin: 'Admin', pethost: 'Pet host', referral: 'TripArro Agent', lister: 'Property TripArro Agent', provider: 'Service provider' };
@@ -64,6 +66,7 @@ const Quick = ({ icon, label, bg, fg, onPress, badge }: { icon: string; label: s
 export default function AccountScreen() {
   const session = useSession();
   const unread = useAppState('unread');
+  const pgMode = useAppState('mode') === 'pg';
   // Someone may have signed in on a web page (one-time code, Google): read the session again
   useEffect(() => { Api.refreshSession().catch(() => {}); }, []);
   const u = session?.user;
@@ -126,6 +129,27 @@ export default function AccountScreen() {
         </View>
       </View>
       <View style={{ paddingHorizontal: 16 }}>
+        {/* switch the whole app: homestays & resorts ⇄ PG & Hostels */}
+        <Press onPress={() => goMode(pgMode ? 'travel' : 'pg')} accessibilityRole="button" style={{ marginTop: 16, borderRadius: 20, overflow: 'hidden' }}>
+          <LinearGradient colors={(pgMode ? ['#9E0F26', '#C8102E', '#E12435'] : PG_GRAD) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { gap: 12, padding: 14 }]}>
+            <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' }}><Icon name="swap-horiz" size={24} color="#fff" /></View>
+            <View style={{ flex: 1 }}>
+              <Txt k="titleSmall" bold color="#fff">{pgMode ? 'Switch to Homestays & Resorts' : 'Switch to PG & Hostels'}</Txt>
+              <Txt k="labelSmall" color="rgba(255,255,255,0.88)">{pgMode ? 'Holiday stays, resorts, pet stays and places' : 'For students · PGs near college, visits and My PG'}</Txt>
+            </View>
+            <Icon name="chevron-right" size={22} color="#fff" />
+          </LinearGradient>
+        </Press>
+        {pgMode ? (
+          <Section title="PG & Hostels">
+            <Item icon="night-shelter" text="My PG" sub="The PG you live in, and services and online orders near it" onPress={() => Nav.navigate('mypg')} />
+            <Line />
+            <Item icon="event" text="My PG visits" sub="Visits you booked, and the address once confirmed" onPress={() => Nav.navigate('pgvisits')} />
+            <Line />
+            {u && ['host', 'admin'].includes(u.role) ? <Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Add and edit, beds free, visit and link requests" onPress={() => Nav.navigate('mypgs')} />
+              : <Item icon="add-business" text="List your PG or hostel" sub="Free to list · students book visits" onPress={() => Nav.navigate(u ? 'listingform/pg' : 'login')} />}
+          </Section>
+        ) : null}
         {!u ? null : (
           <Section title="Your account">
             <Item icon="notifications-none" text={unread > 0 ? `Notifications (${unread} new)` : 'Notifications'} sub="Booking updates, check-in and Pet Stay Diary" onPress={() => Nav.navigate('notifications')} />
@@ -138,8 +162,8 @@ export default function AccountScreen() {
             <Item icon="person-outline" text="Profile and password" onPress={() => Nav.navigate('profile')} />
             <Line />
             {u.role === 'admin' ? <><Item icon="storefront" text="Services" sub="Every service — find by place or category, add and edit" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
-            <Item icon="night-shelter" text="My PG" sub="The PG you live in, and services and online orders near it" onPress={() => Nav.navigate('mypg')} /><Line />
-            {['host', 'admin'].includes(u.role) ? <><Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Student PGs: add and edit, beds free, visit requests" onPress={() => Nav.navigate('mypgs')} /><Line /></> : null}
+            {pgMode ? null : <><Item icon="night-shelter" text="My PG" sub="The PG you live in, and services and online orders near it" onPress={() => Nav.navigate('mypg')} /><Line /></>}
+            {['host', 'admin'].includes(u.role) && !pgMode ? <><Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Student PGs: add and edit, beds free, visit requests" onPress={() => Nav.navigate('mypgs')} /><Line /></> : null}
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
             {['host', 'resort', 'admin'].includes(u.role) ? <><Item icon="local-offer" text="Coupon codes" sub={u.role === 'admin' ? 'Make TripArro codes or codes for a host' : 'Make offer codes and share them with guests'} onPress={() => Nav.navigate('coupons')} /><Line /></> : null}
             {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="star-rate" text="Google reviews" sub="Link your Google Business — guests see your Google rating and reviews" onPress={() => Nav.navigate('googlereviews')} /><Line /></> : null}
@@ -152,11 +176,9 @@ export default function AccountScreen() {
           </Section>
         )}
         <Section title="More from TripArro">
-          <Item icon="ev-station" text="EV charging" sub="Charging stations on your route and near your stay" onPress={() => Nav.navigate('chargers')} />
-          <Line />
+          {pgMode ? null : <><Item icon="ev-station" text="EV charging" sub="Charging stations on your route and near your stay" onPress={() => Nav.navigate('chargers')} /><Line /></>}
           <Item icon="groups" text="Group trips" sub="Plan one trip with family and friends, split the costs" onPress={() => Nav.navigate('groups')} />
-          <Line />
-          <Item icon="auto-awesome" text="TripArro AI" sub="Plan a trip, day by day" onPress={() => Nav.navigate('ai')} />
+          {pgMode ? null : <><Line /><Item icon="auto-awesome" text="TripArro AI" sub="Plan a trip, day by day" onPress={() => Nav.navigate('ai')} /></>}
         </Section>
         <Section title="Host with TripArro">
           <Item icon="home" text="List your property" sub="A homestay, villa or resort — free to join" onPress={() => Nav.navigate('become-host')} />

@@ -16,6 +16,7 @@ import { Field } from '../ui/inputs';
 import { HeroGallery } from '../ui/detail';
 import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { setMode } from '../core/mode';
 import { current as currentLoc, lastFix, locMessage } from '../core/location';
 
 // PG & Hostels has its own indigo look so guests never mix it up with holiday stays (crimson)
@@ -72,7 +73,7 @@ export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | nu
   const items = objs(l.data, 'items');
   if (!items.length) return null;
   const city = str(l.data, 'city') || '';
-  const open = () => Nav.navigate(`pgs?city=${encodeURIComponent(city)}`);
+  const open = () => { setMode('pg'); Nav.home(); };   // the whole app turns to PG & Hostels
   return (
     <View style={{ paddingTop: 22 }}>
       <Press onPress={open} accessibilityRole="button" accessibilityLabel="Find a PG or hostel" style={{ marginHorizontal: 16, borderRadius: 20, overflow: 'hidden' }}>
@@ -81,7 +82,7 @@ export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | nu
           <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 8, maxWidth: 260 }}>Student PG & Hostels near your college</Txt>
           <Txt k="bodySmall" color="rgba(255,255,255,0.85)" style={{ marginTop: 2, maxWidth: 270 }}>Rooms for students moving to a new city — not holiday stays.</Txt>
           <View style={[st.row, { gap: 10, marginTop: 10 }]}>
-            <View style={{ backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={INDIGO}>Find a student PG</Txt></View>
+            <View style={{ backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Txt k="labelLarge" bold color={INDIGO}>Switch to PG & Hostels</Txt></View>
             {int(l.data, 'total') ? <Txt k="labelMedium" bold color="rgba(255,255,255,0.9)">{int(l.data, 'total')} in {city}</Txt> : null}
           </View>
           <Icon name="school" size={84} color="rgba(255,255,255,0.18)" style={{ position: 'absolute', right: 10, bottom: 6 }} />
@@ -97,7 +98,7 @@ export function PgSearchScreen() {
   const [city, setCity] = useState(params.city || '');
   const [qIn, setQIn] = useState(params.q || '');
   const [q, setQ] = useState(params.q || '');
-  const [forWho, setFor] = useState('');
+  const [forWho, setFor] = useState(params.for || '');   // Boys / Girls / Co-living from the PG Home tiles
   const [max, setMax] = useState(0);
   const [food, setFood] = useState('');
   const l = useLoader(() => Api.get('pg/search', { city: city || null, q: q || null, for: forWho || null, max_rent: max || null, food: food || null }), [city, q, forWho, max, food]);

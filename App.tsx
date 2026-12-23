@@ -31,6 +31,8 @@ import { Nav, ROUTES, TABS, navRef } from './src/nav';
 import { flushPendingLink, handleIncomingLink } from './src/links';
 import { SCREENS } from './src/screens/registry';
 import Welcome from './src/screens/Welcome';
+import { PgHello, StartChoice } from './src/screens/PgMode';
+import { setMode, tabsFor } from './src/core/mode';
 import { OfferPopup, RewardPopup, UpdatePrompt } from './src/screens/Popups';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -42,6 +44,7 @@ const TAB_INFO: Record<string, [string, string, string]> = {
   services: ['Services', 'storefront', 'storefront'],
   ai: ['TripAI', 'auto-awesome', 'auto-awesome'],
   account: ['Profile', 'person-outline', 'account-circle'],
+  mypg: ['My PG', 'night-shelter', 'night-shelter'],
 };
 
 /** Screens with a web page inside (payment, website pages, PDFs): they appear at once, without a slide. */
@@ -71,6 +74,27 @@ function Shell() {
   const unread = useAppState('unread');
   const [current, setCurrent] = useState('explore');
   const [welcomeDone, setWelcomeDone] = useState(false);
+  const mode = useAppState('mode');
+  const started = useAppState('started');
+  const pgHello = useAppState('pgHello');
+  // The mode follows the account: signing in with a PG account → PG mode (and its short welcome); any other → travel.
+  // Opening the app signed in does the same, with no welcome. Signing out → the first screen again.
+  const lastUid = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!session) return;
+    const uid = session.user?.id ?? null;
+    const before = lastUid.current;
+    lastUid.current = uid;
+    if (uid === before) return;
+    if (uid) {
+      const pg = !!session.user?.pgAccount;
+      setMode(pg ? 'pg' : 'travel');
+      if (pg && before === null) AppState.set({ pgHello: true });   // just signed in (not an app start)
+      if (before === null) Nav.home();
+    } else if (before) {   // signed out
+      setMode('travel'); AppState.set({ started: false, pgHello: false }); setWelcomeDone(false); Nav.home();
+    }
+  }, [session]);
   const [startLink, setStartLink] = useState<string | null | undefined>(undefined);
 
   // Start: session, the link that opened the app, notification channels, the background check
@@ -112,14 +136,17 @@ function Shell() {
     return () => { clearInterval(t); s.remove(); tok.remove(); };
   }, [uid]);
 
-  const isTab = (TABS as readonly string[]).includes(current);
+  const isTab = tabsFor(mode).includes(current);
   const dockH = 62 + Math.max(insets.bottom, 10) + 6;   // the floating pill and the gap under it   // the floating dock's height (pages leave room for it)
   // the floating menu is on every page, except full-screen viewers, chats (their own message box) and sign-in / payment
   const NO_DOCK = ['photo', 'video', 'pdf', 'chat/', 'chatt/', 'groupchat/', 'hostchat/', 'checkin', 'site', 'login', 'signup', 'pay', 'force', 'listingform', 'property/', 'petlisting/'];   // full-screen pages: no menu bar (Add / Edit a listing: its Next and Save buttons stay clear)
   // TripArro AI: full screen (its own message box at the bottom, a back arrow at the top) — no menu bar
   const showDock = current !== 'ai' && (isTab || !NO_DOCK.some((n) => current.startsWith(n)));
   Dock.h = showDock ? dockH : 0;   // floating bars (the price bar) sit just above the menu
-  const showWelcome = !welcomeDone && !!session && !session.user && startLink === null && current === 'explore';
+  // signed out, app just opened: the first screen (homestays or PG), then the welcome screen for that pick
+  const signedOutStart = !!session && !session.user && startLink === null && current === 'explore';
+  const showStart = signedOutStart && !started;
+  const showWelcome = signedOutStart && started && !welcomeDone;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#FFF8EC' }}>
@@ -128,7 +155,7 @@ function Shell() {
       {/* the status bar strip carries on the top bar's navy-to-red colours, so the phone's clock and icons sit on colour, never on white */}
       {darkTop(current)
         ? <View style={{ height: insets.top, backgroundColor: '#000' }} />
-        : <View style={{ height: insets.top, backgroundColor: '#9E0F26' }} />}
+        : <View style={{ height: insets.top, backgroundColor: mode === 'pg' ? '#1E1B4B' : '#9E0F26' }} />}
       {/* every page scrolls under the floating menu (it floats over the page); pages with their own box at the bottom (AI, trip run) end above it */}
       <View style={{ flex: 1, paddingBottom: showDock && (current === 'ai' || current.startsWith('triprun')) ? dockH : 0 }}>
         <NavigationContainer
@@ -148,12 +175,18 @@ function Shell() {
           </Stack.Navigator>
         </NavigationContainer>
         {/* the floating Force search button (guests who need a stay right now) */}
-        {['explore', 'account'].includes(current) ? <ForceFab bottom={dockH + 12} /> : null}
+        {['explore', 'account'].includes(current) && mode !== 'pg' ? <ForceFab bottom={dockH + 12} /> : null}
         <ForceRinger />
       </View>
       {showDock ? <TabBar current={current} unread={unread} bottom={insets.bottom} /> : current.startsWith('force') ? null /* Force search draws to the bottom edge itself */ : <View style={{ height: insets.bottom }} />}
+      {showStart ? (
+        <StartChoice welcome={session?.welcome || null}
+          onPick={(m) => { setMode(m); AppState.set({ started: true }); }}
+          onSignIn={() => { AppState.set({ started: true }); setWelcomeDone(true); Nav.navigate('login'); }} />
+      ) : null}
+      {pgHello && session?.user ? <PgHello name={session.user.name} onDone={() => AppState.set({ pgHello: false })} /> : null}
       {showWelcome ? (
-        <Welcome welcome={session?.welcome || null}
+        <Welcome welcome={session?.welcome || null} mode={mode}
           onEmail={() => { setWelcomeDone(true); Nav.navigate('login'); }}
           onExplore={() => setWelcomeDone(true)}
           onPage={(slug) => { setWelcomeDone(true); Nav.navigate('page/' + slug); }} />
@@ -171,8 +204,12 @@ function Shell() {
 export function TabBar({ current, unread, bottom }: { current: string; unread: number; bottom: number }) {
   // Instagram style: a frosted-glass bar with a hairline on top, icons only — outlined, and filled black on the open tab;
   // Account is the person's round photo / initial, with a ring when open
-  const idx = Math.max(0, TABS.findIndex((t) => current === t || (t === 'services' && /^service\//.test(current))));
-  const onTab = TABS.some((t) => current === t || (t === 'services' && /^service\//.test(current)));
+  const mode = useAppState('mode');
+  const tabs = tabsFor(mode);   // PG mode: Home · Services · My PG · Trips · Account
+  const pgMode = mode === 'pg';
+  const tint = pgMode ? '#3730A3' : '#1D4ED8';
+  const idx = Math.max(0, tabs.findIndex((t) => current === t || (t === 'services' && /^service\//.test(current))));
+  const onTab = tabs.some((t) => current === t || (t === 'services' && /^service\//.test(current)));
   const pop = useRef(new Animated.Value(1)).current;
   const session = useSession();
   const initial = (session?.user?.name || '').trim().charAt(0).toUpperCase();
@@ -188,8 +225,9 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
       <BlurView pointerEvents="none" intensity={70} tint="light" experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.72)' }]} />
       <View style={{ flexDirection: 'row', height: 62 }}>
-        {TABS.map((t, i) => {
-          const [label, icon, iconOn] = TAB_INFO[t];
+        {tabs.map((t, i) => {
+          const [label0, icon, iconOn] = TAB_INFO[t];
+          const label = pgMode && t === 'account' ? 'Account' : label0;
           const on = onTab && i === idx;
           return (
             <Pressable key={t} onPress={() => { if (!on) Haptics.selectionAsync().catch(() => {}); if (t === 'explore') Nav.home(); else Nav.navigate(t); }}
@@ -197,19 +235,19 @@ export function TabBar({ current, unread, bottom }: { current: string; unread: n
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t === 'account' && unread > 0 ? `${label}, ${unread} new` : label}>
               <Animated.View style={[{ alignItems: 'center' }, on ? { transform: [{ scale: pop }] } : null]}>
                 {t === 'account' ? (
-                  <View style={{ width: 28, height: 28, borderRadius: 14, padding: on ? 2 : 0, borderWidth: on ? 2 : 0, borderColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 28, height: 28, borderRadius: 14, padding: on ? 2 : 0, borderWidth: on ? 2 : 0, borderColor: tint, alignItems: 'center', justifyContent: 'center' }}>
                     {initial ? (
                       <LinearGradient colors={['#FFD84D', '#FFC21A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: on ? 20 : 26, height: on ? 20 : 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
                         shadowColor: '#F0A800', shadowOpacity: 0.5, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}>
                         <Txt k="labelMedium" bold color="#1A1300" style={{ fontSize: on ? 10.5 : 12.5, lineHeight: on ? 13 : 15 }}>{initial}</Txt>
                       </LinearGradient>
-                    ) : <Icon name={on ? 'account-circle' : 'person-outline'} color={on ? '#1D4ED8' : '#475569'} size={on ? 22 : 26} />}
+                    ) : <Icon name={on ? 'account-circle' : 'person-outline'} color={on ? tint : '#475569'} size={on ? 22 : 26} />}
                   </View>
-                ) : <Icon name={on ? iconOn : icon} color={on ? '#1D4ED8' : '#475569'} size={25} />}
-                <Txt k="labelSmall" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? '#1D4ED8' : '#475569'} style={{ fontSize: 10.5, lineHeight: 13, marginTop: 2 }}>{label}</Txt>
+                ) : <Icon name={on ? iconOn : icon} color={on ? tint : '#475569'} size={25} />}
+                <Txt k="labelSmall" bold={on} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} color={on ? tint : '#475569'} style={{ fontSize: 10.5, lineHeight: 13, marginTop: 2 }}>{label}</Txt>
               </Animated.View>
               {t === 'account' && unread > 0 ? <View style={{ position: 'absolute', top: 9, right: '26%', width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF3040', borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : null}
-              {on ? <View pointerEvents="none" style={{ position: 'absolute', top: 6, bottom: 6, left: 6, right: 6, borderRadius: 22, backgroundColor: 'rgba(29,78,216,0.10)' }} /> : null}
+              {on ? <View pointerEvents="none" style={{ position: 'absolute', top: 6, bottom: 6, left: 6, right: 6, borderRadius: 22, backgroundColor: pgMode ? 'rgba(55,48,163,0.12)' : 'rgba(29,78,216,0.10)' }} /> : null}
             </Pressable>
           );
         })}

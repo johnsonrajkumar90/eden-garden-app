@@ -46,7 +46,7 @@ const SignUpScreen = () => <AuthScreen startSignUp />;
 
 export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'explore': ExploreScreen,
-  'pgs?city={city}&q={q}': PgSearchScreen,
+  'pgs?city={city}&q={q}&for={for}': PgSearchScreen,
   'pg/{id}': PgScreen,
   'pgvisits': PgVisitsScreen,
   'mypgs': MyPgsScreen,

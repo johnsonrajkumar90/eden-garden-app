@@ -20,10 +20,17 @@ import { ServiceCard } from './Service';
 import { useSaver } from '../core/power';
 import { current, lastFix } from '../core/location';
 import { PgHomeRow } from './Pg';
+import { ModeSwitch, PgModeHome } from './PgMode';
 
 type Row = { key: string; render: () => React.ReactElement };
 
+/** Home: homestays & resorts, or PG & Hostels in PG mode (src/core/mode.ts). */
 export default function ExploreScreen() {
+  const mode = useAppState('mode');
+  return mode === 'pg' ? <PgModeHome /> : <TravelHome />;
+}
+
+function TravelHome() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('all');
   const [checkIn, setCheckIn] = useState('');
@@ -100,6 +107,7 @@ export default function ExploreScreen() {
             {unread > 0 ? <View pointerEvents="none" style={{ position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Brand.Sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt k="labelSmall" color="#061121" style={{ fontSize: 9 }}>{unread > 9 ? '9+' : unread}</Txt></View> : null}
           </View>
         </View>
+        <ModeSwitch />
         <Appear><Txt k="headlineMedium" bold color={Brand.Ink} style={{ marginTop: 14 }}>{first ? `Hi ${first}, where to next?` : 'Where to next?'}</Txt></Appear>
         <View style={[st.row, { gap: 4, marginTop: 2 }]}><Icon name="verified" size={15} color="#166534" /><Txt k="bodySmall" color="#166534">Ground-verified stays · full price before you pay</Txt></View>
         {/* where to: the search capsule in the top bar */}

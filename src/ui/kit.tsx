@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { LiquidLayer, useReduceMotion } from './liquid';
 import { Brand, SunBtn, T, Fonts, Mono } from '../theme';
 import { fxFormat } from '../core/fx';
+import { useAppState } from '../core/state';
 
 /* ---------- Formatting ---------- */
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
@@ -236,15 +237,16 @@ export function GlassBlur({ intensity = 40, radius = 0, dark = false, target }: 
 }
 
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle>; extend?: number }) {   // extend: no longer used (the glass bar never runs under the page)
+  const pg = useAppState('mode') === 'pg';   // PG & Hostels mode: the same bar in indigo
   return (
     // Sticky red-glass header on every screen: the page blurs behind a see-through TripArro crimson, a bright hairline
     // edge and a soft red glow; white text and buttons on it
     <View style={[{ paddingHorizontal: 12, paddingVertical: 8, zIndex: 2 }, style]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -140, bottom: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden',
-        backgroundColor: 'rgba(179,18,43,0.35)', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.28)',
-        shadowColor: '#9E0F26', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
+        backgroundColor: pg ? 'rgba(49,46,129,0.35)' : 'rgba(179,18,43,0.35)', borderWidth: 1, borderTopWidth: 0, borderColor: 'rgba(255,255,255,0.28)',
+        shadowColor: pg ? '#1E1B4B' : '#9E0F26', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
         <GlassBlur intensity={60} />
-        <LinearGradient colors={['rgba(158,15,38,0.90)', 'rgba(200,16,46,0.84)', 'rgba(225,36,53,0.80)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        <LinearGradient colors={pg ? ['rgba(30,27,75,0.94)', 'rgba(49,46,129,0.90)', 'rgba(79,70,229,0.86)'] : ['rgba(158,15,38,0.90)', 'rgba(200,16,46,0.84)', 'rgba(225,36,53,0.80)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
         {/* soft light along the lower edge, like frosted glass */}
         <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.10)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 40 }} />

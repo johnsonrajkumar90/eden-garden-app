@@ -19,9 +19,15 @@ type State = {
   localTrip: J | null; localTripDone: number; localTripTitle: string;
   refreshTick: number;
   unread: number;
+  /** Travel (homestays & resorts) or PG & Hostels: the whole app follows it (src/core/mode.ts). */
+  mode: 'travel' | 'pg';
+  /** The first screen's pick was made this time the app opened (signed out). */
+  started: boolean;
+  /** Just signed in with a PG account: the short "Welcome back — PG mode" screen. */
+  pgHello: boolean;
 };
 
-let state: State = { reserve: null, payment: null, aiMode: 'travel', authMessage: null, localTrip: null, localTripDone: 0, localTripTitle: '', refreshTick: 0, unread: 0 };
+let state: State = { reserve: null, payment: null, aiMode: 'travel', authMessage: null, localTrip: null, localTripDone: 0, localTripTitle: '', refreshTick: 0, unread: 0, mode: 'travel', started: false, pgHello: false };
 const subs = new Set<() => void>();
 
 export const AppState = {
