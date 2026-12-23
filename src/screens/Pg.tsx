@@ -18,7 +18,7 @@ import { Nav, intParam, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { setMode } from '../core/mode';
 import { current as currentLoc, lastFix, locMessage } from '../core/location';
-import { LeadCta, SaveHeart, markSaved, reportListing } from './PgMarket';
+import { LeadCta, PgAdSlider, SaveHeart, markSaved, reportListing } from './PgMarket';
 import { Share } from 'react-native';
 
 // PG & Hostels has its own indigo look so guests never mix it up with holiday stays (crimson)
@@ -293,6 +293,7 @@ export function PgScreen() {
             )}
             {bedsText(num(p, 'beds_free') ?? null) ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 8 }}>{bedsText(num(p, 'beds_free') ?? null)}</Txt> : null}
           </View>
+          {objs(p, 'ads').length ? <View style={{ marginHorizontal: -14 }}><PgAdSlider ads={objs(p, 'ads')} inset={14} /></View> : null}
           {str(p, 'description') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>About this PG</Txt><Txt>{str(p, 'description')}</Txt></View> : null}
           {str(p, 'food_label') || str(p, 'meals') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>Food</Txt><Txt>{[str(p, 'food_label'), str(p, 'meals')].filter(Boolean).join('. ')}</Txt></View> : null}
           {list('rules').length || str(p, 'gate_closes') ? (

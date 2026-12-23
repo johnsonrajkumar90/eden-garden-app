@@ -3,12 +3,12 @@
  * Sponsored block, load more), the shortlist with compare, "Ask PGs to call me" (consent, OTP when the server sends one)
  * and Report this listing. Real data only — counts, ratings and beds come from the server.
  */
-import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Alert, Image, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
-import { J, int, num, objs, str, text } from '../core/json';
+import { J, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, PrimaryButton, TopBar, Txt, money, st } from '../ui/kit';
 import { Field } from '../ui/inputs';
@@ -48,6 +48,44 @@ export function SaveHeart({ id, light }: { id: number; light?: boolean }) {
       style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: light ? 'rgba(255,255,255,0.94)' : '#F1F4F8' }}>
       <Icon name={on ? 'favorite' : 'favorite-border'} size={20} color={on ? '#E11D48' : '#1E1B4B'} />
     </Pressable>
+  );
+}
+
+/* ---------- ad banners (posted by the TripArro admin): picture with text over it, a slider when there are several ---------- */
+export function PgAdSlider({ ads, inset = 16 }: { ads: J[]; inset?: number }) {
+  const { width } = useWindowDimensions();
+  const w = width - inset * 2;
+  const h = Math.round(w * 9 / 16);
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [at, setAt] = useState(0);
+  const [still, setStill] = useState(false);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
+  useEffect(() => {
+    if (ads.length < 2 || still) return;
+    const t = setInterval(() => setAt((i) => { const n = (i + 1) % ads.length; ref.current?.scrollTo({ x: n * (w + 10), animated: true }); return n; }), 6000);
+    return () => clearInterval(t);
+  }, [ads.length, still, w]);
+  if (!ads.length) return null;
+  return (
+    <View style={{ marginBottom: 16 }}>
+      <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} snapToInterval={w + 10} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: inset, gap: 10 }}
+        onMomentumScrollEnd={(e) => setAt(Math.round(e.nativeEvent.contentOffset.x / (w + 10)))}>
+        {ads.map((ad, i) => (
+          <Pressable key={int(ad, 'id')} disabled={!str(ad, 'url')} onPress={() => str(ad, 'url') && Linking.openURL(str(ad, 'url') as string)} accessibilityRole={str(ad, 'url') ? 'link' : 'image'}
+            accessibilityLabel={`Advertisement ${i + 1} of ${ads.length}: ${text(ad, 'title')}`} style={{ width: w, height: h, borderRadius: 20, overflow: 'hidden', backgroundColor: '#1E1B4B' }}>
+            <Image source={{ uri: str(ad, 'image') || undefined }} style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }} resizeMode="cover" />
+            <LinearGradient colors={['rgba(15,12,45,0.05)', 'rgba(15,12,45,0.55)', 'rgba(15,12,45,0.92)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+            <View style={{ flex: 1, justifyContent: 'flex-end', padding: 16, gap: 4 }}>
+              <View style={{ alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#1E1B4B">Ad{str(ad, 'advertiser') ? ` · ${str(ad, 'advertiser')}` : ''}</Txt></View>
+              <Txt k="titleLarge" bold color="#fff" numberOfLines={2}>{text(ad, 'title')}</Txt>
+              {str(ad, 'subtitle') ? <Txt k="bodySmall" color="rgba(255,255,255,0.88)" numberOfLines={2}>{str(ad, 'subtitle')}</Txt> : null}
+              {str(ad, 'url') ? <View style={[st.row, { alignSelf: 'flex-start', gap: 6, marginTop: 6, backgroundColor: '#FFC21A', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }]}><Txt k="labelLarge" bold color="#1E1B4B">{str(ad, 'cta') || 'Learn more'}</Txt><Icon name="arrow-forward" size={16} color="#1E1B4B" /></View> : null}
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {ads.length > 1 ? <View style={[st.row, { justifyContent: 'center', gap: 6, marginTop: 8 }]}>{ads.map((ad, i) => <View key={int(ad, 'id')} style={{ width: i === at ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === at ? INDIGO : '#C7D2FE' }} />)}</View> : null}
+    </View>
   );
 }
 
@@ -151,6 +189,7 @@ export function PgSearchScreen() {
         <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
           {l.loading && !l.data ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
             <>
+              <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'top')} /></View>
               {spons.length ? (
                 <LinearGradient colors={['#FFF7DB', '#FFFBEB', '#FEF3C7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: -16, paddingVertical: 14, marginBottom: 16, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: '#FCD34D' }}>
                   <View style={[st.row, { gap: 10, paddingHorizontal: 16, marginBottom: 10 }]}>
@@ -164,7 +203,12 @@ export function PgSearchScreen() {
                   )}
                 </LinearGradient>
               ) : null}
-              {items.length ? <View style={{ gap: 12 }}>{items.map((p, i) => <Appear key={int(p, 'id')} index={i}><PgCard p={p} /></Appear>)}</View>
+              {items.length ? <View style={{ gap: 12 }}>{items.map((p, i) => (
+                <React.Fragment key={int(p, 'id')}>
+                  <Appear index={i}><PgCard p={p} /></Appear>
+                  {i === 5 && objs(obj(l.data, 'ads'), 'inline').length ? <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'inline')} /></View> : null}
+                </React.Fragment>
+              ))}</View>
                 : !spons.length ? <EmptyBox icon="school" title="No PGs match these filters" text="Try fewer filters, or let PG owners in your city call you." /> : null}
               {page < pages ? <View style={{ marginTop: 14 }}><PrimaryButton text={loadingMore ? 'Loading…' : 'Load more'} loading={loadingMore} onPress={loadMore} /></View> : null}
               <LeadCta city={city} source={items.length || spons.length ? 'app' : 'empty_results'} />
