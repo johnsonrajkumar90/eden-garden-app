@@ -15,7 +15,7 @@ import { J, int, obj, objs, str, text } from '../core/json';
 import { AppMode, PG_GRAD, PG_INDIGO, setMode } from '../core/mode';
 import { current as currentLoc, lastFix } from '../core/location';
 import { Brand, Fonts } from '../theme';
-import { HeadButton, Icon, Photo, Press, SectionTitle, TopBar, Txt, st } from '../ui/kit';
+import { HeadButton, Icon, OffBar, Photo, Press, SectionTitle, TopBar, Txt, st } from '../ui/kit';
 import { Nav } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { PgCard } from './Pg';
@@ -87,7 +87,7 @@ export function ModeSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const insets = useSafeAreaInsets();
   const pick = (m: AppMode) => { onClose(); goMode(m); };
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent><OffBar>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(15,10,30,0.55)' }} onPress={onClose} accessibilityLabel="Close" />
       <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 18, paddingTop: 12, paddingBottom: insets.bottom + 22 }}>
         <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: '#CBD5E1', alignSelf: 'center', marginBottom: 14 }} />
@@ -101,7 +101,7 @@ export function ModeSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <Txt k="bodySmall" color="#334155" style={{ flex: 1 }}><Txt k="bodySmall" bold>Services</Txt> and <Txt k="bodySmall" bold>Group trips</Txt> are in both modes.</Txt>
         </View>
       </View>
-    </Modal>
+    </OffBar></Modal>
   );
 }
 
