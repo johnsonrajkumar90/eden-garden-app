@@ -152,10 +152,17 @@ export function PgSearchScreen() {
           {l.loading && !l.data ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
             <>
               {spons.length ? (
-                <View style={{ backgroundColor: '#FFFBEB', borderRadius: 20, borderWidth: 1, borderColor: '#FDE68A', padding: 10, marginBottom: 14, gap: 10 }}>
-                  <Txt k="labelLarge" bold color="#92400E">Sponsored <Txt k="labelSmall" color="#92400E">· paid placement, random order</Txt></Txt>
-                  {spons.map((p) => <PgCard key={int(p, 'id')} p={p} />)}
-                </View>
+                <LinearGradient colors={['#FFF7DB', '#FFFBEB', '#FEF3C7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: -16, paddingVertical: 14, marginBottom: 16, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: '#FCD34D' }}>
+                  <View style={[st.row, { gap: 10, paddingHorizontal: 16, marginBottom: 10 }]}>
+                    <LinearGradient colors={['#FFC21A', '#F59E0B']} style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}><Icon name="star" size={17} color="#fff" /></LinearGradient>
+                    <View style={{ flex: 1 }}><Txt k="titleMedium" bold color="#78350F">Sponsored PGs</Txt><Txt k="labelSmall" color="#92400E">Paid placement, shown in a random order</Txt></View>
+                  </View>
+                  {spons.length === 1 ? <View style={{ paddingHorizontal: 16 }}><PgCard p={spons[0]} big /></View> : (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={300} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+                      {spons.map((p) => <PgCard key={int(p, 'id')} p={p} width={288} big />)}
+                    </ScrollView>
+                  )}
+                </LinearGradient>
               ) : null}
               {items.length ? <View style={{ gap: 12 }}>{items.map((p, i) => <Appear key={int(p, 'id')} index={i}><PgCard p={p} /></Appear>)}</View>
                 : !spons.length ? <EmptyBox icon="school" title="No PGs match these filters" text="Try fewer filters, or let PG owners in your city call you." /> : null}
@@ -169,17 +176,22 @@ export function PgSearchScreen() {
   );
 }
 
-/** The "Ask PGs to call me" card that opens the form. */
+/** The "Ask PGs to call me" banner that opens the form. */
 export function LeadCta({ city, area, pgId, forWho, source = 'app' }: { city?: string; area?: string; pgId?: number; forWho?: string; source?: string }) {
   return (
     <Pressable onPress={() => Nav.navigate(`pglead?city=${encodeURIComponent(city || '')}&area=${encodeURIComponent(area || '')}&pg=${pgId || ''}&for=${forWho || ''}&src=${source}`)} accessibilityRole="button"
-      style={{ marginTop: 18, borderRadius: 20, borderWidth: 1, borderColor: '#C7D2FE', backgroundColor: '#EEF2FF', padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: INDIGO, alignItems: 'center', justifyContent: 'center' }}><Icon name="call" size={22} color="#fff" /></View>
-      <View style={{ flex: 1 }}>
-        <Txt k="titleSmall" bold color="#1E1B4B">Ask PGs to call me</Txt>
-        <Txt k="bodySmall" color={Brand.Muted}>Tell us what you need — up to 3 PG owners{city ? ` in ${city}` : ''} with rooms that fit can call you.</Txt>
-      </View>
-      <Icon name="chevron-right" size={22} color={INDIGO} />
+      accessibilityLabel="Ask PGs to call me" style={({ pressed }) => ({ marginTop: 20, borderRadius: 24, overflow: 'hidden', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+      <LinearGradient colors={['#6366F1', '#312E81', '#1E1B4B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 18 }}>
+        <View style={{ position: 'absolute', right: -40, bottom: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,194,26,0.18)' }} />
+        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FFC21A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+          <Icon name="call" size={13} color="#1E1B4B" /><Txt k="labelSmall" bold color="#1E1B4B">Free for students</Txt>
+        </View>
+        <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 10 }}>Can't find the right PG?</Txt>
+        <Txt k="bodySmall" color="rgba(255,255,255,0.86)" style={{ marginTop: 4, maxWidth: 290 }}>Tell us your budget and area — up to 3 PG owners{city ? ` in ${city}` : ''} with free beds will call you.</Txt>
+        <View style={[st.row, { gap: 8, marginTop: 14, alignSelf: 'flex-start', backgroundColor: '#E12435', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 11 }]}>
+          <Txt k="labelLarge" bold color="#fff">Ask PGs to call me</Txt><Icon name="arrow-forward" size={18} color="#fff" />
+        </View>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -218,10 +230,19 @@ export function PgLeadScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
       <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 40 }} keyboardShouldPersistTaps="handled">
-        <TopBar style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
-          <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
-          <Txt k="titleMedium" bold style={{ flex: 1 }}>Ask PGs to call me</Txt>
-        </TopBar>
+        <LinearGradient colors={['#6366F1', '#312E81', '#1E1B4B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 16, paddingTop: 50, paddingBottom: 24 }}>
+          <View style={[st.row, { gap: 10 }]}><HeadButton icon="arrow-back" label="Back" onPress={Nav.back} /><Txt k="titleMedium" bold color="#fff">Ask PGs to call me</Txt></View>
+          <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 14 }}>Can't find the right PG?</Txt>
+          <Txt k="bodyMedium" color="rgba(255,255,255,0.86)" style={{ marginTop: 4 }}>PG owners with free beds that fit will call you. Free for students.</Txt>
+          <View style={{ gap: 8, marginTop: 14 }}>
+            {['Share your budget and area', 'Owners with free beds call you', 'Visit for free, then decide'].map((t, i) => (
+              <View key={t} style={[st.row, { gap: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: 9 }]}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Txt k="labelSmall" bold color="#312E81">{i + 1}</Txt></View>
+                <Txt k="labelLarge" bold color="#fff">{t}</Txt>
+              </View>
+            ))}
+          </View>
+        </LinearGradient>
         <View style={{ padding: 16, gap: 10 }}>
           {step === 'done' ? (
             <>
@@ -230,7 +251,7 @@ export function PgLeadScreen() {
             </>
           ) : (
             <>
-              <Txt color={Brand.Muted}>Free for students. PG owners with rooms that fit can call you. Your number is never shown on the website.</Txt>
+              <View style={[st.row, { gap: 6 }]}><Icon name="lock" size={14} color={Brand.Muted} /><Txt k="bodySmall" color={Brand.Muted}>Your number is never shown on the website.</Txt></View>
               <Field label="Your name *" value={f.name} onChange={set('name')} maxLength={120} />
               <Field label="Mobile number *" value={f.phone} onChange={set('phone')} keyboard="phone-pad" maxLength={14} />
               <Field label="City *" value={f.city} onChange={set('city')} maxLength={80} />

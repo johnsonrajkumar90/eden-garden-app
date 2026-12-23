@@ -37,19 +37,20 @@ function bedsText(n: number | null) {
 }
 
 /** One PG card (rows and the search). */
-export function PgCard({ p, width }: { p: J; width?: number }) {
+export function PgCard({ p, width, big }: { p: J; width?: number; big?: boolean }) {
   const spons = !!(p as any).sponsored;
   const beds = num(p, 'beds_free') ?? null;
   const rent = num(p, 'rent_from');
   const km = num(p, 'km');
   return (
     <Press card onPress={() => Nav.navigate(`pg/${int(p, 'id')}`)} accessibilityLabel={`${spons ? 'Sponsored: ' : ''}${text(p, 'title')}`}
-      style={{ width, backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden', borderWidth: spons ? 2 : 1, borderColor: spons ? '#F5B700' : Brand.Line }}>
-      <View style={{ height: width ? 110 : 150 }}>
+      style={{ width, backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden', borderWidth: spons ? 2 : 1, borderColor: spons ? '#F5B700' : Brand.Line,
+        ...(spons ? { shadowColor: '#B45309', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 } : null) }}>
+      <View style={{ height: big ? 170 : width ? 110 : 150 }}>
         {str(p, 'image') ? <Photo url={str(p, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
           : <LinearGradient colors={['#312E81', '#6366F1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={34} color="rgba(255,255,255,0.6)" /></LinearGradient>}
         <View style={[st.row, { position: 'absolute', left: 8, top: 8, gap: 5 }]}>
-          {spons ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
+          {spons ? <Tag label="★ Sponsored" bg="#FFC21A" color="#3B2300" /> : null}
           <Tag label={`${text(p, 'for_label')} PG`} color={FOR_COLOR[text(p, 'for')] || Brand.Ink} />
         </View>
         {km !== null ? <View style={{ position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(11,28,48,0.78)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`} away</Txt></View> : null}
