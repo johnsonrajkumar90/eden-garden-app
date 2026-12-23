@@ -18,7 +18,7 @@ import { GroupTripsList } from './Groups';
 import { TicketsList } from './Tickets';
 import { DOCK_SPACE } from '../ui/dock';
 
-type Trip = { ref: string; pet: boolean; title: string; image: string | null; checkIn: string; checkOut: string; status: string; statusLabel: string; tone: string; sub: string };
+type Trip = { ref: string; pet: boolean; title: string; image: string | null; checkIn: string; checkOut: string; status: string; statusLabel: string; tone: string; sub: string; wa: string };
 
 export default function TripsScreen() {
   const session = useSession();
@@ -43,6 +43,24 @@ export default function TripsScreen() {
   );
 }
 
+/**
+ * "Share on WhatsApp" for a confirmed booking: the stay, dates, reference, the property's location (Google Maps) and the
+ * host's name and mobile number — the text comes from the server, which fills it only once the booking is confirmed.
+ * Opens WhatsApp to pick a chat (falls back to wa.me when the app isn't installed).
+ */
+function WhatsAppShareButton({ text: msg, small }: { text: string; small?: boolean }) {
+  const go = () => { const t = encodeURIComponent(msg); Linking.openURL('whatsapp://send?text=' + t).catch(() => Linking.openURL('https://wa.me/?text=' + t).catch(() => {})); };
+  return (
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel="Share on WhatsApp with the property location and host number"
+      style={({ pressed }) => ({ marginTop: small ? 10 : 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: small ? 9 : 13,
+        backgroundColor: pressed ? '#1EBE5A' : '#25D366', transform: [{ scale: pressed ? 0.98 : 1 }], shadowColor: '#25D366', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 })}>
+      <Icon name="share" size={small ? 16 : 18} color="#FFFFFF" />
+      <Txt k={small ? 'labelLarge' : 'titleSmall'} bold color="#FFFFFF">Share on WhatsApp</Txt>
+      <Txt k="labelSmall" color="#FFFFFFD9">· location & host number</Txt>
+    </Pressable>
+  );
+}
+
 function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => void; l: ReturnType<typeof useLoader<[J, J] | null>> }) {
   let body: React.ReactNode;
   if (tab === 5) body = <GroupTripsList />;
@@ -54,7 +72,7 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
     const now = today();
     const all: Trip[] = [];
     const mk = (b: J, pet: boolean): Trip => ({ ref: text(b, 'ref'), pet, title: text(obj(b, 'listing'), 'title'), image: str(obj(b, 'listing'), 'image'), checkIn: text(b, 'check_in'), checkOut: text(b, 'check_out'),
-      status: text(b, 'status'), statusLabel: text(b, 'status_label'), tone: text(b, 'status_tone'),
+      status: text(b, 'status'), statusLabel: text(b, 'status_label'), tone: text(b, 'status_tone'), wa: pet ? '' : text(b, 'whatsapp_text'),
       sub: pet ? 'Pet services · ' + plural(int(b, 'pets_count'), 'pet') : (obj(b, 'hourly') ? '⏱️ ' + text(obj(b, 'hourly'), 'label') : plural(int(b, 'nights'), 'night')) + ' · ' + plural(int(b, 'guests'), 'guest') });
     [...objs(stays, 'upcoming'), ...objs(stays, 'past'), ...objs(stays, 'cancelled')].forEach((b) => all.push(mk(b, false)));
     ['upcoming', 'active', 'completed', 'cancelled'].forEach((k) => objs(pets, k).forEach((b) => all.push(mk(b, true))));
@@ -80,6 +98,7 @@ function TripsList({ tab, setTab, l }: { tab: number; setTab: (n: number) => voi
                 <View style={{ marginTop: 4 }}><Pill text={t.statusLabel} tone={t.tone} /></View>
               </View>
             </View>
+            {t.wa ? <WhatsAppShareButton text={t.wa} small /> : null}
           </Card>
         )} />
     );
@@ -247,6 +266,7 @@ export function BookingScreen() {
           {str(b, 'directions_url') ? <OutlineButton text="Directions" icon="directions" onPress={() => Linking.openURL(str(b, 'directions_url')!).catch(() => {})} /> : null}
           {str(obj(b, 'host'), 'phone') ? <OutlineButton text="Host" icon="call" onPress={() => dial(str(obj(b, 'host'), 'phone')!)} /> : null}
         </View>
+        {str(b, 'whatsapp_text') ? <WhatsAppShareButton text={str(b, 'whatsapp_text')! + (str(b, 'share_url') ? '\n\nBooking details: ' + str(b, 'share_url') : '')} /> : null}
         {oc && !bool(oc, 'checked_in') ? <><Gap h={8} /><OutlineButton text={bool(oc, 'done') ? 'Online check-in sent ✓ — view' : 'Check in online before you arrive'} onPress={() => Nav.navigate('checkin?url=' + enc(text(oc, 'url')))} /></> : null}
         {bool(b, 'can_message') ? (
           <><Gap /><Card>
@@ -272,7 +292,7 @@ export function BookingScreen() {
           </Card></>
         ) : null}
         {googleUrl ? <><Gap /><Notice text="Thank you — your review is on TripArro now." tone="ok" /><Gap h={8} /><PostOnGoogle url={googleUrl} body={reviewText} /></> : null}
-        {str(b, 'share_url') && text(b, 'status') === 'confirmed' ? <><Gap /><OutlineButton text="Share booking (WhatsApp, email…)" onPress={() => shareLink(`My TripArro booking ${text(b, 'ref')} at ${text(li, 'title')}`, str(b, 'share_url')!)} /></> : null}
+        {str(b, 'share_url') && text(b, 'status') === 'confirmed' ? <><Gap /><OutlineButton text="Share booking link (email, other apps…)" onPress={() => shareLink(`My TripArro booking ${text(b, 'ref')} at ${text(li, 'title')}`, str(b, 'share_url')!)} /></> : null}
         {bool(b, 'non_refundable') && ['confirmed', 'pending'].includes(text(b, 'status')) ? <><Gap /><Notice text="🚫 Non-refundable booking — if you cancel, no money is returned." tone="bad" /></> : null}
         {bool(b, 'can_cancel') || bool(b, 'can_cancel_unpaid') ? (
           <><Gap /><LinkButton text="Cancel booking" color={Brand.Danger} onPress={() => act(async () => {
