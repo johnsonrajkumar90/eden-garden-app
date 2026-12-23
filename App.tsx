@@ -31,7 +31,7 @@ import { Nav, ROUTES, TABS, navRef } from './src/nav';
 import { flushPendingLink, handleIncomingLink } from './src/links';
 import { SCREENS } from './src/screens/registry';
 import Welcome from './src/screens/Welcome';
-import { PgHello, StartChoice } from './src/screens/PgMode';
+import { ModeFlash, PgHello, StartChoice } from './src/screens/PgMode';
 import { setMode, tabsFor } from './src/core/mode';
 import { OfferPopup, RewardPopup, UpdatePrompt } from './src/screens/Popups';
 
@@ -179,6 +179,7 @@ function Shell() {
         <ForceRinger />
       </View>
       {showDock ? <TabBar current={current} unread={unread} bottom={insets.bottom} /> : current.startsWith('force') ? null /* Force search draws to the bottom edge itself */ : <View style={{ height: insets.bottom }} />}
+      <ModeFlash />
       {showStart ? (
         <StartChoice welcome={session?.welcome || null}
           onPick={(m) => { setMode(m); AppState.set({ started: true }); }}

@@ -4,7 +4,7 @@
  * See src/core/mode.ts for when the app is in which mode.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -107,12 +107,43 @@ export function ModeSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
 /* ---------- the first screen (nobody signed in) ---------- */
 
-function StartCard({ m, image, onPress }: { m: AppMode; image: string | null; onPress: () => void }) {
+/** The phone asks for less motion: no entrances, zooms or pulses. */
+function useCalm() {
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setCalm);
+    return () => sub.remove();
+  }, []);
+  return calm;
+}
+
+function StartCard({ m, image, onPress, index, calm }: { m: AppMode; image: string | null; onPress: () => void; index: number; calm: boolean }) {
   const pg = m === 'pg';
+  // the card rises in (one after the other), the photo drifts slowly closer, the arrow breathes
+  const enter = useRef(new Animated.Value(calm ? 1 : 0)).current;
+  const zoom = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (calm) { enter.setValue(1); return; }
+    Animated.sequence([Animated.delay(180 + index * 160), Animated.spring(enter, { toValue: 1, useNativeDriver: true, speed: 10, bounciness: 7 })]).start();
+    const z = Animated.loop(Animated.sequence([
+      Animated.timing(zoom, { toValue: 1, duration: 9000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(zoom, { toValue: 0, duration: 9000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    const pl = Animated.loop(Animated.sequence([Animated.delay(index * 700), Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.out(Easing.cubic), useNativeDriver: true }), Animated.timing(pulse, { toValue: 0, duration: 0, useNativeDriver: true }), Animated.delay(900)]));
+    z.start(); pl.start();
+    return () => { z.stop(); pl.stop(); };
+  }, [calm]);
   return (
+    <Animated.View style={{ flex: 1, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }}>
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={pg ? 'Searching for a PG or hostel' : 'Searching for a homestay or resort'}
       style={{ flex: 1, borderRadius: 28, overflow: 'hidden', backgroundColor: pg ? '#3730A3' : '#B91C1C', shadowColor: pg ? '#312E81' : '#9E0F26', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 }}>
-      {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} /> : null}
+      {image ? (
+        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }] }]}>
+          <Image source={{ uri: image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+        </Animated.View>
+      ) : null}
       <LinearGradient colors={pg ? ['rgba(15,12,46,0)', 'rgba(20,16,70,0.92)'] : ['rgba(60,5,15,0)', 'rgba(80,6,18,0.9)']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
       <View style={[st.row, { position: 'absolute', left: 18, top: 16, gap: 6 }]}>
         {(pg ? ['PGs', 'Hostels'] : ['Homestays', 'Resorts']).map((c) => (
@@ -124,11 +155,16 @@ function StartCard({ m, image, onPress }: { m: AppMode; image: string | null; on
           <Txt k="labelMedium" bold color={pg ? '#C7D2FE' : '#FECDD3'}>{pg ? 'For students · rent by the month' : 'Holiday stays · by the night'}</Txt>
           <Txt k="titleLarge" bold color="#fff" style={{ marginTop: 4, fontSize: 23, lineHeight: 28, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 }}>{pg ? 'Searching for a PG or hostel?' : 'Searching for a homestay or resort?'}</Txt>
         </View>
-        <View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: pg ? '#FFFFFF' : '#C8102E', borderWidth: pg ? 0 : 2, borderColor: 'rgba(255,255,255,0.85)' }}>
-          <Icon name="arrow-forward" size={22} color={pg ? PG_INDIGO : '#FFFFFF'} />
+        <View style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF',
+            opacity: pulse.interpolate({ inputRange: [0, 0.05, 1], outputRange: [0, 0.45, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }] }} />
+          <View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: pg ? '#FFFFFF' : '#C8102E', borderWidth: pg ? 0 : 2, borderColor: 'rgba(255,255,255,0.85)' }}>
+            <Icon name="arrow-forward" size={22} color={pg ? PG_INDIGO : '#FFFFFF'} />
+          </View>
         </View>
       </View>
     </Press>
+    </Animated.View>
   );
 }
 
@@ -136,6 +172,10 @@ function StartCard({ m, image, onPress }: { m: AppMode; image: string | null; on
 export function StartChoice({ welcome, onPick, onSignIn }: { welcome: J | null; onPick: (m: AppMode) => void; onSignIn: () => void }) {
   const insets = useSafeAreaInsets();
   const start = obj(welcome, 'start');
+  const calm = useCalm();
+  const head = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(head, { toValue: 1, duration: calm ? 1 : 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [calm]);
+  const headStyle = { opacity: head, transform: [{ translateY: head.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] };
   return (
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => onPick('travel')}>
       <View style={{ flex: 1, backgroundColor: '#F4F6FB', paddingTop: insets.top + 14, paddingBottom: insets.bottom + 16, paddingHorizontal: 18 }}>
@@ -143,11 +183,13 @@ export function StartChoice({ welcome, onPick, onSignIn }: { welcome: J | null; 
           <Txt k="titleLarge" bold color="#C8102E" style={{ fontSize: 22 }}>TripArro</Txt>
           <Pressable onPress={onSignIn} hitSlop={10} accessibilityRole="button"><Txt k="labelLarge" bold color="#475569">Sign in</Txt></Pressable>
         </View>
-        <Txt k="headlineMedium" bold accessibilityRole="header" style={{ marginTop: 16, fontFamily: Fonts.b, fontSize: 30, lineHeight: 34 }}>What are you{'\n'}looking for today?</Txt>
-        <Txt k="bodyMedium" color="#475569" style={{ marginTop: 6 }}>Pick one. You can switch any time from Home.</Txt>
+        <Animated.View style={headStyle}>
+          <Txt k="headlineMedium" bold accessibilityRole="header" style={{ marginTop: 16, fontFamily: Fonts.b, fontSize: 30, lineHeight: 34 }}>What are you{'\n'}looking for today?</Txt>
+          <Txt k="bodyMedium" color="#475569" style={{ marginTop: 6 }}>Pick one. You can switch any time from Home.</Txt>
+        </Animated.View>
         <View style={{ flex: 1, gap: 14, marginTop: 18 }}>
-          <StartCard m="travel" image={str(start, 'stay')} onPress={() => onPick('travel')} />
-          <StartCard m="pg" image={str(start, 'pg')} onPress={() => onPick('pg')} />
+          <StartCard m="travel" image={str(start, 'stay')} onPress={() => onPick('travel')} index={0} calm={calm} />
+          <StartCard m="pg" image={str(start, 'pg')} onPress={() => onPick('pg')} index={1} calm={calm} />
         </View>
         <View style={[st.row, { gap: 8, justifyContent: 'center', marginTop: 14 }]}>
           <Icon name="swap-horiz" size={16} color="#475569" /><Txt k="bodySmall" color="#475569">Services and Group trips are in both</Txt>
@@ -316,5 +358,46 @@ export function PgModeHome() {
         </Press>
       </View>
     </ScrollView>
+  );
+}
+
+/**
+ * The switch between modes: a circle of the new mode's colour grows from the middle of the screen, the mode's
+ * icon and name show for a moment, then it fades away over the new Home. Less motion on the phone: a quick fade.
+ */
+export function ModeFlash() {
+  const mode = useAppState('mode');
+  const calm = useCalm();
+  const { width, height } = useWindowDimensions();
+  const prev = useRef(mode);
+  const [show, setShow] = useState<AppMode | null>(null);
+  const grow = useRef(new Animated.Value(0)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (prev.current === mode) return;
+    prev.current = mode;
+    setShow(mode);
+    grow.setValue(calm ? 1 : 0); fade.setValue(1);
+    Animated.sequence([
+      Animated.timing(grow, { toValue: 1, duration: calm ? 1 : 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.delay(calm ? 200 : 380),
+      Animated.timing(fade, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    ]).start(() => setShow(null));
+  }, [mode]);
+  if (!show) return null;
+  const pg = show === 'pg';
+  const d = Math.hypot(width, height) * 1.1;
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }]}>
+      <Animated.View style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, overflow: 'hidden', transform: [{ scale: grow }] }}>
+        <LinearGradient colors={(pg ? PG_GRAD : RED_GRAD) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+      <Animated.View style={{ alignItems: 'center', opacity: grow, transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+        <View style={{ width: 88, height: 88, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={pg ? 'school' : 'cottage'} size={44} color="#fff" />
+        </View>
+        <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 14 }}>{pg ? 'PG & Hostels' : 'Homestays & Resorts'}</Txt>
+      </Animated.View>
+    </Animated.View>
   );
 }
