@@ -488,62 +488,83 @@ const ESSENTIAL: Record<string, { icon: string; color: string; bg: string }> = {
   rail: { icon: 'train', color: '#047857', bg: '#ECFDF5' },
 };
 function NearbyEssentials({ list, hospitals }: { list: J[]; hospitals: J[] }) {
-  // Railway station and Airport (the stay's own city first, from its map pin), then every hospital within 25 km, with their own photos
+  // Getting here (railway station and airport) as two photo tiles, then the hospitals within 25 km as a photo carousel
   const fixed = list.filter((e) => text(e, 'name') && (text(e, 'key') === 'rail' || text(e, 'key') === 'airport'));
-  const hosp = hospitals.filter((h) => text(h, 'name'));
-  const [allHosp, setAllHosp] = useState(false);
-  const items: J[] = [...fixed, ...(allHosp ? hosp : hosp.slice(0, 4)).map((h) => ({ key: 'hospital', title: text(h, 'place') ? `Hospital · ${text(h, 'place')}` : 'Hospital', name: text(h, 'name'),
-    km: h.km, eta: h.eta, image: h.image, url: h.url, directions: h.directions, city: text(h, 'place'), service_id: int(h, 'id') }))];
-  if (!items.length) return null;
+  const hosp = hospitals.filter((h) => text(h, 'name')).map((h) => ({ key: 'hospital', title: 'Hospital', name: text(h, 'name'),
+    km: h.km, eta: h.eta, image: h.image, url: h.url, directions: h.directions, city: text(h, 'place'), service_id: int(h, 'id') }) as J);
+  if (!fixed.length && !hosp.length) return null;
   const km = (v: number) => (v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v))) + ' km';
   const open = (u: string) => { if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps/i.test(u)) Linking.openURL(u).catch(() => {}); };
+  const go = (e: J) => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')));
+  const dist = (e: J) => (typeof e.km === 'number' ? km(num(e, 'km') || 0) : 'In ' + (text(e, 'city') || 'this city'));
+  const label = (e: J) => `${text(e, 'title')}: ${text(e, 'name')}, ${typeof e.km === 'number' ? dist(e) + ' away' : dist(e)}`;
+  const DirBtn = ({ e, light }: { e: J; light?: boolean }) => (
+    <Press onPress={() => open(text(e, 'directions'))} accessibilityLabel={`Directions to ${text(e, 'name')}`}
+      style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: light ? 'rgba(255,255,255,0.22)' : '#F1F5F9', borderWidth: light ? 1 : 0, borderColor: 'rgba(255,255,255,0.45)' }}>
+      <Icon name="directions" size={18} color={light ? '#FFFFFF' : '#0F172A'} />
+    </Press>
+  );
   return (
     <DetailSection title="Nearby essentials" icon="emergency">
-      <Txt k="labelMedium" color="#64748B" style={{ marginTop: -4, marginBottom: 10 }}>{fixed.length ? 'Railway station, airport and hospitals within 25 km' : 'Hospitals within 25 km'}{hosp.length ? ` · ${hosp.length} hospital${hosp.length > 1 ? 's' : ''}` : ''}</Txt>
-      <View style={{ gap: 10 }}>
-        {items.map((e) => {
-          const c = ESSENTIAL[text(e, 'key')];
-          return (
-            <Press key={int(e, 'service_id') || text(e, 'name')} onPress={() => (int(e, 'service_id') ? Nav.navigate(`service/${int(e, 'service_id')}`) : open(text(e, 'url')))} accessibilityLabel={`${text(e, 'title')}: ${text(e, 'name')}, ${typeof e.km === 'number' ? km(num(e, 'km') || 0) + ' away' : 'in ' + (text(e, 'city') || 'this city')}`}
-              style={{ flexDirection: 'row', alignItems: 'stretch', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', borderLeftWidth: 4, borderLeftColor: c.color, overflow: 'hidden',
-                shadowColor: '#061527', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
-              <View style={{ width: 104, minHeight: 104, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-                {text(e, 'image') ? (
-                  <>
-                    <Photo url={text(e, 'image')} corner={0} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-                    <View style={{ position: 'absolute', left: 6, bottom: 6, width: 28, height: 28, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={17} color={c.color} /></View>
-                  </>
-                ) : <Icon name={c.icon} size={38} color={c.color} />}
-              </View>
-              <View style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
-                <Txt k="labelMedium" semi color={c.color}>{text(e, 'title')}</Txt>
-                <Txt k="titleSmall" color="#0F172A" numberOfLines={2}>{text(e, 'name')}</Txt>
-                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                  {typeof e.km === 'number' ? <Txt k="titleMedium" bold color="#061527">{km(num(e, 'km') || 0)}</Txt>
-                    : <Txt k="labelLarge" semi color="#334155">In {text(e, 'city') || 'this city'}</Txt>}
-                  {text(e, 'eta') ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3 }}>
-                      <Icon name="directions-car" size={13} color="#334155" /><Txt k="labelSmall" bold color="#334155">{text(e, 'eta')} by road</Txt>
+      <Txt k="labelMedium" color="#64748B" style={{ marginTop: -4, marginBottom: 12 }}>{fixed.length ? 'How to get here, and hospitals within 25 km' : 'Hospitals within 25 km'}</Txt>
+      {fixed.length ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {fixed.map((e) => {
+            const c = ESSENTIAL[text(e, 'key')];
+            return (
+              <Press key={text(e, 'key') + text(e, 'name')} onPress={() => go(e)} accessibilityLabel={label(e)}
+                style={{ flex: 1, height: 176, borderRadius: 20, overflow: 'hidden', backgroundColor: c.color }}>
+                {text(e, 'image') ? <Photo url={text(e, 'image')} corner={0} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+                  : <View style={{ position: 'absolute', right: -18, top: -10, opacity: 0.18 }}><Icon name={c.icon} size={130} color="#FFFFFF" /></View>}
+                <LinearGradient colors={['rgba(6,21,39,0.05)', 'rgba(6,21,39,0.35)', 'rgba(6,21,39,0.88)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+                <View style={{ flex: 1, padding: 12, justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 9, paddingVertical: 4 }}>
+                      <Icon name={c.icon} size={14} color={c.color} /><Txt k="labelSmall" bold color={c.color}>{text(e, 'key') === 'rail' ? 'Railway' : 'Airport'}</Txt>
                     </View>
-                  ) : null}
+                    <DirBtn e={e} light />
+                  </View>
+                  <View>
+                    <Txt k="headlineSmall" bold color="#FFFFFF">{dist(e)}</Txt>
+                    <Txt k="labelLarge" semi color="#FFFFFFF0" numberOfLines={2}>{text(e, 'name')}</Txt>
+                    {text(e, 'eta') ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 }}><Icon name="directions-car" size={13} color="#FFFFFFCC" /><Txt k="labelSmall" color="#FFFFFFCC">{text(e, 'eta')} by road</Txt></View> : null}
+                  </View>
                 </View>
-              </View>
-              <View style={{ justifyContent: 'center', paddingRight: 10 }}>
-                <Press onPress={() => open(text(e, 'directions'))} accessibilityLabel={`Directions to ${text(e, 'name')}`}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: '#FFF1F2', borderWidth: 1, borderColor: '#FECDD3', paddingHorizontal: 10, paddingVertical: 5 }}>
-                  <Icon name="directions" size={14} color="#A10019" /><Txt k="labelSmall" bold color="#A10019">Directions</Txt>
-                </Press>
-              </View>
-            </Press>
-          );
-        })}
-        {hosp.length > 4 ? (
-          <Press onPress={() => setAllHosp((v) => !v)} accessibilityLabel={allHosp ? 'Show fewer hospitals' : `Show all ${hosp.length} hospitals`}
-            style={{ alignSelf: 'flex-start', borderRadius: 999, borderWidth: 1, borderColor: '#FECACA', backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 8 }}>
-            <Txt k="labelLarge" bold color="#DC2626">{allHosp ? 'Show fewer' : `Show all ${hosp.length} hospitals`}</Txt>
-          </Press>
-        ) : null}
-      </View>
+              </Press>
+            );
+          })}
+        </View>
+      ) : null}
+      {hosp.length ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: fixed.length ? 18 : 0, marginBottom: 10 }}>
+            <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' }}><Icon name="local-hospital" size={16} color="#DC2626" /></View>
+            <Txt k="titleSmall" bold color="#0F172A" style={{ flex: 1 }}>Hospitals nearby</Txt>
+            <Txt k="labelMedium" semi color="#64748B">{hosp.length} within 25 km</Txt>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 6 }}>
+            {hosp.map((e) => (
+              <Press key={int(e, 'service_id') || text(e, 'name')} onPress={() => go(e)} accessibilityLabel={label(e)}
+                style={{ width: 216, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', overflow: 'hidden',
+                  shadowColor: '#061527', shadowOpacity: 0.07, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
+                <View style={{ height: 118, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' }}>
+                  {text(e, 'image') ? <Photo url={text(e, 'image')} corner={0} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <Icon name="local-hospital" size={44} color="#DC2626" />}
+                  <View style={{ position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, backgroundColor: 'rgba(6,21,39,0.78)', paddingHorizontal: 9, paddingVertical: 4 }}>
+                    <Icon name="near-me" size={12} color="#FFFFFF" /><Txt k="labelSmall" bold color="#FFFFFF">{dist(e)}</Txt>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 10, gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Txt k="labelLarge" bold color="#0F172A" numberOfLines={2}>{text(e, 'name')}</Txt>
+                    <Txt k="labelSmall" color="#64748B" numberOfLines={1}>{[text(e, 'city'), text(e, 'eta') ? `${text(e, 'eta')} by road` : ''].filter(Boolean).join(' · ') || 'Hospital'}</Txt>
+                  </View>
+                  <DirBtn e={e} />
+                </View>
+              </Press>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
     </DetailSection>
   );
 }
