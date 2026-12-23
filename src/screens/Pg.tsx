@@ -176,6 +176,66 @@ function nextDays(n: number) {
   return out;
 }
 
+/** Stars, read-only or to pick. */
+function Stars({ value, size = 16, onPick }: { value: number; size?: number; onPick?: (n: number) => void }) {
+  return (
+    <View style={[st.row, { gap: onPick ? 6 : 1 }]} accessibilityRole={onPick ? 'adjustable' : 'image'} accessibilityLabel={`${value} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => onPick
+        ? <Pressable key={n} onPress={() => onPick(n)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${n} star${n === 1 ? '' : 's'}`}><Icon name={n <= value ? 'star' : 'star-border'} size={size} color={n <= value ? '#F59E0B' : '#CBD5E1'} /></Pressable>
+        : <Icon key={n} name={n <= Math.round(value) ? 'star' : 'star-border'} size={size} color={n <= Math.round(value) ? '#F59E0B' : '#CBD5E1'} />)}
+    </View>
+  );
+}
+
+/** Reviews on the PG page: the average and the newest; students who visited or stay there can write one. */
+function PgReviews({ id, p, onSaved }: { id: number; p: J; onSaved: () => void }) {
+  const rv = obj(p, 'reviews'); const can = obj(p, 'my_review'); const mine = obj(can, 'mine');
+  const [stars, setStars] = useState(int(mine, 'rating'));
+  const [body, setBody] = useState(str(mine, 'body') || '');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const n = int(rv, 'count');
+  const post = async () => {
+    if (!stars) { setMsg('Choose 1 to 5 stars.'); return; }
+    setBusy(true); setMsg(null);
+    try { const r = await Api.post(`pg/${id}/review`, { rating: stars, body }); setMsg(str(r, 'message') || 'Thanks for your review.'); onSaved(); }
+    catch (e) { setMsg(errorText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <View style={{ backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 16, marginBottom: 12 }}>
+      <Txt k="titleMedium" bold>Reviews{n ? ` (${n})` : ''}</Txt>
+      {n ? (
+        <>
+          <View style={[st.row, { gap: 14, marginTop: 10, marginBottom: 6 }]}>
+            <Txt style={{ fontSize: 36, lineHeight: 40 }} bold color="#1E1B4B">{(num(rv, 'avg') || 0).toFixed(1)}</Txt>
+            <View><Stars value={num(rv, 'avg') || 0} size={18} /><Txt k="labelSmall" color={Brand.Muted}>{n} review{n === 1 ? '' : 's'} from students</Txt></View>
+          </View>
+          {objs(rv, 'items').slice(0, 8).map((it) => (
+            <View key={int(it, 'id')} style={{ borderTopWidth: 1, borderTopColor: Brand.Line, paddingVertical: 10 }}>
+              <View style={[st.row, { gap: 10 }]}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#E0E7FF', alignItems: 'center', justifyContent: 'center' }}><Txt bold color={INDIGO}>{text(it, 'name').slice(0, 1).toUpperCase()}</Txt></View>
+                <View style={{ flex: 1 }}><Txt k="titleSmall" bold>{text(it, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted}>{(it as any).stayed ? 'Stayed here' : 'Visited'} · {text(it, 'date')}</Txt></View>
+                <Stars value={int(it, 'rating')} size={14} />
+              </View>
+              {str(it, 'body') ? <Txt color={Brand.InkSoft} style={{ marginTop: 6 }}>{str(it, 'body')}</Txt> : null}
+              {str(it, 'reply') ? <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 6, backgroundColor: '#F8FAFC', borderRadius: 10, padding: 8 }}>Owner: {str(it, 'reply')}</Txt> : null}
+            </View>
+          ))}
+        </>
+      ) : <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 4 }}>No reviews yet. Reviews come only from students who visited this PG or stay here.</Txt>}
+      {(can as any)?.ok ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: Brand.Line, marginTop: 8, paddingTop: 12, gap: 10 }}>
+          <Txt k="titleSmall" bold>{mine ? 'Change your review' : 'Write a review'}</Txt>
+          <Stars value={stars} size={32} onPick={setStars} />
+          <Field label="Your review (optional)" value={body} onChange={setBody} lines={3} maxLength={1000} placeholder="Rooms, food, safety, the owner — what should other students know?" />
+          {msg ? <Notice text={msg} tone={msg.startsWith('Thanks') ? 'ok' : 'bad'} /> : null}
+          <PrimaryButton text={busy ? 'Posting…' : 'Post review'} onPress={() => { if (!busy) post(); }} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** One PG: photos, rents, food, rules, what's included, colleges nearby, and "Book a free visit". */
 export function PgScreen() {
   const id = intParam(useParams().id);
@@ -233,13 +293,55 @@ export function PgScreen() {
           <Txt k="bodyMedium" color={Brand.Muted} style={{ marginTop: 2, marginBottom: 14 }}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}{objs(p, 'colleges').length ? ` · near ${objs(p, 'colleges').slice(0, 2).map((c) => text(c, 'name')).join(', ')}` : ''}</Txt>
 
           <View style={box}>
-            <Txt k="titleMedium" bold style={{ marginBottom: 8 }}>Rooms and rent</Txt>
-            {Object.keys(SHARING).filter((k) => rents[k]).map((k) => (
-              <View key={k} style={[st.row, { justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: Brand.Line }]}>
-                <Txt>{SHARING[k]}</Txt><Txt bold>{money(rents[k] as number)}{k === 'single' ? '' : ' a bed'}</Txt>
+            <Txt k="titleMedium" bold style={{ marginBottom: 10 }}>Rooms and rent</Txt>
+            <View style={[st.row, { flexWrap: 'wrap', gap: 8 }]}>
+              {([
+                num(p, 'rent_from') ? ['Rent from', money(num(p, 'rent_from') as number), 'a bed / month'] : null,
+                num(p, 'rent_daily') ? ['Daily rent', money(num(p, 'rent_daily') as number), 'a day · short stays'] : null,
+                num(p, 'deposit_months') ? ['Deposit', `${num(p, 'deposit_months')} month${num(p, 'deposit_months') === 1 ? '' : 's'}`, num(p, 'deposit') ? `${money(num(p, 'deposit') as number)} · of rent` : 'of rent']
+                  : num(p, 'deposit') ? ['Deposit', money(num(p, 'deposit') as number), 'refundable'] : null,
+                num(p, 'notice_days') !== null ? ['Notice', `${num(p, 'notice_days')} days`, 'before you leave'] : null,
+              ].filter(Boolean) as [string, string, string][]).map(([k, v, sub]) => (
+                <View key={k} style={{ flexGrow: 1, flexBasis: '45%', backgroundColor: '#EEF0FF', borderRadius: 14, padding: 10 }}>
+                  <Txt k="labelSmall" bold color="#4338CA">{k}</Txt><Txt k="titleMedium" bold color="#1E1B4B">{v}</Txt><Txt k="labelSmall" color={Brand.Muted}>{sub}</Txt>
+                </View>
+              ))}
+            </View>
+            {objs(p, 'rooms').length ? (
+              <View style={{ gap: 10, marginTop: 12 }}>
+                {objs(p, 'rooms').map((rm) => {
+                  const free = num(rm, 'beds_free'); const noFood = text(rm, 'food') === 'without';
+                  return (
+                    <View key={int(rm, 'id')} style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E0E7FF', padding: 12, backgroundColor: '#fff' }}>
+                      <View style={[st.row, { gap: 8, alignItems: 'flex-start' }]}>
+                        <View style={{ flex: 1 }}>
+                          <Txt k="titleSmall" bold>{text(rm, 'name')}</Txt>
+                          <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing_label')}{free !== null ? <Txt k="labelSmall" bold color={free ? '#15803D' : '#B42318'}>{` · ${free ? `${free} bed${free === 1 ? '' : 's'} free` : 'Full now'}`}</Txt> : null}</Txt>
+                        </View>
+                        <View style={{ backgroundColor: noFood ? '#F1F5F9' : '#DCFCE7', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color={noFood ? '#475569' : '#166534'}>{text(rm, 'food_label')}</Txt></View>
+                      </View>
+                      <View style={[st.row, { gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'baseline' }]}>
+                        <Txt k="titleLarge" bold color={INDIGO}>{money(num(rm, 'rent') || 0)}</Txt>
+                        <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing') === 'single' ? '/ month' : 'a bed / month'}</Txt>
+                        {num(rm, 'rent_daily') ? <View style={{ backgroundColor: '#FEF3C7', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#B45309">{money(num(rm, 'rent_daily') as number)} a day</Txt></View> : null}
+                      </View>
+                      {(((rm as any).facilities || []) as string[]).length ? (
+                        <View style={[st.row, { flexWrap: 'wrap', gap: 6, marginTop: 8 }]}>
+                          {(((rm as any).facilities || []) as string[]).map((f) => <View key={f} style={{ backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#334155">{f}</Txt></View>)}
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
               </View>
-            ))}
-            <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 6 }}>{[num(p, 'deposit') !== null ? `Deposit ${money(num(p, 'deposit') as number)}` : '', num(p, 'notice_days') !== null ? `Notice ${num(p, 'notice_days')} days` : '', bedsText(num(p, 'beds_free') ?? null) || ''].filter(Boolean).join(' · ')}</Txt>
+            ) : (
+              Object.keys(SHARING).filter((k) => rents[k]).map((k) => (
+                <View key={k} style={[st.row, { justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: Brand.Line, marginTop: 4 }]}>
+                  <Txt>{SHARING[k]}</Txt><Txt bold>{money(rents[k] as number)}{k === 'single' ? '' : ' a bed'}</Txt>
+                </View>
+              ))
+            )}
+            {bedsText(num(p, 'beds_free') ?? null) ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 8 }}>{bedsText(num(p, 'beds_free') ?? null)}</Txt> : null}
           </View>
           {str(p, 'description') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>About this PG</Txt><Txt>{str(p, 'description')}</Txt></View> : null}
           {str(p, 'food_label') || str(p, 'meals') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>Food</Txt><Txt>{[str(p, 'food_label'), str(p, 'meals')].filter(Boolean).join('. ')}</Txt></View> : null}
@@ -276,6 +378,7 @@ export function PgScreen() {
               </ScrollView>
             </View>
           ) : null}
+          <PgReviews id={id} p={p} onSaved={l.reload} />
           <Notice text="🔒 The exact address is shared once the owner confirms your visit." style={{ marginBottom: 12 }} />
 
           <View style={[box, { borderColor: INDIGO, borderWidth: 1.5 }]}>
@@ -447,6 +550,7 @@ export function MyPgsScreen() {
                   </View>
                   <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
                     {btn('Edit', () => Nav.navigate(`listingform/pg?id=${id}`))}
+                    {btn('Rooms', () => Nav.navigate(`pgrooms/${id}`))}
                     {approved ? btn(active ? 'Hide' : 'Show', () => act('t' + id, `hostapp/pgs/${id}/toggle`), false, 't' + id) : null}
                     {approved && active ? btn('View', () => Nav.navigate(`pg/${id}`)) : null}
                   </View>
@@ -697,3 +801,98 @@ export function MyPgHomeScreen() {
     </View>
   );
 }
+
+/* ---------- Owners: the rooms of one PG ---------- */
+
+const ROOM_SHARING: [string, string][] = [['single', 'Single'], ['double', 'Double'], ['triple', 'Triple'], ['four', 'Four'], ['dorm', 'Dorm']];
+type RoomDraft = { room_id: number; name: string; sharing: string; rent: string; rent_daily: string; food: string; facilities: string[]; beds_total: string; beds_free: string; is_active: boolean };
+const emptyRoom = (): RoomDraft => ({ room_id: 0, name: '', sharing: 'double', rent: '', rent_daily: '', food: 'with', facilities: [], beds_total: '', beds_free: '', is_active: true });
+
+/** My PGs → Rooms: each kind of room with its rent, daily rent, food tag, facilities and beds. Students see them on the PG page. */
+export function PgRoomsScreen() {
+  const id = intParam(useParams().id);
+  const l = useLoader(() => Api.get(`hostapp/pgs/${id}/rooms`), [id]);
+  const [data, setData] = useState<J | null>(null);
+  const d = data || l.data;
+  const rooms = objs(d, 'rooms');
+  const facilities = (((d as any)?.facilities || []) as string[]);
+  const [form, setForm] = useState<RoomDraft | null>(null);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const set = (p: Partial<RoomDraft>) => setForm((f) => (f ? { ...f, ...p } : f));
+  const edit = (rm: J) => setForm({ room_id: int(rm, 'id'), name: text(rm, 'name'), sharing: text(rm, 'sharing'), rent: String(num(rm, 'rent') || ''), rent_daily: num(rm, 'rent_daily') ? String(num(rm, 'rent_daily')) : '',
+    food: text(rm, 'food'), facilities: ((rm as any).facilities || []) as string[], beds_total: num(rm, 'beds_total') !== null ? String(num(rm, 'beds_total')) : '', beds_free: num(rm, 'beds_free') !== null ? String(num(rm, 'beds_free')) : '', is_active: !!(rm as any).is_active });
+  const save = async () => {
+    if (!form) return;
+    setBusy('save'); setErr(null);
+    try { setData(await Api.post(`hostapp/pgs/${id}/rooms`, form)); setForm(null); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
+  };
+  const remove = async (rid: number) => { setBusy('d' + rid); try { setData(await Api.post(`hostapp/pgs/${id}/rooms/${rid}/delete`, {})); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); } };
+  const chip = (on: boolean, label: string, onPress: () => void) => (
+    <Pressable key={label} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? INDIGO : '#fff', borderWidth: 1, borderColor: on ? INDIGO : Brand.Line }}>
+      <Txt k="labelMedium" bold color={on ? '#fff' : Brand.Ink}>{label}</Txt>
+    </Pressable>
+  );
+  const card = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 } as const;
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
+      <TopBar style={[st.row, { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8, gap: 10 }]}>
+        <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+        <View style={{ flex: 1 }}><Txt k="titleMedium" bold numberOfLines={1}>Rooms</Txt><Txt k="bodySmall" color="rgba(255,255,255,0.85)" numberOfLines={1}>{text(obj(d, 'pg'), 'title')}</Txt></View>
+        {!form ? <Press onPress={() => setForm(emptyRoom())} accessibilityRole="button" style={{ backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color={INDIGO}>+ Add room</Txt></Press> : null}
+      </TopBar>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }} keyboardShouldPersistTaps="handled">
+        {err ? <Notice tone="error" text={err} /> : null}
+        {form ? (
+          <View style={[card, { gap: 12, borderColor: INDIGO, borderWidth: 1.5 }]}>
+            <Txt k="titleMedium" bold>{form.room_id ? 'Change room' : 'Add a room'}</Txt>
+            <Field label="Room name" value={form.name} onChange={(v) => set({ name: v })} placeholder="e.g. Double AC room" maxLength={80} />
+            <Txt k="labelMedium" bold color={Brand.Muted}>Sharing</Txt>
+            <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>{ROOM_SHARING.map(([k, lb]) => chip(form.sharing === k, lb, () => set({ sharing: k })))}</View>
+            <View style={[st.row, { gap: 10 }]}>
+              <Field style={{ flex: 1 }} label="Rent / bed / month (₹)" value={form.rent} onChange={(v) => set({ rent: v.replace(/\D/g, '') })} keyboard="number-pad" />
+              <Field style={{ flex: 1 }} label="Daily rent (₹, optional)" value={form.rent_daily} onChange={(v) => set({ rent_daily: v.replace(/\D/g, '') })} keyboard="number-pad" />
+            </View>
+            <Txt k="labelMedium" bold color={Brand.Muted}>Food</Txt>
+            <View style={[st.row, { gap: 8 }]}>{chip(form.food === 'with', 'With food', () => set({ food: 'with' }))}{chip(form.food === 'without', 'Without food', () => set({ food: 'without' }))}</View>
+            <View style={[st.row, { gap: 10 }]}>
+              <Field style={{ flex: 1 }} label="Beds in the room" value={form.beds_total} onChange={(v) => set({ beds_total: v.replace(/\D/g, '') })} keyboard="number-pad" />
+              <Field style={{ flex: 1 }} label="Beds free now" value={form.beds_free} onChange={(v) => set({ beds_free: v.replace(/\D/g, '') })} keyboard="number-pad" />
+            </View>
+            <Txt k="labelMedium" bold color={Brand.Muted}>Facilities</Txt>
+            <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
+              {facilities.map((f) => chip(form.facilities.includes(f), f, () => set({ facilities: form.facilities.includes(f) ? form.facilities.filter((x) => x !== f) : [...form.facilities, f] })))}
+            </View>
+            <View style={[st.row, { gap: 8 }]}>{chip(form.is_active, form.is_active ? 'Shown to students' : 'Hidden from students', () => set({ is_active: !form.is_active }))}</View>
+            <View style={[st.row, { gap: 10 }]}>
+              <View style={{ flex: 1 }}><PrimaryButton text={busy === 'save' ? 'Saving…' : form.room_id ? 'Save room' : 'Add room'} onPress={() => { if (!busy) save(); }} /></View>
+              <Pressable onPress={() => { setForm(null); setErr(null); }} accessibilityRole="button" style={{ paddingHorizontal: 14, justifyContent: 'center' }}><Txt bold color={Brand.InkSoft}>Cancel</Txt></Pressable>
+            </View>
+          </View>
+        ) : null}
+        {l.loading && !d ? <Loading /> : l.error && !d ? <ErrorBox message={l.error} onRetry={l.reload} /> : !rooms.length && !form ? (
+          <EmptyBox icon="bed" title="Add your rooms" text="Add each kind of room with its own rent — e.g. Double AC room, ₹6,500 a bed, with food. Students see them on your PG page." action="+ Add a room" onAction={() => setForm(emptyRoom())} />
+        ) : rooms.map((rm) => {
+          const rid = int(rm, 'id'); const noFood = text(rm, 'food') === 'without';
+          return (
+            <View key={rid} style={[card, { gap: 6, opacity: (rm as any).is_active ? 1 : 0.6 }]}>
+              <View style={[st.row, { gap: 8 }]}>
+                <View style={{ flex: 1 }}><Txt k="titleSmall" bold>{text(rm, 'name')}</Txt><Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing_label')}{(rm as any).is_active ? '' : ' · Hidden'}</Txt></View>
+                <View style={{ backgroundColor: noFood ? '#F1F5F9' : '#DCFCE7', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color={noFood ? '#475569' : '#166534'}>{text(rm, 'food_label')}</Txt></View>
+              </View>
+              <Txt k="titleMedium" bold color={INDIGO}>{money(num(rm, 'rent') || 0)}<Txt k="labelSmall" color={Brand.Muted}> a bed / month{num(rm, 'rent_daily') ? ` · ${money(num(rm, 'rent_daily') as number)} a day` : ''}</Txt></Txt>
+              {(((rm as any).facilities || []) as string[]).length ? <Txt k="labelSmall" color={Brand.InkSoft}>{(((rm as any).facilities || []) as string[]).join(' · ')}</Txt> : null}
+              {num(rm, 'beds_free') !== null ? <Txt k="labelSmall" bold color={num(rm, 'beds_free') ? '#15803D' : '#B42318'}>{num(rm, 'beds_free') ? `${num(rm, 'beds_free')} of ${num(rm, 'beds_total') ?? '?'} beds free` : 'Full now'}</Txt> : null}
+              <View style={[st.row, { gap: 8, marginTop: 4 }]}>
+                <Pressable onPress={() => edit(rm)} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: '#EEF0FF' }}><Txt k="labelLarge" bold color={INDIGO}>Edit</Txt></Pressable>
+                <Pressable onPress={() => remove(rid)} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: '#FEF2F2' }}><Txt k="labelLarge" bold color="#B42318">{busy === 'd' + rid ? '…' : 'Remove'}</Txt></Pressable>
+              </View>
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
