@@ -5,7 +5,6 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, Image, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
@@ -77,14 +76,12 @@ export function PgAdSlider({ ads, inset = 16 }: { ads: J[]; inset?: number }) {
           <Pressable key={int(ad, 'id')} disabled={!str(ad, 'url')} onPress={() => str(ad, 'url') && Linking.openURL(str(ad, 'url') as string)} accessibilityRole={str(ad, 'url') ? 'link' : 'image'}
             accessibilityLabel={`Advertisement ${i + 1} of ${ads.length}: ${text(ad, 'title')}`} style={{ width: w, height: h, borderRadius: 20, overflow: 'hidden', backgroundColor: '#1E1B4B' }}>
             <Image source={{ uri: str(ad, 'image_sm') || str(ad, 'image') || undefined }} fadeDuration={150} style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }} resizeMode="cover" />
-            <LinearGradient colors={['rgba(15,12,45,0)', 'rgba(15,12,45,0.1)', 'rgba(15,12,45,0.4)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-            <View style={{ flex: 1, justifyContent: 'flex-end', padding: 12 }}>
-            <BlurView intensity={40} tint="dark" experimentalBlurMethod="dimezisBlurView" style={{ borderRadius: 16, overflow: 'hidden', padding: 12, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: 'rgba(20,16,60,0.35)' }}>
+            <LinearGradient colors={['rgba(15,12,45,0.05)', 'rgba(15,12,45,0.55)', 'rgba(15,12,45,0.92)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+            <View style={{ flex: 1, justifyContent: 'flex-end', padding: 16, gap: 4 }}>
               <View style={{ alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#1E1B4B">Ad{str(ad, 'advertiser') ? ` · ${str(ad, 'advertiser')}` : ''}</Txt></View>
               <Txt k="titleLarge" bold color="#fff" numberOfLines={2}>{text(ad, 'title')}</Txt>
               {str(ad, 'subtitle') ? <Txt k="bodySmall" color="rgba(255,255,255,0.88)" numberOfLines={2}>{str(ad, 'subtitle')}</Txt> : null}
               {str(ad, 'url') ? <View style={[st.row, { alignSelf: 'flex-start', gap: 6, marginTop: 6, backgroundColor: '#FFC21A', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }]}><Txt k="labelLarge" bold color="#1E1B4B">{str(ad, 'cta') || 'Learn more'}</Txt><Icon name="arrow-forward" size={16} color="#1E1B4B" /></View> : null}
-            </BlurView>
             </View>
           </Pressable>
         ))}
