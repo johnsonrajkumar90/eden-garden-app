@@ -4,7 +4,7 @@
  * and Report this listing. Real data only — counts, ratings and beds come from the server.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Image, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Alert, Image, Keyboard, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
@@ -14,6 +14,7 @@ import { Appear, EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, PrimaryB
 import { Field } from '../ui/inputs';
 import { Nav, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
+import { Sheet } from '../ui/sheets';
 import { PgCard } from './Pg';
 
 const NAVY_GRAD = ['#1E1B4B', '#312E81', '#4F46E5'] as const;
@@ -104,6 +105,41 @@ function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () 
   );
 }
 
+const BUDGETS = [0, 5000, 6000, 8000, 10000, 15000];
+const FOODS: [string, string][] = [['', 'Any'], ['with', 'With food'], ['without', 'Without food'], ['veg', 'Veg only']];
+const FOR_TABS: [string, string, string][] = [['', 'Anyone', 'groups'], ['girls', 'Girls', 'woman'], ['boys', 'Boys', 'man'], ['coliving', 'Co-living', 'diversity-3']];
+
+/** A quick filter in the filter bar: outlined, filled indigo with a tick when on. */
+function QuickChip({ on, label, icon, onPress, badge }: { on: boolean; label: string; icon?: string; onPress: () => void; badge?: number }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={({ pressed }) => [st.row, { gap: 6, height: 38, paddingHorizontal: 13, borderRadius: 12, backgroundColor: on ? '#EEF0FF' : '#fff', borderWidth: 1.5, borderColor: on ? INDIGO : Brand.Line, opacity: pressed ? 0.8 : 1 }]}>
+      {icon ? <Icon name={icon} size={17} color={on ? INDIGO : Brand.InkSoft} /> : null}
+      <Txt k="labelMedium" bold color={on ? INDIGO : Brand.Ink}>{label}</Txt>
+      {badge ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: INDIGO, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt k="labelSmall" bold color="#fff">{badge}</Txt></View> : null}
+    </Pressable>
+  );
+}
+/** A choice inside the Filters sheet. */
+function Opt({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: on ? INDIGO : '#F4F5FA', borderWidth: 1, borderColor: on ? INDIGO : '#E7E9F3' }}>
+      <Txt k="labelMedium" bold color={on ? '#fff' : Brand.Ink}>{label}</Txt>
+    </Pressable>
+  );
+}
+function SwitchRow({ on, label, hint, icon, onPress }: { on: boolean; label: string; hint: string; icon: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} style={[st.row, { gap: 12, paddingVertical: 10 }]}>
+      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={19} color={INDIGO} /></View>
+      <View style={{ flex: 1 }}><Txt k="labelLarge" bold>{label}</Txt><Txt k="bodySmall" color={Brand.Muted}>{hint}</Txt></View>
+      <View style={{ width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: on ? INDIGO : '#CBD5E1', alignItems: on ? 'flex-end' : 'flex-start' }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' }} /></View>
+    </Pressable>
+  );
+}
+function SheetLabel({ children }: { children: string }) { return <Txt k="titleSmall" bold style={{ marginTop: 18, marginBottom: 10 }}>{children}</Txt>; }
+
 export function PgSearchScreen() {
   const params = useParams();
   const session = useSession();
@@ -118,6 +154,16 @@ export function PgSearchScreen() {
   const [beds, setBeds] = useState(false);
   const [verified, setVerified] = useState(false);
   const [sort, setSort] = useState('relevance');
+  const [sheet, setSheet] = useState<'' | 'filters' | 'sort'>('');
+  const [focus, setFocus] = useState(false);
+  const sug = useLoader(() => Api.get('pg/suggest'), []);
+  const sugAll = objs(sug.data, 'items');
+  const sugQ = qIn.trim().toLowerCase();
+  const sugList = focus ? sugAll
+    .filter((o) => !sugQ || text(o, 'name').toLowerCase().includes(sugQ) || (sugQ.length >= 3 && text(o, 'sub').toLowerCase().startsWith(sugQ)))
+    .sort((a, b) => (Number(text(b, 'name').toLowerCase().startsWith(sugQ)) - Number(text(a, 'name').toLowerCase().startsWith(sugQ))) || ((str(a, 'type') === 'college' ? 0 : 1) - (str(b, 'type') === 'college' ? 0 : 1)))
+    .slice(0, 7) : [];
+  const pickSug = (o: J) => { const n = text(o, 'name'); setQIn(n); setQ(n); if (str(o, 'city') && cities.some((c) => c.toLowerCase() === (str(o, 'city') as string).toLowerCase())) setCity(str(o, 'city') as string); setFocus(false); Keyboard.dismiss(); };
   const [more, setMore] = useState<J[]>([]);
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -129,7 +175,6 @@ export function PgSearchScreen() {
   useEffect(() => { if (l.data && Array.isArray((l.data as any).saved)) setSavedIds((l.data as any).saved); }, [l.data]);
   const spons = objs(l.data, 'sponsored');
   const items = [...objs(l.data, 'items'), ...more];
-  const total = int(l.data, 'total');
   const pages = int(l.data, 'pages') || 1;
   const cities = ((l.data as any)?.cities || []) as string[];
   const loadMore = async () => {
@@ -137,58 +182,113 @@ export function PgSearchScreen() {
     try { const r = await Api.get('pg/search', { ...query, page: page + 1 } as any); setMore((m) => [...m, ...objs(r, 'items')]); setPage(page + 1); } catch { /* keep what we have */ } finally { setLoadingMore(false); }
   };
   const toggleShare = (k: string) => setSharing((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
+  const sheetCount = (max ? 1 : 0) + (food ? 1 : 0) + sharing.length + (ac ? 1 : 0) + (beds ? 1 : 0) + (verified ? 1 : 0);
+  const clearAll = () => { setMax(0); setFood(''); setSharing([]); setAc(false); setBeds(false); setVerified(false); setSort('relevance'); };
+  const sortLabel = (SORTS.find(([k]) => k === sort) || SORTS[0])[1];
+  // what is switched on, as small removable tags under the filter bar
+  const tags: [string, () => void][] = [
+    ...(max ? [[`Up to ${money(max)}`, () => setMax(0)] as [string, () => void]] : []),
+    ...(food ? [[(FOODS.find(([k]) => k === food) || ['', food])[1], () => setFood('')] as [string, () => void]] : []),
+    ...sharing.map((k) => [`${(SHARE.find(([x]) => x === k) || ['', k])[1]} sharing`, () => toggleShare(k)] as [string, () => void]),
+    ...(ac ? [['AC room', () => setAc(false)] as [string, () => void]] : []),
+  ];
   return (
-    <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 40 }} keyboardShouldPersistTaps="handled">
-        <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ paddingHorizontal: 16, paddingTop: 50, paddingBottom: 56 }}>
-          <View style={[st.row, { gap: 8 }]}>
-            <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
-            <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>Student PG & Hostels</Txt>
-            <Pressable onPress={() => Nav.navigate('pgshortlist')} accessibilityRole="button" accessibilityLabel="My shortlist" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={20} color="#fff" /></Pressable>
-            <Pressable onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">My visits</Txt></Pressable>
-          </View>
-          <View style={{ alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
-          <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8 }}>{total ? `${total === 1 ? '1 PG' : `${total} PGs`}${city ? ` in ${city}` : ''}` : 'Find a safe PG near your college'}</Txt>
-          {num(l.data, 'min_rent') ? <Txt k="bodyMedium" color="#C7D2FE" style={{ marginTop: 2 }}>from {money(num(l.data, 'min_rent') as number)}/month</Txt> : null}
-        </LinearGradient>
-        <View style={{ marginHorizontal: 16, marginTop: -40, backgroundColor: '#fff', borderRadius: 20, padding: 12, gap: 10, shadowColor: '#061527', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
-          <View style={[st.row, { gap: 8, backgroundColor: '#F1F4F8', borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: Brand.Line }]}>
-            <Icon name="school" size={20} color={Brand.Muted} />
-            <TextInput value={qIn} onChangeText={setQIn} onSubmitEditing={() => setQ(qIn.trim())} returnKeyType="search" placeholder="College or area, e.g. PSG Tech" placeholderTextColor={Brand.Muted}
-              accessibilityLabel="College or area" style={{ flex: 1, height: 48, fontSize: 15, color: Brand.Ink }} />
-            {qIn ? <Pressable onPress={() => { setQIn(''); setQ(''); }} accessibilityLabel="Clear" hitSlop={8}><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
-          </View>
-          <View style={[st.row, { gap: 6, backgroundColor: '#F1F4F8', borderRadius: 14, padding: 4 }]}>
-            {([['', 'Anyone'], ['boys', 'Boys'], ['girls', 'Girls'], ['coliving', 'Co-living']] as [string, string][]).map(([k, lb]) => (
-              <Pressable key={k} onPress={() => setFor(k)} accessibilityRole="button" accessibilityState={{ selected: forWho === k }} style={{ flex: 1, paddingVertical: 9, borderRadius: 11, backgroundColor: forWho === k ? '#fff' : 'transparent', alignItems: 'center' }}>
-                <Txt k="labelMedium" bold color={forWho === k ? INDIGO : Brand.InkSoft}>{lb}</Txt>
+    <View style={{ flex: 1, backgroundColor: '#F5F6FB' }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 40 }} keyboardShouldPersistTaps="handled" stickyHeaderIndices={[1]}>
+        {/* header: the original navy action bar (kept as it was), then the search card */}
+        <View>
+          <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ paddingHorizontal: 16, paddingTop: 50, paddingBottom: 56 }}>
+            <View style={[st.row, { gap: 8 }]}>
+              <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
+              <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>Student PG & Hostels</Txt>
+              <Pressable onPress={() => Nav.navigate('pgshortlist')} accessibilityRole="button" accessibilityLabel="My shortlist" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={20} color="#fff" /></Pressable>
+              <Pressable onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">My visits</Txt></Pressable>
+            </View>
+            <View style={{ alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
+            <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8 }}>{city ? `Safe PGs in ${city}` : 'Find a safe PG near your college'}</Txt>
+            <Txt k="bodySmall" color="#C7D2FE" style={{ marginTop: 2 }}>Visit first, pay later · no brokerage</Txt>
+          </LinearGradient>
+          <View style={{ marginHorizontal: 16, marginTop: -40, backgroundColor: '#fff', borderRadius: 22, padding: 12, gap: 10, shadowColor: '#061527', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+            <View style={[st.row, { backgroundColor: '#F4F5FA', borderRadius: 16, paddingLeft: 12, paddingRight: 5, height: 52 }]}>
+              <Icon name="school" size={20} color={INDIGO} />
+              <TextInput value={qIn} onChangeText={setQIn} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} onSubmitEditing={() => { setQ(qIn.trim()); setFocus(false); }} returnKeyType="search" placeholder="College or area, e.g. PSG Tech" placeholderTextColor={Brand.Muted}
+                accessibilityLabel="College or area" style={{ flex: 1, height: 50, fontSize: 15, color: Brand.Ink, marginLeft: 8 }} />
+              {qIn ? <Pressable onPress={() => { setQIn(''); setQ(''); }} accessibilityLabel="Clear" hitSlop={8} style={{ padding: 6 }}><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
+              <Pressable onPress={() => { setQ(qIn.trim()); setFocus(false); }} accessibilityRole="button" accessibilityLabel="Search PGs" style={{ width: 42, height: 42, borderRadius: 13, overflow: 'hidden' }}>
+                <LinearGradient colors={['#FFD84D', '#FFC21A', '#F7AE0A']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="search" size={22} color="#1A1300" /></LinearGradient>
               </Pressable>
-            ))}
+            </View>
+            {sugList.length ? (
+              <View accessibilityRole="list" style={{ backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E7E9F3', paddingVertical: 4 }}>
+                {sugList.map((o, i) => {
+                  const col = str(o, 'type') === 'college';
+                  return (
+                    <Pressable key={`${str(o, 'type')}-${str(o, 'slug')}-${i}`} onPress={() => pickSug(o)} accessibilityRole="button" accessibilityLabel={`${col ? 'College' : 'Area'}: ${text(o, 'name')}, ${text(o, 'sub')}`}
+                      style={({ pressed }) => [st.row, { gap: 10, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: pressed ? '#EEF0FF' : 'transparent' }]}>
+                      <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: col ? '#EEF0FF' : '#FFF4D6', alignItems: 'center', justifyContent: 'center' }}><Icon name={col ? 'school' : 'location-on'} size={18} color={col ? INDIGO : '#B45309'} /></View>
+                      <View style={{ flex: 1 }}>
+                        <Txt k="labelLarge" bold numberOfLines={1}>{text(o, 'name')}</Txt>
+                        <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{col ? 'College' : 'Area'} · {text(o, 'sub')}</Txt>
+                      </View>
+                      <Icon name="north-west" size={16} color="#94A3B8" />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+            <View style={[st.row, { gap: 6, backgroundColor: '#F4F5FA', borderRadius: 14, padding: 4 }]}>
+              {FOR_TABS.map(([k, lb, ic]) => {
+                const on = forWho === k;
+                return (
+                  <Pressable key={k} onPress={() => setFor(k)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                    style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 7, borderRadius: 11, backgroundColor: on ? '#fff' : 'transparent', shadowColor: '#1E1B4B', shadowOpacity: on ? 0.12 : 0, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: on ? 2 : 0 }}>
+                    <Icon name={ic} size={18} color={on ? INDIGO : Brand.Muted} />
+                    <Txt k="labelSmall" bold color={on ? INDIGO : Brand.InkSoft}>{lb}</Txt>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-          <PrimaryButton text="Search PGs" icon="search" onPress={() => setQ(qIn.trim())} />
         </View>
+
+        {/* filter bar (stays on top while scrolling) */}
+        <View style={{ backgroundColor: '#F5F6FB', paddingTop: 12, paddingBottom: 8 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+            <QuickChip on={sheetCount > 0} label="Filters" icon="tune" badge={sheetCount} onPress={() => setSheet('filters')} />
+            <QuickChip on={sort !== 'relevance'} label={sort === 'relevance' ? 'Sort' : sortLabel} icon="swap-vert" onPress={() => setSheet('sort')} />
+            <View style={{ width: 1, backgroundColor: Brand.Line, marginVertical: 6 }} />
+            <QuickChip on={beds} label="Beds free" icon="bed" onPress={() => setBeds(!beds)} />
+            <QuickChip on={food === 'with'} label="With food" icon="restaurant" onPress={() => setFood(food === 'with' ? '' : 'with')} />
+            <QuickChip on={verified} label="Verified" icon="verified" onPress={() => setVerified(!verified)} />
+            <QuickChip on={max === 6000} label={`Under ${money(6000)}`} icon="currency-rupee" onPress={() => setMax(max === 6000 ? 0 : 6000)} />
+          </ScrollView>
+          {tags.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6, paddingTop: 8 }}>
+              {tags.map(([lb, off]) => (
+                <Pressable key={lb} onPress={off} accessibilityRole="button" accessibilityLabel={`Remove ${lb}`} style={[st.row, { gap: 4, paddingLeft: 10, paddingRight: 6, paddingVertical: 4, borderRadius: 999, backgroundColor: '#E0E4FF' }]}>
+                  <Txt k="labelSmall" bold color={INDIGO}>{lb}</Txt><Icon name="close" size={14} color={INDIGO} />
+                </Pressable>
+              ))}
+              <Pressable onPress={clearAll} accessibilityRole="button" style={{ paddingHorizontal: 8, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#E11D48">Clear all</Txt></Pressable>
+            </ScrollView>
+          ) : null}
+        </View>
+
         {cities.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, gap: 8 }}>
-            <Chip on={city === ''} label="All cities" onPress={() => setCity('')} />
-            {cities.map((c) => <Chip key={c} on={city.toLowerCase() === c.toLowerCase()} label={c} onPress={() => setCity(c)} />)}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 8 }}>
+            {['', ...cities].map((c) => {
+              const on = c ? city.toLowerCase() === c.toLowerCase() : city === '';
+              return (
+                <Pressable key={c || 'all'} onPress={() => setCity(c)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[st.row, { gap: 5, paddingVertical: 6 }]}>
+                  <Icon name="location-on" size={15} color={on ? INDIGO : Brand.Muted} />
+                  <Txt k="labelMedium" bold color={on ? INDIGO : Brand.InkSoft} style={on ? { textDecorationLine: 'underline' } : undefined}>{c || 'All cities'}</Txt>
+                </Pressable>
+              );
+            })}
           </ScrollView>
         ) : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, gap: 8 }}>
-          {SORTS.filter(([k]) => k !== 'near').map(([k, lb]) => <Chip key={k} on={sort === k} label={lb} onPress={() => setSort(k)} />)}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, gap: 8 }}>
-          {[0, 6000, 8000, 10000].map((b) => <Chip key={b} on={max === b} label={b ? `Up to ${money(b)}` : 'Any budget'} onPress={() => setMax(b)} />)}
-          <Chip on={food === 'with'} label="With food" onPress={() => setFood(food === 'with' ? '' : 'with')} />
-          <Chip on={food === 'without'} label="Without food" onPress={() => setFood(food === 'without' ? '' : 'without')} />
-          <Chip on={food === 'veg'} label="Veg only" onPress={() => setFood(food === 'veg' ? '' : 'veg')} />
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, gap: 8 }}>
-          {SHARE.map(([k, lb]) => <Chip key={k} on={sharing.includes(k)} label={lb} onPress={() => toggleShare(k)} />)}
-          <Chip on={ac} label="AC room" onPress={() => setAc(!ac)} />
-          <Chip on={beds} label="Beds free now" onPress={() => setBeds(!beds)} />
-          <Chip on={verified} label="Verified only" onPress={() => setVerified(!verified)} />
-        </ScrollView>
-        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+
+        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
           {l.loading && !l.data ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
             <>
               <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'top')} /></View>
@@ -205,7 +305,7 @@ export function PgSearchScreen() {
                   )}
                 </LinearGradient>
               ) : null}
-              {items.length ? <View style={{ gap: 12 }}>{items.map((p, i) => (
+              {items.length ? <View style={{ gap: 14 }}>{items.map((p, i) => (
                 <React.Fragment key={int(p, 'id')}>
                   <Appear index={i}><PgCard p={p} /></Appear>
                   {i === 5 && objs(obj(l.data, 'ads'), 'inline').length ? <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'inline')} /></View> : null}
@@ -218,6 +318,38 @@ export function PgSearchScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Filters */}
+      <Sheet open={sheet === 'filters'} onClose={() => setSheet('')} title="Filters">
+        <View style={{ paddingHorizontal: 18, paddingBottom: 18 }}>
+          <SheetLabel>Monthly budget</SheetLabel>
+          <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>{BUDGETS.map((b) => <Opt key={b} on={max === b} label={b ? `Up to ${money(b)}` : 'Any'} onPress={() => setMax(b)} />)}</View>
+          <SheetLabel>Room sharing</SheetLabel>
+          <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>{SHARE.map(([k, lb]) => <Opt key={k} on={sharing.includes(k)} label={lb} onPress={() => toggleShare(k)} />)}</View>
+          <SheetLabel>Food</SheetLabel>
+          <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>{FOODS.map(([k, lb]) => <Opt key={k || 'any'} on={food === k} label={lb} onPress={() => setFood(k)} />)}</View>
+          <SheetLabel>More</SheetLabel>
+          <SwitchRow on={beds} label="Beds free now" hint="Only PGs with a bed you can take today" icon="bed" onPress={() => setBeds(!beds)} />
+          <SwitchRow on={ac} label="AC room" hint="At least one air-conditioned room" icon="ac-unit" onPress={() => setAc(!ac)} />
+          <SwitchRow on={verified} label="Verified only" hint="Checked in person by the TripArro team" icon="verified" onPress={() => setVerified(!verified)} />
+          <View style={[st.row, { gap: 10, marginTop: 20 }]}>
+            <Pressable onPress={clearAll} accessibilityRole="button" style={{ flex: 1, height: 50, borderRadius: 14, borderWidth: 1.5, borderColor: Brand.Line, alignItems: 'center', justifyContent: 'center' }}><Txt k="labelLarge" bold>Clear all</Txt></Pressable>
+            <View style={{ flex: 1.6 }}><PrimaryButton text="Show PGs" onPress={() => setSheet('')} /></View>
+          </View>
+        </View>
+      </Sheet>
+
+      {/* Sort */}
+      <Sheet open={sheet === 'sort'} onClose={() => setSheet('')} title="Sort by">
+        <View style={{ paddingHorizontal: 18, paddingBottom: 18 }}>
+          {SORTS.filter(([k]) => k !== 'near').map(([k, lb]) => (
+            <Pressable key={k} onPress={() => { setSort(k); setSheet(''); }} accessibilityRole="radio" accessibilityState={{ checked: sort === k }} style={[st.row, { gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F1F2F6' }]}>
+              <Txt k="labelLarge" bold={sort === k} color={sort === k ? INDIGO : Brand.Ink} style={{ flex: 1 }}>{lb}</Txt>
+              <Icon name={sort === k ? 'radio-button-checked' : 'radio-button-unchecked'} size={22} color={sort === k ? INDIGO : '#CBD5E1'} />
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
     </View>
   );
 }
