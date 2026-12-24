@@ -174,6 +174,61 @@ function PgReviews({ id, p, onSaved }: { id: number; p: J; onSaved: () => void }
   );
 }
 
+/* ---------- "What's included": an icon for each thing the owner listed (matched by words; unknown ones get a tick) ---------- */
+type AmenityKind = 'room' | 'building' | 'safety' | 'service' | 'other';
+const AMENITY_ICONS: [RegExp, string, AmenityKind][] = [
+  [/wi-?fi|internet|broadband/i, 'wifi', 'service'],
+  [/hot water|geyser|heater/i, 'local-fire-department', 'service'],
+  [/wash|laundry/i, 'local-laundry-service', 'service'],
+  [/\bro\b|drinking|purif/i, 'water-drop', 'service'],
+  [/clean|housekeep|sweep/i, 'cleaning-services', 'service'],
+  [/meal|food|mess|dining|breakfast|dinner/i, 'restaurant', 'service'],
+  [/cctv|camera/i, 'videocam', 'safety'],
+  [/biometric|finger/i, 'fingerprint', 'safety'],
+  [/fire/i, 'fire-extinguisher', 'safety'],
+  [/first aid|medical|doctor/i, 'medical-services', 'safety'],
+  [/warden|security|guard/i, 'security', 'safety'],
+  [/\bac\b|air ?con/i, 'ac-unit', 'room'],
+  [/attached|bath|toilet|washroom/i, 'bathtub', 'room'],
+  [/study table|desk|table/i, 'desk', 'room'],
+  [/wardrobe|cupboard|almirah|locker/i, 'checkroom', 'room'],
+  [/\bbed\b|cot|mattress/i, 'bed', 'room'],
+  [/\btv\b|television/i, 'tv', 'room'],
+  [/fridge|refrigerator|kitchen/i, 'kitchen', 'room'],
+  [/balcony/i, 'balcony', 'room'],
+  [/\bfan\b/i, 'air', 'room'],
+  [/lift|elevator/i, 'elevator', 'building'],
+  [/parking/i, 'local-parking', 'building'],
+  [/power|backup|inverter|generator/i, 'bolt', 'building'],
+  [/gym|fitness/i, 'fitness-center', 'building'],
+  [/study room|library|reading/i, 'menu-book', 'building'],
+  [/common|lounge|hall/i, 'weekend', 'building'],
+  [/terrace|garden|lawn/i, 'park', 'building'],
+];
+const AMENITY_TINT: Record<AmenityKind, [string, string]> = {
+  room: ['#EEF0FF', '#3730A3'], building: ['#FFF4D6', '#B45309'], safety: ['#DCFCE7', '#047857'], service: ['#E0F2FE', '#0369A1'], other: ['#F1F5F9', '#475569'],
+};
+function amenityIcon(a: string): [string, AmenityKind] {
+  for (const [re, icon, kind] of AMENITY_ICONS) if (re.test(a)) return [icon, kind];
+  return ['check-circle', 'other'];
+}
+function AmenityGrid({ items }: { items: string[] }) {
+  return (
+    <View style={[st.row, { flexWrap: 'wrap', gap: 8 }]}>
+      {items.map((a) => {
+        const [icon, kind] = amenityIcon(a);
+        const [bg, fg] = AMENITY_TINT[kind];
+        return (
+          <View key={a} style={[st.row, { gap: 10, width: '48.5%', paddingVertical: 9, paddingHorizontal: 10, borderRadius: 14, backgroundColor: '#F8F9FC', borderWidth: 1, borderColor: '#EEF0F6' }]}>
+            <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={fg} /></View>
+            <Txt k="labelMedium" bold style={{ flex: 1 }} numberOfLines={2}>{a}</Txt>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** One PG: photos, rents, food, rules, what's included, colleges nearby, and "Book a free visit". */
 export function PgScreen() {
   const id = intParam(useParams().id);
@@ -210,7 +265,6 @@ export function PgScreen() {
     } catch (e) { setErr(errorText(e)); } finally { setSending(false); }
   };
   const box = { backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 16, marginBottom: 12 } as const;
-  const pill = (t: string) => <View key={t} style={{ backgroundColor: '#F1F4F8', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 }}><Txt k="labelMedium" bold>{t}</Txt></View>;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
@@ -302,7 +356,15 @@ export function PgScreen() {
               {list('rules').map((r) => <Txt key={r}>• {r}</Txt>)}
             </View>
           ) : null}
-          {list('amenities').length ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 8 }}>What's included</Txt><View style={[st.row, { flexWrap: 'wrap', gap: 6 }]}>{list('amenities').map(pill)}</View></View> : null}
+          {list('amenities').length ? (
+            <View style={box}>
+              <View style={[st.row, { gap: 8, marginBottom: 12 }]}>
+                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="verified" size={17} color={INDIGO} /></View>
+                <View style={{ flex: 1 }}><Txt k="titleMedium" bold>What's included</Txt><Txt k="labelSmall" color={Brand.Muted}>As listed by the PG owner</Txt></View>
+              </View>
+              <AmenityGrid items={list('amenities')} />
+            </View>
+          ) : null}
           {objs(p, 'colleges').length ? (
             <View style={box}>
               <Txt k="titleMedium" bold>Colleges nearby</Txt>
