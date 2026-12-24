@@ -72,6 +72,7 @@ const config: ExpoConfig = {
   android: {
     package: 'triparro.com',
     versionCode: 1000 + build,   // above every native app version (2.0.x used 300+), so phones update to this one
+    allowBackup: false,   // security: the signed-in session and app data never go into Android / Google Drive backups
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-foreground.png',
       backgroundImage: './assets/adaptive-background.png',
