@@ -447,6 +447,16 @@ function PayoutBreakdown({ b }: { b: J }) {
         <Txt k="titleSmall" color="#fff" style={{ flex: 1 }}>Your payout</Txt>
         <Txt k="titleLarge" bold color="#fff">{money(payout)}</Txt>
       </LinearGradient>
+      {text(b, 'cohost_label') ? (
+        // the TripArro co-host's commission (written by Triparro Co host after check-out): billed separately, not taken from the payout above
+        <View style={[st.row, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#EEF2FF' }]}>
+          <Icon name="handshake" size={16} color="#3730A3" style={{ width: 26 }} />
+          <View style={{ flex: 1 }}>
+            <Txt semi color="#312E81">{text(b, 'cohost_label')}</Txt>
+            <Txt k="labelSmall" color={Brand.Muted}>Billed to you separately by your co-host — not taken from your payout.</Txt>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -917,6 +927,11 @@ function ListingsTab({ pets, changed }: { pets: boolean; changed: () => void }) 
                       </Press>
                     ) : null}
                   </View>
+                  {bool(x, 'managed_by_triparro') ? (
+                    <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FCD34D', paddingHorizontal: 10, paddingVertical: 3 }}>
+                      <Txt k="labelMedium" bold color="#92400E">⭐ Managed by {text(x, 'managed_by') || 'TripArro'}</Txt>
+                    </View>
+                  ) : null}
                   {bool(x, 'hidden_for_dues') ? <Txt k="labelMedium" color={Brand.Danger}>Hidden: a settlement is overdue (Money tab).</Txt> : null}
                   <View style={[st.row, { marginTop: 10 }]}>
                     {p != null ? (
