@@ -43,7 +43,7 @@ export class ApiError extends Error {
 /** A file to upload in a multipart request (a local file:// uri from the camera / photo picker). */
 export type Upload = { field: string; uri: string; name?: string; type?: string };
 
-export type User = { id: number; name: string; email: string; role: string; initials: string; dashboard: string | null; wallet: number | null; reward: J | null; pgAccount: boolean };
+export type User = { id: number; name: string; email: string; role: string; initials: string; dashboard: string | null; wallet: number | null; reward: J | null; pgAccount: boolean; showPg: boolean };
 export type Session = {
   user: User | null; csrf: string; brand: string;
   supportPhone: string | null; supportWhatsapp: string | null; supportEmail: string | null; supportHours: string | null;
@@ -88,7 +88,7 @@ class ApiClient {
     setFx(obj(j, 'fx'));   // currencies: rates + this person's currency
     const session: Session = {
       user: u ? { id: Number(u.id), name: text(u, 'name'), email: text(u, 'email'), role: text(u, 'role', 'guest'), initials: text(u, 'initials', '?'),
-        dashboard: str(u, 'dashboard'), wallet: num(u, 'wallet'), reward: obj(u, 'wallet_reward'), pgAccount: bool(u, 'pg_account') } : null,
+        dashboard: str(u, 'dashboard'), wallet: num(u, 'wallet'), reward: obj(u, 'wallet_reward'), pgAccount: bool(u, 'pg_account'), showPg: u.show_pg === undefined ? true : bool(u, 'show_pg') } : null,
       csrf: text(j, 'csrf'), brand: text(obj(j, 'brand'), 'name', 'TripArro'),
       supportPhone: str(s, 'phone'), supportWhatsapp: str(s, 'whatsapp'), supportEmail: str(s, 'email'), supportHours: str(s, 'hours'),
       ai: bool(f, 'ai'), payments: bool(f, 'payments'), loginToBook: bool(f, 'login_to_book'),
