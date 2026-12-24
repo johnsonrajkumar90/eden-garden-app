@@ -294,7 +294,7 @@ export function PgScreen() {
           </View>
 
           <View style={box}>
-            <Txt k="titleMedium" bold style={{ marginBottom: 10 }}>Rooms and rent</Txt>
+            <Txt k="titleMedium" bold style={{ marginBottom: 10 }}>Rooms and beds</Txt>
             <View style={[st.row, { flexWrap: 'wrap', gap: 8 }]}>
               {([
                 num(p, 'rent_from') ? ['Rent from', money(num(p, 'rent_from') as number), 'a bed / month'] : null,
@@ -309,19 +309,64 @@ export function PgScreen() {
               ))}
             </View>
             {objs(p, 'rooms').length ? (
-              <View style={{ gap: 10, marginTop: 12 }}>
-                {objs(p, 'rooms').map((rm) => {
-                  const free = num(rm, 'beds_free'); const noFood = text(rm, 'food') === 'without';
+              <View style={{ gap: 12, marginTop: 14 }}>
+                {(() => {
+                  // beds across the rooms the owner gave numbers for
+                  let tot = 0; let fr = 0;
+                  objs(p, 'rooms').forEach((rm) => { const t = num(rm, 'beds_total') || 0; if (t) { tot += t; fr += Math.min(t, num(rm, 'beds_free') || 0); } });
+                  if (!tot) return null;
                   return (
-                    <View key={int(rm, 'id')} style={{ borderRadius: 16, borderWidth: 1, borderColor: '#E0E7FF', padding: 12, backgroundColor: '#fff' }}>
+                    <View style={{ gap: 8 }}>
+                      <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
+                        <View style={[st.row, { gap: 5, backgroundColor: '#DCFCE7', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }]}><Icon name="bed" size={15} color="#166534" /><Txt k="labelMedium" bold color="#166534">{fr} bed{fr === 1 ? '' : 's'} free to stay</Txt></View>
+                        <View style={{ backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }}><Txt k="labelMedium" bold color="#475569">{tot - fr} taken</Txt></View>
+                      </View>
+                      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#BBF7D0', overflow: 'hidden' }}><View style={{ width: `${Math.round(((tot - fr) / tot) * 100)}%`, height: 8, backgroundColor: '#94A3B8', borderRadius: 4 }} /></View>
+                    </View>
+                  );
+                })()}
+                {objs(p, 'rooms').map((rm) => {
+                  const bt = num(rm, 'beds_total') || 0;
+                  let free = num(rm, 'beds_free'); if (free !== null && bt) free = Math.min(free, bt);
+                  const state = free === null ? '' : free === 0 ? 'full' : free === 1 && bt !== 1 ? 'last' : 'free';
+                  const tone = { full: ['#EF4444', '#FEE2E2', '#B42318', 'Full now'], last: ['#F59E0B', '#FEF3C7', '#92400E', 'Last bed'], free: ['#22C55E', '#DCFCE7', '#166534', 'Available'], '': ['#C7D2FE', '#EEF2FF', INDIGO, ''] }[state];
+                  const noFood = text(rm, 'food') === 'without';
+                  const picked = roomId === int(rm, 'id');
+                  return (
+                    <View key={int(rm, 'id')} style={{ borderRadius: 18, borderWidth: picked ? 2 : 1, borderColor: picked ? INDIGO : '#E6E8F2', padding: 14, paddingTop: 16, backgroundColor: '#fff', overflow: 'hidden', shadowColor: '#312E81', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 }}>
+                      <View style={{ position: 'absolute', left: 14, right: 14, top: 0, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: tone[0] }} />
                       <View style={[st.row, { gap: 8, alignItems: 'flex-start' }]}>
                         <View style={{ flex: 1 }}>
                           <Txt k="titleSmall" bold>{text(rm, 'name')}</Txt>
-                          <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing_label')}{free !== null ? <Txt k="labelSmall" bold color={free ? '#15803D' : '#B42318'}>{` · ${free ? `${free} bed${free === 1 ? '' : 's'} free` : 'Full now'}`}</Txt> : null}</Txt>
+                          <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing_label')} · <Txt k="labelSmall" bold color={noFood ? '#64748B' : '#15803D'}>{text(rm, 'food_label')}</Txt></Txt>
                         </View>
-                        <View style={{ backgroundColor: noFood ? '#F1F5F9' : '#DCFCE7', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color={noFood ? '#475569' : '#166534'}>{text(rm, 'food_label')}</Txt></View>
+                        {tone[3] ? <View style={{ backgroundColor: tone[1], borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color={tone[2]}>{tone[3]}</Txt></View> : null}
                       </View>
-                      <View style={[st.row, { gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'baseline' }]}>
+                      {bt > 12 ? (
+                        // big rooms and dorms: a meter instead of one icon per bed
+                        <View style={{ marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#EEF0F6' }} accessible accessibilityLabel={`${free ?? 0} of ${bt} beds free`}>
+                          <View style={[st.row, { justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 }]}>
+                            <Txt k="labelMedium" bold color={free ? '#15803D' : '#B42318'}><Txt k="titleLarge" bold color={free ? '#15803D' : '#B42318'}>{free ?? 0}</Txt> beds free to stay</Txt>
+                            <Txt k="labelMedium" color={Brand.Muted}>{bt - (free ?? 0)} of {bt} taken</Txt>
+                          </View>
+                          <View style={{ height: 10, borderRadius: 5, backgroundColor: '#BBF7D0', overflow: 'hidden', marginTop: 8 }}><View style={{ width: `${Math.round(((bt - (free ?? 0)) / bt) * 100)}%`, height: 10, backgroundColor: '#94A3B8', borderRadius: 5 }} /></View>
+                          <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 6 }}>{Math.round(((free ?? 0) / bt) * 100)}% of beds free</Txt>
+                        </View>
+                      ) : bt ? (
+                        <>
+                          <View style={[st.row, { gap: 6, marginTop: 12, flexWrap: 'wrap' }]} accessible accessibilityLabel={`${free ?? 0} of ${bt} beds free`}>
+                            {Array.from({ length: bt }).map((_, i) => {
+                              const taken = i < bt - (free ?? 0);
+                              return <View key={i} style={{ width: 34, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: taken ? '#F1F5F9' : '#F0FDF4', borderWidth: 1.5, borderColor: taken ? '#E2E8F0' : '#86EFAC' }}><Icon name="bed" size={17} color={taken ? '#94A3B8' : '#16A34A'} /></View>;
+                            })}
+                          </View>
+                          <View style={[st.row, { justifyContent: 'space-between', marginTop: 8 }]}>
+                            <Txt k="labelMedium" bold color={free ? '#15803D' : '#B42318'}>{free ?? 0} free to stay</Txt>
+                            <Txt k="labelMedium" color={Brand.Muted}>{bt - (free ?? 0)} of {bt} taken</Txt>
+                          </View>
+                        </>
+                      ) : free !== null ? <Txt k="labelMedium" bold color={free ? '#15803D' : '#B42318'} style={{ marginTop: 10 }}>{free ? `${free} bed${free === 1 ? '' : 's'} free to stay` : 'Full now'}</Txt> : null}
+                      <View style={[st.row, { gap: 6, marginTop: 10, flexWrap: 'wrap', alignItems: 'baseline' }]}>
                         <Txt k="titleLarge" bold color={INDIGO}>{money(num(rm, 'rent') || 0)}</Txt>
                         <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing') === 'single' ? '/ month' : 'a bed / month'}</Txt>
                         {num(rm, 'rent_daily') ? <View style={{ backgroundColor: '#FEF3C7', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color="#B45309">{money(num(rm, 'rent_daily') as number)} a day</Txt></View> : null}
@@ -331,8 +376,9 @@ export function PgScreen() {
                           {(((rm as any).facilities || []) as string[]).map((f) => <View key={f} style={{ backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#334155">{f}</Txt></View>)}
                         </View>
                       ) : null}
-                      <Pressable onPress={() => { setRoomId(int(rm, 'id')); scrollRef.current?.scrollTo({ y: Math.max(0, visitY - 20), animated: true }); }} accessibilityRole="button" style={{ marginTop: 10 }}>
-                        <Txt k="labelLarge" bold color={INDIGO}>{roomId === int(rm, 'id') ? '✓ Picked for your visit' : 'Book a free visit for this room'}</Txt>
+                      <Pressable onPress={() => { setRoomId(int(rm, 'id')); scrollRef.current?.scrollTo({ y: Math.max(0, visitY - 20), animated: true }); }} accessibilityRole="button"
+                        style={({ pressed }) => ({ marginTop: 12, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: picked ? INDIGO : state === 'full' ? '#F8FAFC' : '#EEF0FF', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+                        <Txt k="labelLarge" bold color={picked ? '#fff' : state === 'full' ? '#475569' : INDIGO}>{picked ? '✓ Picked for your visit' : state === 'full' ? 'Ask about this room' : 'Book a free visit'}</Txt>
                       </Pressable>
                     </View>
                   );
@@ -345,7 +391,7 @@ export function PgScreen() {
                 </View>
               ))
             )}
-            {bedsText(num(p, 'beds_free') ?? null) ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 8 }}>{bedsText(num(p, 'beds_free') ?? null)}</Txt> : null}
+            {bedsText(num(p, 'beds_free') ?? null) && !objs(p, 'rooms').some((rm) => num(rm, 'beds_total')) ? <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 8 }}>{bedsText(num(p, 'beds_free') ?? null)}</Txt> : null}
           </View>
           {objs(p, 'ads').length ? <View style={{ marginHorizontal: -14 }}><PgAdSlider ads={objs(p, 'ads')} inset={14} /></View> : null}
           {str(p, 'description') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>About this PG</Txt><Txt>{str(p, 'description')}</Txt></View> : null}
