@@ -4,17 +4,19 @@
  * and Report this listing. Real data only — counts, ratings and beds come from the server.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Image, Keyboard, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Easing, Image, Keyboard, Linking, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, PrimaryButton, TopBar, Txt, money, st } from '../ui/kit';
+import { EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, PrimaryButton, TopBar, Txt, money, st } from '../ui/kit';
 import { Field } from '../ui/inputs';
 import { Nav, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 import { Sheet } from '../ui/sheets';
+import { useReduceMotion } from '../ui/liquid';
+import { BlurView } from 'expo-blur';
 import { PgCard } from './Pg';
 
 const NAVY_GRAD = ['#1E1B4B', '#312E81', '#4F46E5'] as const;
@@ -109,11 +111,27 @@ const BUDGETS = [0, 5000, 6000, 8000, 10000, 15000];
 const FOODS: [string, string][] = [['', 'Any'], ['with', 'With food'], ['without', 'Without food'], ['veg', 'Veg only']];
 const FOR_TABS: [string, string, string][] = [['', 'Anyone', 'groups'], ['girls', 'Girls', 'woman'], ['boys', 'Boys', 'man'], ['coliving', 'Co-living', 'diversity-3']];
 
+/** Cards rise in: fade, slide up and a soft scale, one after another (still when Reduce motion is on). */
+function CardIn({ children, index = 0, style }: { children: React.ReactNode; index?: number; style?: any }) {
+  const reduce = useReduceMotion();
+  const a = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduce) { a.setValue(1); return; }
+    Animated.timing(a, { toValue: 1, duration: 440, delay: Math.min(index, 8) * 70, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+  }, [a, index, reduce]);
+  return (
+    <Animated.View style={[style, { opacity: a, transform: [
+      { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) },
+      { scale: a.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.94, 1.01, 1] }) },
+    ] }]}>{children}</Animated.View>
+  );
+}
+
 /** A quick filter in the filter bar: outlined, filled indigo with a tick when on. */
 function QuickChip({ on, label, icon, onPress, badge }: { on: boolean; label: string; icon?: string; onPress: () => void; badge?: number }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
-      style={({ pressed }) => [st.row, { gap: 6, height: 38, paddingHorizontal: 13, borderRadius: 12, backgroundColor: on ? '#EEF0FF' : '#fff', borderWidth: 1.5, borderColor: on ? INDIGO : Brand.Line, opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [st.row, { gap: 6, height: 38, paddingHorizontal: 13, borderRadius: 13, backgroundColor: on ? 'rgba(238,240,255,0.92)' : 'rgba(255,255,255,0.72)', borderWidth: 1.5, borderColor: on ? INDIGO : 'rgba(226,232,240,0.95)', transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
       {icon ? <Icon name={icon} size={17} color={on ? INDIGO : Brand.InkSoft} /> : null}
       <Txt k="labelMedium" bold color={on ? INDIGO : Brand.Ink}>{label}</Txt>
       {badge ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: INDIGO, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt k="labelSmall" bold color="#fff">{badge}</Txt></View> : null}
@@ -124,7 +142,7 @@ function QuickChip({ on, label, icon, onPress, badge }: { on: boolean; label: st
 function Opt({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
-      style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: on ? INDIGO : '#F4F5FA', borderWidth: 1, borderColor: on ? INDIGO : '#E7E9F3' }}>
+      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: on ? INDIGO : 'rgba(244,245,250,0.9)', borderWidth: 1, borderColor: on ? INDIGO : '#E7E9F3', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       <Txt k="labelMedium" bold color={on ? '#fff' : Brand.Ink}>{label}</Txt>
     </Pressable>
   );
@@ -197,22 +215,34 @@ export function PgSearchScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: DOCK_SPACE + 40 }} keyboardShouldPersistTaps="handled" stickyHeaderIndices={[1]}>
         {/* header: the original navy action bar (kept as it was), then the search card */}
         <View>
-          <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ paddingHorizontal: 16, paddingTop: 50, paddingBottom: 56 }}>
-            <View style={[st.row, { gap: 8 }]}>
-              <HeadButton icon="arrow-back" label="Back" onPress={Nav.back} />
-              <Txt k="titleLarge" bold color="#fff" style={{ flex: 1 }}>Student PG & Hostels</Txt>
-              <Pressable onPress={() => Nav.navigate('pgshortlist')} accessibilityRole="button" accessibilityLabel="My shortlist" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="favorite" size={20} color="#fff" /></Pressable>
-              <Pressable onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" style={{ borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#fff">My visits</Txt></Pressable>
+          <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ paddingHorizontal: 18, paddingTop: 50, paddingBottom: 66, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
+            {/* soft shapes behind the bar */}
+            <View pointerEvents="none" style={{ position: 'absolute', right: -60, top: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(255,194,26,0.16)' }} />
+            <View pointerEvents="none" style={{ position: 'absolute', right: 70, top: 120, width: 90, height: 90, borderRadius: 28, transform: [{ rotate: '24deg' }], backgroundColor: 'rgba(255,255,255,0.07)' }} />
+            <View pointerEvents="none" style={{ position: 'absolute', left: -40, bottom: -50, width: 150, height: 150, borderRadius: 75, borderWidth: 18, borderColor: 'rgba(199,210,254,0.12)' }} />
+            <View style={[st.row, { gap: 10 }]}>
+              <Pressable onPress={Nav.back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 14, backgroundColor: pressed ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' })}><Icon name="arrow-back" size={21} color="#fff" /></Pressable>
+              <View style={{ flex: 1 }}>
+                <Txt k="titleLarge" bold color="#fff" numberOfLines={1}>Student PG & Hostels</Txt>
+                <Txt k="labelSmall" color="#C7D2FE" numberOfLines={1}>🎓 Students · monthly rent</Txt>
+              </View>
+              <Pressable onPress={() => Nav.navigate('pgshortlist')} accessibilityRole="button" accessibilityLabel="My shortlist" style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 14, backgroundColor: pressed ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' })}><Icon name="favorite" size={20} color="#FDA4AF" /></Pressable>
+              <Pressable onPress={() => Nav.navigate('pgvisits')} accessibilityRole="button" accessibilityLabel="My visits" style={({ pressed }) => [st.row, { gap: 5, height: 42, borderRadius: 14, paddingHorizontal: 12, backgroundColor: pressed ? '#FFD84D' : '#FFC21A' }]}><Icon name="event-available" size={17} color="#1A1300" /><Txt k="labelMedium" bold color="#1A1300">Visits</Txt></Pressable>
             </View>
-            <View style={{ alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>
-            <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8 }}>{city ? `Safe PGs in ${city}` : 'Find a safe PG near your college'}</Txt>
-            <Txt k="bodySmall" color="#C7D2FE" style={{ marginTop: 2 }}>Visit first, pay later · no brokerage</Txt>
+            <View style={{ marginTop: 26, marginBottom: 6, gap: 6 }}>
+              <Txt k="headlineSmall" bold color="#fff">{city ? `Safe PGs in ${city}` : 'Find a safe PG near your college'}</Txt>
+              <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
+                {['Visit first, pay later', 'No brokerage'].map((t) => (
+                  <View key={t} style={[st.row, { gap: 4, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }]}><Icon name="check-circle" size={14} color="#A7F3D0" /><Txt k="labelSmall" bold color="#E0E7FF">{t}</Txt></View>
+                ))}
+              </View>
+            </View>
           </LinearGradient>
-          <View style={{ marginHorizontal: 16, marginTop: -40, backgroundColor: '#fff', borderRadius: 22, padding: 12, gap: 10, shadowColor: '#061527', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+          <View style={{ marginHorizontal: 16, marginTop: -44, backgroundColor: '#fff', borderRadius: 22, padding: 12, gap: 10, shadowColor: '#061527', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
             <View style={[st.row, { backgroundColor: '#F4F5FA', borderRadius: 16, paddingLeft: 12, paddingRight: 5, height: 52 }]}>
               <Icon name="school" size={20} color={INDIGO} />
               <TextInput value={qIn} onChangeText={setQIn} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} onSubmitEditing={() => { setQ(qIn.trim()); setFocus(false); }} returnKeyType="search" placeholder="College or area, e.g. PSG Tech" placeholderTextColor={Brand.Muted}
-                accessibilityLabel="College or area" style={{ flex: 1, height: 50, fontSize: 15, color: Brand.Ink, marginLeft: 8 }} />
+                accessibilityLabel="College or area" underlineColorAndroid="transparent" style={[{ flex: 1, height: 50, fontSize: 15, color: Brand.Ink, marginLeft: 8, borderWidth: 0 }, { outlineStyle: 'none', outlineWidth: 0 } as any]} />
               {qIn ? <Pressable onPress={() => { setQIn(''); setQ(''); }} accessibilityLabel="Clear" hitSlop={8} style={{ padding: 6 }}><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
               <Pressable onPress={() => { setQ(qIn.trim()); setFocus(false); }} accessibilityRole="button" accessibilityLabel="Search PGs" style={{ width: 42, height: 42, borderRadius: 13, overflow: 'hidden' }}>
                 <LinearGradient colors={['#FFD84D', '#FFC21A', '#F7AE0A']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="search" size={22} color="#1A1300" /></LinearGradient>
@@ -252,7 +282,9 @@ export function PgSearchScreen() {
         </View>
 
         {/* filter bar (stays on top while scrolling) */}
-        <View style={{ backgroundColor: '#F5F6FB', paddingTop: 12, paddingBottom: 8 }}>
+        <View style={{ paddingTop: 12, paddingBottom: 10, overflow: 'hidden' }}>
+          <BlurView pointerEvents="none" intensity={45} tint="light" experimentalBlurMethod="dimezisBlurView" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(245,246,251,0.7)' }} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
             <QuickChip on={sheetCount > 0} label="Filters" icon="tune" badge={sheetCount} onPress={() => setSheet('filters')} />
             <QuickChip on={sort !== 'relevance'} label={sort === 'relevance' ? 'Sort' : sortLabel} icon="swap-vert" onPress={() => setSheet('sort')} />
@@ -288,32 +320,32 @@ export function PgSearchScreen() {
           </ScrollView>
         ) : null}
 
-        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+        <View key={key} style={{ paddingHorizontal: 16, paddingTop: 12 }}>
           {l.loading && !l.data ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
             <>
-              <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'top')} /></View>
+              <CardIn index={0} style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'top')} /></CardIn>
               {spons.length ? (
                 <LinearGradient colors={['#FFF7DB', '#FFFBEB', '#FEF3C7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: -16, paddingVertical: 14, marginBottom: 16, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: '#FCD34D' }}>
                   <View style={[st.row, { gap: 10, paddingHorizontal: 16, marginBottom: 10 }]}>
                     <LinearGradient colors={['#FFC21A', '#F59E0B']} style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }}><Icon name="star" size={17} color="#fff" /></LinearGradient>
                     <View style={{ flex: 1 }}><Txt k="titleMedium" bold color="#78350F">Sponsored PGs</Txt><Txt k="labelSmall" color="#92400E">Paid placement, shown in a random order</Txt></View>
                   </View>
-                  {spons.length === 1 ? <View style={{ paddingHorizontal: 16 }}><PgCard p={spons[0]} big /></View> : (
+                  {spons.length === 1 ? <CardIn index={1} style={{ paddingHorizontal: 16 }}><PgCard p={spons[0]} big /></CardIn> : (
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={300} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-                      {spons.map((p) => <PgCard key={int(p, 'id')} p={p} width={288} big />)}
+                      {spons.map((p, i) => <CardIn key={int(p, 'id')} index={i + 1}><PgCard p={p} width={288} big /></CardIn>)}
                     </ScrollView>
                   )}
                 </LinearGradient>
               ) : null}
               {items.length ? <View style={{ gap: 14 }}>{items.map((p, i) => (
                 <React.Fragment key={int(p, 'id')}>
-                  <Appear index={i}><PgCard p={p} /></Appear>
+                  <CardIn index={i + 2}><PgCard p={p} /></CardIn>
                   {i === 5 && objs(obj(l.data, 'ads'), 'inline').length ? <View style={{ marginHorizontal: -16 }}><PgAdSlider ads={objs(obj(l.data, 'ads'), 'inline')} /></View> : null}
                 </React.Fragment>
               ))}</View>
                 : !spons.length ? <EmptyBox icon="school" title="No PGs match these filters" text="Try fewer filters, or let PG owners in your city call you." /> : null}
               {page < pages ? <View style={{ marginTop: 14 }}><PrimaryButton text={loadingMore ? 'Loading…' : 'Load more'} loading={loadingMore} onPress={loadMore} /></View> : null}
-              <LeadCta city={city} source={items.length || spons.length ? 'app' : 'empty_results'} />
+              <CardIn index={Math.min(items.length + 2, 8)}><LeadCta city={city} source={items.length || spons.length ? 'app' : 'empty_results'} /></CardIn>
             </>
           )}
         </View>
