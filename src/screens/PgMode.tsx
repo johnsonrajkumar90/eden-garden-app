@@ -362,25 +362,13 @@ export function PgModeHome() {
       {items.length ? (
         <>
           <View style={{ paddingHorizontal: 16, marginTop: 8 }}>
-            <SectionTitle text={city ? `PGs in ${city}` : 'PGs near you'} sub={`${int(near.data, 'total') || items.length} listed on TripArro`} action="See all" onAction={() => Nav.navigate(`pgs?city=${encodeURIComponent(city)}`)} />
+            <SectionTitle text={city ? `PGs in ${city}` : 'PGs near you'} sub="Rent by the month · visit before you pay" action="See all" onAction={() => Nav.navigate(`pgs?city=${encodeURIComponent(city)}`)} />
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
             {items.slice(0, 12).map((p) => <PgCard key={int(p, 'id')} p={p} width={Math.min(260, width * 0.66)} />)}
           </ScrollView>
         </>
       ) : null}
-      <View style={{ paddingHorizontal: 16, marginTop: 18, gap: 10 }}>
-        <Press onPress={() => Nav.navigate('services')} accessibilityRole="button" style={[st.row, { gap: 12, borderRadius: 20, padding: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E0E7FF' }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#F1ECFF', alignItems: 'center', justifyContent: 'center' }}><Icon name="room-service" size={22} color="#6D4AD6" /></View>
-          <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Services near you</Txt><Txt k="bodySmall" color={Brand.Muted}>Restaurants, laundry, cabs and more</Txt></View>
-          <Icon name="chevron-right" size={22} color={Brand.Muted} />
-        </Press>
-        <Press onPress={() => Nav.navigate('trips')} accessibilityRole="button" style={[st.row, { gap: 12, borderRadius: 20, padding: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E0E7FF' }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFEEF5', alignItems: 'center', justifyContent: 'center' }}><Icon name="groups" size={22} color="#C2185B" /></View>
-          <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Group trips</Txt><Txt k="bodySmall" color={Brand.Muted}>Plan a trip with friends and split the costs</Txt></View>
-          <Icon name="chevron-right" size={22} color={Brand.Muted} />
-        </Press>
-      </View>
     </ScrollView>
   );
 }
