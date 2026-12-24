@@ -26,7 +26,7 @@ export function openPayment(r: J, title: string) {
 const shortMoney = (n: number) => fxShort(n) ?? (n >= 100000 ? '₹' + (n / 100000).toFixed(n % 100000 ? 1 : 0) + 'L' : n >= 1000 ? '₹' + (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : '₹' + Math.round(n));
 
 /** Bars for the months: revenue, your earnings or bookings. */
-function MonthBars({ months }: { months: J[] }) {
+function MonthBars({ months, byCheckout }: { months: J[]; byCheckout?: boolean }) {
   const [what, setWhat] = useState<'revenue' | 'earn' | 'bookings'>('revenue');
   const thisMonth = today().slice(0, 7);
   const vals = months.map((m) => num(m, what) || 0);
@@ -60,7 +60,9 @@ function MonthBars({ months }: { months: J[] }) {
           );
         })}
       </ScrollView>
-      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>By check-in month · confirmed bookings · light bars are booked months ahead.</Txt>
+      <Txt k="labelSmall" color={Brand.Muted} style={{ marginTop: 8 }}>{byCheckout
+        ? 'By check-out month · TripArro and OTA bookings · counted after check-out · You earn is after co-host commission and GST on our charges · this month and ahead include stays still to come.'
+        : 'By check-in month · confirmed bookings · light bars are booked months ahead.'}</Txt>
     </Card>
   );
 }
@@ -360,6 +362,7 @@ export function MoneyInsights({ owe, role, commission }: { owe: number; role: st
           <Txt k="labelMedium" color="#21784D">{admin ? 'Paid to hosts' : (num(d, 'ota_earn') || 0) > 0 ? 'You earned (TripArro + OTA)' : 'You earned from TripArro'}</Txt>
           <Txt k="headlineSmall" color="#21784D">{money(num(d, 'earn_total') || 0)}</Txt>
           <Txt k="labelSmall" color="#3F7F5E">after stays so far{num(d, 'upcoming_payout') ? ` · ${money(num(d, 'upcoming_payout'))} coming` : ''}</Txt>
+          {(num(d, 'cohost_total') || 0) > 0 ? <Txt k="labelSmall" color="#3F7F5E" style={{ marginTop: 4 }}>after {money(num(d, 'cohost_total'))} co-host commission</Txt> : null}
           {(num(d, 'ota_earn') || 0) > 0 || (int(d, 'ota_missing') || 0) > 0 ? (
             <Txt k="labelSmall" color="#3F7F5E" style={{ marginTop: 4 }}>
               {(num(d, 'ota_earn') || 0) > 0 ? `incl. ${money(num(d, 'ota_earn'))} from OTA bookings` : 'OTA bookings: no amounts entered yet'}
@@ -375,7 +378,7 @@ export function MoneyInsights({ owe, role, commission }: { owe: number; role: st
       </View>
       {['host', 'resort'].includes(role) ? <CommissionDue c={commission ?? null} /> : null}
       {['host', 'resort'].includes(role) ? <Statement /> : null}
-      <MonthBars months={objs(d, 'months')} />
+      <MonthBars months={objs(d, 'months')} byCheckout={bool(d, 'by_checkout')} />
       <Visitors v={obj(d, 'visitors') || {}} />
       {bool(d, 'can_report') && role !== 'admin' ? <ReportCard email={str(d, 'email')} /> : null}
       {bool(d, 'can_report') && ['host', 'admin'].includes(role) ? <OtaReportCard email={str(d, 'email')} /> : null}
