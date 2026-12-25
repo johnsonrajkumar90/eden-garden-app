@@ -174,6 +174,37 @@ function PgReviews({ id, p, onSaved }: { id: number; p: J; onSaved: () => void }
   );
 }
 
+/* ---------- Weekly menu from TripArro Co host: day chips, today first ---------- */
+function WeeklyMenu({ menu }: { menu: J[] }) {
+  const [at, setAt] = useState(0);
+  const d = menu[Math.min(at, menu.length - 1)];
+  const meals: [string, string, string][] = [['breakfast', 'Breakfast', 'free-breakfast'], ['lunch', 'Lunch', 'lunch-dining'], ['dinner', 'Dinner', 'dinner-dining']];
+  return (
+    <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingBottom: 4 }}>
+        {menu.map((m, i) => {
+          const on = i === at;
+          return (
+            <Pressable key={int(m, 'day')} onPress={() => setAt(i)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+              style={{ height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', backgroundColor: on ? INDIGO : '#fff', borderWidth: 1.5, borderColor: on ? INDIGO : '#E2E8F0' }}>
+              <Txt k="labelMedium" bold color={on ? '#fff' : '#334155'}>{(m as any).today ? 'Today' : text(m, 'name').slice(0, 3)}</Txt>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <Txt k="titleSmall" bold style={{ marginTop: 10, marginBottom: 8 }}>{text(d, 'name')}</Txt>
+      <View style={{ gap: 8 }}>
+        {meals.filter(([k]) => str(d, k)).map(([k, lb, ic]) => (
+          <View key={k} style={[st.row, { gap: 10, padding: 10, borderRadius: 12, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A' }]}>
+            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={17} color="#B45309" /></View>
+            <View style={{ flex: 1 }}><Txt k="labelSmall" bold color="#92400E">{lb}</Txt><Txt k="labelLarge" bold>{text(d, k)}</Txt></View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 /* ---------- "What's included": an icon for each thing the owner listed (matched by words; unknown ones get a tick) ---------- */
 type AmenityKind = 'room' | 'building' | 'safety' | 'service' | 'other';
 const AMENITY_ICONS: [RegExp, string, AmenityKind][] = [
@@ -329,7 +360,8 @@ export function PgScreen() {
                   const bt = num(rm, 'beds_total') || 0;
                   let free = num(rm, 'beds_free'); if (free !== null && bt) free = Math.min(free, bt);
                   const state = free === null ? '' : free === 0 ? 'full' : free === 1 && bt !== 1 ? 'last' : 'free';
-                  const tone = { full: ['#EF4444', '#FEE2E2', '#B42318', 'Full now'], last: ['#F59E0B', '#FEF3C7', '#92400E', 'Last bed'], free: ['#22C55E', '#DCFCE7', '#166534', 'Available'], '': ['#C7D2FE', '#EEF2FF', INDIGO, ''] }[state];
+                  const soon0 = ((rm as any).free_soon || [])[0];
+                  const tone = { full: ['#EF4444', '#FEE2E2', '#B42318', soon0 ? `Free from ${soon0.label}` : 'Full now'], last: ['#F59E0B', '#FEF3C7', '#92400E', 'Last bed'], free: ['#22C55E', '#DCFCE7', '#166534', 'Available'], '': ['#C7D2FE', '#EEF2FF', INDIGO, ''] }[state];
                   const noFood = text(rm, 'food') === 'without';
                   const picked = roomId === int(rm, 'id');
                   return (
@@ -366,6 +398,9 @@ export function PgScreen() {
                           </View>
                         </>
                       ) : free !== null ? <Txt k="labelMedium" bold color={free ? '#15803D' : '#B42318'} style={{ marginTop: 10 }}>{free ? `${free} bed${free === 1 ? '' : 's'} free to stay` : 'Full now'}</Txt> : null}
+                      {str(rm, 'free_soon_text') ? (
+                        <View style={[st.row, { gap: 6, marginTop: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: '#EFF6FF' }]}><Icon name="event" size={15} color="#1D4ED8" /><Txt k="labelMedium" bold color="#1D4ED8" style={{ flex: 1 }}>{str(rm, 'free_soon_text')}</Txt></View>
+                      ) : null}
                       <View style={[st.row, { gap: 6, marginTop: 10, flexWrap: 'wrap', alignItems: 'baseline' }]}>
                         <Txt k="titleLarge" bold color={INDIGO}>{money(num(rm, 'rent') || 0)}</Txt>
                         <Txt k="labelSmall" color={Brand.Muted}>{text(rm, 'sharing') === 'single' ? '/ month' : 'a bed / month'}</Txt>
@@ -396,6 +431,26 @@ export function PgScreen() {
           {objs(p, 'ads').length ? <View style={{ marginHorizontal: -14 }}><PgAdSlider ads={objs(p, 'ads')} inset={14} /></View> : null}
           {str(p, 'description') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>About this PG</Txt><Txt>{str(p, 'description')}</Txt></View> : null}
           {str(p, 'food_label') || str(p, 'meals') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>Food</Txt><Txt>{[str(p, 'food_label'), str(p, 'meals')].filter(Boolean).join('. ')}</Txt></View> : null}
+          {objs(obj(p, 'cohost'), 'menu').length ? (
+            <View style={box}>
+              <Txt k="titleMedium" bold>Weekly menu</Txt>
+              <Txt k="labelSmall" color={Brand.Muted} style={{ marginBottom: 10 }}>As set by the PG. It can change.</Txt>
+              <WeeklyMenu menu={objs(obj(p, 'cohost'), 'menu')} />
+            </View>
+          ) : null}
+          {objs(obj(p, 'cohost'), 'charges').length ? (
+            <View style={box}>
+              <Txt k="titleMedium" bold style={{ marginBottom: 8 }}>Other charges</Txt>
+              <View style={{ gap: 8 }}>
+                {objs(obj(p, 'cohost'), 'charges').map((c) => (
+                  <View key={text(c, 'label')} style={[st.row, { justifyContent: 'space-between', gap: 10, padding: 10, borderRadius: 12, backgroundColor: '#F8F9FC', borderWidth: 1, borderColor: '#EEF0F6' }]}>
+                    <Txt k="labelMedium" bold color={Brand.Muted}>{text(c, 'label')}</Txt>
+                    <Txt k="labelMedium" bold style={{ flex: 1, textAlign: 'right' }}>{text(c, 'text')}</Txt>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
           {list('rules').length || str(p, 'gate_closes') ? (
             <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>House rules</Txt>
               {str(p, 'gate_closes') ? <Txt>• Gate closes: {str(p, 'gate_closes')}</Txt> : null}
@@ -956,7 +1011,7 @@ export function PgRoomsScreen() {
             <Txt k="labelMedium" bold color={Brand.Muted}>Food</Txt>
             <View style={[st.row, { gap: 8 }]}>{chip(form.food === 'with', 'With food', () => set({ food: 'with' }))}{chip(form.food === 'without', 'Without food', () => set({ food: 'without' }))}</View>
             <View style={[st.row, { gap: 10 }]}>
-              <Field style={{ flex: 1 }} label="Beds in the room" value={form.beds_total} onChange={(v) => set({ beds_total: v.replace(/\D/g, '') })} keyboard="number-pad" />
+              <Field style={{ flex: 1 }} label="Beds in the room *" value={form.beds_total} onChange={(v) => set({ beds_total: v.replace(/\D/g, '') })} keyboard="number-pad" />
               <Field style={{ flex: 1 }} label="Beds free now" value={form.beds_free} onChange={(v) => set({ beds_free: v.replace(/\D/g, '') })} keyboard="number-pad" />
             </View>
             <Txt k="labelMedium" bold color={Brand.Muted}>Facilities</Txt>
