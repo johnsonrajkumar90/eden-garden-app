@@ -581,6 +581,8 @@ export function MyPgsScreen() {
   const [err, setErr] = useState<string | null>(null);
   const d = data || l.data;
   const pgs = objs(d, 'pgs'); const visits = objs(d, 'visits');
+  const cohost = obj(d, 'cohost');   // owner on a PG plan: day-to-day work is in TripArro Co host
+  const coOnly = !!cohost && !!(cohost as any).only;
   const act = async (key: string, path: string, body: Record<string, any> = {}) => {
     setBusy(key); setErr(null);
     try { setData(await Api.post(path, body)); } catch (e) { setErr(errorText(e)); } finally { setBusy(''); }
@@ -601,6 +603,21 @@ export function MyPgsScreen() {
       </TopBar>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }}>
         {err ? <Notice tone="error" text={err} /> : null}
+        {coOnly ? (
+          <LinearGradient colors={['#1E1B4B', '#4338CA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, gap: 10 }}>
+            <View style={[st.row, { gap: 12, alignItems: 'flex-start' }]}>
+              <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#FFC21A', alignItems: 'center', justifyContent: 'center' }}><Icon name="star" size={22} color="#1A1300" /></View>
+              <View style={{ flex: 1 }}>
+                <Txt k="titleSmall" bold color="#fff">{text(cohost, 'title')}</Txt>
+                <Txt k="bodySmall" color="#E0E7FF" style={{ marginTop: 3 }}>{text(cohost, 'text')}</Txt>
+              </View>
+            </View>
+            <Pressable onPress={() => Linking.openURL(str(cohost, 'url') || 'https://manage.triparro.com/pg')} accessibilityRole="link"
+              style={({ pressed }) => ({ height: 46, borderRadius: 14, backgroundColor: pressed ? '#FFD84D' : '#FFC21A', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 })}>
+              <Txt k="labelLarge" bold color="#1A1300">{text(cohost, 'button') || 'Open TripArro Co host'}</Txt><Icon name="open-in-new" size={17} color="#1A1300" />
+            </Pressable>
+          </LinearGradient>
+        ) : null}
         {l.loading && !d ? <Loading /> : l.error && !d ? <ErrorBox message={l.error} onRetry={l.reload} /> : (
           <>
             {!pgs.length ? <EmptyBox icon="school" title="Add your first PG or hostel" text="Students near colleges in your city find it on TripArro and book a free visit. A new PG shows once our team approves it." action="+ Add a PG" onAction={() => Nav.navigate('listingform/pg')} /> : null}
@@ -624,11 +641,11 @@ export function MyPgsScreen() {
                   </View>
                   <View style={[st.row, { justifyContent: 'space-between', alignItems: 'center' }]}>
                     <Txt k="labelLarge" bold>Beds free</Txt>
-                    <View style={[st.row, { gap: 8, alignItems: 'center' }]}>
+                    {coOnly ? <Txt k="labelMedium" color={Brand.Muted}><Txt k="titleMedium" bold>{beds}</Txt>  · set in Co host</Txt> : <View style={[st.row, { gap: 8, alignItems: 'center' }]}>
                       {btn('−', () => act('b' + id, `hostapp/pgs/${id}/beds`, { beds_free: Math.max(0, beds - 1) }), false, 'b' + id)}
                       <Txt k="titleMedium" bold style={{ minWidth: 28, textAlign: 'center' }}>{beds}</Txt>
                       {btn('+', () => act('b' + id, `hostapp/pgs/${id}/beds`, { beds_free: beds + 1 }), false, 'b' + id)}
-                    </View>
+                    </View>}
                   </View>
                   <View style={[st.row, { gap: 8, flexWrap: 'wrap' }]}>
                     {btn('Edit', () => Nav.navigate(`listingform/pg?id=${id}`))}
