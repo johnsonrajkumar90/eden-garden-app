@@ -51,7 +51,7 @@ export function PgCard({ p, width, big }: { p: J; width?: number; big?: boolean 
           : <LinearGradient colors={['#312E81', '#6366F1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={34} color="rgba(255,255,255,0.6)" /></LinearGradient>}
         <View style={[st.row, { position: 'absolute', left: 8, top: 8, gap: 5 }]}>
           {spons ? <Tag label="★ Sponsored" bg="#FFC21A" color="#3B2300" /> : null}
-          <Tag label={`${text(p, 'for_label')} PG`} color={FOR_COLOR[text(p, 'for')] || Brand.Ink} />
+          <Tag label={str(p, 'kind_label') || `${text(p, 'for_label')} PG`} color={FOR_COLOR[text(p, 'for')] || Brand.Ink} />
         </View>
         {km !== null ? <View style={{ position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(11,28,48,0.78)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`} away</Txt></View> : null}
         {int(p, 'photos_count') > 1 ? <View style={{ position: 'absolute', left: 8, bottom: 8, backgroundColor: 'rgba(15,23,42,0.72)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#fff">{int(p, 'photos_count')} photos</Txt></View> : null}
@@ -62,7 +62,10 @@ export function PgCard({ p, width, big }: { p: J; width?: number; big?: boolean 
           <Txt k="titleSmall" bold numberOfLines={1} style={{ flexShrink: 1 }}>{text(p, 'title')}</Txt>
           {(p as any).verified ? <Tag label="Verified" bg={Brand.Mint} color={Brand.Forest} /> : null}
         </View>
-        <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{[str(p, 'area') || str(p, 'city'), num(p, 'rating') ? `★ ${num(p, 'rating')} (${int(p, 'reviews_count')})` : null].filter(Boolean).join(' · ')}</Txt>
+        <View style={[st.row, { gap: 6 }]}>
+          <TypePill type={str(p, 'pg_type') || 'pg'} />
+          <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1 }}>{[str(p, 'area') || str(p, 'city'), num(p, 'rating') ? `★ ${num(p, 'rating')} (${int(p, 'reviews_count')})` : null].filter(Boolean).join(' · ')}</Txt>
+        </View>
         {(((p as any).sharing_labels || []) as string[]).length ? (
           <View style={[st.row, { gap: 5, flexWrap: 'wrap', marginTop: 4 }]}>{(((p as any).sharing_labels || []) as string[]).map((x) => <View key={x} style={{ backgroundColor: '#EEF2FF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color={INDIGO}>{x}</Txt></View>)}</View>
         ) : null}
@@ -170,6 +173,19 @@ function PgReviews({ id, p, onSaved }: { id: number; p: J; onSaved: () => void }
           <PrimaryButton text={busy ? 'Posting…' : 'Post review'} onPress={() => { if (!busy) post(); }} />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** "🏢 Hostel" / "🏠 PG": what kind of place this is (the owner's choice on the Add form). */
+function TypePill({ type, big }: { type: string; big?: boolean }) {
+  const hostel = type === 'hostel';
+  const label = hostel ? 'Hostel' : type === 'coliving' ? 'Co-living' : 'PG';
+  const [bg, fg] = big ? (hostel ? ['#B45309', '#fff'] : ['#3730A3', '#fff']) : (hostel ? ['#FEF3C7', '#92400E'] : ['#EEF2FF', '#3730A3']);
+  return (
+    <View accessible accessibilityLabel={label} style={[st.row, { gap: 4, backgroundColor: bg, borderRadius: 999, paddingHorizontal: big ? 11 : 7, paddingVertical: big ? 4 : 1 }]}>
+      <Icon name={hostel ? 'apartment' : 'home'} size={big ? 15 : 12} color={fg} />
+      <Txt k={big ? 'labelMedium' : 'labelSmall'} bold color={fg}>{label}</Txt>
     </View>
   );
 }
@@ -311,7 +327,8 @@ export function PgScreen() {
           : <LinearGradient colors={['#312E81', '#6366F1']} style={{ height: 170, marginHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Icon name="bed" size={60} color="rgba(255,255,255,0.6)" /></LinearGradient>}
         <View style={{ padding: 14 }}>
           <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
-            <Tag label="🎓 Student PG · monthly rent" bg="#C7D2FE" color="#1E1B4B" />
+            <TypePill type={str(p, 'pg_type') || 'pg'} big />
+            <Tag label={`🎓 Student ${str(p, 'pg_type') === 'hostel' ? 'hostel' : 'PG'} · monthly rent`} bg="#C7D2FE" color="#1E1B4B" />
             <Tag label={text(p, 'for') === 'coliving' ? 'Co-living' : `${text(p, 'for_label')} only`} color={FOR_COLOR[text(p, 'for')]} bg="#fff" />
             {(p as any).verified ? <Tag label="Verified owner" bg={Brand.Mint} color={Brand.Forest} /> : null}
             {(p as any).sponsored ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
@@ -687,7 +704,7 @@ export function MyPgsScreen() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Txt k="titleSmall" bold numberOfLines={1}>{text(p, 'title')}</Txt>
-                      <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{text(p, 'for_label')} PG · {[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}</Txt>
+                      <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{str(p, 'kind_label') || `${text(p, 'for_label')} PG`} · {[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}</Txt>
                       <View style={[st.row, { gap: 6, marginTop: 4, flexWrap: 'wrap' }]}>
                         {!approved ? <Tag label="Waiting for approval" bg="#FEF3C7" color="#92400E" /> : <Tag label={active ? 'Listed' : 'Hidden'} bg={active ? '#DCFCE7' : '#F1F4F8'} color={active ? '#166534' : Brand.Muted} />}
                         {int(p, 'waiting') ? <Tag label={`${int(p, 'waiting')} visit ${int(p, 'waiting') === 1 ? 'request' : 'requests'}`} bg="#EEF2FF" color={INDIGO} /> : null}
