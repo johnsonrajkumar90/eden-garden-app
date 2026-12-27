@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import * as Notifications from 'expo-notifications';
+import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
 import { fxTakeCelebrate, fxVersion, loadFx, onFx } from './src/core/fx';
 import { Fireworks } from './src/ui/fireworks';
@@ -109,6 +110,8 @@ function Shell() {
     const open = (r: Notifications.NotificationResponse | null) => {
       if (!r) return;
       const d: any = r.notification.request.content.data || {};
+      // TripArro Co host's alerts carry data.url (https://manage.triparro.com/…): open it in the phone's browser tab, which keeps the Co host sign-in — never a TripArro screen
+      if (typeof d.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*manage\.triparro\.com(\/|$)/i.test(d.url)) { WebBrowser.openBrowserAsync(d.url, { showTitle: true }).catch(() => Linking.openURL(d.url).catch(() => {})); return; }
       if (d.kind === 'force_search') { Nav.navigate(Api.session?.user?.role === 'host' && d.for === 'host' ? 'hosting' : 'force'); return; }   // Force search: the ring / the radar
       if (d.id) Api.post('notifications/read', { id: d.id }).then((j) => Notifier.setUnread(int(j, 'unread'))).catch(() => {});
       if (d.link) handleIncomingLink(String(d.link).startsWith('/') ? Api.url(d.link) : d.link); else Nav.navigate('notifications');

@@ -34,13 +34,14 @@ import HostingScreen, { HostChatsScreen } from './Hosting';
 import ListingFormScreen from './ListingForm';
 import { HostCheckinScreen } from './HostTools';
 import { ChatScreen, ChatTokenScreen, HostChatScreen, MessagesScreen } from './Chat';
-import PlaceScreen from './Places';
+import PlaceScreen, { PlacesAllScreen } from './Places';
 import OnlineCheckinScreen from './CheckIn';
 import { PdfScreen, PetReceiptScreen, PhotoScreen, VideoScreen } from './Viewers';
 import { PayScreen, SiteScreen } from './Web';
 import { HostAdsScreen, HostMoneyScreen } from './HostMoney';
 import { MyServicesScreen } from './MyServices';
 import { MyPgHomeScreen, MyPgsScreen, PgRoomsScreen, PgScreen, PgSearchScreen, PgVisitsScreen } from './Pg';
+import { PgOwnerRegisterScreen, PgRegisterScreen } from './PgRegister';
 import { PgLeadScreen, PgShortlistScreen } from './PgMarket';
 
 const SignUpScreen = () => <AuthScreen startSignUp />;
@@ -55,6 +56,8 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'pgshortlist': PgShortlistScreen,
   'pglead?city={city}&area={area}&pg={pg}&for={for}&src={src}': PgLeadScreen,
   'mypg': MyPgHomeScreen,
+  'pgregister': PgRegisterScreen,
+  'pgownerregister': PgOwnerRegisterScreen,
   'pets': PetSearchScreen,
   'chargers': ChargersScreen,
   'planner': PlannerScreen,
@@ -72,6 +75,7 @@ export const SCREENS: Record<RouteName, ComponentType<any>> = {
   'notifyprefs': NotifyPrefsScreen,
   'triprun/{id}': TripRunScreen,
   'myplaces': MyPlacesScreen,
+  'placesall': PlacesAllScreen,
   'placeedit/{id}': PlaceEditScreen,
   'trips': TripsScreen,
   'ai': AiScreen,

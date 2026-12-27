@@ -334,7 +334,27 @@ export function PgScreen() {
             {(p as any).sponsored ? <Tag label="Sponsored" bg="#F5B700" color="#1F1400" /> : null}
           </View>
           <Txt k="headlineSmall" bold style={{ marginTop: 8 }}>{text(p, 'title')}</Txt>
-          <Txt k="bodyMedium" color={Brand.Muted} style={{ marginTop: 2, marginBottom: 10 }}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}{objs(p, 'colleges').length ? ` · near ${objs(p, 'colleges').slice(0, 2).map((c) => text(c, 'name')).join(', ')}` : ''}</Txt>
+          <Txt k="bodyMedium" color={Brand.Muted} style={{ marginTop: 2, marginBottom: 10 }}>{[str(p, 'area'), str(p, 'city')].filter(Boolean).join(', ')}</Txt>
+          {(() => {   // beds at a glance: total and free now
+            const b = obj(p, 'beds'); if (!b) return null;
+            const total = num(b, 'total'); const free = num(b, 'free') ?? 0; const full = free === 0;
+            const pct = total ? Math.round(((total - free) / total) * 100) : 0;
+            return (
+              <View accessibilityLabel={`${total ? total + ' beds in total, ' : ''}${free} free now`}
+                style={{ borderRadius: 18, padding: 14, marginBottom: 14, backgroundColor: full ? '#FEF2F2' : '#ECFDF5', borderWidth: 1, borderColor: full ? '#FECACA' : '#A7F3D0' }}>
+                <View style={[st.row, { gap: 22 }]}>
+                  {total ? <View><Txt style={{ fontSize: 30, lineHeight: 34 }} bold color="#0F172A">{total}</Txt><Txt k="labelMedium" color="#475569">beds in total</Txt></View> : null}
+                  <View><Txt style={{ fontSize: 30, lineHeight: 34 }} bold color={full ? '#B42318' : '#047857'}>{free}</Txt><Txt k="labelMedium" color="#475569">{free === 1 ? 'bed free now' : 'beds free now'}</Txt></View>
+                </View>
+                {total ? (
+                  <>
+                    <View style={{ height: 8, borderRadius: 99, backgroundColor: full ? '#FCA5A5' : '#34D399', overflow: 'hidden', marginTop: 10 }}><View style={{ width: `${pct}%`, height: '100%', backgroundColor: '#94A3B8', borderRadius: 99 }} /></View>
+                    <Txt k="bodySmall" color="#475569" style={{ marginTop: 6 }}>{full ? 'Full right now — you can still visit and ask about the next free bed.' : `${num(b, 'taken') ?? total - free} taken · ${free} free`}</Txt>
+                  </>
+                ) : null}
+              </View>
+            );
+          })()}
           <View style={[st.row, { gap: 8, marginBottom: 14, flexWrap: 'wrap' }]}>
             <SaveHeart id={id} />
             <Pressable onPress={() => Share.share({ message: `${text(p, 'title')} — ${str(p, 'url') || ''}` })} accessibilityRole="button" style={[st.row, { gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: '#F1F4F8' }]}><Icon name="share" size={18} color="#1E1B4B" /><Txt k="labelMedium" bold>Share</Txt></Pressable>
@@ -675,6 +695,13 @@ export function MyPgsScreen() {
       </TopBar>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }}>
         {err ? <Notice tone="error" text={err} /> : null}
+        {!coOnly && pgs.length ? (
+          <Press onPress={() => Nav.navigate('pgownerregister')} accessibilityRole="button" style={[st.row, { gap: 12, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
+            <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="assignment" size={22} color={INDIGO} /></View>
+            <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Students register</Txt><Txt k="bodySmall" color={Brand.Muted}>Leave requests and who is out right now</Txt></View>
+            <Icon name="chevron-right" size={22} color={Brand.Muted} />
+          </Press>
+        ) : null}
         {coOnly ? (
           <LinearGradient colors={['#1E1B4B', '#4338CA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 20, padding: 16, gap: 10 }}>
             <View style={[st.row, { gap: 12, alignItems: 'flex-start' }]}>
@@ -935,6 +962,13 @@ export function MyPgHomeScreen() {
                 </View>
               </LinearGradient>
               </View>
+              {int(pg, 'pg_id') ? (
+                <Press onPress={() => Nav.navigate('pgregister')} accessibilityRole="button" style={[st.row, { gap: 12, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14, marginTop: 12 }]}>
+                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="assignment" size={22} color={INDIGO} /></View>
+                  <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Register</Txt><Txt k="bodySmall" color={Brand.Muted}>Apply for leave · going out / I'm back</Txt></View>
+                  <Icon name="chevron-right" size={22} color={Brand.Muted} />
+                </Press>
+              ) : null}
               <SectionTitle text="Near your PG" sub={`${svc.length} services${int(d, 'online_count') ? ` · ${int(d, 'online_count')} take online orders` : ''}`} />
               {svc.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

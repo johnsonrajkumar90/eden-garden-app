@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Constants from 'expo-constants';
 import { Api } from '../core/api';
 import { useAppState, useSession } from '../core/state';
-import { obj, str } from '../core/json';
+import { obj, objs, str } from '../core/json';
 import * as Notifier from '../core/notifier';
 import { Brand } from '../theme';
 import { Gap, GradButton, Icon, LinkButton, Press, Txt, money, st, TopBar } from '../ui/kit';
@@ -63,6 +63,10 @@ const Quick = ({ icon, label, bg, fg, onPress, badge }: { icon: string; label: s
   </Press>
 );
 
+const SITE = 'TripArro';
+/** A full website address → its path, for the app's web screen (which signs in with the app's own session). */
+const sitePath = (url: string | null) => { try { const x = new URL(url || '/'); return x.pathname + x.search; } catch { return url || '/'; } };
+
 export default function AccountScreen() {
   const session = useSession();
   const unread = useAppState('unread');
@@ -86,7 +90,7 @@ export default function AccountScreen() {
               <Txt k="titleLarge" bold color="#fff" numberOfLines={1}>{u.name}</Txt>
               <Txt k="bodySmall" color="rgba(255,255,255,0.85)" numberOfLines={1}>{u.email}</Txt>
             </View>
-            <View style={{ borderRadius: 50, backgroundColor: '#FFC21A', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#3A2600">{roleNames[u.role] || u.role}</Txt></View>
+            <View style={{ borderRadius: 50, backgroundColor: '#FFC21A', paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#3A2600">{u.staff ? 'Staff' : u.role === 'host' && u.pgOnly ? 'PG owner' : roleNames[u.role] || u.role}</Txt></View>
           </View>
         )}
       </TopBar>
@@ -97,9 +101,14 @@ export default function AccountScreen() {
               <Txt k="titleMedium" bold>Welcome to TripArro</Txt>
               <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 2 }}>Ground-verified stays, pet hosts and group trips.</Txt>
               <Gap h={12} />
-              <GradButton label="Sign in" onPress={() => Nav.navigate('login')} />
-              <Gap h={6} />
-              <LinkButton text="New here? Create an account" onPress={() => Nav.navigate('signup')} />
+              <View style={[st.row, { gap: 10 }]}>
+                <GradButton label="Sign in" style={{ flex: 1 }} onPress={() => Nav.navigate('login')} />
+                <Press onPress={() => Nav.navigate('signup')} accessibilityRole="button" accessibilityLabel="Register — create a free account"
+                  style={{ flex: 1, height: 48, borderRadius: 999, borderWidth: 1.5, borderColor: Brand.Line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+                  <Icon name="person-add-alt" size={18} color={Brand.Ink} /><Txt k="titleSmall" bold>Register</Txt>
+                </Press>
+              </View>
+              <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 8 }}>New here? Register free — it takes a minute.</Txt>
             </>
           ) : (
             <>
@@ -118,7 +127,27 @@ export default function AccountScreen() {
                   <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 6 }}>Your services, how many travellers look at them and which group trips saved them.</Txt>
                 </>
               ) : null}
-              {['host', 'resort', 'pethost', 'referral', 'admin'].includes(u.role) ? (
+              {u.staff ? (
+                <>
+                  {/* TripArro staff (Admin → Staff & salaries): their admin pages, in the app */}
+                  <Gap h={14} />
+                  <GradButton icon="badge" label="Open staff dashboard" onPress={() => Nav.openSite(sitePath(str(u.staff, 'home')), 'Staff dashboard')} />
+                  <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 6 }}>{str(u.staff, 'job') ? `${str(u.staff, 'job')} · ` : ''}{SITE} staff — the pages the admin gave you</Txt>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, justifyContent: 'center' }}>
+                    {objs(u.staff, 'pages').map((pg) => (
+                      <Press key={str(pg, 'key') || ''} onPress={() => Nav.openSite(sitePath(str(pg, 'url')), str(pg, 'label') || 'Staff')} accessibilityRole="button"
+                        style={{ borderRadius: 999, backgroundColor: '#EEF2FF', paddingHorizontal: 12, paddingVertical: 7 }}><Txt k="labelMedium" bold color="#3730A3">{str(pg, 'label')}</Txt></Press>
+                    ))}
+                  </View>
+                </>
+              ) : null}
+              {u.role === 'host' && u.pgOnly ? (
+                <>
+                  <Gap h={14} />
+                  <GradButton icon="school" label="Open my PGs & hostels" onPress={() => Nav.navigate('mypgs')} />
+                  <Txt k="bodySmall" color={Brand.Muted} center style={{ marginTop: 6 }}>PG Hostel owner account — your PGs, rooms, visits and students register</Txt>
+                </>
+              ) : ['host', 'resort', 'pethost', 'referral', 'admin'].includes(u.role) ? (
                 <>
                   <Gap h={14} />
                   <GradButton icon="dashboard" label={u.role === 'referral' ? 'Open my Agent portal' : u.role === 'admin' ? 'Open admin dashboard' : 'Open my hosting'} onPress={() => Nav.navigate('hosting')} />
@@ -163,10 +192,10 @@ export default function AccountScreen() {
             <Line />
             {u.role === 'admin' ? <><Item icon="storefront" text="Services" sub="Every service — find by place or category, add and edit" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
             {pgMode ? null : <><Item icon="night-shelter" text="My PG" sub="The PG you live in, and services and online orders near it" onPress={() => Nav.navigate('mypg')} /><Line /></>}
-            {['host', 'admin'].includes(u.role) && !pgMode && u.showPg ? <><Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Student PGs: add and edit, beds free, visit requests" onPress={() => Nav.navigate('mypgs')} /><Line /></> : null}
-            {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
-            {['host', 'resort', 'admin'].includes(u.role) ? <><Item icon="local-offer" text="Coupon codes" sub={u.role === 'admin' ? 'Make TripArro codes or codes for a host' : 'Make offer codes and share them with guests'} onPress={() => Nav.navigate('coupons')} /><Line /></> : null}
-            {['host', 'resort', 'provider'].includes(u.role) ? <><Item icon="star-rate" text="Google reviews" sub="Link your Google Business — guests see your Google rating and reviews" onPress={() => Nav.navigate('googlereviews')} /><Line /></> : null}
+            {['host', 'admin'].includes(u.role) && !pgMode && u.showPg && !u.pgOnly ? <><Item icon="school" text={u.role === 'admin' ? 'Student PGs' : 'My PGs & hostels'} sub="Student PGs: add and edit, beds free, visit requests" onPress={() => Nav.navigate('mypgs')} /><Line /></> : null}
+            {['host', 'resort', 'provider'].includes(u.role) && !u.pgOnly ? <><Item icon="storefront" text="My services" sub="Cabs, guides, restaurants… — visitors and group trips that saved them" onPress={() => Nav.navigate('myservices')} /><Line /></> : null}
+            {['host', 'resort', 'admin'].includes(u.role) && !u.pgOnly ? <><Item icon="local-offer" text="Coupon codes" sub={u.role === 'admin' ? 'Make TripArro codes or codes for a host' : 'Make offer codes and share them with guests'} onPress={() => Nav.navigate('coupons')} /><Line /></> : null}
+            {['host', 'resort', 'provider'].includes(u.role) && !u.pgOnly ? <><Item icon="star-rate" text="Google reviews" sub="Link your Google Business — guests see your Google rating and reviews" onPress={() => Nav.navigate('googlereviews')} /><Line /></> : null}
             <Item icon="notifications-active" text="Notification settings" sub={u.role === 'guest' ? 'Choose what reaches your phone' : 'Guests arriving today / tomorrow, messages, bookings'} onPress={() => Nav.navigate('notifyprefs')} />
             {u.role === 'guest' ? <><Line /><Item icon="account-balance-wallet" text="My wallet" sub={u.wallet !== null ? `Balance ${money(u.wallet)} — use it on your next booking` : 'Rewards for your bookings'} onPress={() => Nav.navigate('wallet')} /></> : null}
             <Line />

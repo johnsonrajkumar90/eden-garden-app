@@ -30,6 +30,8 @@ export async function createChannels() {
   // the same, ringing longer (like a call) — the channel the website uses from app 3.0.100 on
   await Notifications.setNotificationChannelAsync('force_search_ring', { name: 'Force search ringing', importance: Notifications.AndroidImportance.MAX, sound: 'force_ring_long.wav',
     vibrationPattern: [0, 600, 300, 600, 300, 600, 300, 600, 300, 600], lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC, bypassDnd: false, lightColor: '#D7192A', enableVibrate: true });
+  // TripArro Co host's alerts (sent by manage.triparro.com from the same Firebase project): channel id 'cohost'
+  await Notifications.setNotificationChannelAsync('cohost', { name: 'Co host alerts', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#D7192A' });
   await Notifications.setNotificationChannelAsync(CHANNEL_MSG, { name: 'Messages', importance: Notifications.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250, 150, 250], lightColor: '#D7192A' });
 }
 

@@ -1,13 +1,13 @@
 // A tourist place (photos, today's weather and whether to go now, tips, nearest stays) and the weather card.
 import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, RoundAction, SectionTitle, Txt, st } from '../ui/kit';
+import { Appear, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, RoundAction, SectionTitle, Txt, st } from '../ui/kit';
 import { Floaty, GridRow, PlaceCard, Pulse, RED_GRAD, catEmoji, chunk, weatherEmoji } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
 import { openMaps } from '../ui/sheets';
@@ -147,6 +147,36 @@ export function WeatherCard({ w }: { w: J }) {
       </ScrollView>
       {str(w, 'season') ? <Txt k="bodySmall" color={Brand.TealDark} style={{ paddingHorizontal: 16, paddingBottom: 12 }}>🗓 {str(w, 'season')}</Txt> : null}
       <Txt k="labelSmall" color={Brand.Muted} style={{ paddingLeft: 16, paddingBottom: 12 }}>Forecast: {text(w, 'source', 'Open-Meteo')}</Txt>
+    </View>
+  );
+}
+
+/** See all: places to visit near the guest (their position when location is allowed, else the home town), two to a row. */
+export function PlacesAllScreen() {
+  const l = useLoader(async () => {
+    const { current, lastFix } = await import('../core/location');
+    let at: { lat: number; lng: number } | null = lastFix;
+    if (!at) { try { const r = await current(6000, false); if (r.kind === 'found') at = r; } catch {} }
+    return Api.get('explore', { limit: 48, ...(at ? { near: `${at.lat.toFixed(4)},${at.lng.toFixed(4)}` } : {}) });
+  });
+  const places = objs(l.data, 'places');
+  const where = str(obj(l.data, 'destination'), 'name');
+  const nearYou = !!(l.data as any)?.near_you;
+  const cardW = Math.floor((useWindowDimensions().width - 44) / 2);
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
+      <ColorHeader title={nearYou ? 'Places to visit near you' : `Places to visit${where ? ' in ' + where : ''}`} sub={places.length ? `${places.length} places · today's weather and the best time to go` : null} onBack={Nav.back} />
+      {l.loading && !l.data ? <Loading /> : l.error && !l.data ? <ErrorBox message={l.error} onRetry={l.reload} /> : !places.length ? (
+        <View style={{ padding: 16 }}><Notice text="No places to visit around here yet." /></View>
+      ) : (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20, gap: 12 }}>
+          {chunk(places, 2).map((row, i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
+              {row.map((pl, j) => <Appear key={j} index={i * 2 + j}><PlaceCard p={pl} style={{ width: cardW }} onPress={() => Nav.navigate(`place/${int(pl, 'id')}`)} /></Appear>)}
+            </View>
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }

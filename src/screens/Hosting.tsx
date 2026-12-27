@@ -4,7 +4,7 @@
  * Listings (price, live / paused) · Money · Messages with guests. TripArro Agents see their portal.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, Animated, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
@@ -29,6 +29,10 @@ const longDay = (iso: string) => parseIso(iso)?.toLocaleDateString('en-GB', { we
 export default function HostingScreen() {
   const s = useSession();
   const role = s?.user?.role || '';
+  // a PG Hostel owner account has no stays, bookings or OTA screens: its dashboard is My PGs & hostels
+  const pgOnly = role === 'host' && !!s?.user?.pgOnly;
+  useEffect(() => { if (pgOnly) Nav.replace('mypgs'); }, [pgOnly]);
+  if (pgOnly) return <View style={{ flex: 1 }} />;
   if (['host', 'resort', 'pethost', 'admin'].includes(role)) return <HostDashboard role={role} />;
   if (role === 'referral') return <AgentPortal />;
   return (
@@ -583,6 +587,18 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             {phone ? <OutlineButton text="Call" icon="call" style={{ flex: 1 }} onPress={() => dial(phone)} /> : null}
           </View>
           {bool(b, 'can_restore') ? <OtaRestore b={b} done={() => { onChanged?.(); onClose(); }} /> : null}
+          {bool(b, 'can_delete') ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Delete this OTA booking"
+              onPress={() => Alert.alert('Are you sure you want to delete this OTA booking?',
+                `${str(b, 'guest') || 'This booking'} · it is deleted for good — from bookings, the calendar and reports — and not imported again from ${text(b, 'platform')}. Cancel it on ${text(b, 'platform')} too if the guest is not coming.`,
+                [{ text: 'No', style: 'cancel' }, { text: 'Yes, delete', style: 'destructive', onPress: async () => {
+                  try { const r = await Api.post(`hostapp/ota/${int(b, 'id')}/delete`, {}); Alert.alert('Deleted', text(r, 'message', 'OTA booking deleted.')); onChanged?.(); onClose(); }
+                  catch (e) { Alert.alert('Could not delete', errorText(e)); }
+                } }])}
+              style={{ marginTop: 12, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: '#F5C2C7', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+              <Icon name="delete-outline" size={19} color="#C81E2B" /><Txt k="labelLarge" bold color="#C81E2B">Delete this OTA booking</Txt>
+            </Pressable>
+          ) : null}
           <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 10 }}>Name, phone and price come from what {text(b, 'platform')} shares in its calendar. Add the guest's details on the website (Bookings → OTA) if they are missing.</Txt>
         </View>
       ) : null}

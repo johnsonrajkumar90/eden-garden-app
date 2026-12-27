@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useAppState, useLoader, useSession } from '../core/state';
-import { J, int, obj, objs, str, text } from '../core/json';
+import { J, bool, int, obj, objs, str, text } from '../core/json';
 import { Brand, Fonts, SunBtn, CrimsonGrad } from '../theme';
 import { money, Appear, DAYS, EmptyBox, ErrorBox, HeadButton, Icon, Loading, OffBar, MONTHS, OutlineButton, LivePhoto, Photo, Press, SectionTitle, Txt, st, TopBar, parseIso, shortDate, LIST_PERF, GlassBlur } from '../ui/kit';
 import * as Haptics from 'expo-haptics';
@@ -50,7 +50,12 @@ function TravelHome() {
     if (!pos) { try { const r = await current(4000, false); if (r.kind === 'found') pos = r; } catch {} }
     return Api.get('home', pos ? { lat: pos.lat.toFixed(3), lng: pos.lng.toFixed(3) } : undefined);
   });
-  const sights = useLoader(() => Api.get('explore', { limit: 10 }));
+  // Places to visit near the guest: their position when location is already allowed (never asks here), else the home town
+  const sights = useLoader(async () => {
+    let at: { lat: number; lng: number } | null = lastFix;
+    if (!at) { try { const r = await current(4000, false); if (r.kind === 'found') at = r; } catch {} }
+    return Api.get('explore', { limit: 12, ...(at ? { near: `${at.lat.toFixed(4)},${at.lng.toFixed(4)}` } : {}) });
+  });
   const svc = useLoader(() => Api.get('experiences', {}));   // popular services (real listings)
   const list = useRef<FlatList<Row>>(null);
   const session = useSession();
@@ -100,6 +105,12 @@ function TravelHome() {
         <View style={st.row}>
           <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
           <View style={{ flex: 1 }} />
+          {!session?.user ? (
+            <Press onPress={() => Nav.navigate('signup')} accessibilityRole="button" accessibilityLabel="Register — create a free account"
+              style={{ height: 34, borderRadius: 999, backgroundColor: '#fff', paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', marginRight: 6 }}>
+              <Txt k="labelLarge" bold color={Brand.Ink}>Register</Txt>
+            </Press>
+          ) : null}
           <CurrencyButton />
           <WalletChip />
           <View>
@@ -286,7 +297,8 @@ function TravelHome() {
       const spots = objs(sights.data, 'places');
       if (spots.length) rows.push({ key: 'spots', render: () => (
         <View>
-          <SectionTitle text="Places to visit" sub="With today's weather and the best time to go" style={{ paddingHorizontal: 16, paddingTop: 22 }} />
+          <SectionTitle text={bool(sights.data, 'near_you') ? 'Places to visit near you' : `Places to visit${str(obj(sights.data, 'destination'), 'name') ? ' in ' + str(obj(sights.data, 'destination'), 'name') : ''}`}
+            sub="With today's weather and the best time to go" action="See all" onAction={() => Nav.navigate('placesall')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
             {spots.map((pl, i) => <Appear key={i} index={i}><PlaceCard p={pl} style={{ width: 220 }} onPress={() => Nav.navigate(`place/${int(pl, 'id')}`)} /></Appear>)}
           </ScrollView>

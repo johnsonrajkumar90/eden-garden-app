@@ -12,7 +12,7 @@ export const ROUTES = [
   'wallet', 'notifyprefs', 'triprun/{id}', 'myplaces', 'placeedit/{id}', 'trips', 'ai', 'account', 'login', 'signup', 'profile', 'notifications', 'mypets',
   'saved', 'reserve', 'property/{kind}/{id}', 'booking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petlisting/{id}',
   'petbooking/{ref}?paid={paid}&failed={failed}&refund={refund}', 'petform/{id}', 'listingform/{kind}?id={id}', 'page/{slug}', 'delete-account', 'become-host', 'become-pet-host', 'hostkyc',
-  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}', 'service/{id}', 'services', 'pgs?city={city}&q={q}&for={for}', 'pg/{id}', 'pgvisits', 'mypgs', 'mypg', 'pgrooms/{id}', 'pgshortlist', 'pglead?city={city}&area={area}&pg={pg}&for={for}&src={src}',
+  'hosting', 'bookguest?property={property}&check_in={check_in}&check_out={check_out}', 'force', 'site?path={path}&title={title}', 'hostcheckin/{id}', 'hostchats', 'hostmoney?paid={paid}', 'myservices', 'hostads?ad={ad}', 'hostchat/{id}', 'messages', 'chatt/{token}', 'place/{id}', 'placesall', 'service/{id}', 'services', 'pgs?city={city}&q={q}&for={for}', 'pg/{id}', 'pgvisits', 'mypgs', 'mypg', 'pgregister', 'pgownerregister', 'pgrooms/{id}', 'pgshortlist', 'pglead?city={city}&area={area}&pg={pg}&for={for}&src={src}',
   'checkin?url={url}', 'chat/{kind}/{id}', 'pdf?url={url}&title={title}', 'photo?url={url}&title={title}', 'video?url={url}', 'petreceipt/{ref}', 'pay',
 ] as const;
 export type RouteName = (typeof ROUTES)[number];
@@ -97,6 +97,7 @@ export const Nav = {
     if (first === 'services' || first === 'experiences') return Nav.navigate('services');
     if (first === 'pg-hostels' && seg[1] === 'visits') return Nav.navigate('pgvisits');
     if (first === 'pg-hostels' && seg[1] === 'my-pg') return Nav.navigate('mypg');
+    if (first === 'host' && seg[1] === 'pg-register') return Nav.navigate('pgownerregister');   // a student's leave (owner's bell)
     if (first === 'host' && seg[1] === 'pg') return Nav.navigate('mypgs');
     if (first === 'pg-hostels' && seg.length >= 2 && isInt(seg[1])) return Nav.navigate(`pg/${seg[1]}`);
     if (first === 'pg-hostels') return Nav.navigate('pgs');

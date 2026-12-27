@@ -341,6 +341,12 @@ export function PgModeHome() {
           <Image source={require('../../assets/logo_white.png')} style={{ height: 30, width: 112 }} contentFit="contain" contentPosition="left" accessibilityLabel="TripArro" />
           <View style={{ backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginLeft: 4 }}><Txt k="labelSmall" bold color="#1E1B4B">PG & Hostels</Txt></View>
           <View style={{ flex: 1 }} />
+          {!session?.user ? (
+            <Press onPress={() => Nav.navigate('signup')} accessibilityRole="button" accessibilityLabel="Register — create a free account"
+              style={{ height: 34, borderRadius: 999, backgroundColor: '#fff', paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', marginRight: 6 }}>
+              <Txt k="labelLarge" bold color="#1E1B4B">Register</Txt>
+            </Press>
+          ) : null}
           <HeadButton icon="notifications-none" label="Notifications" onPress={() => Nav.navigate(session?.user ? 'notifications' : 'login')} />
         </View>
         <ModeSwitch />

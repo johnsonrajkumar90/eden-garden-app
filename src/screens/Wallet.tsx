@@ -91,7 +91,9 @@ export function NotifyPrefsScreen() {
   const [snd, setSnd] = useState(true);
   const [push, setPush] = useState<[boolean, string | null] | null>(null);   // closed-app notifications (Firebase) on this phone
   const checkPush = async () => { setPush(null); const ok = await registerPush(); setPush([ok, ok ? null : await pushProblem()]); };
-  useEffect(() => { Notifier.canPost().then(setAllowed); Notifier.soundOn().then(setSnd); checkPush(); }, []);
+  // TripArro Co host alerts (co-hosts, PG owners on a plan, staff, residents): Co host skips this person when switched off
+  const [co, setCo] = useState<boolean | null>(null);
+  useEffect(() => { Notifier.canPost().then(setAllowed); Notifier.soundOn().then(setSnd); checkPush(); Api.get('push/cohost').then((r) => setCo(bool(r, 'on'))).catch(() => setCo(null)); }, []);
   const list = topics || l.data;
   return (
     <View style={{ flex: 1 }}>
@@ -109,6 +111,12 @@ export function NotifyPrefsScreen() {
             <View style={{ flex: 1 }}><Txt semi>Sound</Txt><Txt k="labelSmall" color={Brand.Muted}>Play a sound for new messages and updates</Txt></View>
             <Switch value={snd} onValueChange={async (v) => { setSnd(v); await Notifier.setSound(v); if (v) Notifier.chime(); }} trackColor={{ true: Brand.Teal }} />
           </View>
+          {co !== null ? (
+            <View style={[st.row, { borderRadius: 18, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10 }]}>
+              <View style={{ flex: 1 }}><Txt semi>Co host alerts</Txt><Txt k="labelSmall" color={Brand.Muted}>From TripArro Co host — co-hosted bookings, PG visits, bills and notices</Txt></View>
+              <Switch value={co} trackColor={{ true: Brand.Teal }} onValueChange={async (on) => { setCo(on); try { setCo(bool(await Api.post('push/cohost', { on }), 'on')); } catch (e) { setCo(!on); setErr(errorText(e)); } }} />
+            </View>
+          ) : null}
           <View style={{ borderRadius: 18, backgroundColor: '#FFFFFF' }}>
             {list.map((t, i) => (
               <View key={text(t, 'key')}>
