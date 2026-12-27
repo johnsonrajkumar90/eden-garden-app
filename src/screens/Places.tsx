@@ -1,12 +1,12 @@
 // A tourist place (photos, today's weather and whether to go now, tips, nearest stays) and the weather card.
-import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Keyboard, Linking, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
 import { J, arr, int, num, obj, objs, str, text } from '../core/json';
-import { Brand } from '../theme';
+import { Brand, Fonts } from '../theme';
 import { Appear, ColorHeader, ErrorBox, Gap, Icon, Loading, Notice, PrimaryButton, RoundAction, SectionTitle, Txt, st } from '../ui/kit';
 import { Floaty, GridRow, PlaceCard, Pulse, RED_GRAD, catEmoji, chunk, weatherEmoji } from '../ui/cards';
 import { HeroGallery } from '../ui/detail';
@@ -151,25 +151,126 @@ export function WeatherCard({ w }: { w: J }) {
   );
 }
 
-/** See all: places to visit near the guest (their position when location is allowed, else the home town), two to a row. */
+/** No focus ring on the search text (only drawn on the web preview). */
+const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0, borderWidth: 0 } as any;
+
+/** A spot the guest searched for: its name and map point. */
+type Spot = { name: string; lat: number; lng: number };
+
+/**
+ * See all: places to visit near the guest (their position when location is allowed, else the home town), two to a row.
+ * The search box finds places to visit around any other town, area or landmark: TripArro's own towns and places as you type,
+ * then towns and areas anywhere from Google Maps; "Near me" goes back to the guest's own position.
+ */
 export function PlacesAllScreen() {
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const [q, setQ] = useState('');
+  const [focus, setFocus] = useState(false);
+  const [sugg, setSugg] = useState<J[]>([]);
+  const [finding, setFinding] = useState(false);
+  const [findErr, setFindErr] = useState('');
+  const [headH, setHeadH] = useState(168);
   const l = useLoader(async () => {
     const { current, lastFix } = await import('../core/location');
-    let at: { lat: number; lng: number } | null = lastFix;
-    if (!at) { try { const r = await current(6000, false); if (r.kind === 'found') at = r; } catch {} }
-    return Api.get('explore', { limit: 48, ...(at ? { near: `${at.lat.toFixed(4)},${at.lng.toFixed(4)}` } : {}) });
+    let me: { lat: number; lng: number } | null = lastFix;
+    if (!me && !spot) { try { const r = await current(6000, false); if (r.kind === 'found') me = r; } catch {} }
+    const near = me ? { near: `${me.lat.toFixed(4)},${me.lng.toFixed(4)}` } : {};
+    if (spot) return Api.get('explore', { limit: 48, at: `${spot.lat.toFixed(5)},${spot.lng.toFixed(5)}`, at_name: spot.name, ...near });
+    return Api.get('explore', { limit: 48, ...near });
+  }, [spot?.lat, spot?.lng, spot?.name]);
+
+  // suggestions as the guest types (a short pause first, so not every letter asks the server)
+  useEffect(() => {
+    const t = q.trim();
+    if (t.length < 2) { setSugg([]); return; }
+    let alive = true;
+    const h = setTimeout(() => { Api.get('explore/suggest', { q: t }).then((r) => { if (alive) setSugg(objs(r, 'items')); }).catch(() => { if (alive) setSugg([]); }); }, 300);
+    return () => { alive = false; clearTimeout(h); };
+  }, [q]);
+
+  const pick = async (it: J) => {
+    setFindErr('');
+    Keyboard.dismiss();
+    setFocus(false);
+    if (num(it, 'lat') !== null && num(it, 'lng') !== null) { setQ(text(it, 'name')); setSpot({ name: text(it, 'name'), lat: num(it, 'lat')!, lng: num(it, 'lng')! }); return; }
+    setFinding(true);
+    try {
+      const pt = await Api.get('explore/point', { id: str(it, 'place_id') });
+      setQ(text(it, 'name')); setSpot({ name: text(it, 'name'), lat: num(pt, 'lat')!, lng: num(pt, 'lng')! });
+    } catch (e) { setFindErr(errorText(e)); } finally { setFinding(false); }
+  };
+  // Search pressed without picking a suggestion: the first suggestion, else the map search
+  const submit = async () => {
+    const t = q.trim(); if (t.length < 2) return;
+    if (sugg.length) return pick(sugg[0]);
+    setFindErr(''); Keyboard.dismiss(); setFocus(false); setFinding(true);
+    try {
+      const g = await Api.get('geocode', { q: t });
+      setSpot({ name: t, lat: num(g, 'lat')!, lng: num(g, 'lng')! });
+    } catch (e) { setFindErr(errorText(e)); } finally { setFinding(false); }
+  };
+  const nearMe = () => { setSpot(null); setQ(''); setSugg([]); setFindErr(''); Keyboard.dismiss(); setFocus(false); };
+
+  const around = !!(l.data as any)?.around;
+  const radius = int(l.data, 'radius_km') || 80;
+  const places = objs(l.data, 'places').map((pl) => {
+    if (!around) return pl;
+    const km = num(pl, 'distance_km') ?? 0;
+    return { ...pl, distance_note: km < 1 ? `In ${spot?.name}` : `${km} km from ${spot?.name}` };
   });
-  const places = objs(l.data, 'places');
   const where = str(obj(l.data, 'destination'), 'name');
   const nearYou = !!(l.data as any)?.near_you;
   const cardW = Math.floor((useWindowDimensions().width - 44) / 2);
+  const title = spot ? `Places to visit near ${spot.name}` : nearYou ? 'Places to visit near you' : `Places to visit${where ? ' in ' + where : ''}`;
+  const showSugg = focus && q.trim().length >= 2 && sugg.length > 0;
   return (
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
-      <ColorHeader title={nearYou ? 'Places to visit near you' : `Places to visit${where ? ' in ' + where : ''}`} sub={places.length ? `${places.length} places · open one for its weather and best time to go` : null} onBack={Nav.back} />
+      <View onLayout={(e) => setHeadH(Math.round(e.nativeEvent.layout.height))}>
+      <ColorHeader title={title} sub={places.length ? `${places.length} places · open one for its weather and best time to go` : null} onBack={Nav.back}>
+        <View style={[st.row, { gap: 8, marginTop: 4 }]}>
+          <View style={[st.row, { flex: 1, paddingLeft: 14, paddingRight: 6, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 0,
+            shadowColor: '#7F1D1D', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 7 }]}>
+            <Icon name="search" size={20} color="#B45309" />
+            <TextInput value={q} onChangeText={(v) => { setQ(v); setFindErr(''); }} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 200)}
+              underlineColorAndroid="transparent" placeholder="Search a town, area or landmark" placeholderTextColor="#5B6474" returnKeyType="search" onSubmitEditing={submit}
+              style={[{ flex: 1, marginLeft: 8, fontFamily: Fonts.m, fontSize: 15, color: Brand.Ink, paddingVertical: 11 }, NO_OUTLINE]} accessibilityLabel="Search places to visit by location" />
+            {finding ? <ActivityIndicator size="small" color={Brand.Blue} style={{ marginHorizontal: 8 }} />
+              : q ? <Pressable onPress={() => { setQ(''); setSugg([]); }} hitSlop={8} style={{ paddingHorizontal: 6 }} accessibilityLabel="Clear search"><Icon name="close" size={18} color={Brand.Muted} /></Pressable> : null}
+          </View>
+          <Pressable onPress={nearMe} accessibilityRole="button" accessibilityLabel="Places near me" accessibilityState={{ selected: !spot }}
+            style={[st.row, { gap: 4, height: 44, paddingHorizontal: 12, borderRadius: 999, borderWidth: 0, backgroundColor: spot ? '#FFFFFF' : Brand.Sun,
+              shadowColor: '#7F1D1D', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 7 }]}>
+            <Icon name="my-location" size={17} color={spot ? '#B45309' : '#3A2600'} />
+            <Txt k="labelLarge" bold color={spot ? '#92400E' : '#3A2600'}>Near me</Txt>
+          </Pressable>
+        </View>
+      </ColorHeader>
+      </View>
+      {showSugg ? (
+        <View style={{ position: 'absolute', left: 14, right: 14, top: headH + 6, zIndex: 20, borderRadius: 16, backgroundColor: '#fff', paddingVertical: 4, overflow: 'hidden',
+          shadowColor: '#0F172A', shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}>
+          {sugg.map((it, i) => (
+            <Pressable key={i} onPress={() => pick(it)} accessibilityRole="button" accessibilityLabel={`${text(it, 'name')}, ${text(it, 'address')}`}
+              style={({ pressed }) => [st.row, { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? '#F1F5F9' : 'transparent' }]}>
+              <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: str(it, 'kind') === 'map' ? '#F1F5F9' : '#FFF7E6', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={str(it, 'kind') === 'town' ? 'location-city' : str(it, 'kind') === 'place' ? 'photo-camera' : 'place'} size={18} color={str(it, 'kind') === 'map' ? Brand.Blue : '#B45309'} />
+              </View>
+              <View style={{ flex: 1, paddingLeft: 10 }}>
+                <Txt k="titleSmall" numberOfLines={1}>{text(it, 'name')}</Txt>
+                {str(it, 'address') ? <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1}>{text(it, 'address')}</Txt> : null}
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {findErr ? <View style={{ paddingHorizontal: 16, paddingTop: 12 }}><Notice text={findErr} /></View> : null}
       {l.loading && !l.data ? <Loading /> : l.error && !l.data ? <ErrorBox message={l.error} onRetry={l.reload} /> : !places.length ? (
-        <View style={{ padding: 16 }}><Notice text="No places to visit around here yet." /></View>
+        <View style={{ padding: 16, gap: 12 }}>
+          <Notice text={spot ? `No places to visit within ${radius} km of ${spot.name} yet. Try a bigger town nearby.` : 'No places to visit around here yet. Search a town above.'} />
+          {spot ? <PrimaryButton text="Show places near me" icon="my-location" onPress={nearMe} /> : null}
+        </View>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20, gap: 12 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: DOCK_SPACE + 20, gap: 12 }}>
           {chunk(places, 2).map((row, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
               {row.map((pl, j) => <Appear key={j} index={i * 2 + j}><PlaceCard p={pl} style={{ width: cardW }} onPress={() => Nav.navigate(`place/${int(pl, 'id')}`)} /></Appear>)}
