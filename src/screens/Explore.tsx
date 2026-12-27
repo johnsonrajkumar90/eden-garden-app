@@ -317,7 +317,7 @@ function TravelHome() {
       rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
       const sp = objs(h, 'sponsored');
       if (sp.length) {
-        rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Paid placements, labelled" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
+        rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Ads — paid placements, marked Ad" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
         chunk(sp).forEach((row, i) => rows.push({ key: 's' + i, render: () => <GridRow row={row} index={i} /> }));
       }
     }
@@ -368,7 +368,7 @@ function AdStrip({ items }: { items: J[] }) {
   if (!list.length) return null;
   return (
     <View style={{ paddingTop: 22 }}>
-      <SectionTitle text="Featured stays" sub="Sponsored stays are paid ads, marked" style={{ paddingHorizontal: 16, marginBottom: 10 }} />
+      <SectionTitle text="Featured stays" sub="Stays marked Ad are paid ads" style={{ paddingHorizontal: 16, marginBottom: 10 }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={292} snapToAlignment="start" contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
         {list.map((p, i) => {
           const paid = str(p, 'ad') === 'paid';
@@ -384,7 +384,7 @@ function AdStrip({ items }: { items: J[] }) {
                 <View style={[st.row, { justifyContent: 'space-between' }]}>
                   {paid ? (
                     <LinearGradient colors={['#FFD54A', '#F5B700']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }]}>
-                      <Icon name="campaign" size={13} color="#3B2600" /><Txt k="labelSmall" bold color="#3B2600">Sponsored</Txt>
+                      <Icon name="campaign" size={13} color="#3B2600" /><Txt k="labelSmall" bold color="#3B2600">Ad</Txt>
                     </LinearGradient>
                   ) : <View style={{ borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#0B1C30">{text(p, 'kind') === 'resort' ? 'Resort' : 'Stay'}</Txt></View>}
                 </View>

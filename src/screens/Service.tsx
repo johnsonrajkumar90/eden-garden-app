@@ -79,7 +79,7 @@ export default function ServiceScreen() {
               {num(s, 'rating') !== null ? <View style={[st.row, { gap: 3, borderRadius: 999, backgroundColor: '#FFF4D6', paddingHorizontal: 8, paddingVertical: 3 }]}><Icon name="star" size={13} color="#D97706" /><Txt k="labelSmall" mono color="#0F172A">{num(s, 'rating')}</Txt></View> : null}
             </View>
             <View style={[st.row, { gap: 6, marginTop: 8 }]}>
-              <Txt k="headlineSmall" bold style={{ flex: 1, fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt>
+              <View style={{ flex: 1 }}>{bool(s, 'sponsored') ? <SponsoredTag style={{ marginBottom: 4 }} /> : null}<Txt k="headlineSmall" bold style={{ fontSize: 22, lineHeight: 28 }}>{text(s, 'title')}</Txt></View>
               {contact ? <Icon name="verified" size={22} color="#166534" /> : null}
             </View>
             <ServiceBadges s={s} big />
@@ -255,7 +255,7 @@ export function ServiceCard({ s, index = 0, width = 200 }: { s: J; index?: numbe
       <View style={[st.row, { position: 'absolute', left: 10, top: 10, gap: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 8, paddingVertical: 3 }]}>
         <Icon name={catIcon(cats[0] || '')} size={12} color="#B45309" /><Txt k="labelSmall" bold color="#0F172A" numberOfLines={1}>{cats[0]}</Txt>
       </View>
-      {bool(s, 'sponsored') ? <SponsoredTag onPhoto style={{ position: 'absolute', left: 10, top: 38 }} /> : null}
+      {bool(s, 'sponsored') ? <SponsoredTag short onPhoto style={{ position: 'absolute', left: 10, top: 38 }} /> : null}
       {num(s, 'rating') !== null ? <View style={[st.row, { position: 'absolute', right: 10, top: 10, gap: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 7, paddingVertical: 3 }]}><Icon name="star" size={12} color="#D97706" /><Txt k="labelSmall" mono color="#0F172A">{num(s, 'rating')}</Txt></View> : null}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
         <Txt k="titleSmall" bold color="#FFFFFF" numberOfLines={2} style={{ textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 }}>{text(s, 'title')}</Txt>
@@ -660,7 +660,7 @@ function ServiceRow({ s, index }: { s: J; index: number }) {
           <View style={[st.row, { gap: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 9, paddingVertical: 4 }]}>
             <Icon name={catIcon(cats[0] || '')} size={13} color="#B45309" /><Txt k="labelSmall" bold color="#0F172A" numberOfLines={1}>{cats[0]}</Txt>
           </View>
-          {bool(s, 'sponsored') ? <SponsoredTag onPhoto style={{ paddingVertical: 4 }} /> : null}
+          {bool(s, 'sponsored') ? <SponsoredTag short onPhoto style={{ paddingVertical: 4 }} /> : null}
           {popular ? <LinearGradient colors={['#9E0F26', '#C8102E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#FFFFFF">POPULAR</Txt></LinearGradient> : null}
         </View>
         {km !== null ? (

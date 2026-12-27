@@ -258,13 +258,13 @@ export function TopBar({ children, style }: { children: ReactNode; style?: Style
 }
 
 /** "Sponsored": a paid ad (Admin → Advertising). Always shown on a sponsored listing, so travellers know it is an ad. */
-export function SponsoredTag({ onPhoto, style }: { onPhoto?: boolean; style?: StyleProp<ViewStyle> }) {
+export function SponsoredTag({ onPhoto, style, short }: { onPhoto?: boolean; style?: StyleProp<ViewStyle>; short?: boolean }) {   // short: "Ad" (cards in lists); pages say "Sponsored"
   return (
     <OffBar>
       <View accessibilityLabel="Sponsored — a paid ad" style={[st.row, { alignSelf: 'flex-start', gap: 3, borderRadius: 999, paddingLeft: 6, paddingRight: 8, paddingVertical: 2,
         backgroundColor: onPhoto ? 'rgba(255,244,214,0.95)' : '#FFF4D6', borderWidth: 1, borderColor: '#F5C451' }, style]}>
         <Icon name="campaign" size={12} color="#92400E" />
-        <Txt k="labelSmall" bold color="#92400E" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>Sponsored</Txt>
+        <Txt k="labelSmall" bold color="#92400E" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>{short ? 'Ad' : 'Sponsored'}</Txt>
       </View>
     </OffBar>
   );

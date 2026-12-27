@@ -116,7 +116,7 @@ export function GlassListingCard({ image, title, place, price, unit, was, tags, 
 export function listingTags(p: J): Tag[] {
   const badges = obj(p, 'badges') || {};
   const out: Tag[] = [];
-  if (bool(badges, 'sponsored')) out.push({ text: 'Sponsored', bg: '#000000AA', fg: '#fff' });
+  if (bool(badges, 'sponsored')) out.push({ text: 'Ad', bg: '#F5B700', fg: '#1F1400' });   // a paid / given ad: "Ad" on cards, "Sponsored" on the page
   if (bool(badges, 'verified')) out.push(T_VERIFIED);
   if (bool(badges, 'favourite')) out.push({ text: '★', bg: Brand.Sun, fg: '#826217' });   // guest favourite: just the star
   if (bool(p, 'pay_at_property')) out.push(T_PROPERTY);

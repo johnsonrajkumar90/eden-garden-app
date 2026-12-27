@@ -9,7 +9,7 @@ import { Api, errorText } from '../core/api';
 import { AppState, useLoader } from '../core/state';
 import { J, arr, bool, int, num, obj, objs, priceLines, str, strings, text } from '../core/json';
 import { Brand } from '../theme';
-import { Appear, HeadButton, Press, TopBar, Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, Photo, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st, today } from '../ui/kit';
+import { Appear, HeadButton, Press, TopBar, Avatar, BackBar, Bordered, ErrorBox, Gap, Icon, LinkButton, Loading, Notice, Photo, Pill, PriceTable, PrimaryButton, RoundAction, Stars, Txt, initialsOf, money, plural, shareLink, shortDate, st, today , SponsoredTag } from '../ui/kit';
 import { CheckRow, DateRangeField, DateRangeSheet, Field, Segmented, Stepper } from '../ui/inputs';
 import { AmenityGrid, DetailSection, ExpandRow, FlipFacts, HeroGallery, PRICE_BAR_SPACE, PriceBar, RatingBadge, RefundTimeline, TimeTiles, TitleCard } from '../ui/detail';
 import { RefundTag, isRefundable } from '../ui/cards';
@@ -62,6 +62,7 @@ export default function PropertyScreen() {
         <Appear><HeroGallery inset={14} ratio={1.55} urls={photos} onOpen={(u) => Nav.navigate('photo?url=' + enc(u) + '&title=' + enc(text(p, 'title')))} /></Appear>
         <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
           <View style={[st.row, { gap: 6, flexWrap: 'wrap' }]}>
+            {bool(badges, 'sponsored') ? <SponsoredTag /> : null}
             {bool(badges, 'verified') ? <View style={{ borderRadius: 6, backgroundColor: '#E8F7EF', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#0E8A5F">GROUND VERIFIED</Txt></View> : null}
             {str(p, 'type') ? <View style={{ borderRadius: 6, backgroundColor: '#EEF1F6', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#4A5468">{text(p, 'type').toUpperCase()}</Txt></View> : null}
             {bool(badges, 'favourite') ? <View style={{ borderRadius: 6, backgroundColor: '#FFF4E0', paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#8A4B00">GUEST FAVOURITE</Txt></View> : null}
