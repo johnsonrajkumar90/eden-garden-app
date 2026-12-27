@@ -117,6 +117,66 @@ function nextDays(n: number) {
   return out;
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAYNAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Book a free visit" day picker: a month calendar; only the bookable days (tomorrow … 30 days) can be tapped. */
+function VisitCalendar({ days, value, onChange }: { days: { iso: string }[]; value: string; onChange: (iso: string) => void }) {
+  const ok = useMemo(() => new Set(days.map((d) => d.iso)), [days]);
+  const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const first = parse(days[0].iso), last = parse(days[days.length - 1].iso);
+  const [view, setView] = useState(() => { const v = parse(value); return new Date(v.getFullYear(), v.getMonth(), 1); });
+  const canPrev = view > new Date(first.getFullYear(), first.getMonth(), 1);
+  const canNext = view < new Date(last.getFullYear(), last.getMonth(), 1);
+  const lead = (view.getDay() + 6) % 7;
+  const count = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const cells: (Date | null)[] = [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => new Date(view.getFullYear(), view.getMonth(), i + 1))];
+  while (cells.length % 7) cells.push(null);
+  const today = iso(new Date());
+  const picked = parse(value);
+  const nav = (on: boolean, dir: number, label: string) => (
+    <Pressable disabled={!on} onPress={() => setView(new Date(view.getFullYear(), view.getMonth() + dir, 1))} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
+      style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF2FF', opacity: on ? 1 : 0.3 }}>
+      <Icon name={dir < 0 ? 'chevron-left' : 'chevron-right'} size={22} color={INDIGO} />
+    </Pressable>
+  );
+  return (
+    <View style={{ borderRadius: 18, borderWidth: 1, borderColor: '#E0E7FF', backgroundColor: '#fff', padding: 12 }}>
+      <Txt k="labelMedium" bold color={Brand.Muted} style={{ marginBottom: 8 }}>Pick a day</Txt>
+      <View style={[st.row, { justifyContent: 'space-between', marginBottom: 6 }]}>
+        {nav(canPrev, -1, 'Previous month')}
+        <Txt k="titleMedium" bold color="#1E1B4B" accessibilityLiveRegion="polite">{MONTHS[view.getMonth()]} {view.getFullYear()}</Txt>
+        {nav(canNext, 1, 'Next month')}
+      </View>
+      <View style={st.row}>
+        {WEEK.map((w) => <Txt key={w} k="labelSmall" bold color="#94A3B8" style={{ flex: 1, textAlign: 'center', paddingVertical: 2 }}>{w}</Txt>)}
+      </View>
+      {Array.from({ length: cells.length / 7 }, (_, r) => (
+        <View key={r} style={st.row}>
+          {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
+            if (!d) return <View key={i} style={{ flex: 1, aspectRatio: 1 }} />;
+            const v = iso(d), can = ok.has(v), on = v === value;
+            return (
+              <View key={i} style={{ flex: 1, aspectRatio: 1, padding: 2 }}>
+                <Pressable disabled={!can} onPress={() => onChange(v)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: !can }}
+                  accessibilityLabel={`${DAYNAMES[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${v === today ? ', today' : ''}`}
+                  style={{ flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {on ? <LinearGradient colors={['#4338CA', '#6366F1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} /> : null}
+                  <Txt k="titleSmall" bold color={on ? '#fff' : can ? '#1E1B4B' : '#CBD5E1'} style={!can ? { textDecorationLine: 'line-through' } : undefined}>{d.getDate()}</Txt>
+                  {v === today ? <View style={{ position: 'absolute', bottom: 5, width: 4, height: 4, borderRadius: 2, backgroundColor: on ? '#fff' : INDIGO }} /> : null}
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      ))}
+      <Txt k="labelMedium" bold color="#3730A3" style={{ marginTop: 6 }}>Your visit: {DAYNAMES[picked.getDay()]}, {picked.getDate()} {MONTHS[picked.getMonth()]}</Txt>
+    </View>
+  );
+}
+
 /** Stars, read-only or to pick. */
 function Stars({ value, size = 16, onPick }: { value: number; size?: number; onPick?: (n: number) => void }) {
   return (
@@ -282,7 +342,7 @@ export function PgScreen() {
   const session = useSession();
   const l = useLoader(() => Api.get(`pg/${id}`), [id, session?.user?.id]);
   const p = l.data;
-  const days = useMemo(() => nextDays(14), []);
+  const days = useMemo(() => nextDays(30), []);
   const [day, setDay] = useState(days[0].iso);
   const [slot, setSlot] = useState('morning');
   const [sharing, setSharing] = useState('');
@@ -506,11 +566,12 @@ export function PgScreen() {
           {objs(p, 'colleges').length ? (
             <View style={box}>
               <Txt k="titleMedium" bold>Colleges nearby</Txt>
-              <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 10 }}>From TripArro Services, by distance from this PG</Txt>
+              <Txt k="bodySmall" color={Brand.Muted} style={{ marginBottom: 10 }}>{objs(p, 'colleges').some((c) => str(c, 'km_kind') === 'road') ? 'Distance by road from this PG, as Google Maps shows it' : 'Straight-line distance from this PG. The road may be a little longer.'}</Txt>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
                 {objs(p, 'colleges').map((c) => {
                   const km = num(c, 'km');
                   const dist = km === null ? null : km < 1 ? `${Math.round(km * 100) * 10} m` : `${km} km`;
+                  const road = str(c, 'km_kind') === 'road';
                   return (
                     <Press key={int(c, 'id')} card onPress={() => Nav.navigate(`service/${int(c, 'id')}`)} accessibilityLabel={`${text(c, 'name')}${dist ? ', ' + dist + ' away' : ''}`}
                       style={{ width: 170, borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff', borderWidth: 1, borderColor: Brand.Line }}>
@@ -521,7 +582,7 @@ export function PgScreen() {
                       </View>
                       <View style={{ padding: 10 }}>
                         <Txt k="titleSmall" bold numberOfLines={2}>{text(c, 'name')}</Txt>
-                        <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{dist ? `${dist} from this PG` : `In ${str(c, 'area') || 'this city'}`}</Txt>
+                        <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{dist ? (road ? `${dist} by road` : `${dist} away`) : `In ${str(c, 'area') || 'this city'}`}</Txt>
                       </View>
                     </Press>
                   );
@@ -556,28 +617,21 @@ export function PgScreen() {
               </View>
             ) : (
               <View style={{ gap: 10 }}>
-                <Txt k="labelMedium" bold color={Brand.Muted}>Day</Txt>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                  {days.map((d) => {
-                    const on = d.iso === day;
+                <VisitCalendar days={days} value={day} onChange={setDay} />
+                <Txt k="labelMedium" bold color={Brand.Muted}>Time</Txt>
+                <View style={[st.row, { gap: 8 }]} accessibilityRole="radiogroup">
+                  {Object.keys(slots).map((k) => {
+                    const on = slot === k;
+                    const [name, hours] = String(slots[k]).split(' (');
                     return (
-                      <Pressable key={d.iso} onPress={() => setDay(d.iso)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${d.top} ${d.day}`}
-                        style={{ width: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', backgroundColor: on ? INDIGO : '#F1F4F8' }}>
-                        <Txt k="labelSmall" color={on ? '#fff' : Brand.Muted}>{d.top}</Txt>
-                        <Txt k="titleMedium" bold color={on ? '#fff' : Brand.Ink}>{d.day}</Txt>
+                      <Pressable key={k} onPress={() => setSlot(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={String(slots[k])}
+                        style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1.5, borderColor: on ? INDIGO : '#E2E8F0', backgroundColor: on ? '#EEF2FF' : '#fff' }}>
+                        <Icon name={k === 'morning' ? 'wb-twilight' : k === 'afternoon' ? 'wb-sunny' : 'nights-stay'} size={20} color={on ? INDIGO : Brand.Muted} />
+                        <Txt k="labelLarge" bold color={on ? '#1E1B4B' : Brand.Ink}>{name}</Txt>
+                        {hours ? <Txt k="labelSmall" color={Brand.Muted}>{hours.replace(')', '')}</Txt> : null}
                       </Pressable>
                     );
                   })}
-                </ScrollView>
-                <Txt k="labelMedium" bold color={Brand.Muted}>Time</Txt>
-                <View style={{ gap: 6 }}>
-                  {Object.keys(slots).map((k) => (
-                    <Pressable key={k} onPress={() => setSlot(k)} accessibilityRole="radio" accessibilityState={{ checked: slot === k }}
-                      style={[st.row, { gap: 8, padding: 10, borderRadius: 12, borderWidth: 1.5, borderColor: slot === k ? INDIGO : Brand.Line, backgroundColor: slot === k ? '#EEF2FF' : '#fff' }]}>
-                      <Icon name={slot === k ? 'radio-button-checked' : 'radio-button-unchecked'} size={18} color={slot === k ? INDIGO : Brand.Muted} />
-                      <Txt bold={slot === k}>{slots[k]}</Txt>
-                    </Pressable>
-                  ))}
                 </View>
                 {objs(p, 'rooms').length ? (
                   <>
