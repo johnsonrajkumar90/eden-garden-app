@@ -4,7 +4,7 @@
  * Listings (price, live / paused) · Money · Messages with guests. TripArro Agents see their portal.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, Animated, Linking, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LiquidLayer } from '../ui/liquid';
@@ -516,6 +516,39 @@ function HostCancel({ b, done }: { b: J; done: () => void }) {
 }
 
 /** Admin: bring back an OTA reservation the platform's calendar cancelled (nights blocked again; later syncs keep it). */
+/** The host / co-host deletes an OTA booking: "Are you sure?", a reason, then it leaves the bookings (kept with the reason in deleted OTA bookings). */
+function OtaDelete({ b, done }: { b: J; done: () => void }) {
+  const [ask, setAsk] = useState(false); const [why, setWhy] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const go = async () => {
+    if (why.trim().length < 3) { setErr('Write why you are deleting it.'); return; }
+    setBusy(true); setErr(null);
+    try { const r = await Api.post(`hostapp/ota/${int(b, 'id')}/delete`, { reason: why.trim() }); Alert.alert('Deleted', text(r, 'message', 'OTA booking deleted.')); done(); }
+    catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+  };
+  if (!ask) return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Delete this OTA booking" onPress={() => setAsk(true)}
+      style={{ marginTop: 12, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: '#F5C2C7', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
+      <Icon name="delete-outline" size={19} color="#C81E2B" /><Txt k="labelLarge" bold color="#C81E2B">Delete this OTA booking</Txt>
+    </Pressable>
+  );
+  return (
+    <View style={{ marginTop: 12, borderRadius: 18, backgroundColor: '#FFF5F5', padding: 12, borderWidth: 1, borderColor: '#F5C2C7' }}>
+      <Txt k="titleSmall" bold>Are you sure you want to delete this OTA booking?</Txt>
+      <Txt k="bodySmall" color={Brand.InkSoft} style={{ marginTop: 2 }}>It is removed from bookings, the calendar and reports (kept with your reason in deleted OTA bookings) and not imported again from {text(b, 'platform')}. Cancel it on {text(b, 'platform')} too if the guest is not coming.</Txt>
+      <TextInput value={why} onChangeText={setWhy} placeholder="Why are you deleting it? e.g. guest cancelled on the phone" placeholderTextColor={Brand.Muted} multiline maxLength={500}
+        accessibilityLabel="Why are you deleting it?" style={{ marginTop: 10, minHeight: 60, borderRadius: 12, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 10, color: Brand.Ink, textAlignVertical: 'top' }} />
+      {err ? <Txt k="labelMedium" color="#B42318" style={{ marginTop: 6 }}>{err}</Txt> : null}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        <OutlineButton text="No" onPress={() => { setAsk(false); setWhy(''); setErr(null); }} style={{ flex: 1 }} />
+        <Pressable onPress={go} disabled={busy || why.trim().length < 3} accessibilityRole="button" accessibilityState={{ disabled: busy || why.trim().length < 3 }}
+          style={{ flex: 1, height: 48, borderRadius: 14, backgroundColor: '#C81E2B', opacity: why.trim().length < 3 ? 0.45 : 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt k="labelLarge" bold color="#fff">{busy ? 'Deleting…' : 'Yes, delete'}</Txt>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 function OtaRestore({ b, done }: { b: J; done: () => void }) {
   const [ask, setAsk] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<[string, boolean] | null>(null);
   const go = async () => {
@@ -587,18 +620,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             {phone ? <OutlineButton text="Call" icon="call" style={{ flex: 1 }} onPress={() => dial(phone)} /> : null}
           </View>
           {bool(b, 'can_restore') ? <OtaRestore b={b} done={() => { onChanged?.(); onClose(); }} /> : null}
-          {bool(b, 'can_delete') ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Delete this OTA booking"
-              onPress={() => Alert.alert('Are you sure you want to delete this OTA booking?',
-                `${str(b, 'guest') || 'This booking'} · it is deleted for good — from bookings, the calendar and reports — and not imported again from ${text(b, 'platform')}. Cancel it on ${text(b, 'platform')} too if the guest is not coming.`,
-                [{ text: 'No', style: 'cancel' }, { text: 'Yes, delete', style: 'destructive', onPress: async () => {
-                  try { const r = await Api.post(`hostapp/ota/${int(b, 'id')}/delete`, {}); Alert.alert('Deleted', text(r, 'message', 'OTA booking deleted.')); onChanged?.(); onClose(); }
-                  catch (e) { Alert.alert('Could not delete', errorText(e)); }
-                } }])}
-              style={{ marginTop: 12, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: '#F5C2C7', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}>
-              <Icon name="delete-outline" size={19} color="#C81E2B" /><Txt k="labelLarge" bold color="#C81E2B">Delete this OTA booking</Txt>
-            </Pressable>
-          ) : null}
+          {bool(b, 'can_delete') ? <OtaDelete b={b} done={() => { onChanged?.(); onClose(); }} /> : null}
           <Txt k="bodySmall" color={Brand.Muted} style={{ marginTop: 10 }}>Name, phone and price come from what {text(b, 'platform')} shares in its calendar. Add the guest's details on the website (Bookings → OTA) if they are missing.</Txt>
         </View>
       ) : null}
