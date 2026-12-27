@@ -298,7 +298,7 @@ function TravelHome() {
       if (spots.length) rows.push({ key: 'spots', render: () => (
         <View>
           <SectionTitle text={bool(sights.data, 'near_you') ? 'Places to visit near you' : `Places to visit${str(obj(sights.data, 'destination'), 'name') ? ' in ' + str(obj(sights.data, 'destination'), 'name') : ''}`}
-            sub="With today's weather and the best time to go" action="See all" onAction={() => Nav.navigate('placesall')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
+            sub="Open a place for its weather and best time to go" action="See all" onAction={() => Nav.navigate('placesall')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
             {spots.map((pl, i) => <Appear key={i} index={i}><PlaceCard p={pl} style={{ width: 220 }} onPress={() => Nav.navigate(`place/${int(pl, 'id')}`)} /></Appear>)}
           </ScrollView>

@@ -165,7 +165,7 @@ export function PlacesAllScreen() {
   const cardW = Math.floor((useWindowDimensions().width - 44) / 2);
   return (
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
-      <ColorHeader title={nearYou ? 'Places to visit near you' : `Places to visit${where ? ' in ' + where : ''}`} sub={places.length ? `${places.length} places · today's weather and the best time to go` : null} onBack={Nav.back} />
+      <ColorHeader title={nearYou ? 'Places to visit near you' : `Places to visit${where ? ' in ' + where : ''}`} sub={places.length ? `${places.length} places · open one for its weather and best time to go` : null} onBack={Nav.back} />
       {l.loading && !l.data ? <Loading /> : l.error && !l.data ? <ErrorBox message={l.error} onRetry={l.reload} /> : !places.length ? (
         <View style={{ padding: 16 }}><Notice text="No places to visit around here yet." /></View>
       ) : (

@@ -231,7 +231,6 @@ export function PlaceCard({ p, onPress, style }: { p: J; onPress: () => void; st
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
         <Txt k="titleMedium" color="#fff" numberOfLines={2} style={{ textShadowColor: '#00000080', textShadowRadius: 4 }}>{text(p, 'title')}</Txt>
         <View style={[st.row, { marginTop: 2 }]}><Icon name="place" size={12} color={Brand.Sun} /><Txt k="labelSmall" color="#FFFFFFE6" numberOfLines={1} style={{ flex: 1 }}> {str(p, 'distance_note') || text(p, 'location')}</Txt></View>
-        {str(p, 'best_time') ? <View style={{ alignSelf: 'flex-start', marginTop: 6, borderRadius: 50, backgroundColor: Brand.Sun, paddingHorizontal: 8, paddingVertical: 3 }}><Txt k="labelSmall" bold color={Brand.Ink} numberOfLines={1}>🗓 {str(p, 'best_time')}</Txt></View> : null}
       </View>
     </Press>
   );
