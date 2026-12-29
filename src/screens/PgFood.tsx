@@ -65,7 +65,10 @@ export function PgFoodSection({ pgId }: { pgId: number }) {
   const head = (
     <View style={[st.row, { gap: 8, marginBottom: 8 }]}>
       <Icon name="restaurant" size={20} color="#B45309" />
-      <Txt k="titleMedium" bold>Food available</Txt>
+      <View style={{ flex: 1 }}>
+        <Txt k="titleMedium" bold>{bool(d, 'can_see') ? 'Food menu' : 'Food available'}</Txt>
+        {sv(d, 'pg_name') ? <Txt k="bodyMedium" bold color={Brand.Muted} numberOfLines={1}>{sv(d, 'pg_name')}</Txt> : null}
+      </View>
     </View>
   );
   if (!bool(d, 'can_see')) {
@@ -93,14 +96,37 @@ export function PgFoodSection({ pgId }: { pgId: number }) {
   const meals = objs(cur, 'meals');
   const sel = meals.find((x) => sv(x, 'meal') === meal) || meals[0];
   const myMeals = Object.entries((obj(me, 'meals') as any) || {}).filter(([, v]) => v).map(([k]) => k);
+  const student = (session?.user?.name || '').trim();
+  const allIn = myMeals.length > 0 && myMeals.length >= 3;
+  const status = !resident ? null
+    : myMeals.length ? { inRent: true, title: allIn ? 'Food is included in your rent' : 'Some meals are in your rent', sub: `Included: ${myMeals.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}${sv(me, 'food_plan') === 'veg' ? ' · veg' : sv(me, 'food_plan') === 'nonveg' ? ' · veg + non-veg' : ''}. Anything else is charged.` }
+    : { inRent: false, title: 'Food is charged', sub: bool(me, 'known') ? 'Your rent has no food — you pay for what you order.' : "Your PG hasn't set your food plan yet — prices are shown." };
   return (
     <View style={[card, { borderWidth: 1, borderColor: Brand.Line }]}>
+      {resident && student ? (
+        <View style={[st.row, { gap: 8, marginBottom: 10 }]}>
+          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}>
+            <Txt k="labelLarge" bold color={INDIGO}>{student[0].toUpperCase()}</Txt>
+          </View>
+          <Txt k="labelLarge" color={Brand.Muted} style={{ flex: 1 }} numberOfLines={1}>Menu for <Txt k="labelLarge" bold color={Brand.Ink}>{student}</Txt></Txt>
+        </View>
+      ) : null}
       {head}
-      {sv(m, 'plans_text') ? <Txt k="bodySmall" color="#14532D" style={{ backgroundColor: '#ECFDF3', borderRadius: 10, padding: 8, marginBottom: 6 }}>{sv(m, 'plans_text')}</Txt> : null}
-      <Txt k="bodySmall" color={INDIGO} style={{ backgroundColor: '#EEF2FF', borderRadius: 10, padding: 8 }}>
-        {!resident ? (sv(d, 'viewer') === 'owner' ? 'You own this PG. Students see this once they add it as My PG.' : 'Admin view.')
-          : myMeals.length ? `Your rent includes: ${myMeals.join(', ')}${sv(me, 'food_plan') === 'veg' ? ' (veg)' : ''}` : bool(me, 'known') ? 'Food is not in your rent — order the meals you want' : "Your PG hasn't set your food plan yet — prices are shown"}
-      </Txt>
+      {status ? (
+        <View accessibilityRole="summary" style={[st.row, { gap: 10, alignItems: 'flex-start', borderRadius: 14, padding: 12, marginBottom: 6,
+          backgroundColor: status.inRent ? '#DCFCE7' : '#FEF3C7', borderWidth: 1, borderColor: status.inRent ? '#86EFAC' : '#FCD34D' }]}>
+          <Icon name={status.inRent ? 'check-circle' : 'payments'} size={22} color={status.inRent ? '#15803D' : '#B45309'} />
+          <View style={{ flex: 1 }}>
+            <Txt k="titleSmall" bold color={status.inRent ? '#14532D' : '#78350F'}>{status.title}</Txt>
+            <Txt k="bodySmall" color={status.inRent ? '#166534' : '#92400E'} style={{ marginTop: 2 }}>{status.sub}</Txt>
+          </View>
+        </View>
+      ) : (
+        <Txt k="bodySmall" color={INDIGO} style={{ backgroundColor: '#EEF2FF', borderRadius: 10, padding: 8, marginBottom: 6 }}>
+          {sv(d, 'viewer') === 'owner' ? 'You own this PG. Students see this once they add it as My PG.' : 'Admin view.'}
+        </Txt>
+      )}
+      {!resident && sv(m, 'plans_text') ? <Txt k="bodySmall" color="#14532D" style={{ backgroundColor: '#ECFDF3', borderRadius: 10, padding: 8 }}>{sv(m, 'plans_text')}</Txt> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginHorizontal: -14 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 8 }}>
         {days.map((x, i) => {
           const on = i === day;
@@ -253,6 +279,14 @@ export function PgFoodScreen() {
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
       {header}
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 110 }} keyboardShouldPersistTaps="handled">
+        {(session.user.name || '').trim() ? (
+          <View style={[st.row, { gap: 8, marginBottom: 10 }]}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}>
+              <Txt k="labelLarge" bold color={INDIGO}>{String(session.user.name).trim()[0].toUpperCase()}</Txt>
+            </View>
+            <Txt k="labelLarge" color={Brand.Muted} style={{ flex: 1 }} numberOfLines={1}>Ordering for <Txt k="labelLarge" bold color={Brand.Ink}>{String(session.user.name).trim()}</Txt></Txt>
+          </View>
+        ) : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }} style={{ marginBottom: 10 }}>
           {days.map((x, i) => {
             const on = i === day;
@@ -272,7 +306,21 @@ export function PgFoodScreen() {
             );
           })}
         </View>
-        {items.filter((i) => bool(i, 'in_rent')).length ? <Txt k="bodySmall" color="#166534" style={{ marginBottom: 10 }}>In your rent: {items.filter((i) => bool(i, 'in_rent')).map((i) => text(i, 'name')).join(', ')}</Txt> : null}
+        {(() => {
+          const inc = items.filter((i) => bool(i, 'in_rent')).map((i) => text(i, 'name'));
+          const on = inRentMeal || inc.length > 0;
+          const ml = (MEALS.find(([k]) => k === mealKey) || ['', 'This meal'])[1];
+          return (
+            <View style={[st.row, { gap: 10, alignItems: 'flex-start', borderRadius: 14, padding: 12, marginBottom: 12,
+              backgroundColor: on ? '#DCFCE7' : '#FEF3C7', borderWidth: 1, borderColor: on ? '#86EFAC' : '#FCD34D' }]}>
+              <Icon name={on ? 'check-circle' : 'payments'} size={22} color={on ? '#15803D' : '#B45309'} />
+              <View style={{ flex: 1 }}>
+                <Txt k="titleSmall" bold color={on ? '#14532D' : '#78350F'}>{on ? `${ml} is included in your rent` : `${ml} is charged`}</Txt>
+                <Txt k="bodySmall" color={on ? '#166534' : '#92400E'} style={{ marginTop: 2 }}>{on ? (inc.length ? `In your rent: ${inc.join(', ')}. Extras below are charged.` : 'Extras below are charged.') : 'Not in your rent — you pay for what you order.'}</Txt>
+              </View>
+            </View>
+          );
+        })()}
 
         <View style={card}>
           {!inRentMeal && mealPrice && mealKey !== 'snacks' ? (
@@ -375,7 +423,7 @@ export function PgFoodOrdersScreen() {
   const orders = objs(l.data as J, 'orders');
   return (
     <View style={{ flex: 1, backgroundColor: '#F6F8FB' }}>
-      <ColorHeader title="My food orders" sub="Food at your PG" onBack={Nav.back} />
+      <ColorHeader title="My food orders" sub={(orders[0] && sv(orders[0], 'pg_name')) || 'Food at your PG'} onBack={Nav.back} />
       {!session?.user ? <View style={{ padding: 16 }}><Notice text="Sign in to see your food orders." /><PrimaryButton text="Sign in" onPress={() => Nav.navigate('login')} /></View>
         : l.loading && !l.data ? <Loading /> : l.error ? <ErrorBox message={l.error} onRetry={l.reload} />
         : !orders.length ? <View style={{ padding: 16 }}><EmptyBox title="No food orders yet" text="Order extras, a guest meal or skip a meal from Order food." /><PrimaryButton text="Order food" onPress={() => Nav.navigate('pgfood')} /></View>
