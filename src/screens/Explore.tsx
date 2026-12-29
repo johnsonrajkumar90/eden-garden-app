@@ -219,9 +219,9 @@ function TravelHome() {
           </Appear>
         </View>
       </View>
-      <OffersRow items={objs(home.data, 'offer_banners')} />
-      {/* advertisement pictures: hosts' paid ads first (highlighted), then the stays and resorts the admin picked */}
-      <AdStrip items={objs(home.data, 'ad_strip')} />
+      {/* one auto-sliding banner list: the admin's home page banners first, then hosts' paid ads (marked Ad) and the stays
+          and resorts the admin picked, as banner slides (this replaces the old "Featured stays" row) */}
+      <OffersRow items={[...objs(home.data, 'offer_banners'), ...objs(home.data, 'ad_strip').map(stayBanner)]} />
     </View>
   ) }];
 
@@ -307,11 +307,7 @@ function TravelHome() {
       const fav = objs(h, 'favourites');
       if (fav.length) {
         rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
-        rows.push({ key: 'favR', render: () => (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 6 }}>
-            {fav.map((p, i) => <View key={i} style={{ width: 230 }}><GridPropertyCard p={p} index={i} onPress={() => openProperty(p)} /></View>)}
-          </ScrollView>
-        ) });
+        rows.push({ key: 'favR', render: () => <FavSlider items={fav} /> });
       }
       // Student PG & Hostels: one banner below Guest favourites (opens the PG search). Nothing when no PGs are listed.
       rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
@@ -360,48 +356,69 @@ function MenuTile({ m }: { m: [string, string, string, string, () => void, boole
 }
 
 /**
- * Below the banners: big stay / resort pictures as advertisements. Hosts who paid for an ad (a live Spotlight ad) come
- * first in a gold frame with a "Sponsored" tag; then the stays and resorts the admin picked (Admin → Home page & menu).
+ * Guest favourites on the home page: 5 small cards, picked at random from the favourites each time the list loads
+ * (a new mix every visit), sliding along by themselves every 3 s; touching the row pauses it. Not in battery saver.
  */
-function AdStrip({ items }: { items: J[] }) {
-  const list = items.filter((x) => str(x, 'image') && str(x, 'title'));
-  if (!list.length) return null;
+const FAV_W = 156, FAV_GAP = 10;
+function FavSlider({ items }: { items: J[] }) {
+  const pick = useMemo(() => {
+    const a = items.filter((p) => str(p, 'image')).slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.slice(0, 5);
+  }, [items]);
+  const ref = useRef<any>(null);
+  const at = useRef(0);
+  const touching = useRef(false);
+  const saver = useSaver();
+  useEffect(() => {
+    if (pick.length < 2 || saver) return;
+    const t = setInterval(() => {
+      if (touching.current) return;
+      at.current = (at.current + 1) % pick.length;
+      ref.current?.scrollTo({ x: at.current * (FAV_W + FAV_GAP), animated: true });
+    }, 3000);
+    return () => clearInterval(t);
+  }, [pick.length, saver]);
+  if (!pick.length) return null;
   return (
-    <View style={{ paddingTop: 22 }}>
-      <SectionTitle text="Featured stays" sub="Stays marked Ad are paid ads" style={{ paddingHorizontal: 16, marginBottom: 10 }} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={292} snapToAlignment="start" contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
-        {list.map((p, i) => {
-          const paid = str(p, 'ad') === 'paid';
-          const price = obj(p, 'price') || {};
-          const n = (price as any).offer_nightly ?? (price as any).nightly;
-          return (
-            <Press key={`${text(p, 'kind')}-${int(p, 'id')}`} card onPress={() => openProperty(p)} scaleTo={0.98} accessibilityLabel={`${paid ? 'Sponsored: ' : ''}${text(p, 'title')}`}
-              style={{ width: 280, height: 200, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E293B', borderWidth: paid ? 2.5 : 0, borderColor: '#F5B700',
-                shadowColor: paid ? '#F59E0B' : '#1E3A5F', shadowOpacity: paid ? 0.45 : 0.25, shadowRadius: paid ? 16 : 12, shadowOffset: { width: 0, height: 8 }, elevation: paid ? 9 : 5 }}>
+    <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={FAV_W + FAV_GAP} snapToAlignment="start"
+      contentContainerStyle={{ paddingHorizontal: 16, gap: FAV_GAP, paddingBottom: 8, paddingTop: 2 }}
+      onScrollBeginDrag={() => { touching.current = true; }}
+      onMomentumScrollEnd={(e) => { touching.current = false; at.current = Math.max(0, Math.min(pick.length - 1, Math.round(e.nativeEvent.contentOffset.x / (FAV_W + FAV_GAP)))); }}>
+      {pick.map((p) => {
+        const price = (obj(p, 'price') || {}) as any;
+        const n = price.offer_nightly ?? price.nightly;
+        const r = typeof (p as any).rating === 'number' ? (p as any).rating as number : null;
+        return (
+          <Press key={`${text(p, 'kind', 'stay')}-${int(p, 'id')}`} card onPress={() => openProperty(p)} scaleTo={0.97} accessibilityLabel={text(p, 'title')}
+            style={{ width: FAV_W, borderRadius: 18, backgroundColor: '#FFFFFF', overflow: 'hidden', borderWidth: 1, borderColor: Brand.Line,
+              shadowColor: '#1E3A5F', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 }}>
+            <View style={{ height: 112 }}>
               <Photo url={str(p, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-              <LinearGradient pointerEvents="none" colors={['rgba(6,17,33,0.35)', 'rgba(6,17,33,0)', 'rgba(6,17,33,0.88)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-              <View style={{ flex: 1, padding: 12, justifyContent: 'space-between' }}>
-                <View style={[st.row, { justifyContent: 'space-between' }]}>
-                  {paid ? (
-                    <LinearGradient colors={['#FFD54A', '#F5B700']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.row, { gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 }]}>
-                      <Icon name="campaign" size={13} color="#3B2600" /><Txt k="labelSmall" bold color="#3B2600">Ad</Txt>
-                    </LinearGradient>
-                  ) : <View style={{ borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 9, paddingVertical: 4 }}><Txt k="labelSmall" bold color="#0B1C30">{text(p, 'kind') === 'resort' ? 'Resort' : 'Stay'}</Txt></View>}
-                </View>
-                <View>
-                  <Txt k="titleMedium" bold color="#FFFFFF" numberOfLines={1}>{text(p, 'title')}</Txt>
-                  <View style={[st.row, { justifyContent: 'space-between', marginTop: 2 }]}>
-                    <Txt k="labelSmall" color="rgba(255,255,255,0.85)" numberOfLines={1} style={{ flex: 1 }}>{str(p, 'place') || str(p, 'location') || ''}</Txt>
-                    {typeof n === 'number' ? <Txt k="labelLarge" bold color="#FFFFFF">{(price as any).from ? 'from ' : ''}{money(n)}<Txt k="labelSmall" color="rgba(255,255,255,0.8)"> /night</Txt></Txt> : null}
-                  </View>
-                </View>
-              </View>
-            </Press>
-          );
-        })}
-      </ScrollView>
-    </View>
+              {r ? <View style={[st.row, { position: 'absolute', left: 8, top: 8, gap: 2, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 }]}>
+                <Icon name="star" size={12} color="#F5B700" /><Txt k="labelSmall" bold color="#0B1C30">{r.toFixed(1)}</Txt></View> : null}
+            </View>
+            <View style={{ padding: 9, gap: 1 }}>
+              <Txt k="labelLarge" bold numberOfLines={1}>{text(p, 'title')}</Txt>
+              <Txt k="labelSmall" color={Brand.Muted} numberOfLines={1}>{str(p, 'area') || str(p, 'location') || ' '}</Txt>
+              {typeof n === 'number' ? <Txt k="labelMedium" bold style={{ marginTop: 2 }}>{money(n)}<Txt k="labelSmall" color={Brand.Muted}> /night</Txt></Txt> : null}
+            </View>
+          </Press>
+        );
+      })}
+    </ScrollView>
   );
+}
+
+/** A Featured stay (a host's paid ad, or a stay / resort the admin picked) as a home banner slide. */
+function stayBanner(p: J): J {
+  const price = (obj(p, 'price') || {}) as any;
+  const n = price.offer_nightly ?? price.nightly;
+  const paid = str(p, 'ad') === 'paid';
+  return { id: `${text(p, 'kind', 'stay')}-${int(p, 'id')}`, image: str(p, 'image'), title: text(p, 'title'),
+    text: [str(p, 'place') || str(p, 'location') || '', typeof n === 'number' ? `${price.from ? 'from ' : ''}${money(n)} / night` : ''].filter(Boolean).join(' · '),
+    button: text(p, 'kind') === 'resort' ? 'See the resort' : 'See the stay', kind: text(p, 'kind', 'stay'), listing_id: int(p, 'id'),
+    tag: paid ? 'Ad' : (text(p, 'kind') === 'resort' ? 'Resort' : 'Stay'), paid } as unknown as J;
 }
 
 /** The big "Stays & villas" tile: real stay photos, shuffled, crossfading with a slow zoom; the text sits over the photo on a dark scrim. */
@@ -507,6 +524,13 @@ function OffersRow({ items }: { items: J[] }) {
                 shadowColor: '#1E3A5F', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 7 }}>
               <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
               <LinearGradient pointerEvents="none" colors={['rgba(15,23,42,0.95)', 'rgba(15,23,42,0.70)', 'rgba(15,23,42,0)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+              {str(b, 'tag') ? (
+                <View style={{ position: 'absolute', top: 12, right: 12, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+                  backgroundColor: bool(b, 'paid') ? '#F5B700' : 'rgba(255,255,255,0.92)' }}>
+                  {bool(b, 'paid') ? <Icon name="campaign" size={13} color="#3B2600" /> : null}
+                  <Txt k="labelSmall" bold color={bool(b, 'paid') ? '#3B2600' : '#0B1C30'}>{text(b, 'tag')}</Txt>
+                </View>
+              ) : null}
               <View style={{ flex: 1, padding: 18, paddingRight: '18%', justifyContent: 'center' }}>
                 <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={3} style={{ fontSize: 22, lineHeight: 27, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 }}>{text(b, 'title')}</Txt>
                 {str(b, 'text') ? <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2} style={{ marginTop: 4 }}>{text(b, 'text')}</Txt> : null}
