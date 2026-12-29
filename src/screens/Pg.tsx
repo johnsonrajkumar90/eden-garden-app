@@ -15,6 +15,7 @@ import { Appear, EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, Photo, P
 import { Field } from '../ui/inputs';
 import { HeroGallery } from '../ui/detail';
 import { Nav, intParam, useParams } from '../nav';
+import { FoodAvailable, PgFoodSection } from './PgFood';
 import { DOCK_SPACE } from '../ui/dock';
 import { setMode } from '../core/mode';
 import { current as currentLoc, lastFix, locMessage } from '../core/location';
@@ -66,6 +67,7 @@ export function PgCard({ p, width, big }: { p: J; width?: number; big?: boolean 
           <TypePill type={str(p, 'pg_type') || 'pg'} />
           <Txt k="bodySmall" color={Brand.Muted} numberOfLines={1} style={{ flexShrink: 1 }}>{[str(p, 'area') || str(p, 'city'), num(p, 'rating') ? `★ ${num(p, 'rating')} (${int(p, 'reviews_count')})` : null].filter(Boolean).join(' · ')}</Txt>
         </View>
+        {(p as any).food_menu ? <View style={{ marginTop: 3 }}><FoodAvailable small /></View> : null}
         {(((p as any).sharing_labels || []) as string[]).length ? (
           <View style={[st.row, { gap: 5, flexWrap: 'wrap', marginTop: 4 }]}>{(((p as any).sharing_labels || []) as string[]).map((x) => <View key={x} style={{ backgroundColor: '#EEF2FF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt k="labelSmall" bold color={INDIGO}>{x}</Txt></View>)}</View>
         ) : null}
@@ -527,6 +529,7 @@ export function PgScreen() {
           </View>
           {objs(p, 'ads').length ? <View style={{ marginHorizontal: -14 }}><PgAdSlider ads={objs(p, 'ads')} inset={14} /></View> : null}
           {str(p, 'description') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>About this PG</Txt><Txt>{str(p, 'description')}</Txt></View> : null}
+          {(p as any).food_available ? <PgFoodSection pgId={id} /> : null}
           {str(p, 'food_label') || str(p, 'meals') ? <View style={box}><Txt k="titleMedium" bold style={{ marginBottom: 6 }}>Food</Txt><Txt>{[str(p, 'food_label'), str(p, 'meals')].filter(Boolean).join('. ')}</Txt></View> : null}
           {objs(obj(p, 'cohost'), 'menu').length ? (
             <View style={box}>
@@ -1020,6 +1023,14 @@ export function MyPgHomeScreen() {
                 <Press onPress={() => Nav.navigate('pgregister')} accessibilityRole="button" style={[st.row, { gap: 12, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14, marginTop: 12 }]}>
                   <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="assignment" size={22} color={INDIGO} /></View>
                   <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Register</Txt><Txt k="bodySmall" color={Brand.Muted}>Apply for leave · going out / I'm back</Txt></View>
+                  <Icon name="chevron-right" size={22} color={Brand.Muted} />
+                </Press>
+              ) : null}
+              {int(pg, 'pg_id') && (pg as any).food_menu ? (
+                <Press onPress={() => Nav.navigate('pgfood')} accessibilityRole="button" style={[st.row, { gap: 12, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14, marginTop: 10 }]}>
+                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' }}><Icon name="restaurant" size={22} color="#B45309" /></View>
+                  <View style={{ flex: 1 }}><Txt k="titleSmall" bold>Food</Txt><Txt k="bodySmall" color={Brand.Muted}>This week's menu · order extras · skip a meal</Txt></View>
+                  <Pressable onPress={() => Nav.navigate('pgfoodorders')} accessibilityRole="button" hitSlop={6}><Txt k="labelLarge" bold color={INDIGO}>My orders</Txt></Pressable>
                   <Icon name="chevron-right" size={22} color={Brand.Muted} />
                 </Press>
               ) : null}
