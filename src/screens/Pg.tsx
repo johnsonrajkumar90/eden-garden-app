@@ -88,7 +88,7 @@ export function PgHomeRow({ lat, lng }: { lat?: number | null; lng?: number | nu
   const city = str(l.data, 'city') || '';
   const open = () => { setMode('pg'); Nav.home(); };   // the whole app turns to PG & Hostels
   return (
-    <View style={{ paddingTop: 22 }}>
+    <View style={{ paddingTop: 32 }}>
       <Press onPress={open} accessibilityRole="button" accessibilityLabel="Find a PG or hostel" style={{ marginHorizontal: 16, borderRadius: 20, overflow: 'hidden' }}>
         <LinearGradient colors={NAVY_GRAD as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={{ padding: 16 }}>
           <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 For students · rent by the month</Txt></View>

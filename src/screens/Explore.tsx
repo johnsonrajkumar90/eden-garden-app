@@ -285,8 +285,8 @@ function TravelHome() {
       const places = objs(h, 'destinations');
       if (places.length) rows.push({ key: 'dest', render: () => (
         <View>
-          <SectionTitle text="Top destinations" sub="Ground-verified stays in each place" style={{ paddingHorizontal: 16, paddingTop: 22 }} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+          <SectionTitle text="Top destinations" sub="Ground-verified stays in each place" style={{ paddingHorizontal: 16, paddingTop: 32 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 12 }}>
             {places.map((d, i) => (
               <Appear key={i} index={i}>
                 <Press card onPress={() => { setQ(text(d, 'name')); search(1, kind, text(d, 'name')); }} accessibilityLabel={`${text(d, 'name')}, ${int(d, 'count')} stays`}
@@ -305,8 +305,8 @@ function TravelHome() {
       ) });
       if (objs(svc.data, 'items').length) rows.push({ key: 'svc', render: () => (
         <View>
-          <SectionTitle text="Popular services" sub="Restaurants, chefs, guides and cabs near your stay" action="See all" onAction={() => Nav.navigate('services')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+          <SectionTitle text="Popular services" sub="Restaurants, chefs, guides and cabs near your stay" action="See all" onAction={() => Nav.navigate('services')} style={{ paddingHorizontal: 16, paddingTop: 32 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 12 }}>
             {objs(svc.data, 'items').slice(0, 8).map((x, i) => <Appear key={int(x, 'id')} index={i}><ServiceCard s={x} width={230} /></Appear>)}
           </ScrollView>
         </View>
@@ -315,28 +315,28 @@ function TravelHome() {
       if (spots.length) rows.push({ key: 'spots', render: () => (
         <View>
           <SectionTitle text={bool(sights.data, 'near_you') ? 'Places to visit near you' : `Places to visit${str(obj(sights.data, 'destination'), 'name') ? ' in ' + str(obj(sights.data, 'destination'), 'name') : ''}`}
-            sub="Open a place for its weather and best time to go" action="See all" onAction={() => Nav.navigate('placesall')} style={{ paddingHorizontal: 16, paddingTop: 22 }} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+            sub="Open a place for its weather and best time to go" action="See all" onAction={() => Nav.navigate('placesall')} style={{ paddingHorizontal: 16, paddingTop: 32 }} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 12 }}>
             {spots.map((pl, i) => <Appear key={i} index={i}><PlaceCard p={pl} style={{ width: 220 }} onPress={() => Nav.navigate(`place/${int(pl, 'id')}`)} /></Appear>)}
           </ScrollView>
         </View>
       ) });
       const fav = objs(h, 'favourites');
       if (fav.length) {
-        rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
+        rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 32 }} /> });
         rows.push({ key: 'favR', render: () => <FavSlider items={fav} /> });
       }
       // Sponsored (paid ads) before the Student PG banner, so the endless list below never pushes them out of reach
       const sp = objs(h, 'sponsored');
       if (sp.length) {
-        rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Ads — paid placements, marked Ad" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
+        rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Ads — paid placements, marked Ad" style={{ paddingHorizontal: 16, paddingTop: 32 }} /> });
         chunk(sp).forEach((row, i) => rows.push({ key: 's' + i, render: () => <GridRow row={row} index={i} /> }));
       }
       // Student PG & Hostels: one banner (opens the PG search). Nothing when no PGs are listed.
       rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
       // below it: all stays and resorts, shuffled, 30 at a time (more load as the list nears its end)
       if (mix.length) {
-        rows.push({ key: 'mixT', render: () => <SectionTitle text="Stays & resorts" sub="A fresh mix every visit — scroll for more" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
+        rows.push({ key: 'mixT', render: () => <SectionTitle text="Stays & resorts" sub="A fresh mix every visit — scroll for more" style={{ paddingHorizontal: 16, paddingTop: 32 }} /> });
         chunk(mix).forEach((row, i) => rows.push({ key: 'm' + i + '-' + int(row[0], 'id'), render: () => <GridRow row={row} index={i % 6} /> }));
         if (mixNext !== null) rows.push({ key: 'mixMore', render: () => <View style={{ paddingVertical: 18 }}><ActivityIndicator color="#C8102E" /></View> });
       }
@@ -345,7 +345,7 @@ function TravelHome() {
 
   rowsRef.current = rows;
   return (
-    <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
+    <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE + 28 }}
       onEndReached={() => { if (!searched) loadMix(); }} onEndReachedThreshold={0.8}
       keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />
   );
@@ -407,7 +407,7 @@ function FavSlider({ items }: { items: J[] }) {
   if (!pick.length) return null;
   return (
     <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={FAV_W + FAV_GAP} snapToAlignment="start"
-      contentContainerStyle={{ paddingHorizontal: 16, gap: FAV_GAP, paddingBottom: 8, paddingTop: 2 }}
+      contentContainerStyle={{ paddingHorizontal: 16, gap: FAV_GAP, paddingBottom: 12, paddingTop: 4 }}
       onScrollBeginDrag={() => { touching.current = true; }}
       onMomentumScrollEnd={(e) => { touching.current = false; at.current = Math.max(0, Math.min(pick.length - 1, Math.round(e.nativeEvent.contentOffset.x / (FAV_W + FAV_GAP)))); }}>
       {pick.map((p) => {
@@ -537,7 +537,7 @@ function OffersRow({ items }: { items: J[] }) {
     else if (link) Nav.openLink(link.startsWith('/') ? Api.url(link) : link);
   };
   return (
-    <View style={{ paddingTop: 22 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
+    <View style={{ paddingTop: 32 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
       {w > 0 ? (
         <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={w + 12} snapToAlignment="start"
           contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
