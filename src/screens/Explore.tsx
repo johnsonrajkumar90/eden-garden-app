@@ -514,8 +514,9 @@ function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; titl
 
 /**
  * Home banners as offer cards (the admin's banners from Admin → Home page & menu → Home page banners, then the Featured
- * stays): a soft colour, a small label, the title, "Valid till …", a coupon chip (tap to copy) or a button, and the
- * picture in the lower right corner. Several cards in a row; it slides by itself every 5 s (not in battery saver).
+ * stays): the picture fills the card, with a small label, the title, "Valid till …" and a coupon chip (tap to copy) or a
+ * button over it — white text on a soft shade, or dark text with no shade when the admin picks "Dark text" for a light
+ * banner. Several cards in a row; it slides by itself every 5 s (not in battery saver). Same look as the website.
  */
 const OFFER_BG = ['#FBE6DA', '#F8DE84', '#FCE7EC', '#F3E3D3', '#E2EEFF', '#E4F5EA'];
 function OffersRow({ items }: { items: J[] }) {
@@ -551,26 +552,26 @@ function OffersRow({ items }: { items: J[] }) {
           onMomentumScrollEnd={(e) => { touching.current = false; setAt(Math.max(0, Math.min(list.length - 1, Math.round(e.nativeEvent.contentOffset.x / step)))); }}>
           {list.map((b, i) => {
             const paid = bool(b, 'paid');
-            const bg = paid ? '#FFE8A3' : OFFER_BG[i % OFFER_BG.length];
+            const bg = paid ? '#FFE8A3' : OFFER_BG[i % OFFER_BG.length];   // shown while the picture loads
             const code = str(b, 'code'); const until = str(b, 'until_label');
             const canGo = !!(str(b, 'link') || int(b, 'listing_id'));
+            const dark = str(b, 'ink') === 'dark';   // dark text, no shade (light designed banners)
+            const ink = dark ? '#1F1A17' : '#FFFFFF', soft = dark ? '#4A3F37' : 'rgba(255,255,255,0.9)';
             return (
               <Press key={text(b, 'id') || String(i)} onPress={() => open(b)} accessibilityLabel={text(b, 'title')} scaleTo={0.98}
                 style={{ width: cw, height: 186, borderRadius: 22, overflow: 'hidden', backgroundColor: bg }}>
-                {/* the picture in the lower right corner, fading into the card colour on its left */}
-                <View style={{ position: 'absolute', right: 0, bottom: 0, width: '46%', height: '70%', borderTopLeftRadius: 18, overflow: 'hidden' }}>
-                  <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-                  <LinearGradient pointerEvents="none" colors={[bg, bg + '00']} start={{ x: 0, y: 0 }} end={{ x: 0.45, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-                </View>
+                {/* the picture fills the card; a soft shade from the left keeps white text readable */}
+                <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                {!dark ? <LinearGradient pointerEvents="none" colors={['rgba(10,14,28,0.78)', 'rgba(10,14,28,0.45)', 'rgba(10,14,28,0.05)']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} /> : null}
                 <View style={{ flex: 1, padding: 15, alignItems: 'flex-start' }}>
                   {str(b, 'tag') ? (
-                    <View style={{ backgroundColor: paid ? '#3B2600' : 'rgba(55,44,34,0.82)', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, marginBottom: 8 }}>
-                      <Txt k="labelSmall" bold color="#FFFFFF">{paid ? '📣 ' : ''}{text(b, 'tag')}</Txt>
+                    <View style={{ backgroundColor: paid ? '#F5B700' : dark ? 'rgba(55,44,34,0.82)' : 'rgba(255,255,255,0.2)', borderWidth: dark || paid ? 0 : 1, borderColor: 'rgba(255,255,255,0.35)', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, marginBottom: 8 }}>
+                      <Txt k="labelSmall" bold color={paid ? '#3B2600' : '#FFFFFF'}>{paid ? '📣 ' : ''}{text(b, 'tag')}</Txt>
                     </View>
                   ) : null}
-                  <Txt k="titleMedium" bold color="#1F1A17" numberOfLines={2} style={{ maxWidth: '66%', fontSize: 16, lineHeight: 21 }}>{text(b, 'title')}</Txt>
-                  {until ? <Txt k="labelMedium" color="#4A3F37" style={{ marginTop: 6 }}>{until}</Txt>
-                    : str(b, 'text') ? <Txt k="labelMedium" color="#4A3F37" numberOfLines={2} style={{ marginTop: 4, maxWidth: '58%' }}>{text(b, 'text')}</Txt> : null}
+                  <Txt k="titleMedium" bold color={ink} numberOfLines={2} style={{ maxWidth: '72%', fontSize: 16, lineHeight: 21, textShadowColor: dark ? 'transparent' : 'rgba(0,0,0,0.35)', textShadowRadius: dark ? 0 : 6 }}>{text(b, 'title')}</Txt>
+                  {until ? <Txt k="labelMedium" color={soft} style={{ marginTop: 6 }}>{until}</Txt>
+                    : str(b, 'text') ? <Txt k="labelMedium" color={soft} numberOfLines={2} style={{ marginTop: 4, maxWidth: '66%' }}>{text(b, 'text')}</Txt> : null}
                   <View style={{ marginTop: 'auto' }}>
                     {code ? (
                       <Press onPress={() => copy(code)} accessibilityRole="button" accessibilityLabel={`Copy the code ${code}`}
