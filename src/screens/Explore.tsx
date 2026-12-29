@@ -57,6 +57,23 @@ function TravelHome() {
     return Api.get('explore', { limit: 12, ...(at ? { near: `${at.lat.toFixed(4)},${at.lng.toFixed(4)}` } : {}) });
   });
   const svc = useLoader(() => Api.get('experiences', {}));   // popular services (real listings)
+  // "Stays & resorts" below the Student PG banner: every stay and resort, shuffled (a new order each visit), 30 at a time;
+  // the next 30 load when the list nears its end
+  const mixSeed = useRef(1 + Math.floor(Math.random() * 2000000000));
+  const [mix, setMix] = useState<J[]>([]);
+  const [mixNext, setMixNext] = useState<number | null>(0);
+  const mixBusy = useRef(false);
+  const loadMix = async () => {
+    if (mixBusy.current || mixNext === null) return;
+    mixBusy.current = true;
+    try {
+      const r = await Api.get('home/listings', { seed: mixSeed.current, offset: mixNext });
+      const add = objs(r, 'items');
+      setMix((m) => { const seen = new Set(m.map((x) => `${text(x, 'kind')}-${int(x, 'id')}`)); return [...m, ...add.filter((x) => !seen.has(`${text(x, 'kind')}-${int(x, 'id')}`))]; });
+      setMixNext(typeof (r as any)?.next_offset === 'number' ? (r as any).next_offset : null);
+    } catch { /* try again on the next scroll */ } finally { mixBusy.current = false; }
+  };
+  useEffect(() => { loadMix(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const list = useRef<FlatList<Row>>(null);
   const session = useSession();
   const holiday = useHoliday();   // festive look around Indian holidays (from the website)
@@ -309,12 +326,19 @@ function TravelHome() {
         rows.push({ key: 'favT', render: () => <SectionTitle text="Guest favourites" sub="Loved by guests, rated highly" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
         rows.push({ key: 'favR', render: () => <FavSlider items={fav} /> });
       }
-      // Student PG & Hostels: one banner below Guest favourites (opens the PG search). Nothing when no PGs are listed.
-      rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
+      // Sponsored (paid ads) before the Student PG banner, so the endless list below never pushes them out of reach
       const sp = objs(h, 'sponsored');
       if (sp.length) {
         rows.push({ key: 'spT', render: () => <SectionTitle text="Sponsored" sub="Ads — paid placements, marked Ad" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
         chunk(sp).forEach((row, i) => rows.push({ key: 's' + i, render: () => <GridRow row={row} index={i} /> }));
+      }
+      // Student PG & Hostels: one banner (opens the PG search). Nothing when no PGs are listed.
+      rows.push({ key: 'pg', render: () => <PgHomeRow lat={lastFix ? Math.round(lastFix.lat * 1000) / 1000 : null} lng={lastFix ? Math.round(lastFix.lng * 1000) / 1000 : null} /> });
+      // below it: all stays and resorts, shuffled, 30 at a time (more load as the list nears its end)
+      if (mix.length) {
+        rows.push({ key: 'mixT', render: () => <SectionTitle text="Stays & resorts" sub="A fresh mix every visit — scroll for more" style={{ paddingHorizontal: 16, paddingTop: 22 }} /> });
+        chunk(mix).forEach((row, i) => rows.push({ key: 'm' + i + '-' + int(row[0], 'id'), render: () => <GridRow row={row} index={i % 6} /> }));
+        if (mixNext !== null) rows.push({ key: 'mixMore', render: () => <View style={{ paddingVertical: 18 }}><ActivityIndicator color="#C8102E" /></View> });
       }
     }
   }
@@ -322,6 +346,7 @@ function TravelHome() {
   rowsRef.current = rows;
   return (
     <FlatList {...LIST_PERF} ref={list} data={rows} keyExtractor={(r) => r.key} renderItem={({ item }) => item.render()} contentContainerStyle={{ paddingBottom: DOCK_SPACE }}
+      onEndReached={() => { if (!searched) loadMix(); }} onEndReachedThreshold={0.8}
       keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}} />
   );
 }
