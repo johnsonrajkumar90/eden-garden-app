@@ -18,6 +18,7 @@ import { DOCK_SPACE } from '../ui/dock';
 import { Frost } from '../ui/glass';
 import { ServiceCard } from './Service';
 import { useSaver } from '../core/power';
+import { copyText } from '../ui/sheets';
 import { current, lastFix } from '../core/location';
 import { PgHomeRow } from './Pg';
 import { ModeSwitch, PgModeHome } from './PgMode';
@@ -512,63 +513,84 @@ function Bento({ icon, title, sub, tint, i, big, onPress }: { icon: string; titl
 }
 
 /**
- * Home banners: the admin's banners (Admin → Home page & menu → Home page banners) as a simple full-width slider,
- * the title and short line written over the picture. Slides by itself every 5 s (not in battery saver).
+ * Home banners as offer cards (the admin's banners from Admin → Home page & menu → Home page banners, then the Featured
+ * stays): a soft colour, a small label, the title, "Valid till …", a coupon chip (tap to copy) or a button, and the
+ * picture in the lower right corner. Several cards in a row; it slides by itself every 5 s (not in battery saver).
  */
+const OFFER_BG = ['#FBE6DA', '#F8DE84', '#FCE7EC', '#F3E3D3', '#E2EEFF', '#E4F5EA'];
 function OffersRow({ items }: { items: J[] }) {
   const list = items.filter((b) => str(b, 'image') && str(b, 'title'));
   const [w, setW] = useState(0);
   const [at, setAt] = useState(0);
+  const [copied, setCopied] = useState('');
   const ref = useRef<any>(null);
   const touching = useRef(false);
   const saver = useSaver();   // Battery saver: no automatic sliding
+  const cw = Math.round(w * 0.84), step = cw + 12;
   useEffect(() => {
     if (list.length < 2 || !w || saver) return;
     const t = setInterval(() => {
       if (touching.current) return;
-      setAt((i) => { const n = (i + 1) % list.length; ref.current?.scrollTo({ x: n * (w + 12), animated: true }); return n; });
+      setAt((i) => { const n = (i + 1) % list.length; ref.current?.scrollTo({ x: n * step, animated: true }); return n; });
     }, 5000);
     return () => clearInterval(t);
-  }, [list.length, w, saver]);
+  }, [list.length, w, saver, step]);
   if (!list.length) return null;
   const open = (b: J) => {
     const link = str(b, 'link');
     if (int(b, 'listing_id')) Nav.navigate(`property/${text(b, 'kind', 'stay')}/${int(b, 'listing_id')}`);
     else if (link) Nav.openLink(link.startsWith('/') ? Api.url(link) : link);
   };
+  const copy = (code: string) => { copyText(code); Haptics.selectionAsync().catch(() => {}); setCopied(code); setTimeout(() => setCopied(''), 1600); };
   return (
     <View style={{ paddingTop: 32 }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width) - 32)}>
       {w > 0 ? (
-        <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={w + 12} snapToAlignment="start"
+        <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={step} snapToAlignment="start"
           contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
           onScrollBeginDrag={() => { touching.current = true; }}
-          onMomentumScrollEnd={(e) => { touching.current = false; setAt(Math.max(0, Math.min(list.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + 12))))); }}>
-          {list.map((b, i) => (
-            <Press key={text(b, 'id') || String(i)} card onPress={() => open(b)} accessibilityLabel={text(b, 'title')} scaleTo={0.98}
-              style={{ width: w, height: Math.round(w * 9 / 16), borderRadius: 24, overflow: 'hidden', backgroundColor: '#1E293B',
-                shadowColor: '#1E3A5F', shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 7 }}>
-              <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-              <LinearGradient pointerEvents="none" colors={['rgba(15,23,42,0.95)', 'rgba(15,23,42,0.70)', 'rgba(15,23,42,0)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-              {str(b, 'tag') ? (
-                <View style={{ position: 'absolute', top: 12, right: 12, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
-                  backgroundColor: bool(b, 'paid') ? '#F5B700' : 'rgba(255,255,255,0.92)' }}>
-                  {bool(b, 'paid') ? <Icon name="campaign" size={13} color="#3B2600" /> : null}
-                  <Txt k="labelSmall" bold color={bool(b, 'paid') ? '#3B2600' : '#0B1C30'}>{text(b, 'tag')}</Txt>
+          onMomentumScrollEnd={(e) => { touching.current = false; setAt(Math.max(0, Math.min(list.length - 1, Math.round(e.nativeEvent.contentOffset.x / step)))); }}>
+          {list.map((b, i) => {
+            const paid = bool(b, 'paid');
+            const bg = paid ? '#FFE8A3' : OFFER_BG[i % OFFER_BG.length];
+            const code = str(b, 'code'); const until = str(b, 'until_label');
+            const canGo = !!(str(b, 'link') || int(b, 'listing_id'));
+            return (
+              <Press key={text(b, 'id') || String(i)} onPress={() => open(b)} accessibilityLabel={text(b, 'title')} scaleTo={0.98}
+                style={{ width: cw, height: 186, borderRadius: 22, overflow: 'hidden', backgroundColor: bg }}>
+                {/* the picture in the lower right corner, fading into the card colour on its left */}
+                <View style={{ position: 'absolute', right: 0, bottom: 0, width: '46%', height: '70%', borderTopLeftRadius: 18, overflow: 'hidden' }}>
+                  <Photo url={str(b, 'image')} corner={0} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+                  <LinearGradient pointerEvents="none" colors={[bg, bg + '00']} start={{ x: 0, y: 0 }} end={{ x: 0.45, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
                 </View>
-              ) : null}
-              <View style={{ flex: 1, padding: 18, paddingRight: '18%', justifyContent: 'center' }}>
-                <Txt k="titleLarge" bold color="#FFFFFF" numberOfLines={3} style={{ fontSize: 22, lineHeight: 27, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 }}>{text(b, 'title')}</Txt>
-                {str(b, 'text') ? <Txt k="bodySmall" color="rgba(255,255,255,0.9)" numberOfLines={2} style={{ marginTop: 4 }}>{text(b, 'text')}</Txt> : null}
-                {str(b, 'button') && (str(b, 'link') || int(b, 'listing_id')) ? (
-                  <LinearGradient colors={CrimsonGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.6 }} style={[st.row, { alignSelf: 'flex-start', gap: 2, borderRadius: 999, paddingLeft: 14, paddingRight: 10, paddingVertical: 8, marginTop: 12 }]}>
-                    <Txt k="labelLarge" bold color="#FFFFFF">{text(b, 'button')}</Txt><Icon name="chevron-right" size={18} color="#FFFFFF" />
-                  </LinearGradient>
-                ) : null}
-              </View>
-            </Press>
-          ))}
+                <View style={{ flex: 1, padding: 15, alignItems: 'flex-start' }}>
+                  {str(b, 'tag') ? (
+                    <View style={{ backgroundColor: paid ? '#3B2600' : 'rgba(55,44,34,0.82)', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, marginBottom: 8 }}>
+                      <Txt k="labelSmall" bold color="#FFFFFF">{paid ? '📣 ' : ''}{text(b, 'tag')}</Txt>
+                    </View>
+                  ) : null}
+                  <Txt k="titleMedium" bold color="#1F1A17" numberOfLines={2} style={{ maxWidth: '66%', fontSize: 16, lineHeight: 21 }}>{text(b, 'title')}</Txt>
+                  {until ? <Txt k="labelMedium" color="#4A3F37" style={{ marginTop: 6 }}>{until}</Txt>
+                    : str(b, 'text') ? <Txt k="labelMedium" color="#4A3F37" numberOfLines={2} style={{ marginTop: 4, maxWidth: '58%' }}>{text(b, 'text')}</Txt> : null}
+                  <View style={{ marginTop: 'auto' }}>
+                    {code ? (
+                      <Press onPress={() => copy(code)} accessibilityRole="button" accessibilityLabel={`Copy the code ${code}`}
+                        style={[st.row, { gap: 7, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
+                        <Icon name="local-offer" size={17} color="#1F1A17" />
+                        <Txt k="labelLarge" bold color="#1F1A17">{code}</Txt>
+                        {copied === code ? <Txt k="labelSmall" bold color="#166534">Copied</Txt> : null}
+                      </Press>
+                    ) : str(b, 'button') && canGo ? (
+                      <View style={[st.row, { gap: 2, backgroundColor: '#C81E2B', borderRadius: 999, paddingLeft: 13, paddingRight: 9, paddingVertical: 7 }]}>
+                        <Txt k="labelLarge" bold color="#FFFFFF">{text(b, 'button')}</Txt><Icon name="chevron-right" size={18} color="#FFFFFF" />
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+              </Press>
+            );
+          })}
         </ScrollView>
-      ) : <View style={{ height: 200 }} />}
+      ) : <View style={{ height: 186 }} />}
       {list.length > 1 ? (
         <View style={[st.row, { justifyContent: 'center', gap: 6, marginTop: 10 }]}>
           {list.map((b, i) => <View key={i} style={{ width: i === at ? 20 : 7, height: 7, borderRadius: 4, backgroundColor: i === at ? '#C81E2B' : 'rgba(71,85,105,0.3)' }} />)}
