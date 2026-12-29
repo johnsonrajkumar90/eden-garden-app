@@ -721,6 +721,51 @@ export function PgVisitsScreen() {
 }
 
 /** Owners: my PGs (status, beds free, show / hide, edit) and students' visit requests (confirm, decline, visited). */
+/** "Run your PG on TripArro Co host": asks a PG owner without Co host (or on its free trial) to subscribe — as on the website. */
+function CohostSubscribeCard({ c }: { c: J }) {
+  const shots = objs(c, 'shots'); const benefits = objs(c, 'benefits');
+  const open = (path: string) => Nav.openSite(path, 'PG plan');
+  return (
+    <LinearGradient colors={['#1E1B4B', '#312E81', '#4338CA']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, gap: 12, overflow: 'hidden' }}>
+      {str(c, 'tag') ? <View style={{ alignSelf: 'flex-start', backgroundColor: '#FFC21A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelSmall" bold color="#1A1300">{text(c, 'tag')}</Txt></View> : null}
+      <View>
+        <Txt k="titleLarge" bold color="#fff" accessibilityRole="header">{text(c, 'title')}</Txt>
+        <Txt k="bodyMedium" color="#C7D2FE" style={{ marginTop: 6 }}>{text(c, 'text')}</Txt>
+      </View>
+      {shots.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ paddingHorizontal: 18, gap: 10 }}>
+          {shots.map((x, i) => (
+            <Press key={i} onPress={() => open(str(c, 'more_path') || '/host/pg-plan#cohost')} accessibilityRole="imagebutton" accessibilityLabel={text(x, 'caption')}
+              style={{ width: 230, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)', backgroundColor: '#fff' }}>
+              <Photo url={str(x, 'img')} corner={0} style={{ width: 226, height: 140 }} />
+              <View style={{ backgroundColor: '#fff', paddingHorizontal: 8, paddingVertical: 6 }}><Txt k="labelSmall" color={Brand.InkSoft} numberOfLines={2}>{text(x, 'caption')}</Txt></View>
+            </Press>
+          ))}
+        </ScrollView>
+      ) : null}
+      <View style={{ gap: 10 }}>
+        {benefits.map((b, i) => (
+          <View key={i} style={[st.row, { gap: 10, alignItems: 'flex-start' }]}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontSize: 16 }}>{text(b, 'icon')}</Txt></View>
+            <View style={{ flex: 1 }}>
+              <Txt k="titleSmall" bold color="#fff">{text(b, 'title')}</Txt>
+              <Txt k="bodySmall" color="#C7D2FE">{text(b, 'text')}</Txt>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Pressable onPress={() => open(str(c, 'path') || '/host/pg-plan#plans')} accessibilityRole="button"
+        style={({ pressed }) => ({ height: 50, borderRadius: 999, backgroundColor: pressed ? '#FFD84D' : '#FFC21A', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, marginTop: 2 })}>
+        <Icon name="workspace-premium" size={19} color="#1A1300" /><Txt k="labelLarge" bold color="#1A1300">{text(c, 'button') || 'Subscribe to Co host'}</Txt>
+      </Pressable>
+      {str(c, 'price') ? <Txt k="bodySmall" color="#C7D2FE" style={{ textAlign: 'center' }}>{text(c, 'price')}</Txt> : null}
+      <Press onPress={() => open(str(c, 'more_path') || '/host/pg-plan#cohost')} accessibilityRole="link" style={{ alignSelf: 'center', paddingVertical: 6 }}>
+        <Txt k="labelLarge" bold color="#fff" style={{ textDecorationLine: 'underline' }}>See everything Co host does</Txt>
+      </Press>
+    </LinearGradient>
+  );
+}
+
 export function MyPgsScreen() {
   const l = useLoader(() => Api.get('hostapp/pgs'), []);
   const [data, setData] = useState<J | null>(null);
@@ -752,6 +797,7 @@ export function MyPgsScreen() {
       </TopBar>
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: DOCK_SPACE + 40, gap: 12 }}>
         {err ? <Notice tone="error" text={err} /> : null}
+        {obj(d, 'subscribe') ? <CohostSubscribeCard c={obj(d, 'subscribe') as J} /> : null}
         {!coOnly && pgs.length ? (
           <Press onPress={() => Nav.navigate('pgownerregister')} accessibilityRole="button" style={[st.row, { gap: 12, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14 }]}>
             <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' }}><Icon name="assignment" size={22} color={INDIGO} /></View>
