@@ -1,0 +1,9 @@
+--------- beginning of main
+12-30 11:47:48.312  3906  3993 I ReactNativeJS: Running "main"
+12-30 11:47:48.323  3906  3906 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view kv4{72a27ca V.E...... ......ID 0,0-1080,2400 #1}
+12-30 11:47:48.758  3906  3993 W ReactNativeJS: You have selected the "dimezisBlurView" blur method, but the `blurTarget` prop has not been configured. The blur view will fallback to "none" blur method to avoid errors. You can learn more about the new BlurView API at: https://docs.expo.dev/versions/latest/sdk/blur-view/
+12-30 11:47:48.759  3906  3993 W ReactNativeJS: The `experimentalBlurMethod` prop has been deprecated. Please use the `blurMethod` prop instead.
+12-30 11:49:03.511  3906  3993 W ReactNativeJS: You have selected the "dimezisBlurView" blur method, but the `blurTarget` prop has not been configured. The blur view will fallback to "none" blur method to avoid errors. You can learn more about the new BlurView API at: https://docs.expo.dev/versions/latest/sdk/blur-view/
+12-30 11:49:03.512  3906  3993 W ReactNativeJS: The `experimentalBlurMethod` prop has been deprecated. Please use the `blurMethod` prop instead.
+12-30 11:50:04.715  3906  3993 W ReactNativeJS: You have selected the "dimezisBlurView" blur method, but the `blurTarget` prop has not been configured. The blur view will fallback to "none" blur method to avoid errors. You can learn more about the new BlurView API at: https://docs.expo.dev/versions/latest/sdk/blur-view/
+12-30 11:50:04.715  3906  3993 W ReactNativeJS: The `experimentalBlurMethod` prop has been deprecated. Please use the `blurMethod` prop instead.
