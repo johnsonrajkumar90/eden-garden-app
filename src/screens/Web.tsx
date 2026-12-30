@@ -1,6 +1,6 @@
 /*
  * A page of the website inside the app (dashboards, payments, invoices) with the app's own sign-in (cookies are shared
- * with the app). Payment: a page that posts the payment fields to the gateway at once (PayU, or the site's Razorpay page);
+ * with the app). Payment: a page that posts the payment fields to the website's Razorpay page at once;
  * when the gateway sends the guest back to the website's booking page, the app's own booking screen opens instead.
  */
 import React, { useEffect, useRef, useState } from 'react';

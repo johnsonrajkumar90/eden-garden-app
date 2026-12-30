@@ -17,7 +17,7 @@ import { Sheet } from '../ui/sheets';
 import { Nav, useParams } from '../nav';
 import { DOCK_SPACE } from '../ui/dock';
 
-/** Open the payment page for a form the website prepared (Razorpay / PayU). */
+/** Open the payment page for a form the website prepared (Razorpay). */
 export function openPayment(r: J, title: string) {
   AppState.set({ payment: { action: text(r, 'action'), fields: obj(r, 'fields') || {}, title: text(r, 'title', title) } });
   Nav.navigate('pay');

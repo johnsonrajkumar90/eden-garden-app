@@ -10,7 +10,6 @@ import { AppState, useAppState, useLoader, useSession } from '../core/state';
 import { J, bool, int, num, obj, objs, str, strings, text } from '../core/json';
 import { Brand, RedBar } from '../theme';
 import { BackBar, Card, EmptyBox, ErrorBox, Gap, Icon, KeyValue, LinkButton, Loading, Notice, OutlineButton, Photo, Pill, PriceTable, PrimaryButton, SectionTitle, StarPicker, Txt, dateTime, money, plural, prettyDate, shareLink, shortDate, st, today, TopBar, LIST_PERF, GlassBlur, BlurTargetView, OffBar } from '../ui/kit';
-import { GatewayPicker, chosenGateway } from '../ui/gateway';
 import { CheckRow, Field } from '../ui/inputs';
 import { Dialog, dial } from '../ui/sheets';
 import { Nav, enc, useParams } from '../nav';
@@ -179,7 +178,7 @@ export function BookingScreen() {
     setBusy(true); setMsg(null);
     const withWallet = useWallet && (num(obj(b, 'wallet'), 'usable') || 0) > 0;
     try {
-      const p = await Api.post('payments', { ref, kind: withWallet ? 'full' : kind, use_wallet: withWallet, gateway: chosenGateway() });
+      const p = await Api.post('payments', { ref, kind: withWallet ? 'full' : kind, use_wallet: withWallet });
       if (bool(p, 'paid')) { setMsg(text(p, 'message')); AppState.bump(); }   // the wallet paid all of it
       else { AppState.set({ payment: { action: text(p, 'action'), fields: obj(p, 'fields') || {}, title: 'Pay securely' } }); Nav.navigate('pay'); }
     } catch (e) { setMsg(errorText(e)); }
@@ -242,7 +241,6 @@ export function BookingScreen() {
         <Gap />
         {bool(b, 'can_pay') && (num(b, 'balance') || 0) > 0 ? (
           <View style={{ marginBottom: 8 }}>
-            <GatewayPicker />
             {text(b, 'status') === 'confirmed' ? <PrimaryButton text={`Pay the balance · ${money(num(b, 'balance'))}`} onPress={() => pay('balance')} loading={busy} /> : (
               <>
                 {usable > 0 ? (
