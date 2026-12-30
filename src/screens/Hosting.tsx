@@ -639,6 +639,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
             <Pill text={text(b, 'state_label')} tone={text(b, 'state') === 'cancelled' ? 'bad' : text(b, 'state') === 'request' ? 'warn' : 'info'} />
           </View>
           <Gap h={12} />
+          {bool(b, 'removed') ? <Notice tone="warn" text={`${text(b, 'payment')}. No refund amount is shown — the platform refunds the guest under the reservation's cancellation rules.`} /> : <>
           <LinearGradient colors={['#0B1D38', '#14305E', '#8E1230', '#E12435']} locations={[0, 0.45, 0.82, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={{ borderRadius: 18, padding: 16, overflow: 'hidden', elevation: 5, shadowColor: '#8E1230', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
             <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.08)' }} />
@@ -654,6 +655,7 @@ function BookingDetails({ b, open, onClose, onChanged }: { b: J; open: boolean; 
               ))}
             </View>
           </LinearGradient>
+          </>}
           <Gap h={12} />
           <Txt k="labelMedium" bold color={Brand.Muted} style={{ letterSpacing: 0.6, marginBottom: 2 }}>STAY</Txt>
           {obj(b, 'hourly') ? <>
