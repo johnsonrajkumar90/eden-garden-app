@@ -9,7 +9,7 @@ import { Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Api, errorText } from '../core/api';
 import { useLoader, useSession } from '../core/state';
-import { J, int, num, obj, objs, str, text } from '../core/json';
+import { J, bool, int, num, obj, objs, str, text } from '../core/json';
 import { Brand } from '../theme';
 import { Appear, EmptyBox, ErrorBox, HeadButton, Icon, Loading, Notice, Photo, Press, PrimaryButton, SectionTitle, TopBar, Txt, money, st } from '../ui/kit';
 import { Field } from '../ui/inputs';
@@ -1059,6 +1059,7 @@ export function MyPgHomeScreen() {
                 <View style={{ alignSelf: 'flex-start', backgroundColor: '#C7D2FE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt k="labelMedium" bold color="#1E1B4B">🎓 My PG · since {text(pg, 'since')}</Txt></View>
                 <Txt k="headlineSmall" bold color="#fff" style={{ marginTop: 8, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 8 }}>{text(pg, 'name')}</Txt>
                 <Txt k="bodySmall" color="rgba(255,255,255,0.85)">{[str(pg, 'area'), str(pg, 'city')].filter(Boolean).join(', ')}</Txt>
+                {bool(pg, 'added_by_owner') ? <View style={{ alignSelf: 'flex-start', marginTop: 6, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}><Txt k="labelMedium" bold color="#fff">Added by your PG owner</Txt></View> : null}
                 <View style={[st.row, { gap: 14, marginTop: 10, alignItems: 'center' }]}>
                   {int(pg, 'pg_id') ? <Pressable onPress={() => Nav.navigate(`pg/${int(pg, 'pg_id')}`)} accessibilityRole="link"><Txt bold color="#C7D2FE">PG page</Txt></Pressable> : null}
                   <Pressable onPress={() => post('end', 'pg/my-pg/end', {})} accessibilityRole="button" style={{ borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 10, paddingVertical: 5 }}><Txt bold color="#fff">{busy === 'end' ? '…' : 'I moved out / change PG'}</Txt></Pressable>
@@ -1079,6 +1080,12 @@ export function MyPgHomeScreen() {
                   <Pressable onPress={() => Nav.navigate('pgfoodorders')} accessibilityRole="button" hitSlop={6}><Txt k="labelLarge" bold color={INDIGO}>My orders</Txt></Pressable>
                   <Icon name="chevron-right" size={22} color={Brand.Muted} />
                 </Press>
+              ) : null}
+              {int(pg, 'pg_id') && !(pg as any).food_menu && objs(pg, 'weekly_menu').length ? (
+                <View style={{ backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: Brand.Line, padding: 14, marginTop: 10 }}>
+                  <Txt k="titleSmall" bold style={{ marginBottom: 8 }}>This week's food menu</Txt>
+                  <WeeklyMenu menu={objs(pg, 'weekly_menu')} />
+                </View>
               ) : null}
               <SectionTitle text="Near your PG" sub={`${svc.length} services${int(d, 'online_count') ? ` · ${int(d, 'online_count')} take online orders` : ''}`} />
               {svc.length ? (
